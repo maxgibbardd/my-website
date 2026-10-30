@@ -1,0 +1,168 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Projects — Max Gibbard</title>
+<meta name="description" content="Embedded hardware, small web tools, and whatever the last class assignment turned into.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@500..800&family=IBM+Plex+Mono:wght@400;500;600&display=swap">
+<link rel="stylesheet" href="assets/base.css">
+<link rel="stylesheet" href="assets/blueprint.css">
+</head>
+<body>
+
+<header class="topbar">
+  <a href="index.html">&larr; Index</a>
+  <span>Sheet 01 of 05 &nbsp;·&nbsp; Projects &nbsp;·&nbsp; Rev. 2026.10</span>
+</header>
+
+<main class="sheet">
+
+  <div class="sheet-head">
+    <div>
+      <p class="label">Drawing set</p>
+      <h1>Projects</h1>
+    </div>
+    <p>
+      Embedded hardware, small web tools, and whatever the last class assignment turned into.
+      Specs where I have them, honest status on the rest.
+    </p>
+  </div>
+
+  <figure class="detail tree-panel">
+    <div class="detail-head">
+      <span>Detail A &mdash; recursive branch, ratio 0.67</span>
+      <span>Angle driven by pointer</span>
+    </div>
+    <button class="tree-hit" id="tree-hit" type="button" aria-label="Change the offset angles">
+      <canvas id="tree" aria-hidden="true"></canvas>
+    </button>
+    <figcaption class="tree-meta">
+      <span class="cue"><i aria-hidden="true">⊕</i>click to change offset angles</span>
+      <span>rot <b id="r-rot">—</b></span>
+      <span>offset 1 <b id="r-o1">—</b></span>
+      <span>offset 2 <b id="r-o2">—</b></span>
+      <span>segments <b id="r-n">—</b></span>
+    </figcaption>
+  </figure>
+
+  <div class="parts">
+
+    <article class="part">
+      <div class="part-no"><span>Part 001</span><span>In build</span></div>
+      <h2>Cycling computer</h2>
+      <p>
+        A bike computer I am building to actually ride with, not to put on a shelf. GPS speed and
+        distance on a display that stays readable in direct sun, running off a single LiPo cell.
+      </p>
+      <dl class="spec">
+        <div><dt>MCU</dt><dd>Adafruit Feather ESP32 V2</dd></div>
+        <div><dt>Position</dt><dd>Ultimate GPS FeatherWing</dd></div>
+        <div><dt>Display</dt><dd>Sharp memory display</dd></div>
+        <div><dt>Stack</dt><dd>FeatherWing Tripler</dd></div>
+        <div><dt>Power</dt><dd>LiPo cell</dd></div>
+      </dl>
+    </article>
+
+    <article class="part">
+      <div class="part-no"><span>Part 002</span><span>Live</span></div>
+      <h2>Cookbook site</h2>
+      <p>
+        My recipe collection as a site I keep adding to as I cook. One static page, recipes held in
+        a seed array, deployed on every push to main. Deliberately boring infrastructure.
+      </p>
+      <dl class="spec">
+        <div><dt>Shape</dt><dd>Single static index.html</dd></div>
+        <div><dt>Source</dt><dd>maxgibbardd/cookbook-site</dd></div>
+        <div><dt>Deploy</dt><dd>Vercel, auto on main</dd></div>
+      </dl>
+      <a class="cta" href="https://cookbook-site-gamma.vercel.app">
+        Open the site
+        <svg aria-hidden="true" width="20" height="10" viewBox="0 0 20 10" fill="none"><path d="M0 5h18M13 1l5 4-5 4" stroke="currentColor" stroke-width="1.3"/></svg>
+      </a>
+    </article>
+
+    <article class="part">
+      <div class="part-no"><span>Part 003</span><span>Day job</span></div>
+      <h2>H-47 software</h2>
+      <p>
+        Embedded systems and test software for the H-47 Chinook, on the H-47 Software team in
+        Ridley Park. The work itself stays behind the fence, so this page says what I do and not
+        what I touched.
+      </p>
+      <dl class="spec">
+        <div><dt>Focus</dt><dd>Embedded + test software</dd></div>
+        <div><dt>Since</dt><dd>June 2026</dd></div>
+        <div><dt>Site</dt><dd>Ridley Park, PA</dd></div>
+      </dl>
+    </article>
+
+    <article class="part">
+      <div class="part-no"><span>Part 004</span><span>Shipped</span></div>
+      <h2>Alumni directory</h2>
+      <p>
+        Built for Lion Ambassadors so a touring organization could keep track of the people who had
+        already been through it, instead of starting the roster over every spring.
+      </p>
+      <dl class="spec">
+        <div><dt>For</dt><dd>Lion Ambassadors</dd></div>
+        <div><dt>Role</dt><dd>Development, with the exec board</dd></div>
+        <div><dt>Year</dt><dd>2026</dd></div>
+      </dl>
+    </article>
+
+  </div>
+
+  <section class="archive">
+    <h2>Archive &nbsp;·&nbsp; smaller sheets</h2>
+    <ul>
+      <li><span>MCTS and AlphaGo group report</span><span>Penn State, with Kaisheng Cheng and Nihat Hasan</span></li>
+      <li><span>After Party Essentials</span><span>Cost model and pitch for a bar recovery pack</span></li>
+      <li><span>Capital Day advocacy deck</span><span>Presented to PA lawmakers on university funding</span></li>
+      <li><span>Title &ne; Impact</span><span>Talk for the State of State conference</span></li>
+    </ul>
+  </section>
+
+  <div class="title-block">
+    <table>
+      <caption>Title block</caption>
+      <tbody>
+        <tr><th scope="row">Drawn by</th><td>M. Gibbard</td></tr>
+        <tr><th scope="row">Scale</th><td>1 : 1</td></tr>
+        <tr><th scope="row">Units</th><td>Evenings and weekends</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+</main>
+
+<script src="assets/tree.js"></script>
+<script>
+  (function () {
+    var rot = document.getElementById('r-rot');
+    var o1 = document.getElementById('r-o1');
+    var o2 = document.getElementById('r-o2');
+    var n = document.getElementById('r-n');
+
+    new FractalTree('#tree', {
+      stroke: '#7fd4f5',
+      rerollOn: '#tree-hit',
+      swing: 0.7,
+      minLen: 2,
+      trunk: 0.26,
+      rootY: 0.93,
+      fade: 0.05,
+      onDraw: function (tree) {
+        rot.textContent = (tree.rotation * tree.swing).toFixed(3);
+        o1.textContent = tree.offset1.toFixed(3);
+        o2.textContent = tree.offset2.toFixed(3);
+        n.textContent = tree.branchCount;
+      }
+    });
+  })();
+</script>
+
+</body>
+</html>

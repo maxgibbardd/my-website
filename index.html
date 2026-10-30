@@ -1,0 +1,204 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Max Gibbard</title>
+<meta name="description" content="Software engineer on the H-47 Chinook software team at Boeing. Projects, cooking, training, reading and travel.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@400..900&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<link rel="stylesheet" href="assets/base.css">
+<link rel="stylesheet" href="assets/home.css">
+</head>
+<body>
+
+<header class="topbar">
+  <a class="mark" href="index.html">
+    <canvas id="mark" width="20" height="24" aria-hidden="true"></canvas>
+    <span>Max Gibbard</span>
+  </a>
+  <span>Philadelphia, PA &nbsp;·&nbsp; Software Engineer, H-47</span>
+</header>
+
+<main>
+
+  <section class="hero wrap">
+    <div class="hero-row">
+
+      <div class="hero-copy">
+        <p class="eyebrow">Index / 05 sections</p>
+        <h1>I build things<br>that move, and<br>things that eat.</h1>
+        <p>
+          Software engineer on the H-47 Chinook software team at Boeing in Ridley Park, doing
+          embedded systems and test software. Penn State CS, class of 2026. Off the clock I cook
+          most of what I eat, ride a bike I wrote the computer for, and am training for an Ironman.
+        </p>
+        <p>
+          One of the first things I ever built was a fractal tree in Processing, and it is the
+          reason I do this for a living. It runs on this page now, same recursion, same two
+          lopsided offsets. Move your cursor to bend it. Scroll to grow it.
+        </p>
+        <dl class="facts">
+          <div><dt>Now</dt><dd>Boeing, H-47</dd></div>
+          <div><dt>Before</dt><dd>Penn State CS '26</dd></div>
+          <div><dt>Led</dt><dd>Lion Ambassadors</dd></div>
+          <div><dt>Base</dt><dd>Center City</dd></div>
+        </dl>
+      </div>
+
+      <figure class="tree-panel">
+        <button class="tree-hit" id="tree-hit" type="button" aria-label="Change the offset angles">
+          <canvas id="tree" aria-hidden="true"></canvas>
+        </button>
+        <figcaption class="tree-meta">
+          <div class="tree-readout">
+            <span>rotation &nbsp;<b id="r-rot">—</b></span>
+            <span>offset1 &nbsp;<b id="r-o1">—</b></span>
+            <span>offset2 &nbsp;<b id="r-o2">—</b></span>
+            <span>branches &nbsp;<b id="r-n">—</b></span>
+          </div>
+          <div class="tree-cue">
+            <span>len × 0.67 per generation</span>
+            <span class="cue"><i aria-hidden="true">⊕</i>click to change offset angles</span>
+          </div>
+        </figcaption>
+      </figure>
+
+    </div>
+  </section>
+
+  <nav class="wrap" aria-label="Sections">
+    <div class="index">
+
+      <a class="band" href="projects.html">
+        <span class="num">01</span>
+        <span class="body">
+          <span class="title">Projects</span>
+          <span class="blurb">Hardware and software I finished, drawn like the schematics they started as.</span>
+        </span>
+        <span class="swatch sw-blueprint" aria-hidden="true">Blueprint</span>
+        <svg class="go" aria-hidden="true" width="26" height="12" viewBox="0 0 26 12" fill="none"><path d="M0 6h24M19 1l5 5-5 5" stroke="currentColor" stroke-width="1.5"/></svg>
+      </a>
+
+      <div class="band soon">
+        <span class="num">02</span>
+        <span class="body">
+          <span class="title">Kitchen</span>
+          <span class="blurb">The cookbook, as a magazine. Simple food, full plates, nothing fussy.</span>
+        </span>
+        <span class="swatch sw-woodcut" aria-hidden="true">Woodcut</span>
+        <span class="pending">Next up</span>
+      </div>
+
+      <div class="band soon">
+        <span class="num">03</span>
+        <span class="body">
+          <span class="title">Training</span>
+          <span class="blurb">Swim, bike, run. An instrument panel for the road to an Ironman.</span>
+        </span>
+        <span class="swatch sw-telemetry" aria-hidden="true">Telemetry</span>
+        <span class="pending">Next up</span>
+      </div>
+
+      <div class="band soon">
+        <span class="num">04</span>
+        <span class="body">
+          <span class="title">Library</span>
+          <span class="blurb">What I'm reading and listening to, filed on checkout cards.</span>
+        </span>
+        <span class="swatch sw-catalog" aria-hidden="true">Plate I</span>
+        <span class="pending">Next up</span>
+      </div>
+
+      <div class="band soon">
+        <span class="num">05</span>
+        <span class="body">
+          <span class="title">Travel</span>
+          <span class="blurb">Trails, trains and a notebook. Most recently the Tatras and Vienna.</span>
+        </span>
+        <span class="swatch sw-treeline" aria-hidden="true">Treeline</span>
+        <span class="pending">Next up</span>
+      </div>
+
+    </div>
+  </nav>
+
+  <section class="wrap">
+    <div class="note">
+      <div>
+        <h2>Why a tree is on every page</h2>
+        <p>
+          Because it is the same four lines of logic every time, and it never comes out the same
+          twice. Two random offsets decide how lopsided it is, the pointer decides how far the
+          branches open, and depth does the rest. Every section of this site draws it again in its
+          own medium: as a drafting detail, a woodcut, a load curve, a catalog plate, a treeline.
+        </p>
+      </div>
+      <pre>branch(len) {
+  w = map(len, h/5, 1, 12, .5)
+  line(0, 0, 0, -len)
+  if (len &gt; 2) {
+    rotate( rot * offset1 )
+    branch(len * .67)
+    rotate( -rot * offset2 )
+    branch(len * .67)
+  }
+}</pre>
+    </div>
+  </section>
+
+</main>
+
+<footer class="foot wrap">
+  <span>Built by hand. No template.</span>
+  <nav>
+    <a href="https://github.com/maxgibbardd">github/maxgibbardd</a>
+    <a href="https://cookbook-site-gamma.vercel.app">cookbook</a>
+    <a href="mailto:[YOUR PUBLIC EMAIL]">email</a>
+  </nav>
+</footer>
+
+<script src="assets/tree.js"></script>
+<script>
+  (function () {
+    var rot = document.getElementById('r-rot');
+    var o1 = document.getElementById('r-o1');
+    var o2 = document.getElementById('r-o2');
+    var n = document.getElementById('r-n');
+
+    var hero = new FractalTree('#tree', {
+      stroke: '#ffffff',
+      growWithScroll: true,
+      rootY: 0.92,
+      trunk: 0.3,
+      minLen: 2,
+      onDraw: function (tree) {
+        rot.textContent = (tree.rotation * tree.swing).toFixed(3) + ' rad';
+        o1.textContent = tree.offset1.toFixed(3);
+        o2.textContent = tree.offset2.toFixed(3);
+        n.textContent = tree.branchCount;
+      }
+    });
+
+    // The header mark: same recursion, five generations, damped so it stays a tree.
+    var mark = new FractalTree('#mark', {
+      stroke: '#ffffff',
+      swing: 0.4,
+      minLen: 1.2,
+      trunk: 0.4,
+      rootY: 0.98,
+      maxWidth: 3.2,
+      minWidth: 1
+    });
+
+    // One click re-rolls both, so the mark and the big tree stay siblings.
+    document.getElementById('tree-hit').addEventListener('click', function () {
+      hero.reroll();
+      mark.reroll();
+    });
+  })();
+</script>
+
+</body>
+</html>

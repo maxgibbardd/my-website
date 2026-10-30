@@ -1,0 +1,183 @@
+/*
+ * base.css — things every page shares: reset, rhythm, the tree panel, nav.
+ * Per-section looks live in their own stylesheet (home.css, blueprint.css, ...)
+ * and only override the custom properties declared here.
+ */
+
+:root {
+  --ground: #000000;
+  --ink: #f2f1ee;
+  --ink-soft: #d5d3cb;
+  --ink-mute: #9b998f;
+  --ink-faint: #6b695f;
+  --rule: #1f1f22;
+  --accent: #ff5c2b;
+  --tree: #ffffff;
+
+  --sans: Archivo, "Helvetica Neue", Arial, sans-serif;
+  --mono: "IBM Plex Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+
+  --measure: 1240px;
+  --gutter: 40px;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  -webkit-text-size-adjust: 100%;
+}
+
+body {
+  margin: 0;
+  background: var(--ground);
+  color: var(--ink);
+  font-family: var(--sans);
+  font-synthesis-weight: none;
+}
+
+h1,
+h2,
+h3 {
+  text-wrap: balance;
+}
+
+p {
+  text-wrap: pretty;
+}
+
+a {
+  color: inherit;
+}
+
+:where(a, button, [tabindex]):focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 3px;
+}
+
+.wrap {
+  max-width: var(--measure);
+  margin: 0 auto;
+  padding: 0 var(--gutter);
+}
+
+/* Header shared by every page ------------------------------------------- */
+
+.topbar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 14px 32px;
+  align-items: center;
+  justify-content: space-between;
+  padding: 22px var(--gutter);
+  border-bottom: 1px solid var(--rule);
+  font-family: var(--mono);
+  font-size: 12px;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--ink-mute);
+}
+
+.topbar a {
+  text-decoration: none;
+}
+
+.topbar a:hover {
+  color: var(--ink);
+}
+
+.mark {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  color: var(--accent);
+  text-decoration: none;
+}
+
+.mark canvas {
+  display: block;
+  width: 20px;
+  height: 24px;
+}
+
+/* The tree panel -------------------------------------------------------- */
+
+.tree-panel {
+  margin: 0;
+  border: 1px solid var(--rule);
+  background: var(--ground);
+}
+
+/* The whole drawing is the click target. It is a real button with the
+   chrome stripped off, so it works on Tab and Enter and announces itself. */
+.tree-hit {
+  display: block;
+  width: 100%;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  cursor: pointer;
+  font: inherit;
+  color: inherit;
+}
+
+.tree-hit:focus-visible {
+  outline: 2px solid var(--tree);
+  outline-offset: -3px;
+}
+
+.tree-hit canvas {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 16 / 9;
+}
+
+.tree-meta {
+  border-top: 1px solid var(--rule);
+  padding: 18px 22px;
+  font-family: var(--mono);
+  font-size: 11px;
+  line-height: 1.8;
+  color: var(--ink-mute);
+}
+
+.tree-readout {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 28px;
+  margin-bottom: 16px;
+}
+
+.tree-readout b {
+  font-weight: 500;
+  color: var(--ink);
+}
+
+.tree-cue {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 24px;
+  align-items: center;
+  justify-content: space-between;
+  letter-spacing: 0.08em;
+}
+
+.tree-cue .cue {
+  color: var(--ink-soft);
+}
+
+.tree-cue .cue i {
+  margin-right: 8px;
+  font-style: normal;
+  color: var(--tree);
+}
+
+@media (max-width: 640px) {
+  :root {
+    --gutter: 20px;
+  }
+}
