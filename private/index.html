@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Private — Max Gibbard</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@400..900&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<link rel="stylesheet" href="/assets/base.css">
+<link rel="stylesheet" href="/assets/home.css">
+<link rel="stylesheet" href="/private/assets/private.css">
+</head>
+<body>
+
+<header class="topbar">
+  <a href="/index.html">&larr; Public site</a>
+  <button class="linklike" id="signout" type="button">Sign out</button>
+</header>
+
+<main class="hub wrap">
+  <p class="eyebrow">Private / 03 apps</p>
+  <h1>The back room.</h1>
+  <p class="lede">
+    The parts of this site that are for an audience of one. Each is its own small application,
+    kept behind the same door.
+  </p>
+
+  <nav aria-label="Private apps">
+    <div class="index">
+
+      <a class="band" href="/private/workouts/">
+        <span class="num">01</span>
+        <span class="body">
+          <span class="title">Training log</span>
+          <span class="blurb">Every session, what was lifted, how far and how fast. Strava and Garmin feed it.</span>
+        </span>
+        <span class="pending" id="log-status"></span>
+        <span class="swatch sw-log" aria-hidden="true">Logbook</span>
+        <svg class="go" aria-hidden="true" width="26" height="12" viewBox="0 0 26 12" fill="none"><path d="M0 6h24M19 1l5 5-5 5" stroke="currentColor" stroke-width="1.5"/></svg>
+      </a>
+
+      <div class="band soon">
+        <span class="num">02</span>
+        <span class="body">
+          <span class="title">Finances</span>
+          <span class="blurb">Accounts, spending and where the month went.</span>
+        </span>
+        <span class="swatch sw-ledger" aria-hidden="true">Ledger</span>
+        <span class="pending">Next up</span>
+      </div>
+
+      <div class="band soon">
+        <span class="num">03</span>
+        <span class="body">
+          <span class="title">Notes</span>
+          <span class="blurb">Drafts, journal entries and things not ready to publish.</span>
+        </span>
+        <span class="swatch sw-notes" aria-hidden="true">Notebook</span>
+        <span class="pending">Next up</span>
+      </div>
+
+    </div>
+  </nav>
+
+  <p class="hub-foot">Signed in on this device. These pages are not indexed, and the data behind them is only ever sent to a valid session.</p>
+</main>
+
+<script type="module" src="/private/assets/hub.js"></script>
+</body>
+</html>

@@ -1,37 +1,168 @@
 # maxgibbard-site
 
-Personal site. Static HTML, no build step, no dependencies. Same shape as
-`cookbook-site`: push to `main`, Vercel redeploys.
+Personal site. The public pages are static HTML with no build step. Behind a
+login there is a private side, served by one serverless function and a small
+database. No npm dependencies anywhere: `package.json` exists for its scripts
+and to mark the code as ES modules. Same shape as `cookbook-site` otherwise:
+push to `main`, Vercel redeploys.
 
 ## Running it
 
-Any static server. From the repo root:
+The public pages run on any static server, or straight off disk:
 
     python3 -m http.server 8000     # then open http://localhost:8000
-    # or
-    npx serve .
 
-Opening `index.html` straight off disk works too, since nothing uses ES modules
-or `fetch`.
+The private side needs the API, so use the dev server (Node 20+):
+
+    npm run dev                     # http://localhost:8000/private/  password: dev
+    npm test
+
+`npm run dev` does what Vercel does for this project: serves the files, runs
+`middleware.js` in front of `/private`, and hands `/api/*` to `api/index.js`.
+With no `.env.local` it keeps data in `.data/store.json` and the password is
+`dev`. Neither default exists in production: the deployed API refuses to
+answer until it has real settings.
 
 ## Layout
 
-    index.html          home, the section index
-    projects.html       Projects, the blueprint sheet
-    assets/tree.js      the fractal tree renderer (canvas 2D)
-    assets/base.css     shared tokens, header, the tree panel
-    assets/home.css     home only
-    assets/blueprint.css  Projects only
+    index.html            home, the section index
+    projects.html         Projects, the blueprint sheet
+    assets/               tree.js and the public stylesheets
 
-Each section is its own page with its own stylesheet, and overrides the custom
-properties in `base.css` (`--ground`, `--ink`, `--accent`, `--tree`, ...) rather
-than restyling from scratch. That is what keeps six different looks from turning
-into six unrelated codebases.
+    private/              everything behind the login
+      login.html          the door
+      index.html          the private index ("the back room")
+      assets/             shared by private pages: session.js, private.css
+      workouts/           the training log (see below)
+
+    api/index.js          every private endpoint, one function
+    api/_lib/             auth, storage, workouts, ingest, strava, garmin
+    middleware.js         turns away anyone without a session at /private
+    vercel.json           routes /api/* to the function, headers, nightly job
+    scripts/              dev server, password hasher
+    test/                 node --test; no browser needed
+
+Each public section is its own page with its own stylesheet, and overrides the
+custom properties in `base.css` (`--ground`, `--ink`, `--accent`, `--tree`, ...)
+rather than restyling from scratch. That is what keeps six different looks from
+turning into six unrelated codebases.
 
 Still to build: `kitchen.html` (woodcut), `training.html` (telemetry),
 `library.html` (card catalog), `travel.html` (treeline). The designs for all four
 are in the Claude Design canvas. When each one lands, swap the matching `.band.soon`
 block on the home page for an `<a class="band" href="...">`.
+
+## The private side
+
+### How it is locked
+
+- **One password.** Only an scrypt hash of it is stored, in an environment
+  variable. Eight wrong tries from an address locks that address out for
+  fifteen minutes.
+- **A signed cookie.** Logging in sets `mg_session`: HttpOnly, Secure,
+  SameSite=Lax, good for 30 days. It is an HMAC-signed token, so there is no
+  session table to leak. Changing `SESSION_SECRET` signs every device out.
+- **Two doors.** `middleware.js` refuses to serve anything under `/private`
+  (except the login page) without the cookie. Separately, every `/api` route
+  checks the cookie itself. The pages hold no data; all of it comes from the
+  API, so the second door is the one that matters.
+- **No data in the pages or the repo.** Workouts live in the database only.
+  The one exception is `api/_lib/seed.js`, which holds the first two workouts
+  and is written into an empty database once. Delete it, and its two lines in
+  `api/index.js`, once the site has been opened for the first time.
+- Strava tokens are encrypted before they are stored. Writes from other origins
+  are refused. Private pages are sent with `noindex`, a strict
+  Content-Security-Policy and `no-cache`.
+
+### Setting it up on Vercel (once)
+
+1. **Database.** In the Vercel project: Storage, Create, Upstash for Redis
+   (the free tier is plenty). Connect it to the project. That adds
+   `KV_REST_API_URL` and `KV_REST_API_TOKEN` to the environment.
+   (`UPSTASH_REDIS_REST_URL` / `UPSTASH_REDIS_REST_TOKEN` work too.)
+2. **Password.** Run `npm run hash-password`, type a long password, and put
+   the line it prints in the project's environment variables as
+   `PRIVATE_PASSWORD_HASH`.
+3. **Secrets.** Two random strings, one each for `SESSION_SECRET` and
+   `CRON_SECRET`:
+
+       node -e "console.log(require('crypto').randomBytes(48).toString('base64url'))"
+
+4. Redeploy, open `/private/`, sign in. The login page lists anything still
+   missing instead of failing quietly.
+
+`.env.example` has every variable with a note on each.
+
+### Adding the next app
+
+Finances and Notes are placeholders on the private index. Each new app is a
+folder under `private/` with its own look, plus routes in `api/index.js`.
+Auth, storage (`api/_lib/store.js`) and the fetch wrapper
+(`private/assets/session.js`) are already shared, so a new app starts at its
+own data and its own screens.
+
+## The training log
+
+`/private/workouts/`. Vanilla JS modules, no framework.
+
+- **Log.** One compact line per workout, grouped by week, opening in place to
+  the full session. Edit, repeat (start today's workout from that one), merge,
+  delete.
+- **Logging.** Date, label, title, time, and the numbers that fit the label:
+  distance and climb for a run, ride or swim; total volume for strength,
+  either typed in or added up from the sets. Exercises are optional. Each
+  exercise shows what you did last time. "Paste from notes" reads a workout
+  typed the way it would be in a notes app.
+- **Top strip.** Sessions this week against the goal, with a plain sentence on
+  whether the goal is still reachable; the streak of weeks at goal; a calendar
+  of the last several months.
+- **Progress.** Sessions per week against the goal; the heaviest set (or most
+  reps, or longest hold) per session for any exercise; pace per session for
+  runs, rides and swims, with best times and mile splits from Strava.
+- **Labels.** Upper, lower, full body, mobility, bike, run, swim, other. Add
+  more in Settings, or for good in `private/workouts/lib/types.js`.
+
+Everything is stored in SI units and converted for display, so switching
+pounds to kilos in Settings rewrites nothing.
+
+### Strava
+
+1. Create an API application at <https://www.strava.com/settings/api>. Set
+   **Authorization Callback Domain** to the site's domain (no `https://`).
+2. Add `STRAVA_CLIENT_ID` and `STRAVA_CLIENT_SECRET` to the environment and
+   redeploy.
+3. In the log: Settings, Connect Strava. Then Import history for the backlog.
+
+From then on an activity reaches the log three ways, each covering for the
+one before: Strava's webhook within seconds of an upload, a check whenever the
+log is opened, and a nightly sweep (`crons` in `vercel.json`).
+
+### Garmin
+
+Garmin Connect app: Settings, Connected Apps, Strava, allow uploads. A watch
+upload then arrives through Strava, tagged with the watch. That is the
+supported route.
+
+`api/_lib/garmin.js` also accepts activities pushed directly by Garmin's
+Activity API, but that API needs a partner key Garmin has to approve, and the
+code has only been run against Garmin's documented format, not their service.
+
+### Why nothing is duplicated
+
+Every outside activity goes through `api/_lib/ingest.js`:
+
+- An activity already linked to a workout refreshes it.
+- An activity that is the same session as a workout already in the log is
+  attached to it: same day, compatible label, and either the other record
+  started within ten minutes (Garmin and Strava reporting one run) or it was
+  typed by hand and is the only candidate that day. If it would be a guess, a
+  separate workout is made and "Merge" in the log joins them.
+- Anything else becomes a new workout.
+
+The link is claimed with an atomic set-if-absent before anything is written,
+so a webhook delivered five times at once still makes one workout. Fields you
+set by hand are locked against later syncs; a workout you delete stays
+deleted.
 
 ## The tree
 

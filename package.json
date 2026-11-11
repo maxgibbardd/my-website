@@ -1,0 +1,14 @@
+{
+  "name": "maxgibbard-site",
+  "private": true,
+  "type": "module",
+  "description": "Personal site. Static pages plus one serverless API behind a login.",
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "dev": "node scripts/dev.mjs",
+    "test": "node --test test/*.test.mjs",
+    "hash-password": "node scripts/hash-password.mjs"
+  }
+}

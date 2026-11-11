@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<meta name="theme-color" content="#08110d">
+<title>Training log</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@400..900&family=IBM+Plex+Mono:wght@400;500;600&display=swap">
+<link rel="stylesheet" href="/private/workouts/workouts.css">
+</head>
+<body>
+
+<header class="bar">
+  <a class="bar-back" href="/private/">&larr; <span>Back room</span></a>
+  <h1 class="bar-title">Training log</h1>
+  <div class="bar-right">
+    <button class="bar-sync" id="sync" type="button" title="Check Strava for new activities" hidden></button>
+    <button class="bar-btn" id="open-settings" type="button" aria-label="Settings"></button>
+  </div>
+</header>
+
+<main class="page">
+  <section class="dash" id="dash" aria-label="Where the week stands"></section>
+
+  <div class="toolbar">
+    <div class="tabs" role="tablist" aria-label="View">
+      <button id="tab-log" type="button" role="tab" aria-controls="view-log" aria-selected="true">Log</button>
+      <button id="tab-progress" type="button" role="tab" aria-controls="view-progress" aria-selected="false">Progress</button>
+    </div>
+    <button class="primary" id="add" type="button"></button>
+  </div>
+
+  <section id="view-log" role="tabpanel" aria-labelledby="tab-log">
+    <p class="loading">Loading the log&hellip;</p>
+  </section>
+  <section id="view-progress" role="tabpanel" aria-labelledby="tab-progress" hidden></section>
+</main>
+
+<button class="fab" id="fab" type="button" aria-label="Log workout"></button>
+
+<dialog class="sheet" id="editor" aria-label="Workout"></dialog>
+<dialog class="sheet" id="settings" aria-label="Settings"></dialog>
+
+<script type="module" src="/private/workouts/js/app.js"></script>
+</body>
+</html>
