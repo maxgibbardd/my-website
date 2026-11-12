@@ -1,19 +1,63 @@
 /*
- * finance.css — what is particular to the finance page, on top of the kit in
- * /private/assets/app.css.
+ * finance.css — the finance page. A ledger: paper ground, dark ink, ruled
+ * lines, totals with a double rule under them. It uses the kit's components
+ * (/private/assets/app.css) and gives them its own palette by redefining the
+ * kit's tokens here.
  *
- * Three colours carry meaning and they mean the same thing everywhere:
- * blue is what is owned or comes in, orange is what is owed or goes out, and
- * the kit's lime is what is left (equity, money kept). Blue and orange were
- * checked as a pair on this ground for contrast and colour-blind separation.
- * Lime is the accent, lighter than a series colour would normally be, so it is
- * only ever used for the result and always sits beside its name.
+ * Three inks carry meaning and they mean the same thing everywhere on the
+ * page: blue is what is owned or comes in, red is what is owed or goes out,
+ * and black is what is left, as in "in the black". Blue and red were checked
+ * as a pair on this paper for contrast and colour-blind separation; black is
+ * told from both by how dark it is rather than by hue.
  */
 
 :root {
-  --plus: #3987e5;
-  --minus: #d95926;
-  --result: var(--accent);
+  --ground: #f1ecdf;
+  --panel: #faf7ee;
+  --raised: #efe9d9;
+  --field: #fffdf7;
+  --rule: #ddd5c1;
+  --rule-strong: #b9ae95;
+  --ink: #17271d;
+  --ink-soft: #33443a;
+  --ink-mute: #5d695f;
+  --ink-faint: #747b6c;
+  --accent: #1f5a3c;
+  --accent-dim: #8fb09c;
+  --on-accent: #faf7ee;
+  --warn: #8a5a00;
+  --bad: #b3261e;
+
+  --accent-hover: #17492f;
+  --accent-wash: rgba(31, 90, 60, 0.1);
+  --accent-wash-faint: rgba(31, 90, 60, 0.06);
+  --accent-edge: rgba(31, 90, 60, 0.35);
+  --bar-ground: rgba(241, 236, 223, 0.93);
+  --hover: rgba(23, 39, 29, 0.05);
+  --float: #fffdf7;
+  --shade: rgba(70, 58, 24, 0.2);
+  --shade-strong: rgba(70, 58, 24, 0.24);
+
+  --plus: #2a66b8;
+  --minus: #c8452c;
+  --result: var(--ink);
+  color-scheme: light;
+}
+
+/* Faint ruling across the page, the way ledger paper is ruled. */
+body {
+  background-image: repeating-linear-gradient(to bottom, transparent 0 31px, rgba(23, 39, 29, 0.035) 31px 32px);
+}
+
+.sheet::backdrop {
+  background: rgba(46, 40, 22, 0.42);
+}
+
+/* A statement, not a dashboard tile: every block hangs from a heavy top rule. */
+.panel,
+.now,
+.ledger-col {
+  border-top: 2px solid var(--ink);
 }
 
 .page > .toolbar:first-child {
@@ -63,7 +107,7 @@
 }
 
 .key.is-wash {
-  background: rgba(184, 242, 58, 0.28);
+  background: rgba(23, 39, 29, 0.16);
 }
 
 .legend {
@@ -103,7 +147,7 @@
 }
 
 .arrow.is-up {
-  border-bottom: 8px solid var(--accent);
+  border-bottom: 8px solid var(--plus);
 }
 
 .arrow.is-down {
@@ -170,16 +214,21 @@
   color: var(--ink-faint);
 }
 
+/* The bottom line, with the double rule a bookkeeper draws under a final total. */
 .eq-term.is-result .eq-n {
+  padding-bottom: 6px;
+  border-bottom: 5px double var(--ink);
   font-size: clamp(52px, 7.4vw, 76px);
   font-weight: 900;
   line-height: 0.92;
   letter-spacing: -0.045em;
-  color: var(--accent);
+  color: var(--ink);
 }
 
+/* In the red. */
 .eq-term.is-result.is-neg .eq-n {
-  color: var(--ink);
+  border-bottom-color: var(--minus);
+  color: var(--minus);
 }
 
 .split {
@@ -215,6 +264,12 @@
 .split-part.is-result {
   background: var(--result);
   color: var(--on-accent);
+}
+
+.key.is-result,
+.tip-key.is-result,
+.key-line.is-result {
+  background: var(--result);
 }
 
 .split-part.is-short {
@@ -320,12 +375,12 @@
 
 .chart .band.is-yours {
   fill: var(--result);
-  opacity: 0.11;
+  opacity: 0.09;
 }
 
 .chart .band.is-short {
-  fill: var(--warn);
-  opacity: 0.13;
+  fill: var(--minus);
+  opacity: 0.14;
 }
 
 .chart .grid.is-zero {
@@ -395,7 +450,7 @@
 }
 
 .spark-dot {
-  fill: var(--accent);
+  fill: var(--ink);
 }
 
 .as-table {
@@ -526,6 +581,8 @@
 }
 
 .ledger-col header b {
+  padding-bottom: 2px;
+  border-bottom: 3px double var(--ink);
   font-size: 20px;
   font-weight: 800;
   letter-spacing: -0.015em;
@@ -545,7 +602,7 @@
   width: 100%;
   padding: 11px 20px;
   border: 0;
-  border-bottom: 1px solid var(--rule);
+  border-bottom: 1px dotted var(--rule-strong);
   background: none;
   text-align: left;
 }
@@ -737,7 +794,7 @@
   height: 4px;
   margin-top: 7px;
   border-radius: 2px;
-  background: rgba(57, 135, 229, 0.2);
+  background: rgba(42, 102, 184, 0.18);
 }
 
 .capbar i {

@@ -1,9 +1,11 @@
 /*
- * app.css — the kit every private app is built from. An instrument panel:
- * green-black ground, one lime accent, mono numerals, hairline rules.
- * Tokens, the top bar, tabs, buttons, form controls, sheets, tiles, panels,
- * chart furniture and the toast. Each app adds its own stylesheet after this
- * one for the things only it has.
+ * app.css — the kit every private app is built from: the top bar, tabs,
+ * buttons, form controls, sheets, tiles, panels, chart furniture and the toast.
+ *
+ * Everything is drawn from the tokens below. As written they are the training
+ * log's instrument panel: green-black ground, one lime accent, mono numerals,
+ * hairline rules. An app that wants its own look redefines the tokens in its
+ * own stylesheet, loaded after this one, and keeps the components.
  */
 
 :root {
@@ -22,6 +24,17 @@
   --on-accent: #0c1600;
   --warn: #f2b84b;
   --bad: #ff8466;
+
+  /* Derived surfaces. An app with its own palette redefines these along with the colours above. */
+  --accent-hover: #cdfb62;
+  --accent-wash: rgba(184, 242, 58, 0.1);
+  --accent-wash-faint: rgba(184, 242, 58, 0.06);
+  --accent-edge: rgba(184, 242, 58, 0.3);
+  --bar-ground: rgba(8, 17, 13, 0.92);
+  --hover: rgba(255, 255, 255, 0.04);
+  --float: #050b08;
+  --shade: rgba(0, 0, 0, 0.5);
+  --shade-strong: rgba(0, 0, 0, 0.55);
 
   --sans: Archivo, "Helvetica Neue", Arial, sans-serif;
   --mono: "IBM Plex Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
@@ -112,7 +125,7 @@ a {
   height: 56px;
   padding: 0 var(--gutter);
   border-bottom: 1px solid var(--rule);
-  background: rgba(8, 17, 13, 0.92);
+  background: var(--bar-ground);
   backdrop-filter: blur(10px);
   font-family: var(--mono);
   font-size: 12px;
@@ -334,8 +347,8 @@ svg .axis {
 }
 
 .primary:hover {
-  background: #cdfb62;
-  border-color: #cdfb62;
+  background: var(--accent-hover);
+  border-color: var(--accent-hover);
 }
 
 .secondary {
@@ -422,7 +435,7 @@ svg .axis {
 
 .pill.is-on {
   border-color: var(--accent);
-  background: rgba(184, 242, 58, 0.1);
+  background: var(--accent-wash);
   color: var(--accent);
 }
 
@@ -523,7 +536,7 @@ svg .axis {
 
 .chart rect.hit:hover,
 .chart rect.hit:focus-visible {
-  fill: rgba(255, 255, 255, 0.04);
+  fill: var(--hover);
 }
 
 .legend {
@@ -551,8 +564,8 @@ svg .axis {
   max-width: 260px;
   padding: 9px 12px;
   border: 1px solid var(--rule-strong);
-  background: #050b08;
-  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.5);
+  background: var(--float);
+  box-shadow: 0 8px 24px var(--shade);
   font-family: var(--mono);
   font-size: 12px;
   line-height: 1.45;
@@ -783,8 +796,8 @@ textarea:focus-visible {
   justify-content: space-between;
   gap: 6px 16px;
   padding: 10px 14px;
-  border: 1px solid rgba(184, 242, 58, 0.3);
-  background: rgba(184, 242, 58, 0.06);
+  border: 1px solid var(--accent-edge);
+  background: var(--accent-wash-faint);
   font-size: 14px;
   line-height: 1.45;
   color: var(--ink-soft);
@@ -897,8 +910,8 @@ textarea:focus-visible {
   padding: 12px 18px;
   border: 1px solid var(--rule-strong);
   border-radius: 3px;
-  background: #050b08;
-  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.55);
+  background: var(--float);
+  box-shadow: 0 10px 30px var(--shade-strong);
   font-size: 14.5px;
   line-height: 1.4;
   color: var(--ink);

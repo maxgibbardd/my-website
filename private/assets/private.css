@@ -179,9 +179,9 @@
 }
 
 .sw-ledger {
-  background: #08110d;
-  border: 1px solid #1c3024;
-  color: #b8f23a;
+  background: #f1ecdf;
+  border: 1px solid #ddd5c1;
+  color: #17271d;
   font-family: var(--mono);
 }
 
