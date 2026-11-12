@@ -228,11 +228,13 @@ export function flowChart(months, opts) {
 
   months.forEach(function (m, i) {
     const hit = h('rect', { class: 'hit', x: cx(i) - band / 2, y: pad.top, width: band, height: innerH, tabindex: 0, role: 'button', 'aria-label': monthName(m.month, true) });
-    const title = monthName(m.month, true) + (m.partial ? ' (so far)' : '');
+    const title = monthName(m.month, true) + (m.partial ? ' (' + (m.partialWhy || 'so far') + ')' : '');
     tipOn(
       hit,
       title,
-      m.recorded ? [keyRow('plus', dollars(m.in), 'in'), keyRow('minus', dollars(m.out), 'out'), keyRow('result', dollars(m.net, { sign: true }), m.net >= 0 ? 'kept' : 'short')] : ['Nothing recorded. Click to add it.']
+      m.recorded
+        ? [keyRow('plus', dollars(m.in), 'in'), keyRow('minus', dollars(m.out), 'out'), keyRow('result', dollars(m.net, { sign: true }), m.net >= 0 ? 'kept' : 'short'), m.note || null].filter(Boolean)
+        : ['Nothing recorded. Click to add it.']
     );
     if (opts.onPick) {
       hit.addEventListener('click', () => opts.onPick(m));

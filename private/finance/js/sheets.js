@@ -6,8 +6,8 @@
 
 import { h, mount, icon, toast } from '/private/assets/dom.js';
 import { signOut } from '/private/assets/session.js';
-import { state, addAccount, saveAccount, removeAccount, saveBalances, saveMonth, removeMonth, addCompany } from './store.js';
-import { parseMoney, dollars, editable, day, month as monthName, percent } from '../lib/money.js';
+import { state, addAccount, saveAccount, removeAccount, saveBalances, saveMonth, removeMonth, addCompany, connectBank, syncBank, disconnectBank, trackAgain, foldTogether, monthTransactions, overrule } from './store.js';
+import { parseMoney, dollars, editable, day, month as monthName, percent, ago } from '../lib/money.js';
 import { latestEntry, savingsRate, addMonths } from '../lib/compute.js';
 
 export const KINDS = { asset: 'Own', liability: 'Owe' };
@@ -104,9 +104,33 @@ const thisYear = () => Number(state.today.slice(0, 4));
 
 /* -------------------------------------------------------- Update balances */
 
+/** What went wrong with the bank link, in a sentence the owner can act on. */
+export function linkProblem(last) {
+  if (!last || last.ok) return null;
+  if (last.problem === 'revoked') return 'SimpleFIN no longer accepts this site’s access. Disconnect, then connect again with a new token.';
+  if (last.problem === 'payment') return 'SimpleFIN says its subscription needs paying before it will hand over anything new.';
+  return 'SimpleFIN could not be reached. Nothing is lost; it will be tried again.';
+}
+
+/** Ask the bank link for anything new, and say what came of it. */
+export async function syncNow() {
+  try {
+    const out = await syncBank(true);
+    if (!out) return;
+    if (!out.ran) toast(out.why === 'busy' ? 'A sync is already running.' : 'Synced a moment ago.');
+    else if (!out.ok) toast(linkProblem(state.link.last_sync), 'error');
+    else toast(out.created.length ? 'Synced. Added ' + out.created.join(', ') + '.' : 'Synced. Balances are up to date.');
+  } catch (err) {
+    toast(err.message, 'error');
+  }
+}
+
+const isLinked = (a) => Boolean(a.source) && state.link.connected;
+
 export function openUpdate() {
-  const open = state.accounts.filter((a) => !a.closed);
-  if (!open.length) return openAccount(null);
+  const linked = state.accounts.filter((a) => !a.closed && isLinked(a)).length;
+  const open = state.accounts.filter((a) => !a.closed && !isLinked(a));
+  if (!open.length) return linked ? syncNow() : openAccount(null);
   const date = h('input', { type: 'date', value: state.today, max: state.today });
   const inputs = new Map();
 
@@ -132,7 +156,7 @@ export function openUpdate() {
   show(
     'Update balances',
     [
-      h('p', { class: 'set-p' }, 'Type what each account stands at. Leave a box empty to leave that account as it was.'),
+      h('p', { class: 'set-p' }, 'Type what each account stands at. Leave a box empty to leave that account as it was.' + (linked ? ' Your ' + (linked === 1 ? 'linked account updates' : linked + ' linked accounts update') + ' on their own and ' + (linked === 1 ? 'is' : 'are') + ' not listed.' : '')),
       field('As of', date),
       group('asset', 'What you own'),
       group('liability', 'What you owe'),
@@ -163,8 +187,12 @@ export function openAccount(account) {
   const draft = account ? { name: account.name, kind: account.kind, type: account.type, closed: account.closed } : { name: '', kind: 'asset', type: 'cash', closed: false, balance: '', date: state.today };
   let confirming = false;
   let showAll = false;
+  const linked = Boolean(account && account.source);
+  let foldWith = '';
 
   function draw() {
+    // Accounts kept by hand that this linked one could turn out to be, likeliest (same side of the ledger) first.
+    const byHand = linked ? state.accounts.filter((a) => !a.source && !a.closed).sort((a, b) => (a.kind === account.kind ? 0 : 1) - (b.kind === account.kind ? 0 : 1)) : [];
     const name = h('input', { type: 'text', value: draft.name, maxlength: 60, placeholder: draft.kind === 'asset' ? 'Checking, Roth IRA, the car' : 'Visa, student loan', oninput: (e) => (draft.name = e.target.value) });
     const balance = account ? null : moneyInput({ value: draft.balance, placeholder: '0', oninput: (e) => (draft.balance = e.target.value) });
     const date = account ? null : h('input', { type: 'date', value: draft.date, max: state.today, oninput: (e) => (draft.date = e.target.value) });
@@ -175,6 +203,13 @@ export function openAccount(account) {
     const form = show(
       account ? account.name : 'Add an account',
       [
+        linked
+          ? h(
+              'div',
+              { class: 'banner' },
+              h('span', null, icon('link', 16), ' Linked through SimpleFIN' + (account.source.conn ? ' · ' + account.source.conn : '') + '. ' + (state.link.connected ? 'Its balance and transactions update on their own.' : 'The link is disconnected, so it is updated by hand for now.'))
+            )
+          : null,
         field('Name', name),
         h(
           'div',
@@ -240,6 +275,41 @@ export function openAccount(account) {
                   )
                 : h('p', { class: 'set-p' }, 'None yet. Use Update balances to add one.'),
               history.length > shown.length ? h('button', { class: 'textbtn', type: 'button', onclick: () => ((showAll = true), draw()) }, 'Show all ' + history.length) : null,
+              byHand.length
+                ? [
+                    h('h3', { class: 'ed-h' }, 'Already tracking this one by hand?'),
+                    h('p', { class: 'set-p' }, 'If this is the same account as one you added yourself, fold them together so it is not counted twice. The name and history you kept are carried over.'),
+                    h(
+                      'div',
+                      { class: 'opt-row' },
+                      h(
+                        'select',
+                        { class: 'picker', 'aria-label': 'Account kept by hand', onchange: (e) => (foldWith = e.target.value) },
+                        h('option', { value: '' }, 'Choose an account'),
+                        byHand.map((a) => h('option', { value: a.id, selected: a.id === foldWith }, a.name))
+                      ),
+                      h(
+                        'button',
+                        {
+                          class: 'secondary',
+                          type: 'button',
+                          onclick: async function () {
+                            if (!foldWith) return toast('Choose which account it is the same as.', 'error');
+                            try {
+                              await foldTogether(account.id, foldWith);
+                              closeSheet();
+                              toast('Folded into one account.');
+                            } catch (err) {
+                              toast(err.message, 'error');
+                            }
+                          }
+                        },
+                        icon('merge', 16),
+                        'Fold together'
+                      )
+                    )
+                  ]
+                : null,
               h('h3', { class: 'ed-h' }, 'Closing or removing'),
               h(
                 'div',
@@ -260,14 +330,14 @@ export function openAccount(account) {
                     try {
                       await removeAccount(account.id);
                       closeSheet();
-                      toast('Deleted.');
+                      toast(linked ? 'No longer tracked. It can be brought back from Settings.' : 'Deleted.');
                     } catch (err) {
                       toast(err.message, 'error');
                     }
                   }
                 },
                 icon('trash', 16),
-                confirming ? 'Delete it and its whole history?' : 'Delete this account'
+                linked ? (confirming ? 'Remove it and its history, and stop adding it?' : 'Stop tracking this account') : confirming ? 'Delete it and its whole history?' : 'Delete this account'
               )
             ]
           : null
@@ -294,12 +364,62 @@ export function openAccount(account) {
 
 /* ---------------------------------------------------------- Month in/out */
 
+const STATUS_NOTE = { transfer: 'between your accounts', outside: 'not an everyday account', skipped: 'left out by you' };
+
+/** The transactions behind a month's linked totals, each with a way to overrule how it was counted. */
+function transactionList(month, box, changed) {
+  function row(t) {
+    const counted = t.status === 'in' || t.status === 'out';
+    // What the one button does depends on where the transaction stands now.
+    const act = t.x ? ['Undo', null] : counted ? ['Leave out', 'skip'] : t.status === 'transfer' ? ['Count it', 'count'] : null;
+    return h(
+      'li',
+      { class: 'tx' + (counted ? '' : ' is-off') },
+      h('span', { class: 'tx-date' }, day(t.date, thisYear())),
+      h('span', { class: 'tx-what' }, h('b', null, t.payee || t.text || 'Transaction'), h('small', null, [t.account, counted ? null : STATUS_NOTE[t.status], t.x === 'count' ? 'counted by you' : null].filter(Boolean).join(' · '))),
+      h('span', { class: 'tx-n' }, dollars(t.cents, { cents: true, sign: true })),
+      act
+        ? h(
+            'button',
+            {
+              class: 'textbtn',
+              type: 'button',
+              onclick: async function () {
+                try {
+                  draw(await overrule(month, t.key, act[1]));
+                  changed();
+                } catch (err) {
+                  toast(err.message, 'error');
+                }
+              }
+            },
+            act[0]
+          )
+        : h('span')
+    );
+  }
+  function draw(list) {
+    const counted = list.filter((t) => t.status === 'in' || t.status === 'out');
+    const rest = list.filter((t) => t.status !== 'in' && t.status !== 'out');
+    mount(
+      box,
+      counted.length ? h('ul', { class: 'txs' }, counted.map(row)) : h('p', { class: 'set-p' }, 'Nothing was counted this month.'),
+      rest.length ? h('details', { class: 'tx-more' }, h('summary', null, rest.length + ' not counted (transfers and the like)'), h('ul', { class: 'txs' }, rest.map(row))) : null
+    );
+  }
+  mount(box, h('p', { class: 'loading' }, 'Loading transactions…'));
+  monthTransactions(month)
+    .then(draw)
+    .catch((err) => mount(box, h('p', { class: 'fld-hint is-bad' }, err.message)));
+}
+
 export function openMonth(month) {
   const current = state.today.slice(0, 7);
+  const known = (m) => Boolean(state.flow[m] || state.auto[m]);
   // With no month named: the newest month not recorded yet, starting from last month.
   if (!month) {
     month = addMonths(current, -1);
-    if (state.flow[month]) month = state.flow[current] ? addMonths(current, -1) : current;
+    if (known(month)) month = known(current) ? addMonths(current, -1) : current;
   }
   const years = [];
   for (let y = thisYear(); y >= thisYear() - 6; y--) years.push(y);
@@ -307,6 +427,7 @@ export function openMonth(month) {
 
   function draw() {
     const existing = state.flow[draft.month];
+    const auto = state.auto[draft.month];
     const [yy, mm] = draft.month.split('-').map(Number);
     const monthSel = h(
       'select',
@@ -332,35 +453,62 @@ export function openMonth(month) {
     moneyIn.addEventListener('input', update);
     moneyOut.addEventListener('input', update);
 
+    const typing = [
+      h('div', { class: 'ed-two' }, field('Money in', moneyIn, 'Pay, refunds, interest: what arrived from outside.'), field('Money out', moneyOut, 'Rent, bills, spending: what left for good.')),
+      readout,
+      h('p', { class: 'set-p' }, 'Moving money between your own accounts is neither in nor out. This is cash flow: movement over a period, where a balance is a snapshot at one moment.'),
+      existing
+        ? h(
+            'button',
+            {
+              class: 'textbtn danger',
+              type: 'button',
+              onclick: async function () {
+                try {
+                  await removeMonth(draft.month);
+                  if (state.auto[draft.month]) {
+                    toast('Using the linked figures for ' + monthName(draft.month, true) + '.');
+                    return draw();
+                  }
+                  closeSheet();
+                  toast('Removed ' + monthName(draft.month, true) + '.');
+                } catch (err) {
+                  toast(err.message, 'error');
+                }
+              }
+            },
+            icon('trash', 16),
+            auto ? 'Remove what I typed and use the linked figures' : 'Remove this month'
+          )
+        : null
+    ];
+
+    const txBox = h('div', { class: 'tx-box' });
+    const bankLine = h('p', { class: 'kept' });
+    // Redrawn after a transaction is overruled, since that changes the totals.
+    const fillBankLine = function () {
+      const a = state.auto[draft.month] || { in: 0, out: 0 };
+      mount(
+        bankLine,
+        h('b', null, dollars(a.in)),
+        ' in − ',
+        h('b', null, dollars(a.out)),
+        ' out = ',
+        h('b', null, dollars(a.in - a.out, { sign: true })),
+        a.partial ? '. The link only reaches back to ' + day(state.link.from, thisYear()) + ', so this month is incomplete.' : draft.month === current ? ' so far.' : '.'
+      );
+    };
+    if (auto) fillBankLine();
+    const fromBank = auto ? [h('h3', { class: 'ed-h' }, 'From your linked accounts'), bankLine, existing ? h('p', { class: 'fld-hint' }, 'Not in use: you typed this month’s totals yourself, and those stand.') : null, txBox] : null;
+
     show(
       'Money in and out',
       [
-        h('div', { class: 'fld' }, h('span', { class: 'fld-label' }, 'Month'), h('div', { class: 'opt-row' }, monthSel, yearSel), draft.month === current ? h('span', { class: 'fld-hint' }, 'This month is not over. Save what it is so far and correct it later.') : null),
-        h('div', { class: 'ed-two' }, field('Money in', moneyIn, 'Pay, refunds, interest: what arrived from outside.'), field('Money out', moneyOut, 'Rent, bills, spending: what left for good.')),
-        readout,
-        h('p', { class: 'set-p' }, 'Moving money between your own accounts is neither in nor out. This is cash flow: movement over a period, where a balance is a snapshot at one moment.'),
-        existing
-          ? h(
-              'button',
-              {
-                class: 'textbtn danger',
-                type: 'button',
-                onclick: async function () {
-                  try {
-                    await removeMonth(draft.month);
-                    closeSheet();
-                    toast('Removed ' + monthName(draft.month, true) + '.');
-                  } catch (err) {
-                    toast(err.message, 'error');
-                  }
-                }
-              },
-              icon('trash', 16),
-              'Remove this month'
-            )
-          : null
+        h('div', { class: 'fld' }, h('span', { class: 'fld-label' }, 'Month'), h('div', { class: 'opt-row' }, monthSel, yearSel), draft.month === current && !auto ? h('span', { class: 'fld-hint' }, 'This month is not over. Save what it is so far and correct it later.') : null),
+        fromBank,
+        auto ? h('details', { class: 'type-instead', open: Boolean(existing) }, h('summary', null, existing ? 'The totals you typed' : 'Type this month’s totals yourself instead'), h('div', { class: 'type-body' }, typing)) : typing
       ],
-      [h('button', { class: 'secondary', type: 'button', onclick: closeSheet }, 'Cancel'), h('button', { class: 'primary', type: 'submit' }, existing ? 'Save' : 'Add month')],
+      [h('button', { class: 'secondary', type: 'button', onclick: closeSheet }, auto && !existing ? 'Done' : 'Cancel'), h('button', { class: 'primary', type: 'submit' }, existing ? 'Save' : auto ? 'Save typed totals' : 'Add month')],
       async function () {
         if (draft.month > current) throw new Error('That month has not happened yet.');
         const a = readMoney(moneyIn, 'Money in', true);
@@ -372,9 +520,10 @@ export function openMonth(month) {
       }
     );
     update();
+    if (auto) transactionList(draft.month, txBox, fillBankLine);
   }
   draw();
-  sheet().querySelector('.in-money').focus();
+  if (!state.auto[draft.month]) sheet().querySelector('.in-money').focus();
 }
 
 /* ---------------------------------------------------------- Add a company */
@@ -429,29 +578,163 @@ export function openCompany() {
 /* --------------------------------------------------------------- Settings */
 
 export function openSettings() {
-  const m = state.market;
-  show('Settings', [
-    h(
+  let confirming = false;
+
+  function linkedAccounts() {
+    const link = state.link;
+    if (!link.connected) {
+      const token = h('textarea', { rows: 3, class: 'in-token', spellcheck: 'false', autocomplete: 'off', placeholder: 'Paste the setup token here', 'aria-label': 'SimpleFIN setup token' });
+      const msg = h('p', { class: 'fld-hint is-bad', role: 'alert' });
+      const button = h(
+        'button',
+        {
+          class: 'primary',
+          type: 'button',
+          onclick: async function () {
+            msg.textContent = '';
+            if (!token.value.trim()) return (msg.textContent = 'Paste the token from SimpleFIN first.');
+            button.disabled = true;
+            try {
+              const out = await connectBank(token.value);
+              if (out.ok) toast(out.accounts === 1 ? 'Linked 1 account.' : 'Linked ' + out.accounts + ' accounts.');
+              else toast('Connected, but the first sync did not get through. ' + linkProblem(state.link.last_sync), 'error');
+              draw();
+            } catch (err) {
+              msg.textContent = err.message;
+            } finally {
+              button.disabled = false;
+            }
+          }
+        },
+        icon('link', 16),
+        'Connect'
+      );
+      return h(
+        'section',
+        { class: 'set-sec' },
+        h('h3', null, 'Linked accounts'),
+        h('p', { class: 'set-p' }, 'Balances and transactions can come straight from your banks through SimpleFIN Bridge, a read-only feed. You sign in to your banks on SimpleFIN’s site, never here, and nothing on this page can move money. SimpleFIN charges $1.50 a month or $15 a year.'),
+        h(
+          'ol',
+          { class: 'steps' },
+          h('li', null, h('a', { href: 'https://bridge.simplefin.org/simplefin/create', target: '_blank', rel: 'noopener noreferrer' }, 'Open SimpleFIN Bridge'), ', connect your banks, and create a setup token for a new app.'),
+          h('li', null, 'Paste the token below. It works once; this site trades it for its own access and keeps that encrypted.')
+        ),
+        token,
+        msg,
+        button,
+        link.skipped.length ? leftOut() : null
+      );
+    }
+
+    const last = link.last_sync;
+    const problem = linkProblem(last);
+    return h(
       'section',
       { class: 'set-sec' },
-      h('h3', null, 'Price feed'),
-      m
-        ? h(
-            'dl',
-            { class: 'kv' },
-            h('div', null, h('dt', null, 'Source'), h('dd', null, 'Alpha Vantage, free tier. Closing prices, one day behind at most.')),
-            h('div', null, h('dt', null, 'Key'), h('dd', null, m.configured ? 'Set on the server.' : 'Missing. Add ALPHA_VANTAGE_KEY to the site’s environment variables and redeploy.')),
-            m.configured ? h('div', null, h('dt', null, 'Used today'), h('dd', null, m.budget.used + ' of ' + m.budget.max + ' requests')) : null
+      h('h3', null, 'Linked accounts'),
+      h(
+        'dl',
+        { class: 'kv' },
+        h('div', null, h('dt', null, 'Through'), h('dd', null, 'SimpleFIN Bridge' + (link.connections.length ? ': ' + link.connections.map((x) => x.name).join(', ') : ''))),
+        h('div', null, h('dt', null, 'Last synced'), h('dd', null, state.syncing ? 'Syncing…' : last ? (last.ok ? ago(last.at) + ', ' + (last.accounts === 1 ? '1 account' : last.accounts + ' accounts') : 'Tried ' + ago(last.at)) : 'Not yet')),
+        h('div', null, h('dt', null, 'Refreshes'), h('dd', null, 'On its own, about once a day. Banks post to SimpleFIN daily, so asking more often changes nothing.'))
+      ),
+      problem ? h('p', { class: 'fld-hint is-bad' }, problem) : null,
+      last && last.ok && last.errors.length ? h('ul', { class: 'link-errors' }, last.errors.map((e) => h('li', null, e.msg))) : null,
+      h(
+        'div',
+        { class: 'opt-row' },
+        h('button', { class: 'secondary', type: 'button', disabled: state.syncing, onclick: () => syncNow().then(draw) }, icon('sync', 16), 'Sync now'),
+        h(
+          'button',
+          {
+            class: 'textbtn danger',
+            type: 'button',
+            onclick: async function () {
+              if (!confirming) {
+                confirming = true;
+                return draw();
+              }
+              try {
+                await disconnectBank();
+                confirming = false;
+                toast('Disconnected. Your accounts and their history are still here.');
+                draw();
+              } catch (err) {
+                toast(err.message, 'error');
+              }
+            }
+          },
+          confirming ? 'Disconnect? Accounts and history stay.' : 'Disconnect'
+        )
+      ),
+      h('p', { class: 'fld-hint' }, 'To cut access at the source as well, disable this app on SimpleFIN’s site.'),
+      link.skipped.length ? leftOut() : null
+    );
+  }
+
+  function leftOut() {
+    return [
+      h('p', { class: 'fld-label' }, 'Left out'),
+      h(
+        'ul',
+        { class: 'label-list left-out' },
+        state.link.skipped.map((s) =>
+          h(
+            'li',
+            null,
+            h('span', null, s.name),
+            h(
+              'button',
+              {
+                class: 'textbtn',
+                type: 'button',
+                onclick: async function () {
+                  try {
+                    await trackAgain(s.key);
+                    toast(state.link.connected ? s.name + ' will be back after the next sync.' : s.name + ' will be added when accounts are linked again.');
+                    draw();
+                  } catch (err) {
+                    toast(err.message, 'error');
+                  }
+                }
+              },
+              'Track again'
+            )
           )
-        : h('p', { class: 'set-p' }, 'Open the Markets tab to see how the price feed is doing.')
-    ),
-    h(
-      'section',
-      { class: 'set-sec' },
-      h('h3', null, 'Your data'),
-      h('p', { class: 'set-p' }, 'Accounts, every recorded balance, the month totals and the watchlist, as one file. Nothing is kept on this device.'),
-      h('a', { class: 'secondary', href: '/api/finance/export', download: '' }, icon('download', 16), 'Export everything')
-    ),
-    h('section', { class: 'set-sec' }, h('h3', null, 'This device'), h('button', { class: 'secondary', type: 'button', onclick: signOut }, 'Sign out'))
-  ]);
+        )
+      )
+    ];
+  }
+
+  function draw() {
+    const m = state.market;
+    show('Settings', [
+      linkedAccounts(),
+      h(
+        'section',
+        { class: 'set-sec' },
+        h('h3', null, 'Price feed'),
+        m
+          ? h(
+              'dl',
+              { class: 'kv' },
+              h('div', null, h('dt', null, 'Source'), h('dd', null, 'Alpha Vantage, free tier. Closing prices, one day behind at most.')),
+              h('div', null, h('dt', null, 'Key'), h('dd', null, m.configured ? 'Set on the server.' : 'Missing. Add ALPHA_VANTAGE_KEY to the site’s environment variables and redeploy.')),
+              m.configured ? h('div', null, h('dt', null, 'Used today'), h('dd', null, m.budget.used + ' of ' + m.budget.max + ' requests')) : null
+            )
+          : h('p', { class: 'set-p' }, 'Open the Markets tab to see how the price feed is doing.')
+      ),
+      h(
+        'section',
+        { class: 'set-sec' },
+        h('h3', null, 'Your data'),
+        h('p', { class: 'set-p' }, 'Accounts, every recorded balance, transactions, the month totals and the watchlist, as one file. Nothing is kept on this device.'),
+        h('a', { class: 'secondary', href: '/api/finance/export', download: '' }, icon('download', 16), 'Export everything')
+      ),
+      h('section', { class: 'set-sec' }, h('h3', null, 'This device'), h('button', { class: 'secondary', type: 'button', onclick: signOut }, 'Sign out'))
+    ]);
+  }
+  draw();
 }

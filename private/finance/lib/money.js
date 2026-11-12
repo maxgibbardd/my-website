@@ -80,6 +80,15 @@ export function percent(fraction, digits) {
   return (zero ? '' : fraction < 0 ? '−' : '+') + text + '%';
 }
 
+/** How long since a moment, the way a person would say it. */
+export function ago(iso, now) {
+  const mins = Math.round(((now || Date.now()) - Date.parse(iso)) / 60000);
+  if (!(mins >= 1)) return 'just now';
+  if (mins < 60) return mins + ' min ago';
+  if (mins < 36 * 60) return Math.round(mins / 60) + ' h ago';
+  return Math.round(mins / 1440) + ' days ago';
+}
+
 const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
 
 /** "2026-11-12" -> "Nov 12", with the year when it is not the one named. */

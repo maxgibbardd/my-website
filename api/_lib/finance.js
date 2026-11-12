@@ -90,6 +90,38 @@ async function accounts(store) {
   return (await getJSON(store, ACCOUNTS)) || [];
 }
 
+/* The bank link (simplefin.js) keeps accounts and balances in the same places, through these. */
+
+export const readAccounts = accounts;
+
+export function writeAccounts(store, list) {
+  return setJSON(store, ACCOUNTS, list);
+}
+
+/** Recorded balances for several accounts at once: an array of { 'YYYY-MM-DD': cents }, in the order asked. */
+export async function readHistories(store, ids) {
+  const raw = ids.length ? await store.mget(ids.map(hist)) : [];
+  return raw.map(function (text) {
+    try {
+      return text ? JSON.parse(text) : {};
+    } catch (e) {
+      return {};
+    }
+  });
+}
+
+export function writeHistory(store, id, history) {
+  return setJSON(store, hist(id), history);
+}
+
+export function dropHistory(store, id) {
+  return store.del(hist(id));
+}
+
+export function newAccountId() {
+  return 'a_' + crypto.randomBytes(6).toString('hex');
+}
+
 function pairs(history) {
   return Object.keys(history || {})
     .sort()
@@ -121,7 +153,7 @@ export async function createAccount(store, input) {
   if (list.length >= MAX_ACCOUNTS) throw new HttpError(400, 'That is a lot of accounts. Delete one you no longer use first.');
   const now = new Date().toISOString();
   const account = cleanAccount(input || {}, null);
-  account.id = 'a_' + crypto.randomBytes(6).toString('hex');
+  account.id = newAccountId();
   account.closed = false;
   account.created_at = now;
   account.updated_at = now;

@@ -3,7 +3,7 @@ import fs from 'node:fs';
 import assert from 'node:assert/strict';
 import { client, baseEnv, tempDataFile } from './support/harness.mjs';
 import { parseMoney, dollars, compact, big, percent, editable } from '../private/finance/lib/money.js';
-import { timeline, totalsAt, clip, changeOver, staleAccounts, flowMonths, savingsRate, balanceAt, valuation, trailingEps } from '../private/finance/lib/compute.js';
+import { timeline, totalsAt, clip, changeOver, staleAccounts, flowMonths, mergeFlow, savingsRate, balanceAt, valuation, trailingEps } from '../private/finance/lib/compute.js';
 
 async function signedIn(extra) {
   const c = client(baseEnv(Object.assign({ MG_DATA_FILE: await tempDataFile() }, extra || {})));
@@ -41,7 +41,7 @@ test('finance: every route is closed without a session', async function () {
 
 test('finance: starts empty, with no numbers of its own', async function () {
   const c = await signedIn();
-  assert.deepEqual(await book(c), { accounts: [], flow: {} });
+  assert.deepEqual(await book(c), { accounts: [], flow: {}, link: { connected: false, connected_at: null, last_sync: null, connections: [], skipped: [], from: null }, auto: {} });
 });
 
 test('accounts: created with an opening balance, listed with history oldest first', async function () {
@@ -242,14 +242,21 @@ test('balance sheet: accounts not updated lately are named, closed ones are not'
 test('cash flow: months run consecutively, a skipped month stays as a gap', function () {
   const flow = { '2026-08': { in: 500, out: 300 }, '2026-10': { in: 600, out: 700 } };
   assert.deepEqual(flowMonths(flow), [
-    { month: '2026-08', in: 500, out: 300, net: 200, recorded: true },
+    { month: '2026-08', in: 500, out: 300, net: 200, recorded: true, source: 'typed', partial: false },
     { month: '2026-09', in: 0, out: 0, net: 0, recorded: false },
-    { month: '2026-10', in: 600, out: 700, net: -100, recorded: true }
+    { month: '2026-10', in: 600, out: 700, net: -100, recorded: true, source: 'typed', partial: false }
   ]);
   assert.deepEqual(flowMonths(flow, 2).map((m) => m.month), ['2026-09', '2026-10']);
   assert.deepEqual(flowMonths(flow, 12, '2026-12').map((m) => m.month), ['2026-08', '2026-09', '2026-10', '2026-11', '2026-12']);
   assert.deepEqual(flowMonths({}), []);
   assert.deepEqual(flowMonths({ '2025-12': { in: 1, out: 1 }, '2026-01': { in: 1, out: 1 } }).map((m) => m.month), ['2025-12', '2026-01']);
+});
+
+test('cash flow: a month typed by hand stands over the one worked out from linked accounts', function () {
+  const merged = mergeFlow({ '2026-10': { in: 600, out: 700 } }, { '2026-09': { in: 100, out: 50, count: 4, partial: true }, '2026-10': { in: 1, out: 2, count: 2 } });
+  assert.deepEqual(merged, { '2026-09': { in: 100, out: 50, source: 'linked', partial: true }, '2026-10': { in: 600, out: 700, source: 'typed', partial: false } });
+  assert.deepEqual(flowMonths(merged).map((m) => [m.month, m.source, m.partial, m.net]), [['2026-09', 'linked', true, 50], ['2026-10', 'typed', false, -100]]);
+  assert.deepEqual(mergeFlow({}, undefined), {});
 });
 
 test('cash flow: savings rate is the share of income kept', function () {

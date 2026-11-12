@@ -992,6 +992,169 @@ input.is-bad {
   text-decoration: none;
 }
 
+/* Linked accounts ---------------------------------------------------------- */
+
+.bar-sync[data-trouble="1"] {
+  color: var(--bad);
+}
+
+.now-notes > span {
+  flex: 1 1 100%;
+}
+
+.now-notes > .delta {
+  flex: 0 1 auto;
+}
+
+.stale.is-trouble {
+  color: var(--bad);
+}
+
+.banner .ico {
+  display: inline-block;
+  margin-right: 4px;
+  vertical-align: -3px;
+}
+
+.steps {
+  margin: 0;
+  padding-left: 20px;
+  font-size: 14.5px;
+  line-height: 1.6;
+  color: var(--ink-soft);
+}
+
+.steps li + li {
+  margin-top: 6px;
+}
+
+.steps a {
+  font-weight: 700;
+  color: var(--accent);
+}
+
+.in-token {
+  font-family: var(--mono);
+  font-size: 13px;
+  word-break: break-all;
+}
+
+.link-errors {
+  width: 100%;
+  margin: 0;
+  padding-left: 18px;
+  font-size: 13.5px;
+  line-height: 1.5;
+  color: var(--bad);
+}
+
+.left-out li {
+  justify-content: space-between;
+  font-weight: 500;
+}
+
+.set-sec .opt-row .secondary[disabled] {
+  cursor: progress;
+}
+
+/* The transactions behind a month ------------------------------------------ */
+
+.tx-box {
+  width: 100%;
+}
+
+.txs {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.tx {
+  display: grid;
+  grid-template-columns: 52px minmax(0, 1fr) auto 76px;
+  align-items: center;
+  gap: 10px;
+  padding: 7px 0;
+  border-bottom: 1px dotted var(--rule-strong);
+}
+
+.tx-date {
+  font-family: var(--mono);
+  font-size: 11.5px;
+  color: var(--ink-mute);
+}
+
+.tx-what {
+  min-width: 0;
+}
+
+.tx-what b,
+.tx-what small {
+  display: block;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.tx-what b {
+  font-size: 14.5px;
+  font-weight: 600;
+}
+
+.tx-what small {
+  font-family: var(--mono);
+  font-size: 11px;
+  color: var(--ink-mute);
+}
+
+.tx-n {
+  font-family: var(--mono);
+  font-size: 13.5px;
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+}
+
+.tx .textbtn {
+  justify-self: end;
+  min-height: 30px;
+  font-size: 13px;
+}
+
+.tx.is-off .tx-what b,
+.tx.is-off .tx-n {
+  color: var(--ink-mute);
+}
+
+.tx-more,
+.type-instead {
+  width: 100%;
+}
+
+.tx-more {
+  margin-top: 10px;
+}
+
+.tx-more summary,
+.type-instead summary {
+  padding: 8px 0;
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--ink-soft);
+  cursor: pointer;
+}
+
+.type-instead {
+  padding-top: 6px;
+  border-top: 1px solid var(--rule);
+}
+
+.type-body {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  padding-top: 8px;
+}
+
 /* Narrow screens ----------------------------------------------------------- */
 
 @media (max-width: 900px) {
@@ -1149,5 +1312,33 @@ input.is-bad {
 
   .upd-row {
     grid-template-columns: minmax(0, 1fr) 128px;
+  }
+
+  .tx {
+    grid-template-columns: 46px minmax(0, 1fr) auto;
+    grid-template-areas:
+      "date what n"
+      "date what act";
+    gap: 0 10px;
+  }
+
+  .tx-date {
+    grid-area: date;
+    align-self: start;
+    padding-top: 3px;
+  }
+
+  .tx-what {
+    grid-area: what;
+    grid-row: 1 / span 2;
+  }
+
+  .tx-n {
+    grid-area: n;
+  }
+
+  .tx .textbtn,
+  .tx > span:last-child {
+    grid-area: act;
   }
 }

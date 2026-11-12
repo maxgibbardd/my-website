@@ -11,7 +11,10 @@ import { isoDate } from '../lib/compute.js';
 export const state = {
   ready: false,
   accounts: [],
-  flow: {},
+  flow: {}, // month totals typed by hand
+  auto: {}, // month totals worked out from linked accounts
+  link: { connected: false, last_sync: null, connections: [], skipped: [], from: null },
+  syncing: false,
   market: null, // null until the Markets tab is first opened
   marketBusy: false,
   marketError: null,
@@ -33,8 +36,68 @@ export async function load() {
   const out = await api('finance');
   state.accounts = out.accounts;
   state.flow = out.flow;
+  state.auto = out.auto || {};
+  state.link = out.link || state.link;
   state.ready = true;
   changed();
+}
+
+/* ------------------------------------------------------- Linked accounts */
+
+// Balances and transactions are filed under the owner's calendar day, so the server is told where that is.
+const zone = () => {
+  try {
+    return Intl.DateTimeFormat().resolvedOptions().timeZone;
+  } catch (e) {
+    return undefined;
+  }
+};
+
+export async function connectBank(token) {
+  const out = await api('finance/link', { method: 'POST', body: { token: token, tz: zone() } });
+  await load();
+  return out.result;
+}
+
+/** Ask the bank link for anything new. `force` is the owner asking; without it the server decides if it is too soon. */
+export async function syncBank(force) {
+  if (state.syncing) return null;
+  state.syncing = true;
+  changed();
+  try {
+    const out = await api('finance/link/sync', { method: 'POST', body: { force: Boolean(force), tz: zone() } });
+    if (out.result.ran) await load();
+    return out.result;
+  } finally {
+    state.syncing = false;
+    changed();
+  }
+}
+
+export async function disconnectBank() {
+  await api('finance/link', { method: 'DELETE' });
+  await load();
+}
+
+export async function trackAgain(key) {
+  await api('finance/link/restore', { method: 'POST', body: { key: key } });
+  await load();
+}
+
+/** Fold an account kept by hand into the linked account that turned out to be the same one. */
+export async function foldTogether(linkedId, manualId) {
+  await api('finance/accounts/' + encodeURIComponent(linkedId) + '/absorb', { method: 'POST', body: { other: manualId } });
+  await load();
+}
+
+export async function monthTransactions(month) {
+  return (await api('finance/tx/' + month)).transactions;
+}
+
+export async function overrule(month, key, x) {
+  const out = await api('finance/tx/' + month, { method: 'PATCH', body: { key: key, x: x } });
+  await load();
+  return out.transactions;
 }
 
 export async function addAccount(input) {

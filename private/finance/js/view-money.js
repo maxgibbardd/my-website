@@ -6,8 +6,8 @@
 import { h, mount, icon } from '/private/assets/dom.js';
 import { tipOn } from '/private/assets/tip.js';
 import { balanceChart, flowChart, spark } from './charts.js';
-import { TYPE_NAMES } from './sheets.js';
-import { timeline, totalsAt, clip, changeOver, staleAccounts, flowMonths, latestEntry, addDays, savingsRate } from '../lib/compute.js';
+import { TYPE_NAMES, linkProblem } from './sheets.js';
+import { timeline, totalsAt, clip, changeOver, staleAccounts, flowMonths, mergeFlow, latestEntry, addDays, savingsRate } from '../lib/compute.js';
 import { dollars, day, month as monthName, percent } from '../lib/money.js';
 
 export const ui = { range: 'all', closed: false };
@@ -107,6 +107,22 @@ function sheetNow(el, state, points, actions) {
       h('span', { class: 'delta' }, h('i', { class: 'arrow ' + (change.delta > 0 ? 'is-up' : 'is-down'), 'aria-hidden': 'true' }), dollars(Math.abs(change.delta)) + (change.delta > 0 ? ' up' : ' down') + ' since ' + day(change.from, year))
     );
   }
+  const last = state.link.connected ? state.link.last_sync : null;
+  const trouble = linkProblem(last) || (last && last.errors.length ? last.errors[0].msg : null);
+  if (trouble) {
+    notes.push(h('span', { class: 'stale is-trouble' }, 'Bank link: ' + trouble + ' ', h('button', { class: 'textbtn', type: 'button', onclick: actions.settings }, 'Settings')));
+  }
+  // New arrivals from the bank next to accounts kept by hand: the one case where something could be counted twice.
+  const byHand = state.accounts.filter((a) => !a.source && !a.closed).length;
+  if (last && last.ok && last.created.length && byHand) {
+    notes.push(
+      h(
+        'span',
+        { class: 'stale' },
+        (last.created.length === 1 ? last.created[0] + ' was' : last.created.length + ' accounts were') + ' added from your bank. If one is an account you already track by hand, open it and fold the two together so it is not counted twice.'
+      )
+    );
+  }
   if (stale.length) {
     notes.push(
       h(
@@ -118,7 +134,7 @@ function sheetNow(el, state, points, actions) {
       )
     );
   }
-  if (notes.length) el.appendChild(h('p', { class: 'now-notes' }, notes));
+  if (notes.length) el.appendChild(h('div', { class: 'now-notes' }, notes));
 }
 
 /* -------------------------------------------------------------- Net worth */
@@ -188,7 +204,7 @@ function accountRow(a, state, actions) {
     h(
       'button',
       { class: 'acct' + (a.closed ? ' is-closed' : ''), type: 'button', onclick: () => actions.account(a), 'aria-label': a.name + ', ' + (last ? dollars(last[1]) : 'no balance yet') + '. Edit.' },
-      h('span', { class: 'acct-name' }, h('b', null, a.name), h('small', null, TYPE_NAMES[a.type] + (a.closed ? ' · closed' : last ? ' · ' + day(last[0], year) : ''))),
+      h('span', { class: 'acct-name' }, h('b', null, a.name), h('small', null, [TYPE_NAMES[a.type], a.source ? 'linked' + (a.source.conn ? ', ' + a.source.conn : '') : null, a.closed ? 'closed' : last ? day(last[0], year) : null].filter(Boolean).join(' · '))),
       spark(a.history.slice(-24).map((e) => e[1])),
       h('span', { class: 'acct-n' }, last ? dollars(last[1]) : '—')
     )
@@ -229,7 +245,11 @@ function accounts(el, state, actions) {
 function cashFlow(el, state, actions) {
   const current = state.today.slice(0, 7);
   const range = RANGES.find((r) => r[0] === ui.range);
-  const months = flowMonths(state.flow, range[3]).map((m) => Object.assign(m, { partial: m.month === current }));
+  const months = flowMonths(mergeFlow(state.flow, state.auto), range[3]).map(function (m) {
+    if (!m.recorded) return m;
+    const early = m.partial; // the month the bank link starts in
+    return Object.assign(m, { partial: early || m.month === current, partialWhy: early ? 'incomplete' : 'so far', note: m.source === 'linked' ? 'from linked accounts' : state.link.connected ? 'typed by you' : null });
+  });
   const panel = h(
     'section',
     { class: 'panel' },
@@ -241,7 +261,9 @@ function cashFlow(el, state, actions) {
       h(
         'div',
         { class: 'panel-empty' },
-        'A balance is a snapshot. Cash flow is the movement between two of them: what came in over a month and what went out. Two numbers a month is all this needs.',
+        state.link.connected
+          ? 'A balance is a snapshot. Cash flow is the movement between two of them. It fills in from your linked accounts as their transactions arrive; you can also type a month yourself.'
+          : 'A balance is a snapshot. Cash flow is the movement between two of them: what came in over a month and what went out. Two numbers a month is all this needs.',
         h('br'),
         h('button', { class: 'textbtn', type: 'button', onclick: () => actions.month(null) }, icon('plus', 16), 'Add last month')
       )
@@ -269,7 +291,7 @@ function cashFlow(el, state, actions) {
       h(
         'p',
         { class: 'flow-line' },
-        h('span', null, monthName(last.month, true) + (last.partial ? ' so far' : '')),
+        h('span', null, monthName(last.month, true) + (last.partial ? ' ' + last.partialWhy : '')),
         h('b', null, dollars(last.in)),
         ' in − ',
         h('b', null, dollars(last.out)),

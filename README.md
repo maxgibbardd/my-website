@@ -39,7 +39,7 @@ answer until it has real settings.
 
     api/index.js          every private endpoint, one function
     api/_lib/             auth, storage, workouts, ingest, strava, garmin,
-                          finance, market
+                          finance, market, simplefin
     middleware.js         turns away anyone without a session at /private
     vercel.json           routes /api/* to the function, headers, nightly job
     scripts/              dev server, password hasher
@@ -74,7 +74,8 @@ block on the home page for an `<a class="band" href="...">`.
   The one exception is `api/_lib/seed.js`, which holds the first two workouts
   and is written into an empty database once. Delete it, and its two lines in
   `api/index.js`, once the site has been opened for the first time.
-- Strava tokens are encrypted before they are stored. Writes from other origins
+- Strava tokens and the bank link's access URL are encrypted before they are
+  stored. Writes from other origins
   are refused. Private pages are sent with `noindex`, a strict
   Content-Security-Policy and `no-cache`.
 
@@ -199,6 +200,58 @@ than four quarters reported). It starts with BA, GOOGL, SPCX and LUNR.
 Money is stored as whole cents. Nothing is kept on the device, and the private
 index shows when the books were last updated but never an amount.
 
+The page has its own look, a ledger: ruled paper, blue ink for what is owned or
+comes in, red for what is owed or goes out, black for what is left. It is the
+same kit as the training log with the kit's colour tokens redefined in
+`private/finance/finance.css`.
+
+### Linked accounts
+
+Balances and transactions can come from your banks through
+[SimpleFIN Bridge](https://bridge.simplefin.org), a read-only feed that costs
+$1.50 a month or $15 a year. Nothing needs setting on the server.
+
+1. On SimpleFIN's site, connect your banks and create a setup token.
+2. In Finances, open Settings, paste the token, Connect.
+
+The token works once. The site trades it for an access URL, stores that
+encrypted with `SESSION_SECRET`, and never sends it to the browser. Bank logins
+are only ever typed at SimpleFIN, and nothing here can move money. To cut
+access, Disconnect in Settings and disable the app on SimpleFIN's site.
+
+What a sync does (`api/_lib/simplefin.js`):
+
+- Each account from the feed is matched by its connection and id, never by
+  name, and created if it is new. Its side of the ledger is a first guess from
+  its name and whether its balance is below zero; change it if the guess is
+  wrong.
+- Its balance is recorded for the day the bank reported it, in your time zone.
+- Posted transactions are stored by month, and money in and out is worked out
+  from them (`private/finance/lib/flow.js`): only cash accounts and cards are
+  summed, and an amount leaving one of your accounts and arriving in another
+  within four days is a transfer, not spending. So a card payment or a move to
+  savings is not counted, and a loan payment is.
+- A month's sheet lists what was counted. Any transaction can be left out or
+  counted by hand, and a month you type yourself stands over the linked figures.
+
+Not counting anything twice:
+
+- A linked account that is one you already kept by hand: open it and fold the
+  two together. The name and history you kept carry over.
+- A linked account you delete stays deleted through later syncs. Settings lists
+  what was left out and can bring it back.
+
+SimpleFIN refreshes from banks about once a day and expects about 24 requests a
+day at most, so the site syncs when the page is opened after six hours, once a
+night, and when asked, with a ceiling of 20 a day. The first sync reaches back
+89 days, the most one request may ask for.
+
+Banks disagree about how to write a debt: most report a card balance below
+zero, some above. An account on the "owe" side has that settled the first time
+it shows a balance, and its transactions are read accordingly. This was written
+to the published protocol and checked against SimpleFIN's demo account, which
+has no cards or loans in it, so look over the first sync of a real card.
+
 ### Price feed
 
 Prices come from [Alpha Vantage](https://www.alphavantage.co)'s free tier. Get
@@ -223,10 +276,9 @@ worked out in the browser from price, shares and earnings
 
 ### Not built yet
 
-Spending by category and subscriptions, savings rate, the P/E-against-growth
-chart, a concept card and a single-company deep dive. Linking bank accounts so
-balances update on their own is possible through an aggregator and is the
-natural next step.
+Spending by category and subscriptions (the transactions are now there to build
+them from), savings rate, the P/E-against-growth chart, a concept card and a
+single-company deep dive.
 
 ## The tree
 

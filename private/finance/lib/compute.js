@@ -143,10 +143,22 @@ export function flowMonths(flow, limit, through) {
   let m = keys[0];
   while (m <= last) {
     const e = flow[m];
-    out.push(e ? { month: m, in: e.in, out: e.out, net: e.in - e.out, recorded: true } : { month: m, in: 0, out: 0, net: 0, recorded: false });
+    out.push(e ? { month: m, in: e.in, out: e.out, net: e.in - e.out, recorded: true, source: e.source || 'typed', partial: Boolean(e.partial) } : { month: m, in: 0, out: 0, net: 0, recorded: false });
     m = addMonths(m, 1);
   }
   return limit ? out.slice(-limit) : out;
+}
+
+/**
+ * One set of month totals from two sources. What was typed by hand for a month
+ * stands; otherwise the figures worked out from linked accounts are used.
+ * Each entry says where it came from.
+ */
+export function mergeFlow(typed, auto) {
+  const out = {};
+  for (const [month, e] of Object.entries(auto || {})) out[month] = { in: e.in, out: e.out, source: 'linked', partial: Boolean(e.partial) };
+  for (const [month, e] of Object.entries(typed || {})) out[month] = { in: e.in, out: e.out, source: 'typed', partial: false };
+  return out;
 }
 
 /** The share of income kept, or null when nothing came in. */

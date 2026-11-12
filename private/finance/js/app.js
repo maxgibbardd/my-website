@@ -3,10 +3,11 @@
  */
 
 import { h, mount, icon, toast } from '/private/assets/dom.js';
-import { state, subscribe, load, loadMarket } from './store.js';
+import { state, subscribe, load, loadMarket, syncBank } from './store.js';
 import { renderMoney } from './view-money.js';
 import { renderMarkets } from './view-markets.js';
-import { openUpdate, openAccount, openMonth, openCompany, openSettings } from './sheets.js';
+import { openUpdate, openAccount, openMonth, openCompany, openSettings, syncNow, linkProblem } from './sheets.js';
+import { ago } from '../lib/money.js';
 
 const el = (id) => document.getElementById(id);
 let tab = location.hash === '#markets' ? 'markets' : 'money';
@@ -16,8 +17,35 @@ const actions = {
   update: openUpdate,
   account: openAccount,
   month: openMonth,
-  company: openCompany
+  company: openCompany,
+  settings: openSettings
 };
+
+const SYNC_EVERY_MS = 6 * 60 * 60 * 1000;
+
+/** True when every open account is fed by the bank, so there is nothing to type. */
+function allLinked() {
+  const open = state.accounts.filter((a) => !a.closed);
+  return state.link.connected && open.length > 0 && open.every((a) => a.source);
+}
+
+function drawSync() {
+  const btn = el('sync');
+  btn.hidden = !state.link.connected;
+  if (btn.hidden) return;
+  const last = state.link.last_sync;
+  btn.dataset.busy = state.syncing ? '1' : '';
+  btn.dataset.trouble = !state.syncing && linkProblem(last) ? '1' : '';
+  btn.lastChild.textContent = state.syncing ? 'Syncing…' : linkProblem(last) ? 'Bank link needs attention' : 'Accounts · ' + (last ? ago(last.at) : 'not synced yet');
+}
+
+/** Opening the page is a good moment to ask the bank for news, if it has been a while. The server refuses if it is too soon. */
+function syncIfDue() {
+  const last = state.link.last_sync;
+  if (!state.link.connected || state.syncing) return;
+  if (last && Date.now() - Date.parse(last.at) < SYNC_EVERY_MS) return;
+  syncBank(false).catch(() => {});
+}
 
 function setTab(next) {
   tab = next;
@@ -32,10 +60,12 @@ function draw() {
     el('view-' + t).hidden = t !== tab;
   }
   const act = el('act');
-  if (tab === 'money') mount(act, icon('edit', 18), h('span', { class: 'long' }, state.accounts.length ? 'Update balances' : 'Add an account'), h('span', { class: 'short' }, state.accounts.length ? 'Update' : 'Add'));
+  if (tab === 'money' && allLinked()) mount(act, icon('sync', 18), h('span', { class: 'long' }, 'Sync accounts'), h('span', { class: 'short' }, 'Sync'));
+  else if (tab === 'money') mount(act, icon('edit', 18), h('span', { class: 'long' }, state.accounts.length ? 'Update balances' : 'Add an account'), h('span', { class: 'short' }, state.accounts.length ? 'Update' : 'Add'));
   else mount(act, icon('plus', 18), h('span', { class: 'long' }, 'Add a company'), h('span', { class: 'short' }, 'Add'));
   if (!state.ready) return;
   document.body.dataset.ready = '1';
+  drawSync();
   if (tab === 'money') renderMoney(el('view-money'), state, actions);
   else renderMarkets(el('view-markets'), state, actions);
 }
@@ -47,6 +77,8 @@ el('tab-markets').addEventListener('click', () => setTab('markets'));
 el('act').addEventListener('click', () => (tab === 'money' ? openUpdate() : openCompany()));
 el('open-settings').addEventListener('click', openSettings);
 mount(el('open-settings'), icon('gear', 20));
+mount(el('sync'), icon('sync', 15), h('span', null, ''));
+el('sync').addEventListener('click', () => (linkProblem(state.link.last_sync) ? openSettings() : syncNow()));
 
 // Charts are sized to their container, so they follow a resize or a rotation.
 let resizeTimer = null;
@@ -65,7 +97,9 @@ document.addEventListener('visibilitychange', function () {
   if (Date.now() - lastSeen < 5 * 60 * 1000) return;
   lastSeen = Date.now();
   if (document.getElementById('sheet').open) return;
-  load().catch(() => {});
+  load()
+    .then(syncIfDue)
+    .catch(() => {});
   if (state.market) loadMarket();
 });
 
@@ -73,6 +107,7 @@ draw();
 load()
   .then(function () {
     if (tab === 'markets') loadMarket();
+    syncIfDue();
   })
   .catch(function (err) {
     if (err.status === 401 || err.status === 503) return; // already on the way to the login page

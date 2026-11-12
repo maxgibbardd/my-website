@@ -18,6 +18,7 @@ import { handlePush } from './_lib/garmin.js';
 import { ensureSeed } from './_lib/seed.js';
 import * as fin from './_lib/finance.js';
 import * as market from './_lib/market.js';
+import * as bank from './_lib/simplefin.js';
 
 /* ------------------------------------------------------------------ Setup */
 
@@ -251,7 +252,7 @@ route(
 
 /* Finances ---------------------------------------------------------------- */
 
-route('GET', 'finance', async (c) => fin.snapshot(c.store));
+route('GET', 'finance', async (c) => Object.assign(await fin.snapshot(c.store), await bank.summary(c)));
 
 route('POST', 'finance/accounts', async function (c) {
   return { account: await fin.createAccount(c.store, await readJSON(c.req)) };
@@ -260,13 +261,45 @@ route('POST', 'finance/accounts', async function (c) {
 route('PATCH', 'finance/accounts/:id', async function (c) {
   const account = await fin.patchAccount(c.store, c.params.id, await readJSON(c.req));
   if (!account) throw new HttpError(404, 'That account does not exist.');
+  // Which side of the ledger a linked account is on decides whether its transactions are counted.
+  if (account.source) await bank.reconsider(c, account.id);
   return { account: account };
 });
 
 route('DELETE', 'finance/accounts/:id', async function (c) {
-  if (!(await fin.deleteAccount(c.store, c.params.id))) throw new HttpError(404, 'That account does not exist.');
+  const account = (await fin.readAccounts(c.store)).find((a) => a.id === c.params.id);
+  if (!account || !(await fin.deleteAccount(c.store, c.params.id))) throw new HttpError(404, 'That account does not exist.');
+  await bank.forget(c, account);
   return { deleted: true };
 });
+
+route('POST', 'finance/accounts/:id/absorb', async function (c) {
+  const account = await bank.absorb(c, c.params.id, String((await readJSON(c.req)).other || ''));
+  if (!account) throw new HttpError(404, 'One of those accounts does not exist.');
+  return { account: account };
+});
+
+/* Linked bank accounts */
+
+route('POST', 'finance/link', async (c) => ({ result: await bank.connect(c, await readJSON(c.req)) }));
+
+route('POST', 'finance/link/sync', async function (c) {
+  const body = await readJSON(c.req);
+  return { result: await bank.sync(c, { force: Boolean(body.force), tz: body.tz }) };
+});
+
+route('DELETE', 'finance/link', async function (c) {
+  if (!(await bank.disconnect(c))) throw new HttpError(409, 'No accounts are linked.');
+  return { disconnected: true };
+});
+
+route('POST', 'finance/link/restore', async function (c) {
+  if (!(await bank.restore(c, String((await readJSON(c.req)).key || '')))) throw new HttpError(404, 'That account is not on the left-out list.');
+  return { restored: true };
+});
+
+route('GET', 'finance/tx/:month', async (c) => ({ transactions: await bank.monthDetail(c, c.params.month) }));
+route('PATCH', 'finance/tx/:month', async (c) => ({ transactions: await bank.overrule(c, c.params.month, await readJSON(c.req)) }));
 
 route('PUT', 'finance/balances', async (c) => fin.setBalances(c.store, await readJSON(c.req)));
 
@@ -292,7 +325,7 @@ route('DELETE', 'finance/watch/:symbol', async function (c) {
 });
 
 route('GET', 'finance/export', async function (c) {
-  const out = Object.assign({ exported_at: new Date().toISOString(), note: 'Amounts are in cents.' }, await fin.snapshot(c.store), { watchlist: await market.watchlist(c.store) });
+  const out = Object.assign({ exported_at: new Date().toISOString(), note: 'Amounts are in cents.' }, await fin.snapshot(c.store), await bank.exportData(c), { watchlist: await market.watchlist(c.store) });
   c.res.setHeader('content-disposition', 'attachment; filename="finances-' + out.exported_at.slice(0, 10) + '.json"');
   return out;
 });
@@ -305,7 +338,7 @@ route(
   async function (c) {
     const bearer = String(c.req.headers.authorization || '').replace(/^Bearer\s+/i, '');
     if (!c.env.CRON_SECRET || !auth.safeEqual(bearer, c.env.CRON_SECRET)) throw new HttpError(401, 'Not recognised.');
-    // Two unrelated jobs. One failing, or not being set up, must not stop the other.
+    // Unrelated jobs. One failing, or not being set up, must not stop the others.
     const out = {};
     try {
       if (!strava.stravaConfigured(c.env)) out.skipped = 'strava not configured';
@@ -314,6 +347,13 @@ route(
     } catch (err) {
       console.error('cron strava:', err.message);
       out.error = 'strava sync failed';
+    }
+    try {
+      const linked = (await bank.summary(c)).link.connected;
+      out.bank = linked ? await bank.sync(c, {}) : { skipped: 'no accounts linked' };
+    } catch (err) {
+      console.error('cron bank:', err.message);
+      out.bank = { error: 'sync failed' };
     }
     try {
       if (!market.marketConfigured(c.env)) out.market = { skipped: 'no price feed key' };
