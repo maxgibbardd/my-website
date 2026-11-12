@@ -1,0 +1,1096 @@
+/*
+ * finance.css — what is particular to the finance page, on top of the kit in
+ * /private/assets/app.css.
+ *
+ * Three colours carry meaning and they mean the same thing everywhere:
+ * blue is what is owned or comes in, orange is what is owed or goes out, and
+ * the kit's lime is what is left (equity, money kept). Blue and orange were
+ * checked as a pair on this ground for contrast and colour-blind separation.
+ * Lime is the accent, lighter than a series colour would normally be, so it is
+ * only ever used for the result and always sits beside its name.
+ */
+
+:root {
+  --plus: #3987e5;
+  --minus: #d95926;
+  --result: var(--accent);
+}
+
+.page > .toolbar:first-child {
+  margin-top: 4px;
+}
+
+#act .short {
+  display: none;
+}
+
+/* Keys: the small swatches that say which colour is which ------------------ */
+
+.key,
+.key-line,
+.tip-key {
+  flex: none;
+  display: inline-block;
+}
+
+.key-line,
+.tip-key {
+  width: 14px;
+  height: 2px;
+  border-radius: 1px;
+}
+
+.is-plus.key,
+.is-plus.key-line,
+.is-plus.tip-key {
+  background: var(--plus);
+}
+
+.is-minus.key,
+.is-minus.key-line,
+.is-minus.tip-key {
+  background: var(--minus);
+}
+
+.is-result.key,
+.is-result.key-line,
+.is-result.tip-key {
+  background: var(--result);
+}
+
+.key.is-short {
+  background: var(--rule-strong);
+}
+
+.key.is-wash {
+  background: rgba(184, 242, 58, 0.28);
+}
+
+.legend {
+  flex-wrap: wrap;
+  gap: 6px 18px;
+}
+
+.legend-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+}
+
+.legend-act {
+  margin-left: auto;
+  font-family: var(--sans);
+}
+
+.tip-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.tip-row b {
+  font-weight: 500;
+  color: var(--ink);
+}
+
+.arrow {
+  flex: none;
+  display: inline-block;
+  width: 0;
+  height: 0;
+  border-left: 5px solid transparent;
+  border-right: 5px solid transparent;
+}
+
+.arrow.is-up {
+  border-bottom: 8px solid var(--accent);
+}
+
+.arrow.is-down {
+  border-top: 8px solid var(--bad);
+}
+
+.arrow.is-flat {
+  width: 9px;
+  height: 2px;
+  border: 0;
+  background: var(--ink-faint);
+}
+
+/* Where things stand: the balance sheet as one line of arithmetic ---------- */
+
+.now {
+  margin-top: 24px;
+  padding: 24px 24px 22px;
+}
+
+.eq {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 16px 30px;
+}
+
+.eq-term {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  min-width: 0;
+}
+
+.eq-label {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-family: var(--mono);
+  font-size: 11px;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--ink-mute);
+}
+
+.eq-n {
+  font-size: 32px;
+  font-weight: 800;
+  line-height: 1;
+  letter-spacing: -0.025em;
+}
+
+.eq-term small {
+  font-family: var(--mono);
+  font-size: 11px;
+  color: var(--ink-faint);
+}
+
+.eq-op {
+  padding-bottom: 20px;
+  font-size: 30px;
+  font-weight: 500;
+  line-height: 1;
+  color: var(--ink-faint);
+}
+
+.eq-term.is-result .eq-n {
+  font-size: clamp(52px, 7.4vw, 76px);
+  font-weight: 900;
+  line-height: 0.92;
+  letter-spacing: -0.045em;
+  color: var(--accent);
+}
+
+.eq-term.is-result.is-neg .eq-n {
+  color: var(--ink);
+}
+
+.split {
+  display: flex;
+  gap: 2px;
+  height: 28px;
+  margin-top: 24px;
+}
+
+.split-part {
+  flex: 1 1 0;
+  min-width: 3px;
+  border-radius: 4px;
+  overflow: visible;
+  font: 600 12px/28px var(--mono);
+  white-space: nowrap;
+}
+
+.split-part span {
+  padding-left: 9px;
+}
+
+.split-part.is-plus {
+  background: var(--plus);
+  color: #fff;
+}
+
+.split-part.is-minus {
+  background: var(--minus);
+  color: #fff;
+}
+
+.split-part.is-result {
+  background: var(--result);
+  color: var(--on-accent);
+}
+
+.split-part.is-short {
+  background: var(--rule-strong);
+  color: var(--ink);
+}
+
+.split-part:hover,
+.split-part:focus-visible {
+  filter: brightness(1.12);
+}
+
+.now-foot {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 6px 28px;
+  margin-top: 12px;
+}
+
+.now-foot .legend {
+  margin-top: 0;
+}
+
+.now-note {
+  font-size: 13.5px;
+  line-height: 1.5;
+  color: var(--ink-mute);
+}
+
+.now-notes {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 28px;
+  margin-top: 14px;
+  font-size: 14.5px;
+  color: var(--ink-soft);
+}
+
+.delta {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.stale {
+  color: var(--ink-mute);
+}
+
+.stale .textbtn {
+  min-height: 28px;
+}
+
+.ranges {
+  display: flex;
+  gap: 8px;
+  margin-top: 26px;
+}
+
+.ranges + .panel {
+  margin-top: 12px;
+}
+
+/* Charts ------------------------------------------------------------------- */
+
+.chart .line {
+  fill: none;
+  stroke-width: 2;
+  stroke-linejoin: round;
+  stroke-linecap: round;
+}
+
+.chart .line.is-plus {
+  stroke: var(--plus);
+}
+
+.chart .line.is-minus {
+  stroke: var(--minus);
+}
+
+.chart .line.is-result {
+  stroke: var(--result);
+}
+
+.chart .dot {
+  stroke: var(--panel);
+  stroke-width: 2;
+}
+
+.chart .dot.is-plus {
+  fill: var(--plus);
+}
+
+.chart .dot.is-minus {
+  fill: var(--minus);
+}
+
+.chart .dot.is-result {
+  fill: var(--result);
+}
+
+.chart .band.is-yours {
+  fill: var(--result);
+  opacity: 0.11;
+}
+
+.chart .band.is-short {
+  fill: var(--warn);
+  opacity: 0.13;
+}
+
+.chart .grid.is-zero {
+  stroke: var(--rule-strong);
+}
+
+.chart .bar.is-plus {
+  fill: var(--plus);
+}
+
+.chart .bar.is-minus {
+  fill: var(--minus);
+}
+
+.chart .bar.is-partial {
+  opacity: 0.5;
+}
+
+.chart .mark {
+  fill: var(--ink-soft);
+  font-family: var(--mono);
+  font-size: 11.5px;
+  font-weight: 500;
+}
+
+.chart .cross {
+  stroke: var(--ink-faint);
+  stroke-width: 1;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.chart .slot:hover .cross,
+.chart .slot:focus-within .cross {
+  opacity: 1;
+}
+
+.chart-balance rect.hit:hover,
+.chart-balance rect.hit:focus-visible {
+  fill: transparent;
+}
+
+/* The hairline at the focused date is the focus mark here; a box around the whole slice would bury the lines. */
+.chart-balance rect.hit:focus-visible {
+  outline: 0;
+}
+
+.chart-flow .hit {
+  cursor: pointer;
+}
+
+.chart-eps .value {
+  font-size: 11px;
+}
+
+.spark {
+  flex: none;
+  display: block;
+}
+
+.spark-line {
+  fill: none;
+  stroke: var(--ink-faint);
+  stroke-width: 1.5;
+  stroke-linejoin: round;
+  stroke-linecap: round;
+}
+
+.spark-dot {
+  fill: var(--accent);
+}
+
+.as-table {
+  margin-top: 14px;
+}
+
+.as-table summary {
+  display: inline-block;
+  padding: 6px 0;
+  font-family: var(--mono);
+  font-size: 11.5px;
+  color: var(--ink-mute);
+  cursor: pointer;
+}
+
+.as-table summary:hover {
+  color: var(--ink);
+}
+
+.table-scroll {
+  max-height: 300px;
+  margin-top: 6px;
+  overflow: auto;
+}
+
+.as-table table {
+  width: 100%;
+  border-collapse: collapse;
+  font-family: var(--mono);
+  font-size: 12.5px;
+  font-variant-numeric: tabular-nums;
+}
+
+.as-table th,
+.as-table td {
+  padding: 7px 10px 7px 0;
+  border-bottom: 1px solid var(--rule);
+  font-weight: 400;
+  text-align: left;
+  white-space: nowrap;
+  color: var(--ink-soft);
+}
+
+.as-table thead th {
+  position: sticky;
+  top: 0;
+  background: var(--panel);
+  font-size: 10.5px;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--ink-faint);
+}
+
+.as-table .num {
+  padding-right: 0;
+  padding-left: 14px;
+  text-align: right;
+}
+
+.flow-line {
+  margin-top: 16px;
+  font-size: 15px;
+  line-height: 1.6;
+  color: var(--ink-soft);
+}
+
+.flow-line span {
+  margin-right: 14px;
+  font-family: var(--mono);
+  font-size: 11px;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--ink-mute);
+}
+
+.flow-line b {
+  font-family: var(--mono);
+  font-weight: 500;
+  color: var(--ink);
+}
+
+.panel-empty .textbtn {
+  margin-top: 8px;
+}
+
+/* Accounts ----------------------------------------------------------------- */
+
+.ledger {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  align-items: start;
+  gap: 12px;
+  margin-top: 28px;
+}
+
+.ledger-col {
+  border: 1px solid var(--rule);
+  background: var(--panel);
+}
+
+.ledger-col header {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 16px 20px 14px;
+  border-bottom: 1px solid var(--rule);
+}
+
+.ledger-col h3 {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 4px 9px;
+  font-size: 17px;
+  font-weight: 800;
+}
+
+.ledger-col h3 .key {
+  align-self: center;
+}
+
+.ledger-col h3 small {
+  font-family: var(--mono);
+  font-size: 11px;
+  font-weight: 400;
+  color: var(--ink-faint);
+}
+
+.ledger-col header b {
+  font-size: 20px;
+  font-weight: 800;
+  letter-spacing: -0.015em;
+}
+
+.accts {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.acct {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto minmax(84px, auto);
+  align-items: center;
+  gap: 14px;
+  width: 100%;
+  padding: 11px 20px;
+  border: 0;
+  border-bottom: 1px solid var(--rule);
+  background: none;
+  text-align: left;
+}
+
+.accts li:last-child .acct {
+  border-bottom: 0;
+}
+
+.acct:hover {
+  background: var(--raised);
+}
+
+.acct-name {
+  min-width: 0;
+}
+
+.acct-name b {
+  display: block;
+  overflow: hidden;
+  font-size: 15.5px;
+  font-weight: 700;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.acct-name small {
+  display: block;
+  overflow: hidden;
+  font-family: var(--mono);
+  font-size: 11.5px;
+  color: var(--ink-mute);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.acct-n {
+  font-family: var(--mono);
+  font-size: 15px;
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+}
+
+.acct.is-closed .acct-n,
+.acct.is-closed .acct-name b {
+  color: var(--ink-mute);
+}
+
+.ledger-none {
+  padding: 18px 20px;
+  font-size: 14px;
+  color: var(--ink-mute);
+}
+
+.ledger-foot {
+  grid-column: 1 / -1;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 4px 20px;
+}
+
+.textbtn.is-quiet {
+  color: var(--ink-mute);
+}
+
+.is-closed-list {
+  grid-column: 1 / -1;
+  border: 1px solid var(--rule);
+  background: var(--panel);
+}
+
+/* Watchlist ---------------------------------------------------------------- */
+
+.wl-head,
+.wl-row {
+  display: grid;
+  grid-template-columns: minmax(140px, 1.5fr) 92px 78px 100px minmax(116px, 1fr) 76px 20px;
+  align-items: center;
+  gap: 18px;
+}
+
+.wl-head {
+  margin-top: 18px;
+  padding: 0 12px 9px;
+  border-bottom: 1px solid var(--rule);
+  font-family: var(--mono);
+  font-size: 10.5px;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--ink-faint);
+}
+
+.wl-head span:nth-child(2),
+.wl-head span:nth-child(3),
+.wl-head span:nth-child(5),
+.wl-head span:nth-child(6) {
+  text-align: right;
+}
+
+.wl {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.wl li {
+  border-bottom: 1px solid var(--rule);
+}
+
+.wl-row {
+  width: 100%;
+  padding: 14px 12px;
+  border: 0;
+  background: none;
+  text-align: left;
+}
+
+.wl-row:hover,
+.wl li.is-open .wl-row {
+  background: var(--raised);
+}
+
+.wl-co {
+  min-width: 0;
+}
+
+.wl-co b {
+  display: block;
+  font-size: 17px;
+  font-weight: 800;
+  letter-spacing: -0.01em;
+}
+
+.wl-co small {
+  display: block;
+  overflow: hidden;
+  font-family: var(--mono);
+  font-size: 11.5px;
+  color: var(--ink-mute);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.wl-price,
+.wl-cap > span,
+.wl-pe > span,
+.chg {
+  font-family: var(--mono);
+  font-size: 14.5px;
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+}
+
+.wl-price,
+.wl-cap,
+.wl-pe {
+  text-align: right;
+}
+
+.wl-price small,
+.wl-pe small {
+  display: block;
+  font-family: var(--mono);
+  font-size: 10.5px;
+  font-weight: 400;
+  color: var(--ink-mute);
+}
+
+.wl-day {
+  justify-self: end;
+}
+
+.chg {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--ink-soft);
+}
+
+.wl-cap > span,
+.wl-pe > span {
+  display: block;
+}
+
+/* A meter: how big this company is next to the biggest on the list. */
+.capbar {
+  display: block;
+  height: 4px;
+  margin-top: 7px;
+  border-radius: 2px;
+  background: rgba(57, 135, 229, 0.2);
+}
+
+.capbar i {
+  display: block;
+  height: 100%;
+  border-radius: 2px;
+  background: var(--plus);
+}
+
+.wl-chev {
+  color: var(--ink-faint);
+  transition: transform 140ms ease;
+}
+
+.wl li.is-open .wl-chev {
+  transform: rotate(180deg);
+}
+
+.wl-detail {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  align-items: start;
+  gap: 12px;
+  padding: 12px 12px 18px;
+  background: var(--raised);
+}
+
+.wl-detail > .textbtn {
+  grid-column: 1 / -1;
+  justify-self: start;
+}
+
+.work {
+  height: 100%;
+  padding: 16px 18px 18px;
+  border: 1px solid var(--rule);
+  background: var(--ground);
+}
+
+.work-sum {
+  margin-top: 12px;
+  font-family: var(--mono);
+  font-size: 16px;
+  line-height: 1.4;
+  color: var(--ink-soft);
+}
+
+.work-sum b {
+  font-size: 21px;
+  font-weight: 600;
+  color: var(--ink);
+}
+
+.work-note {
+  margin-top: 10px;
+  font-size: 13.5px;
+  line-height: 1.55;
+  color: var(--ink-mute);
+}
+
+.work .chart {
+  margin-top: 14px;
+}
+
+.wl-status {
+  margin-top: 14px;
+  font-family: var(--mono);
+  font-size: 11.5px;
+  line-height: 1.7;
+  color: var(--ink-mute);
+}
+
+#view-markets .banner {
+  margin-top: 24px;
+}
+
+/* Forms in the sheet ------------------------------------------------------- */
+
+.in-money {
+  font-family: var(--mono);
+  font-variant-numeric: tabular-nums;
+}
+
+input.is-bad {
+  border-color: var(--bad);
+}
+
+.upd {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.upd-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 150px;
+  align-items: center;
+  gap: 14px;
+}
+
+.upd-row .in-money {
+  text-align: right;
+}
+
+.upd-name b {
+  display: block;
+  overflow: hidden;
+  font-size: 15.5px;
+  font-weight: 700;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.upd-name small {
+  font-family: var(--mono);
+  font-size: 11.5px;
+  color: var(--ink-mute);
+}
+
+.hist {
+  width: 100%;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.hist li {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto 36px;
+  align-items: center;
+  gap: 12px;
+  border-bottom: 1px solid var(--rule);
+  font-size: 14.5px;
+  color: var(--ink-soft);
+}
+
+.hist b {
+  font-family: var(--mono);
+  font-weight: 500;
+  color: var(--ink);
+}
+
+.kept {
+  min-height: 24px;
+  font-size: 15.5px;
+  color: var(--ink-soft);
+}
+
+.kept b {
+  font-family: var(--mono);
+  font-weight: 500;
+  color: var(--ink);
+}
+
+.offers {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.offers:empty {
+  display: none;
+}
+
+.offer {
+  display: flex;
+  align-items: baseline;
+  gap: 12px;
+  padding: 11px 14px;
+  border: 1px solid var(--rule-strong);
+  border-radius: 3px;
+  background: none;
+  text-align: left;
+}
+
+.offer:hover {
+  border-color: var(--accent);
+}
+
+.offer b {
+  flex: none;
+  font-family: var(--mono);
+  font-weight: 600;
+}
+
+.offer span {
+  font-size: 14px;
+  color: var(--ink-mute);
+}
+
+.set-sec a.secondary {
+  text-decoration: none;
+}
+
+/* Narrow screens ----------------------------------------------------------- */
+
+@media (max-width: 900px) {
+  .wl-head,
+  .wl-row {
+    grid-template-columns: minmax(120px, 1.4fr) 84px 72px minmax(104px, 1fr) 64px 20px;
+    gap: 14px;
+  }
+
+  .wl-head span:nth-child(4),
+  .wl-spark {
+    display: none;
+  }
+
+  .wl-head span:nth-child(5),
+  .wl-head span:nth-child(6) {
+    text-align: right;
+  }
+}
+
+@media (max-width: 720px) {
+  #act .long {
+    display: none;
+  }
+
+  #act .short {
+    display: inline;
+  }
+
+  .toolbar .primary {
+    min-height: 40px;
+    padding: 0 14px;
+  }
+
+  .now {
+    margin-top: 18px;
+    padding: 18px 16px;
+  }
+
+  .eq {
+    display: grid;
+    grid-template-columns: 20px minmax(0, 1fr);
+    align-items: end;
+    gap: 16px 8px;
+  }
+
+  .eq-term:first-child {
+    grid-column: 2;
+  }
+
+  .eq-n {
+    font-size: 28px;
+  }
+
+  .eq-op {
+    padding-bottom: 19px;
+    font-size: 24px;
+  }
+
+  .eq-term.is-result .eq-n {
+    font-size: 54px;
+  }
+
+  .ledger {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .ledger-col header,
+  .ledger-none {
+    padding-left: 16px;
+    padding-right: 16px;
+  }
+
+  .acct {
+    padding: 11px 16px;
+  }
+
+  .wl-head {
+    display: none;
+  }
+
+  .wl {
+    margin-top: 12px;
+    border-top: 1px solid var(--rule);
+  }
+
+  .wl-row {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) auto;
+    grid-template-areas:
+      "co co price"
+      "co co day"
+      "spark cap pe";
+    gap: 2px 14px;
+    padding: 14px 4px;
+  }
+
+  .wl-co {
+    grid-area: co;
+    align-self: start;
+  }
+
+  .wl-price {
+    grid-area: price;
+  }
+
+  .wl-day {
+    grid-area: day;
+  }
+
+  .wl-spark {
+    grid-area: spark;
+    display: block;
+    align-self: end;
+    margin-top: 10px;
+  }
+
+  .wl-cap {
+    grid-area: cap;
+    align-self: end;
+    margin-top: 10px;
+  }
+
+  .wl-pe {
+    grid-area: pe;
+    align-self: end;
+    min-width: 64px;
+    margin-top: 10px;
+  }
+
+  .wl-chev {
+    display: none;
+  }
+
+  /* The column headings are gone at this width, so the two bare figures name themselves. */
+  .wl-cap > span::before,
+  .wl-pe > span::before {
+    content: attr(data-label) " ";
+    font-size: 10.5px;
+    font-weight: 400;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--ink-faint);
+  }
+
+  .wl-detail {
+    grid-template-columns: minmax(0, 1fr);
+    padding: 10px 4px 16px;
+    background: none;
+  }
+
+  .wl-row:hover,
+  .wl li.is-open .wl-row {
+    background: none;
+  }
+
+  .upd-row {
+    grid-template-columns: minmax(0, 1fr) 128px;
+  }
+}

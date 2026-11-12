@@ -16,6 +16,8 @@ import * as wk from './_lib/workouts.js';
 import * as strava from './_lib/strava.js';
 import { handlePush } from './_lib/garmin.js';
 import { ensureSeed } from './_lib/seed.js';
+import * as fin from './_lib/finance.js';
+import * as market from './_lib/market.js';
 
 /* ------------------------------------------------------------------ Setup */
 
@@ -247,6 +249,54 @@ route(
   { open: true }
 );
 
+/* Finances ---------------------------------------------------------------- */
+
+route('GET', 'finance', async (c) => fin.snapshot(c.store));
+
+route('POST', 'finance/accounts', async function (c) {
+  return { account: await fin.createAccount(c.store, await readJSON(c.req)) };
+});
+
+route('PATCH', 'finance/accounts/:id', async function (c) {
+  const account = await fin.patchAccount(c.store, c.params.id, await readJSON(c.req));
+  if (!account) throw new HttpError(404, 'That account does not exist.');
+  return { account: account };
+});
+
+route('DELETE', 'finance/accounts/:id', async function (c) {
+  if (!(await fin.deleteAccount(c.store, c.params.id))) throw new HttpError(404, 'That account does not exist.');
+  return { deleted: true };
+});
+
+route('PUT', 'finance/balances', async (c) => fin.setBalances(c.store, await readJSON(c.req)));
+
+route('PUT', 'finance/flow/:month', async (c) => fin.setFlowMonth(c.store, c.params.month, await readJSON(c.req)));
+
+route('DELETE', 'finance/flow/:month', async function (c) {
+  if (!(await fin.deleteFlowMonth(c.store, c.params.month))) throw new HttpError(404, 'Nothing is recorded for that month.');
+  return { deleted: true };
+});
+
+route('GET', 'finance/market', async (c) => market.view(c));
+route('POST', 'finance/market/refresh', async function (c) {
+  // The page asks in short rounds so rows fill in as they arrive; anything else gets the default.
+  const ms = Number((await readJSON(c.req)).ms);
+  return market.refresh(c, Number.isFinite(ms) ? { budgetMs: Math.min(25000, Math.max(1000, ms)) } : undefined);
+});
+route('POST', 'finance/watch', async (c) => market.addSymbol(c, await readJSON(c.req)));
+
+route('DELETE', 'finance/watch/:symbol', async function (c) {
+  const out = await market.removeSymbol(c, c.params.symbol);
+  if (!out) throw new HttpError(404, 'That company is not on the list.');
+  return out;
+});
+
+route('GET', 'finance/export', async function (c) {
+  const out = Object.assign({ exported_at: new Date().toISOString(), note: 'Amounts are in cents.' }, await fin.snapshot(c.store), { watchlist: await market.watchlist(c.store) });
+  c.res.setHeader('content-disposition', 'attachment; filename="finances-' + out.exported_at.slice(0, 10) + '.json"');
+  return out;
+});
+
 /* Nightly sweep ---------------------------------------------------------- */
 
 route(
@@ -255,10 +305,27 @@ route(
   async function (c) {
     const bearer = String(c.req.headers.authorization || '').replace(/^Bearer\s+/i, '');
     if (!c.env.CRON_SECRET || !auth.safeEqual(bearer, c.env.CRON_SECRET)) throw new HttpError(401, 'Not recognised.');
-    if (!strava.stravaConfigured(c.env)) return { skipped: 'strava not configured' };
-    const st = await strava.status(c);
-    if (!st.connected) return { skipped: 'strava not connected' };
-    return { result: await strava.sync(c, { days: 7 }) };
+    // Two unrelated jobs. One failing, or not being set up, must not stop the other.
+    const out = {};
+    try {
+      if (!strava.stravaConfigured(c.env)) out.skipped = 'strava not configured';
+      else if (!(await strava.status(c)).connected) out.skipped = 'strava not connected';
+      else out.result = await strava.sync(c, { days: 7 });
+    } catch (err) {
+      console.error('cron strava:', err.message);
+      out.error = 'strava sync failed';
+    }
+    try {
+      if (!market.marketConfigured(c.env)) out.market = { skipped: 'no price feed key' };
+      else {
+        const m = await market.refresh(c, { budgetMs: 35000 });
+        out.market = { pending: m.pending, used: m.budget.used };
+      }
+    } catch (err) {
+      console.error('cron market:', err.message);
+      out.market = { error: 'refresh failed' };
+    }
+    return out;
   },
   { open: true }
 );
@@ -298,9 +365,13 @@ export default async function handler(req, res) {
     if (res.writableEnded) return;
     const status = err.status && err.status >= 400 && err.status < 600 ? err.status : 500;
     if (status >= 500) console.error('api:', err);
-    send(res, status, {
-      error: status >= 500 ? 'server_error' : 'bad_request',
-      message: status >= 500 && !(err instanceof HttpError) && !err.status ? 'Something went wrong on the server.' : err.message
-    });
+    send(
+      res,
+      status,
+      Object.assign({}, err instanceof HttpError ? err.extra : null, {
+        error: status >= 500 ? 'server_error' : 'bad_request',
+        message: status >= 500 && !(err instanceof HttpError) && !err.status ? 'Something went wrong on the server.' : err.message
+      })
+    );
   }
 }

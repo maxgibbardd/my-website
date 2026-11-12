@@ -32,11 +32,14 @@ answer until it has real settings.
     private/              everything behind the login
       login.html          the door
       index.html          the private index ("the back room")
-      assets/             shared by private pages: session.js, private.css
+      assets/             shared by private pages: session.js, dom.js, tip.js,
+                          app.css (the kit the apps are built from), private.css
       workouts/           the training log (see below)
+      finance/            finances (see below)
 
     api/index.js          every private endpoint, one function
-    api/_lib/             auth, storage, workouts, ingest, strava, garmin
+    api/_lib/             auth, storage, workouts, ingest, strava, garmin,
+                          finance, market
     middleware.js         turns away anyone without a session at /private
     vercel.json           routes /api/* to the function, headers, nightly job
     scripts/              dev server, password hasher
@@ -66,7 +69,8 @@ block on the home page for an `<a class="band" href="...">`.
   (except the login page) without the cookie. Separately, every `/api` route
   checks the cookie itself. The pages hold no data; all of it comes from the
   API, so the second door is the one that matters.
-- **No data in the pages or the repo.** Workouts live in the database only.
+- **No data in the pages or the repo.** Workouts and finances live in the
+  database only.
   The one exception is `api/_lib/seed.js`, which holds the first two workouts
   and is written into an empty database once. Delete it, and its two lines in
   `api/index.js`, once the site has been opened for the first time.
@@ -95,11 +99,13 @@ block on the home page for an `<a class="band" href="...">`.
 
 ### Adding the next app
 
-Finances and Notes are placeholders on the private index. Each new app is a
-folder under `private/` with its own look, plus routes in `api/index.js`.
-Auth, storage (`api/_lib/store.js`) and the fetch wrapper
-(`private/assets/session.js`) are already shared, so a new app starts at its
-own data and its own screens.
+Notes is still a placeholder on the private index. Each app is a folder under
+`private/` plus routes in `api/index.js`. Auth, storage (`api/_lib/store.js`),
+the fetch wrapper (`private/assets/session.js`) and the look are already
+shared: `private/assets/app.css` is the instrument-panel kit (tokens, top bar,
+tabs, buttons, forms, sheets, tiles, panels, chart furniture) and each app adds
+one stylesheet of its own after it. A new app starts at its own data and its
+own screens.
 
 ## The training log
 
@@ -163,6 +169,64 @@ The link is claimed with an atomic set-if-absent before anything is written,
 so a webhook delivered five times at once still makes one workout. Fields you
 set by hand are locked against later syncs; a workout you delete stays
 deleted.
+
+## Finances
+
+`/private/finance/`. Two tabs.
+
+**Money** is your own books. Add each account once (a name, whether you own it
+or owe on it, what it stands at), then **Update balances** whenever you look,
+once a month is plenty. From that the page draws:
+
+- the balance sheet as it stands, as one line of arithmetic: what you own −
+  what you owe = what is yours, with a bar showing how much of what you own is
+  the lender's and how much is yours;
+- net worth over time: the two lines and the gap between them;
+- cash flow: money in and out per month and what was left, from two totals you
+  type per month.
+
+An account you only start recording later is assumed to have stood at its first
+recorded balance before that, so adding an old loan today does not draw a cliff
+in the chart. If something really was opened recently, record a 0 on the day
+it was opened.
+
+**Markets** is a watchlist. For each company: last close, the day's change, a
+hundred days of price, market cap and P/E. Opening a row shows the working:
+price × shares = market cap, price ÷ earnings per share over the last four
+quarters = P/E, and why there is no P/E when there is none (a loss, or fewer
+than four quarters reported). It starts with BA, GOOGL, SPCX and LUNR.
+
+Money is stored as whole cents. Nothing is kept on the device, and the private
+index shows when the books were last updated but never an amount.
+
+### Price feed
+
+Prices come from [Alpha Vantage](https://www.alphavantage.co)'s free tier. Get
+a key there and add it to the Vercel project as `ALPHA_VANTAGE_KEY`; until
+then the watchlist shows its companies with no numbers.
+
+The free tier allows 25 requests a day, about one a second, and its closing
+prices are a day behind at most. `api/_lib/market.js` is built around that:
+
+- one request per company per trading day for prices (the daily series carries
+  the last close, the one before it and the sparkline);
+- earnings and share count once a week per company, from the earnings and
+  balance-sheet endpoints, because the all-in-one company overview is not on
+  the free tier;
+- everything is stored and served from the database; the key never reaches the
+  browser; the nightly job refreshes prices so a morning visit fetches nothing;
+- it stops at 22 requests a day and says so, and keeps showing what it has.
+
+That is why the list holds eight companies at most. Market cap and P/E are
+worked out in the browser from price, shares and earnings
+(`private/finance/lib/compute.js`), not fetched.
+
+### Not built yet
+
+Spending by category and subscriptions, savings rate, the P/E-against-growth
+chart, a concept card and a single-company deep dive. Linking bank accounts so
+balances update on their own is possible through an aggregator and is the
+natural next step.
 
 ## The tree
 

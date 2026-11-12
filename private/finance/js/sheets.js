@@ -1,0 +1,457 @@
+/*
+ * sheets.js — every form on the page, shown one at a time in the side sheet:
+ * update balances, an account, a month of money in and out, add a company,
+ * and settings.
+ */
+
+import { h, mount, icon, toast } from '/private/assets/dom.js';
+import { signOut } from '/private/assets/session.js';
+import { state, addAccount, saveAccount, removeAccount, saveBalances, saveMonth, removeMonth, addCompany } from './store.js';
+import { parseMoney, dollars, editable, day, month as monthName, percent } from '../lib/money.js';
+import { latestEntry, savingsRate, addMonths } from '../lib/compute.js';
+
+export const KINDS = { asset: 'Own', liability: 'Owe' };
+export const TYPE_NAMES = {
+  cash: 'Cash',
+  invested: 'Invested',
+  retirement: 'Retirement',
+  property: 'Property',
+  card: 'Credit card',
+  loan: 'Loan',
+  other: 'Other'
+};
+const TYPES = { asset: ['cash', 'invested', 'retirement', 'property', 'other'], liability: ['card', 'loan', 'other'] };
+
+let dialog = null;
+
+function sheet() {
+  if (!dialog) {
+    dialog = document.getElementById('sheet');
+    dialog.addEventListener('close', () => document.documentElement.classList.remove('has-dialog'));
+  }
+  return dialog;
+}
+
+export function closeSheet() {
+  if (dialog && dialog.open) dialog.close();
+}
+
+/** Put a form in the sheet. `submit` may throw; its message is shown above the buttons. */
+function show(title, body, foot, submit) {
+  const msg = h('p', { class: 'ed-msg', role: 'alert' });
+  let busy = false;
+  const form = h(
+    'form',
+    {
+      class: 'ed',
+      novalidate: true,
+      onsubmit: async function (e) {
+        e.preventDefault();
+        if (!submit || busy) return;
+        busy = true;
+        msg.textContent = '';
+        const button = form.querySelector('.ed-foot .primary');
+        if (button) button.disabled = true;
+        try {
+          await submit();
+        } catch (err) {
+          msg.textContent = err.message;
+        } finally {
+          busy = false;
+          if (button) button.disabled = false;
+        }
+      }
+    },
+    h('header', { class: 'ed-head' }, h('h2', null, title), h('button', { class: 'mini', type: 'button', 'aria-label': 'Close', onclick: closeSheet }, icon('close', 20))),
+    h('div', { class: 'ed-body' }, body),
+    foot ? h('footer', { class: 'ed-foot' }, msg, foot) : null
+  );
+  const d = sheet();
+  d.setAttribute('aria-label', title);
+  mount(d, form);
+  document.documentElement.classList.add('has-dialog');
+  if (!d.open) d.showModal();
+  d.querySelector('.ed-body').scrollTop = 0;
+  return form;
+}
+
+function field(label, control, hint) {
+  return h('label', { class: 'fld' }, h('span', { class: 'fld-label' }, label), control, hint ? h('span', { class: 'fld-hint' }, hint) : null);
+}
+
+function moneyInput(attrs) {
+  return h('input', Object.assign({ type: 'text', inputmode: 'decimal', autocomplete: 'off', class: 'in-money' }, attrs));
+}
+
+/** Read a money box. Returns cents, null when empty, or throws naming the field. */
+function readMoney(input, what, required) {
+  const v = parseMoney(input.value);
+  input.classList.toggle('is-bad', Number.isNaN(v) || (required && v === null));
+  if (Number.isNaN(v)) throw new Error(what + ' is not an amount. Use digits, like 1,250.40.');
+  if (required && v === null) throw new Error('Enter ' + what.toLowerCase() + '.');
+  return v;
+}
+
+function seg(options, value, onPick) {
+  return h(
+    'div',
+    { class: 'seg', role: 'group' },
+    options.map(([key, label]) => h('button', { class: 'seg-btn' + (key === value ? ' is-on' : ''), type: 'button', 'aria-pressed': key === value ? 'true' : 'false', onclick: () => onPick(key) }, label))
+  );
+}
+
+const thisYear = () => Number(state.today.slice(0, 4));
+
+/* -------------------------------------------------------- Update balances */
+
+export function openUpdate() {
+  const open = state.accounts.filter((a) => !a.closed);
+  if (!open.length) return openAccount(null);
+  const date = h('input', { type: 'date', value: state.today, max: state.today });
+  const inputs = new Map();
+
+  const rows = (kind) =>
+    open
+      .filter((a) => a.kind === kind)
+      .map(function (a) {
+        const last = latestEntry(a);
+        const input = moneyInput({ placeholder: last ? editable(last[1]) : '0', 'aria-label': a.name });
+        inputs.set(a.id, input);
+        return h(
+          'li',
+          { class: 'upd-row' },
+          h('span', { class: 'upd-name' }, h('b', null, a.name), h('small', null, last ? dollars(last[1]) + ' on ' + day(last[0], thisYear()) : 'no balance yet')),
+          input
+        );
+      });
+  const group = (kind, title) => {
+    const list = rows(kind);
+    return list.length ? [h('h3', { class: 'ed-h' }, title), h('ul', { class: 'upd' }, list)] : null;
+  };
+
+  show(
+    'Update balances',
+    [
+      h('p', { class: 'set-p' }, 'Type what each account stands at. Leave a box empty to leave that account as it was.'),
+      field('As of', date),
+      group('asset', 'What you own'),
+      group('liability', 'What you owe'),
+      h('button', { class: 'textbtn', type: 'button', onclick: () => openAccount(null) }, icon('plus', 16), 'Add an account')
+    ],
+    [h('button', { class: 'secondary', type: 'button', onclick: closeSheet }, 'Cancel'), h('button', { class: 'primary', type: 'submit' }, 'Save balances')],
+    async function () {
+      const balances = {};
+      for (const a of open) {
+        const v = readMoney(inputs.get(a.id), a.name);
+        if (v !== null) balances[a.id] = v;
+      }
+      const n = Object.keys(balances).length;
+      if (!n) throw new Error('Nothing was entered.');
+      if (!date.value) throw new Error('Pick the date these balances are for.');
+      await saveBalances(date.value, balances);
+      closeSheet();
+      toast(n === 1 ? 'Updated 1 balance.' : 'Updated ' + n + ' balances.');
+    }
+  );
+  const first = sheet().querySelector('.in-money');
+  if (first) first.focus();
+}
+
+/* ---------------------------------------------------------------- Account */
+
+export function openAccount(account) {
+  const draft = account ? { name: account.name, kind: account.kind, type: account.type, closed: account.closed } : { name: '', kind: 'asset', type: 'cash', closed: false, balance: '', date: state.today };
+  let confirming = false;
+  let showAll = false;
+
+  function draw() {
+    const name = h('input', { type: 'text', value: draft.name, maxlength: 60, placeholder: draft.kind === 'asset' ? 'Checking, Roth IRA, the car' : 'Visa, student loan', oninput: (e) => (draft.name = e.target.value) });
+    const balance = account ? null : moneyInput({ value: draft.balance, placeholder: '0', oninput: (e) => (draft.balance = e.target.value) });
+    const date = account ? null : h('input', { type: 'date', value: draft.date, max: state.today, oninput: (e) => (draft.date = e.target.value) });
+
+    const history = account ? account.history.slice().reverse() : [];
+    const shown = showAll ? history : history.slice(0, 8);
+
+    const form = show(
+      account ? account.name : 'Add an account',
+      [
+        field('Name', name),
+        h(
+          'div',
+          { class: 'fld' },
+          h('span', { class: 'fld-label' }, 'This is something you'),
+          seg([['asset', 'Own'], ['liability', 'Owe']], draft.kind, function (k) {
+            draft.kind = k;
+            draft.type = TYPES[k][0];
+            draw();
+          }),
+          h('span', { class: 'fld-hint' }, draft.kind === 'asset' ? 'An asset: money you have, or something you could sell.' : 'A liability: money you will have to pay back.')
+        ),
+        h(
+          'div',
+          { class: 'fld' },
+          h('span', { class: 'fld-label' }, 'Kind'),
+          seg(TYPES[draft.kind].map((t) => [t, TYPE_NAMES[t]]), draft.type, function (t) {
+            draft.type = t;
+            draw();
+          })
+        ),
+        account
+          ? null
+          : [
+              h('div', { class: 'ed-two' }, field(draft.kind === 'asset' ? 'What it holds' : 'What you owe on it', balance), field('As of', date)),
+              h('p', { class: 'fld-hint' }, 'Earlier dates on the chart assume it stood at this amount then too. If it was only opened recently, add it with 0 on the day it was opened, then update its balance.')
+            ],
+        account
+          ? [
+              h('h3', { class: 'ed-h' }, 'Recorded balances'),
+              history.length
+                ? h(
+                    'ul',
+                    { class: 'hist' },
+                    shown.map(([d, v]) =>
+                      h(
+                        'li',
+                        null,
+                        h('span', null, day(d)),
+                        h('b', null, dollars(v, { cents: v % 100 !== 0 })),
+                        h(
+                          'button',
+                          {
+                            class: 'mini',
+                            type: 'button',
+                            'aria-label': 'Remove the balance from ' + day(d),
+                            onclick: async function () {
+                              try {
+                                await saveBalances(d, { [account.id]: null });
+                                account = state.accounts.find((a) => a.id === account.id);
+                                if (!account) return closeSheet();
+                                draw();
+                                toast('Removed.');
+                              } catch (err) {
+                                toast(err.message, 'error');
+                              }
+                            }
+                          },
+                          icon('close', 16)
+                        )
+                      )
+                    )
+                  )
+                : h('p', { class: 'set-p' }, 'None yet. Use Update balances to add one.'),
+              history.length > shown.length ? h('button', { class: 'textbtn', type: 'button', onclick: () => ((showAll = true), draw()) }, 'Show all ' + history.length) : null,
+              h('h3', { class: 'ed-h' }, 'Closing or removing'),
+              h(
+                'div',
+                { class: 'opt-row' },
+                h('button', { class: 'pill' + (draft.closed ? ' is-on' : ''), type: 'button', 'aria-pressed': draft.closed ? 'true' : 'false', onclick: () => ((draft.closed = !draft.closed), draw()) }, draft.closed ? 'Closed' : 'Mark as closed'),
+                h('span', { class: 'fld-hint' }, 'A closed account keeps its history and drops out of Update balances.')
+              ),
+              h(
+                'button',
+                {
+                  class: 'textbtn danger',
+                  type: 'button',
+                  onclick: async function () {
+                    if (!confirming) {
+                      confirming = true;
+                      return draw();
+                    }
+                    try {
+                      await removeAccount(account.id);
+                      closeSheet();
+                      toast('Deleted.');
+                    } catch (err) {
+                      toast(err.message, 'error');
+                    }
+                  }
+                },
+                icon('trash', 16),
+                confirming ? 'Delete it and its whole history?' : 'Delete this account'
+              )
+            ]
+          : null
+      ],
+      [h('button', { class: 'secondary', type: 'button', onclick: closeSheet }, 'Cancel'), h('button', { class: 'primary', type: 'submit' }, account ? 'Save' : 'Add account')],
+      async function () {
+        if (!draft.name.trim()) throw new Error('Give the account a name.');
+        if (account) {
+          await saveAccount(account.id, { name: draft.name, kind: draft.kind, type: draft.type, closed: draft.closed });
+          closeSheet();
+          return toast('Saved.');
+        }
+        const cents = readMoney(balance, 'The balance', true);
+        if (!draft.date) throw new Error('Pick the date this balance is for.');
+        await addAccount({ name: draft.name, kind: draft.kind, type: draft.type, balance: cents, date: draft.date });
+        closeSheet();
+        toast('Added ' + draft.name.trim() + '.');
+      }
+    );
+    if (!account && !draft.name) form.querySelector('input[type="text"]').focus();
+  }
+  draw();
+}
+
+/* ---------------------------------------------------------- Month in/out */
+
+export function openMonth(month) {
+  const current = state.today.slice(0, 7);
+  // With no month named: the newest month not recorded yet, starting from last month.
+  if (!month) {
+    month = addMonths(current, -1);
+    if (state.flow[month]) month = state.flow[current] ? addMonths(current, -1) : current;
+  }
+  const years = [];
+  for (let y = thisYear(); y >= thisYear() - 6; y--) years.push(y);
+  const draft = { month: month };
+
+  function draw() {
+    const existing = state.flow[draft.month];
+    const [yy, mm] = draft.month.split('-').map(Number);
+    const monthSel = h(
+      'select',
+      { class: 'picker', 'aria-label': 'Month', onchange: (e) => ((draft.month = yy + '-' + e.target.value), draw()) },
+      Array.from({ length: 12 }, (_, i) => h('option', { value: String(i + 1).padStart(2, '0'), selected: i + 1 === mm }, monthName('2000-' + String(i + 1).padStart(2, '0'))))
+    );
+    const yearSel = h(
+      'select',
+      { class: 'picker', 'aria-label': 'Year', onchange: (e) => ((draft.month = e.target.value + '-' + String(mm).padStart(2, '0')), draw()) },
+      years.map((y) => h('option', { value: y, selected: y === yy }, y))
+    );
+    const moneyIn = moneyInput({ value: existing ? editable(existing.in) : '', placeholder: '0' });
+    const moneyOut = moneyInput({ value: existing ? editable(existing.out) : '', placeholder: '0' });
+    const readout = h('p', { class: 'kept' });
+    const update = function () {
+      const a = parseMoney(moneyIn.value);
+      const b = parseMoney(moneyOut.value);
+      if (a === null || b === null || Number.isNaN(a) || Number.isNaN(b)) return mount(readout);
+      const net = a - b;
+      const rate = savingsRate({ in: a, out: b });
+      mount(readout, h('b', null, dollars(Math.abs(net))), net >= 0 ? ' left over' : ' more went out than came in', rate !== null && net > 0 ? ', ' + percent(rate, 0).replace('+', '') + ' of what came in' : '', '.');
+    };
+    moneyIn.addEventListener('input', update);
+    moneyOut.addEventListener('input', update);
+
+    show(
+      'Money in and out',
+      [
+        h('div', { class: 'fld' }, h('span', { class: 'fld-label' }, 'Month'), h('div', { class: 'opt-row' }, monthSel, yearSel), draft.month === current ? h('span', { class: 'fld-hint' }, 'This month is not over. Save what it is so far and correct it later.') : null),
+        h('div', { class: 'ed-two' }, field('Money in', moneyIn, 'Pay, refunds, interest: what arrived from outside.'), field('Money out', moneyOut, 'Rent, bills, spending: what left for good.')),
+        readout,
+        h('p', { class: 'set-p' }, 'Moving money between your own accounts is neither in nor out. This is cash flow: movement over a period, where a balance is a snapshot at one moment.'),
+        existing
+          ? h(
+              'button',
+              {
+                class: 'textbtn danger',
+                type: 'button',
+                onclick: async function () {
+                  try {
+                    await removeMonth(draft.month);
+                    closeSheet();
+                    toast('Removed ' + monthName(draft.month, true) + '.');
+                  } catch (err) {
+                    toast(err.message, 'error');
+                  }
+                }
+              },
+              icon('trash', 16),
+              'Remove this month'
+            )
+          : null
+      ],
+      [h('button', { class: 'secondary', type: 'button', onclick: closeSheet }, 'Cancel'), h('button', { class: 'primary', type: 'submit' }, existing ? 'Save' : 'Add month')],
+      async function () {
+        if (draft.month > current) throw new Error('That month has not happened yet.');
+        const a = readMoney(moneyIn, 'Money in', true);
+        const b = readMoney(moneyOut, 'Money out', true);
+        if (a < 0 || b < 0) throw new Error('Both are entered as positive amounts.');
+        await saveMonth(draft.month, { in: a, out: b });
+        closeSheet();
+        toast('Saved ' + monthName(draft.month, true) + '.');
+      }
+    );
+    update();
+  }
+  draw();
+  sheet().querySelector('.in-money').focus();
+}
+
+/* ---------------------------------------------------------- Add a company */
+
+export function openCompany() {
+  const input = h('input', { type: 'text', maxlength: 12, autocapitalize: 'characters', autocomplete: 'off', spellcheck: 'false', placeholder: 'BA' });
+  const offers = h('div', { class: 'offers' });
+
+  async function add(symbol, name) {
+    await addCompany(symbol, name);
+    closeSheet();
+    toast('Added ' + symbol.toUpperCase() + '.');
+  }
+
+  show(
+    'Add a company',
+    [
+      field('Ticker', input, 'The short code a company trades under. Not sure of it? Type the name and pick from what comes back.'),
+      offers,
+      h('p', { class: 'set-p' }, 'The list holds up to eight, which is what the free price feed can keep current.')
+    ],
+    [h('button', { class: 'secondary', type: 'button', onclick: closeSheet }, 'Cancel'), h('button', { class: 'primary', type: 'submit' }, 'Add')],
+    async function () {
+      mount(offers);
+      const symbol = input.value.trim();
+      if (!symbol) throw new Error('Type a ticker.');
+      try {
+        await add(symbol);
+      } catch (err) {
+        const found = (err.body && err.body.suggestions) || [];
+        if (found.length) {
+          mount(
+            offers,
+            h('p', { class: 'fld-label' }, 'Did you mean'),
+            found.map((s) =>
+              h(
+                'button',
+                { class: 'offer', type: 'button', onclick: () => add(s.symbol, s.name).catch((e) => toast(e.message, 'error')) },
+                h('b', null, s.symbol),
+                h('span', null, s.name + (s.region ? ' · ' + s.region : ''))
+              )
+            )
+          );
+        }
+        throw err;
+      }
+    }
+  );
+  input.focus();
+}
+
+/* --------------------------------------------------------------- Settings */
+
+export function openSettings() {
+  const m = state.market;
+  show('Settings', [
+    h(
+      'section',
+      { class: 'set-sec' },
+      h('h3', null, 'Price feed'),
+      m
+        ? h(
+            'dl',
+            { class: 'kv' },
+            h('div', null, h('dt', null, 'Source'), h('dd', null, 'Alpha Vantage, free tier. Closing prices, one day behind at most.')),
+            h('div', null, h('dt', null, 'Key'), h('dd', null, m.configured ? 'Set on the server.' : 'Missing. Add ALPHA_VANTAGE_KEY to the site’s environment variables and redeploy.')),
+            m.configured ? h('div', null, h('dt', null, 'Used today'), h('dd', null, m.budget.used + ' of ' + m.budget.max + ' requests')) : null
+          )
+        : h('p', { class: 'set-p' }, 'Open the Markets tab to see how the price feed is doing.')
+    ),
+    h(
+      'section',
+      { class: 'set-sec' },
+      h('h3', null, 'Your data'),
+      h('p', { class: 'set-p' }, 'Accounts, every recorded balance, the month totals and the watchlist, as one file. Nothing is kept on this device.'),
+      h('a', { class: 'secondary', href: '/api/finance/export', download: '' }, icon('download', 16), 'Export everything')
+    ),
+    h('section', { class: 'set-sec' }, h('h3', null, 'This device'), h('button', { class: 'secondary', type: 'button', onclick: signOut }, 'Sign out'))
+  ]);
+}

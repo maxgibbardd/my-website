@@ -3,7 +3,7 @@
  * am I showing up, am I getting stronger, am I getting faster.
  */
 
-import { h, mount } from './dom.js';
+import { h, mount } from '/private/assets/dom.js';
 import { columns, trend } from './charts.js';
 import { addDays, weekOf, exerciseKey, exerciseVolumeKg, estimatedMax, topSet, toDate } from '../lib/compute.js';
 import { familyOf } from '../lib/types.js';

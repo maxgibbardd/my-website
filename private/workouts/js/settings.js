@@ -2,7 +2,7 @@
  * settings.js — the goal, the units, the labels, and the connections.
  */
 
-import { h, mount, icon, toast } from './dom.js';
+import { h, mount, icon, toast } from '/private/assets/dom.js';
 import { state, saveSettings, sync, disconnectStrava, enablePush, loadStrava } from './store.js';
 import { signOut } from '/private/assets/session.js';
 import { DEFAULT_TYPES, FAMILIES, slug } from '../lib/types.js';

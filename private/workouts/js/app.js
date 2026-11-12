@@ -2,7 +2,7 @@
  * app.js — wires the pieces together: load, draw, redraw on every change.
  */
 
-import { h, mount, icon, toast } from './dom.js';
+import { h, mount, icon, toast } from '/private/assets/dom.js';
 import { state, subscribe, load, patchWorkout, deleteWorkout, mergeWorkout, sync } from './store.js';
 import { renderDash } from './dash.js';
 import { renderLog, ui } from './log.js';

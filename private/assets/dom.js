@@ -1,7 +1,8 @@
 /*
  * dom.js — building elements without a framework and without innerHTML.
- * Every string that reaches the page goes through textContent, so nothing a
- * workout contains (a title, a note, a name from Strava) can become markup.
+ * Every string that reaches the page goes through textContent, so nothing
+ * stored or fetched (a title, a note, a name from another service) can become
+ * markup. Shared by every private app.
  */
 
 const SVG_NS = 'http://www.w3.org/2000/svg';
@@ -55,7 +56,8 @@ const ICONS = {
   copy: 'M9 9h11v11H9zM5 15H4V4h11v1',
   edit: 'M4 20h4L19 9l-4-4L4 16zM13 7l4 4',
   link: 'M10 14a4 4 0 005.7 0l3-3a4 4 0 00-5.7-5.7l-1 1M14 10a4 4 0 00-5.7 0l-3 3a4 4 0 005.7 5.7l1-1',
-  merge: 'M6 4v6a6 6 0 006 6h6M6 20v-4M15 13l3 3-3 3'
+  merge: 'M6 4v6a6 6 0 006 6h6M6 20v-4M15 13l3 3-3 3',
+  download: 'M12 4v11M7 11l5 5 5-5M5 20h14'
 };
 
 export function icon(name, size) {

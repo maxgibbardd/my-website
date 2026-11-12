@@ -6,7 +6,7 @@
  * so a dropped connection or a closed tab loses nothing.
  */
 
-import { h, mount, icon, toast } from './dom.js';
+import { h, mount, icon, toast } from '/private/assets/dom.js';
 import { state, createWorkout, patchWorkout, deleteWorkout } from './store.js';
 import * as f from './format.js';
 import { allTypes, typeOf, familyOf, familiesMatch } from '../lib/types.js';

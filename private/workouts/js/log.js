@@ -2,7 +2,7 @@
  * log.js — the list of workouts: one compact line each, opening in place.
  */
 
-import { h, mount, icon, toast } from './dom.js';
+import { h, mount, icon, toast } from '/private/assets/dom.js';
 import { typeOf, allTypes, familyOf } from '../lib/types.js';
 import { workoutVolumeKg, volumeIsPartial, exerciseVolumeKg, weekOf, findRecords } from '../lib/compute.js';
 import * as f from './format.js';

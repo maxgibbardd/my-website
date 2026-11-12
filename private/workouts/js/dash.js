@@ -4,7 +4,7 @@
  * after a few days off.
  */
 
-import { h, mount } from './dom.js';
+import { h, mount } from '/private/assets/dom.js';
 import { heatmap } from './charts.js';
 import { addDays, daysBetween, weekOf, weekStreak } from '../lib/compute.js';
 import { duration, dateMedium, dateLong } from './format.js';
