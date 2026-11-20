@@ -26,15 +26,17 @@
 <main class="page">
   <div class="toolbar">
     <div class="tabs" role="tablist" aria-label="View">
-      <button id="tab-money" type="button" role="tab" aria-controls="view-money" aria-selected="true">Money</button>
+      <button id="tab-spending" type="button" role="tab" aria-controls="view-spending" aria-selected="true">Spending</button>
+      <button id="tab-money" type="button" role="tab" aria-controls="view-money" aria-selected="false">Money</button>
       <button id="tab-markets" type="button" role="tab" aria-controls="view-markets" aria-selected="false">Markets</button>
     </div>
     <button class="primary" id="act" type="button"></button>
   </div>
 
-  <section id="view-money" role="tabpanel" aria-labelledby="tab-money">
+  <section id="view-spending" role="tabpanel" aria-labelledby="tab-spending">
     <p class="loading">Loading&hellip;</p>
   </section>
+  <section id="view-money" role="tabpanel" aria-labelledby="tab-money" hidden></section>
   <section id="view-markets" role="tabpanel" aria-labelledby="tab-markets" hidden></section>
 </main>
 

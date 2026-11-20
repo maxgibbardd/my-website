@@ -19,6 +19,7 @@ import { ensureSeed } from './_lib/seed.js';
 import * as fin from './_lib/finance.js';
 import * as market from './_lib/market.js';
 import * as bank from './_lib/simplefin.js';
+import * as spend from './_lib/spending.js';
 
 /* ------------------------------------------------------------------ Setup */
 
@@ -324,8 +325,26 @@ route('DELETE', 'finance/watch/:symbol', async function (c) {
   return out;
 });
 
+/* Spending, from pasted statements */
+
+route('GET', 'finance/spending', async (c) => spend.snapshot(c.store));
+
+route('POST', 'finance/spending/import', async (c) => spend.importText(c.store, await readJSON(c.req)));
+
+route('DELETE', 'finance/spending/imports/:id', async function (c) {
+  if (!(await spend.undoImport(c.store, c.params.id))) throw new HttpError(404, 'That import is not here.');
+  return { undone: true };
+});
+
+route('PUT', 'finance/spending/rules/:merchant', async function (c) {
+  const body = await readJSON(c.req);
+  return spend.setRule(c.store, c.params.merchant, body.category === undefined ? null : body.category);
+});
+
+route('PUT', 'finance/spending/subs/:key', async (c) => spend.setSub(c.store, c.params.key, await readJSON(c.req)));
+
 route('GET', 'finance/export', async function (c) {
-  const out = Object.assign({ exported_at: new Date().toISOString(), note: 'Amounts are in cents.' }, await fin.snapshot(c.store), await bank.exportData(c), { watchlist: await market.watchlist(c.store) });
+  const out = Object.assign({ exported_at: new Date().toISOString(), note: 'Amounts are in cents.' }, await fin.snapshot(c.store), await bank.exportData(c), { watchlist: await market.watchlist(c.store) }, await spend.exportData(c.store));
   c.res.setHeader('content-disposition', 'attachment; filename="finances-' + out.exported_at.slice(0, 10) + '.json"');
   return out;
 });

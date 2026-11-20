@@ -300,3 +300,76 @@ export function quarterBars(quarters) {
   });
   return svg;
 }
+
+/* --------------------------------------------------------- Spending, drawn */
+
+/**
+ * What went out each month, one bar per month, with the average of the whole
+ * months drawn across them. months: [{ month, total, partial, top: [[name, cents]] }].
+ * The picked month is drawn solid and the rest quieter, so the chart doubles
+ * as the month picker for the breakdown under it.
+ */
+export function spendChart(months, opts) {
+  const width = opts.width;
+  const height = opts.height || 230;
+  const pad = { top: 22, right: 62, bottom: 28, left: 6 };
+  const innerW = width - pad.left - pad.right;
+  const innerH = height - pad.top - pad.bottom;
+  const whole = months.filter((m) => !m.partial);
+  const average = whole.length ? Math.round(whole.reduce((s, m) => s + m.total, 0) / whole.length) : null;
+  const y = axis(0, Math.max(1, average || 0, ...months.map((m) => m.total)), 4);
+  const py = (v) => pad.top + (1 - (v - y.lo) / (y.hi - y.lo)) * innerH;
+  const band = innerW / months.length;
+  const bw = Math.min(34, Math.max(6, band * 0.62));
+  const cx = (i) => pad.left + band * i + band / 2;
+  const base = py(0);
+
+  const svg = h('svg', { class: 'chart chart-spend', width: width, height: height, viewBox: '0 0 ' + width + ' ' + height, role: 'img', 'aria-label': opts.label });
+  for (const v of y.ticks) {
+    svg.appendChild(h('line', { class: v === 0 ? 'grid is-zero' : 'grid', x1: pad.left, x2: width - pad.right, y1: py(v), y2: py(v) }));
+    svg.appendChild(h('text', { class: 'axis', x: width - pad.right + 8, y: py(v) + 4 }, compact(v)));
+  }
+
+  const every = Math.ceil(months.length / Math.max(1, Math.floor(innerW / 44)));
+  months.forEach(function (m, i) {
+    const picked = m.month === opts.picked;
+    if (m.total > 0) {
+      const x0 = cx(i) - bw / 2;
+      const tip = Math.min(py(m.total), base - 1);
+      const r = Math.min(4, bw / 2, base - tip);
+      const d = ['M', x0, base, 'V', tip + r, 'Q', x0, tip, x0 + r, tip, 'H', x0 + bw - r, 'Q', x0 + bw, tip, x0 + bw, tip + r, 'V', base, 'Z'].join(' ');
+      svg.appendChild(h('path', { class: 'bar is-minus' + (m.partial ? ' is-partial' : '') + (picked ? ' is-picked' : ''), d: d }));
+      if (picked) svg.appendChild(h('text', { class: 'mark', x: Math.min(width - pad.right - 4, Math.max(pad.left + 22, cx(i))), y: Math.max(12, tip - 7), 'text-anchor': 'middle' }, compact(m.total)));
+    }
+    if (picked || (months.length - 1 - i) % every === 0) {
+      const jan = m.month.slice(5) === '01';
+      svg.appendChild(h('text', { class: 'axis' + (picked ? ' is-picked' : ''), x: cx(i), y: height - 8, 'text-anchor': 'middle' }, monthName(m.month, jan && months.length > 6)));
+    }
+  });
+
+  if (average !== null && whole.length > 1) {
+    const ya = py(average);
+    svg.appendChild(h('line', { class: 'avg', x1: pad.left, x2: width - pad.right, y1: ya, y2: ya }));
+    svg.appendChild(h('text', { class: 'avg-label', x: pad.left + 2, y: ya - 5 }, 'avg ' + compact(average)));
+  }
+
+  months.forEach(function (m, i) {
+    const label = monthName(m.month, true);
+    const hit = h('rect', { class: 'hit', x: cx(i) - band / 2, y: pad.top, width: band, height: innerH, tabindex: 0, role: 'button', 'aria-label': label + ', ' + dollars(m.total) + (m.partial ? ', partial' : '') });
+    const lines = [h('span', { class: 'tip-row' }, h('i', { class: 'tip-key is-minus' }), h('b', null, dollars(m.total)), ' spent')];
+    for (const [name, cents] of (m.top || []).slice(0, 3)) lines.push(name + ' ' + dollars(cents));
+    if (m.partial) lines.push('Not every card has a statement covering all of this month yet.');
+    tipOn(hit, label, lines);
+    if (opts.onPick) {
+      hit.addEventListener('click', () => opts.onPick(m.month));
+      hit.addEventListener('keydown', function (e) {
+        if (e.key === 'Enter' || e.key === ' ') {
+          e.preventDefault();
+          opts.onPick(m.month);
+        }
+      });
+    }
+    svg.appendChild(hit);
+  });
+  return { svg: svg, average: average };
+}
