@@ -3,14 +3,18 @@
  */
 
 import { h, mount, icon, toast } from '/private/assets/dom.js';
-import { state, subscribe, load, loadMarket, syncBank } from './store.js';
+import { state, subscribe, load, loadMarket, loadSpending, syncBank } from './store.js';
 import { renderMoney } from './view-money.js';
+import { renderSpending } from './view-spending.js';
+import { openPaste, openRecategorize } from './sheets-spending.js';
 import { renderMarkets } from './view-markets.js';
 import { openUpdate, openAccount, openMonth, openCompany, openSettings, syncNow, linkProblem } from './sheets.js';
 import { ago } from '../lib/money.js';
 
 const el = (id) => document.getElementById(id);
-let tab = location.hash === '#markets' ? 'markets' : 'money';
+const TABS = ['spending', 'money', 'markets'];
+// Spending is the page's front door; the others are a hash away.
+let tab = TABS.includes(location.hash.slice(1)) ? location.hash.slice(1) : 'spending';
 
 const actions = {
   redraw: draw,
@@ -18,7 +22,10 @@ const actions = {
   account: openAccount,
   month: openMonth,
   company: openCompany,
-  settings: openSettings
+  settings: openSettings,
+  paste: openPaste,
+  recategorize: openRecategorize,
+  reloadSpending: loadSpending
 };
 
 const SYNC_EVERY_MS = 6 * 60 * 60 * 1000;
@@ -49,32 +56,34 @@ function syncIfDue() {
 
 function setTab(next) {
   tab = next;
-  history.replaceState(null, '', next === 'markets' ? '#markets' : location.pathname + location.search);
+  history.replaceState(null, '', next === 'spending' ? location.pathname + location.search : '#' + next);
   if (next === 'markets' && !state.market) loadMarket();
+  if (next === 'spending' && !state.spending) loadSpending();
   draw();
 }
 
 function draw() {
-  for (const t of ['money', 'markets']) {
+  for (const t of TABS) {
     el('tab-' + t).setAttribute('aria-selected', t === tab ? 'true' : 'false');
     el('view-' + t).hidden = t !== tab;
   }
   const act = el('act');
-  if (tab === 'money' && allLinked()) mount(act, icon('sync', 18), h('span', { class: 'long' }, 'Sync accounts'), h('span', { class: 'short' }, 'Sync'));
+  if (tab === 'spending') mount(act, icon('plus', 18), h('span', { class: 'long' }, 'Paste a statement'), h('span', { class: 'short' }, 'Paste'));
+  else if (tab === 'money' && allLinked()) mount(act, icon('sync', 18), h('span', { class: 'long' }, 'Sync accounts'), h('span', { class: 'short' }, 'Sync'));
   else if (tab === 'money') mount(act, icon('edit', 18), h('span', { class: 'long' }, state.accounts.length ? 'Update balances' : 'Add an account'), h('span', { class: 'short' }, state.accounts.length ? 'Update' : 'Add'));
   else mount(act, icon('plus', 18), h('span', { class: 'long' }, 'Add a company'), h('span', { class: 'short' }, 'Add'));
   if (!state.ready) return;
   document.body.dataset.ready = '1';
   drawSync();
-  if (tab === 'money') renderMoney(el('view-money'), state, actions);
+  if (tab === 'spending') renderSpending(el('view-spending'), state, actions);
+  else if (tab === 'money') renderMoney(el('view-money'), state, actions);
   else renderMarkets(el('view-markets'), state, actions);
 }
 
 subscribe(draw);
 
-el('tab-money').addEventListener('click', () => setTab('money'));
-el('tab-markets').addEventListener('click', () => setTab('markets'));
-el('act').addEventListener('click', () => (tab === 'money' ? openUpdate() : openCompany()));
+for (const t of TABS) el('tab-' + t).addEventListener('click', () => setTab(t));
+el('act').addEventListener('click', () => (tab === 'spending' ? openPaste() : tab === 'money' ? openUpdate() : openCompany()));
 el('open-settings').addEventListener('click', openSettings);
 mount(el('open-settings'), icon('gear', 20));
 mount(el('sync'), icon('sync', 15), h('span', null, ''));
@@ -101,9 +110,11 @@ document.addEventListener('visibilitychange', function () {
     .then(syncIfDue)
     .catch(() => {});
   if (state.market) loadMarket();
+  if (state.spending) loadSpending();
 });
 
 draw();
+if (tab === 'spending') loadSpending();
 load()
   .then(function () {
     if (tab === 'markets') loadMarket();
@@ -111,6 +122,7 @@ load()
   })
   .catch(function (err) {
     if (err.status === 401 || err.status === 503) return; // already on the way to the login page
+    if (tab === 'spending') return toast(err.message, 'error'); // the Spending tab loads on its own and says so itself
     mount(el('view-money'), h('div', { class: 'empty' }, h('h3', null, 'Could not load your finances'), h('p', null, err.message), h('button', { class: 'primary', type: 'button', onclick: () => location.reload() }, 'Try again')));
     toast(err.message, 'error');
   });

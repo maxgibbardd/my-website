@@ -18,6 +18,9 @@ export const state = {
   market: null, // null until the Markets tab is first opened
   marketBusy: false,
   marketError: null,
+  spending: null, // null until the Spending tab is first drawn: { cards, imports, rules, subs, transactions }
+  spendingError: null,
+  pickedMonth: null, // the month the Spending tab is showing, 'YYYY-MM'; null means the latest
   today: isoDate(new Date())
 };
 
@@ -179,5 +182,55 @@ export async function removeCompany(symbol) {
   round++;
   state.market = await api('finance/watch/' + encodeURIComponent(symbol), { method: 'DELETE' });
   state.marketBusy = false;
+  changed();
+}
+
+/* --------------------------------------------------------------- Spending */
+
+/** Card statements pasted in by hand. Transactions come back as { k, c, d, n, t }; renamed here to read plainly. */
+export async function loadSpending() {
+  state.spendingError = null;
+  try {
+    const out = await api('finance/spending');
+    out.transactions = out.transactions.map((t) => ({ key: t.k, card: t.c, date: t.d, cents: t.n, desc: t.t }));
+    state.spending = out;
+  } catch (err) {
+    state.spendingError = err.message;
+  }
+  changed();
+}
+
+/** Read pasted text. `dry` shows what would be added without saving. `card`: { id } or { name }. */
+export async function importStatement(text, card, dry) {
+  const out = await api('finance/spending/import', { method: 'POST', body: { text: text, card: card || undefined, dry: Boolean(dry) } });
+  if (!dry) await loadSpending();
+  return out;
+}
+
+export async function undoImport(id) {
+  await api('finance/spending/imports/' + encodeURIComponent(id), { method: 'DELETE' });
+  await loadSpending();
+}
+
+/** File a merchant under a category from now on; null goes back to automatic. */
+export async function setCategory(merchant, category) {
+  await api('finance/spending/rules/' + encodeURIComponent(merchant), { method: 'PUT', body: { category: category } });
+  state.spending.rules = Object.assign({}, state.spending.rules);
+  if (category === null) delete state.spending.rules[merchant];
+  else state.spending.rules[merchant] = category;
+  changed();
+}
+
+/** 'hide' (with the last charge date), 'keep', 'track', or null to undo. */
+export async function setSubscription(key, choice, at) {
+  const out = await api('finance/spending/subs/' + encodeURIComponent(key), { method: 'PUT', body: { state: choice, at: at } });
+  state.spending.subs = Object.assign({}, state.spending.subs);
+  if (out.pref) state.spending.subs[key] = out.pref;
+  else delete state.spending.subs[key];
+  changed();
+}
+
+export function pickMonth(month) {
+  state.pickedMonth = month;
   changed();
 }

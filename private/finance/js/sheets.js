@@ -37,7 +37,7 @@ export function closeSheet() {
 }
 
 /** Put a form in the sheet. `submit` may throw; its message is shown above the buttons. */
-function show(title, body, foot, submit) {
+export function show(title, body, foot, submit) {
   const msg = h('p', { class: 'ed-msg', role: 'alert' });
   let busy = false;
   const form = h(
@@ -75,7 +75,7 @@ function show(title, body, foot, submit) {
   return form;
 }
 
-function field(label, control, hint) {
+export function field(label, control, hint) {
   return h('label', { class: 'fld' }, h('span', { class: 'fld-label' }, label), control, hint ? h('span', { class: 'fld-hint' }, hint) : null);
 }
 
@@ -92,7 +92,7 @@ function readMoney(input, what, required) {
   return v;
 }
 
-function seg(options, value, onPick) {
+export function seg(options, value, onPick) {
   return h(
     'div',
     { class: 'seg', role: 'group' },

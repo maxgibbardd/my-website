@@ -173,7 +173,55 @@ deleted.
 
 ## Finances
 
-`/private/finance/`. Two tabs.
+`/private/finance/`. Three tabs; Spending opens first.
+
+**Spending** is what went out each month, from card statements pasted in by
+hand. Open a statement PDF, select all, copy, and paste it into **Paste a
+statement**; once a month per card is the rhythm. From that the tab draws:
+
+- spending per calendar month, with the average of the whole months drawn
+  across it. A month that is not wholly covered by every card's statements is
+  drawn lighter, so half a month never passes for a cheap one;
+- the picked month by category, each against its monthly average, opening to
+  its charges. **Move** files a merchant under another category for good;
+- every subscription, with when it was last paid and when the next charge is
+  due. Its dot is green while payments arrive on time and amber once the next
+  one is overdue. Nothing charged for three months (a cycle and a month for a
+  yearly plan) and it drops into a "taken as cancelled" list on its own;
+  **Remove** takes one off sooner, **Keep** holds one on, and **Restore**
+  brings either back. A removed one that charges again comes back by itself,
+  marked as such.
+
+What counts: purchases, refunds (taken off their category), fees and interest.
+Payments to the card are not spending: what they paid for already counted.
+
+How a paste is read (`private/finance/lib/statement.js`):
+
+- A copied PDF loses its table. Depending on the viewer a row arrives on one
+  line or one cell per line, so the text is read as a stream of dates,
+  descriptions and amounts rather than line by line. A foreign purchase's
+  currency lines and amount are recognised and skipped.
+- The statement's own printed totals are read too, and the preview says
+  whether the lines add up to them. Some viewers move an amount a few rows
+  from its line when copying; when that happens the preview says so instead
+  of saving short. The bank's **CSV download** (Chase and Capital One both
+  offer one) is always exact and can be pasted into the same box.
+- The card and billing period come off the statement. A CSV that does not
+  name its card asks which one.
+- Pasting something twice adds nothing: a transaction on the same card, day
+  and amount as one already stored is taken to be that one, so a month pasted
+  from the PDF and again from the CSV does not double.
+- Each paste can be undone from the Statements list.
+
+Subscriptions are spotted three ways (`private/finance/lib/spending.js`): a
+known service (Netflix, Spotify, Google One and about forty others), the same
+price charged at least three times on a steady cycle, or a merchant marked by
+hand from **Move**. Categories are rules written against real statement lines;
+anything they miss is under Other until it is moved once.
+
+Stored apart from the bank link's transactions (`spend:*`, not `fin:tx:*`), so
+pasting a card that is also linked through SimpleFIN would not count it twice
+in either place.
 
 **Money** is your own books. Add each account once (a name, whether you own it
 or owe on it, what it stands at), then **Update balances** whenever you look,
@@ -276,8 +324,7 @@ worked out in the browser from price, shares and earnings
 
 ### Not built yet
 
-Spending by category and subscriptions (the transactions are now there to build
-them from), savings rate, the P/E-against-growth chart, a concept card and a
+Savings rate, the P/E-against-growth chart, a concept card and a
 single-company deep dive.
 
 ## The tree
