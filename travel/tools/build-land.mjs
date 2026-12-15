@@ -1,62 +1,61 @@
 /*
- * build-land.mjs: writes ../land.js, the land mask the Travel map draws its
- * dots from. Run it once (npm install && npm run land); the site itself has no
- * build step and only ever reads land.js.
+ * build-land.mjs: writes ../land.js, the coastlines the Travel map fills in.
+ * Run it once (npm install && npm run land); the site itself has no build step
+ * and only ever reads land.js.
  *
- * The world is cut into a grid of quarter-degree cells, from 84°N down to 58°S
- * (Antarctica is left off). Each cell is land if its center falls inside a
- * Natural Earth land outline (public domain, via the world-atlas package).
- * The grid is stored as one bit per cell, row by row from the north, base64.
+ * Source: Natural Earth land at 1:50m (public domain, via the world-atlas
+ * package), simplified to keep about a third of its points. That's enough to
+ * tell coast from sea, bays and islands included, without being a street map.
+ *
+ * Outlines are cut where they cross the date line (Russia's far east, Fiji),
+ * so nothing gets drawn the long way round the map.
+ *
+ * Each ring is stored as whole hundredths of a degree, as differences from
+ * the point before (so most numbers are small), "lon,lat,lon,lat,..." with
+ * rings separated by ";".
  */
-import { readFileSync, writeFileSync } from 'node:fs';
+import { writeFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import { feature } from 'topojson-client';
+import { presimplify, simplify, quantile } from 'topojson-simplify';
+import { geoEquirectangular, geoPath } from 'd3-geo';
 
 const require = createRequire(import.meta.url);
-const topo = JSON.parse(readFileSync(require.resolve('world-atlas/land-50m.json'), 'utf8'));
+const KEEP = 0.35;
+
+let topo = presimplify(require('world-atlas/land-50m.json'));
+topo = simplify(topo, quantile(topo, KEEP));
 const land = feature(topo, topo.objects.land);
 
-const CELL = 0.25, NORTH = 84, SOUTH = -58;
-const cols = 360 / CELL, rows = (NORTH - SOUTH) / CELL;
-
-// Every ring of every land polygon, as flat [lon, lat] lists.
+// Project with a plain equirectangular scaled to degrees, which also clips
+// at the date line; collect the rings it draws.
 const rings = [];
-for (const f of land.features) {
-  const g = f.geometry;
-  const polys = g.type === 'Polygon' ? [g.coordinates] : g.coordinates;
-  for (const p of polys) for (const r of p) rings.push(r);
-}
-
-// Scanline fill: for each row, find where the outlines cross the row's middle
-// latitude, then fill between pairs of crossings (even-odd, so lakes stay out).
-const bits = new Uint8Array(Math.ceil((cols * rows) / 8));
-for (let r = 0; r < rows; r++) {
-  const lat = NORTH - (r + 0.5) * CELL;
-  const xs = [];
-  for (const ring of rings) {
-    for (let i = 0, j = ring.length - 1; i < ring.length; j = i++) {
-      const [x1, y1] = ring[i], [x2, y2] = ring[j];
-      if ((y1 > lat) !== (y2 > lat)) xs.push(x1 + ((lat - y1) * (x2 - x1)) / (y2 - y1));
+let points = 0, cur = null;
+const sink = {
+  moveTo(x, y) { cur = [[x, -y]]; },
+  lineTo(x, y) { cur.push([x, -y]); },
+  closePath() {
+    if (cur && cur.length >= 4) {
+      let px = 0, py = 0;
+      const out = [];
+      for (const [lon, lat] of cur) {
+        const x = Math.round(lon * 100), y = Math.round(lat * 100);
+        out.push(x - px, y - py);
+        px = x; py = y;
+      }
+      rings.push(out.join(','));
+      points += cur.length;
     }
-  }
-  xs.sort((a, b) => a - b);
-  for (let k = 0; k + 1 < xs.length; k += 2) {
-    const c0 = Math.ceil((xs[k] + 180) / CELL - 0.5);
-    const c1 = Math.floor((xs[k + 1] + 180) / CELL - 0.5);
-    for (let c = Math.max(0, c0); c <= Math.min(cols - 1, c1); c++) {
-      const n = r * cols + c;
-      bits[n >> 3] |= 128 >> (n & 7);
-    }
-  }
-}
-
-const out = `/* land.js: which quarter-degree cells are land, for the Travel map's dots.
-   Made by tools/build-land.mjs from Natural Earth (public domain). Don't edit. */
-window.LAND = {
-  cell: ${CELL}, north: ${NORTH}, south: ${SOUTH}, cols: ${cols}, rows: ${rows},
-  bits: '${Buffer.from(bits).toString('base64')}'
+    cur = null;
+  },
+  arc() {}
 };
+const projection = geoEquirectangular().scale(180 / Math.PI).translate([0, 0]).precision(0);
+geoPath(projection, sink)(land);
+
+const out = `/* land.js: the world's coastlines, for the Travel map. Made by
+   tools/build-land.mjs from Natural Earth (public domain). Don't edit. */
+window.LAND = '${rings.join(';')}';
 `;
 writeFileSync(new URL('../land.js', import.meta.url), out);
-let on = 0; for (const b of bits) for (let i = 0; i < 8; i++) on += (b >> i) & 1;
-console.log(`land.js: ${cols}×${rows} cells, ${on} land, ${(out.length / 1024).toFixed(1)} KB`);
+console.log(`land.js: ${rings.length} rings, ${points} points, ${(out.length / 1024).toFixed(0)} KB`);

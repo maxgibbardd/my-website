@@ -1,11 +1,15 @@
 {
   "name": "travel-tools",
   "private": true,
-  "description": "Builds travel/land.js (the dot map's land mask). Not part of the site.",
+  "description": "Builds travel/land.js (the map's coastlines). Not part of the site.",
   "type": "module",
-  "scripts": { "land": "node build-land.mjs" },
+  "scripts": {
+    "land": "node build-land.mjs"
+  },
   "dependencies": {
     "topojson-client": "3.1.0",
-    "world-atlas": "2.0.2"
+    "topojson-simplify": "3.0.3",
+    "world-atlas": "2.0.2",
+    "d3-geo": "3.1.1"
   }
 }

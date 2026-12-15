@@ -1,9 +1,9 @@
 /* travel.css: the house's masthead and Fraunces, in this room's colors. The
-   espresso of the masthead fades into a deep evergreen night, land is a field
-   of sand-colored dots with no borders or labels, and the places I've been
-   glow sunset orange. In light mode: sun-bleached paper, teal-ink dots and
-   terracotta. The map has no background of its own, so it sits right on the
-   page. */
+   espresso of the masthead fades into a deep evergreen night, land is a soft
+   sand-tinted shape with a fine coastline and no borders or labels, and the
+   only dots are the places I've been, in sunset orange. In light mode:
+   sun-bleached paper, teal-tinted land and terracotta. The map has no
+   background of its own, so the water is just the page. */
 
 body.travel {
   --top: #1b140f;
@@ -16,7 +16,8 @@ body.travel {
   --rule: #213230;
   --accent: #ff9a5c;
 
-  --land: rgba(228, 214, 186, 0.3);
+  --land: rgba(228, 214, 186, 0.09);
+  --coast: rgba(228, 214, 186, 0.32);
   --pin: #ff8f4d;
   --pin-glow: rgba(255, 143, 77, 0.34);
   --route: #ffb27a;
@@ -45,7 +46,8 @@ body.travel {
   --rule: #dccfb7;
   --accent: #c2502a;
 
-  --land: rgba(28, 72, 68, 0.3);
+  --land: rgba(28, 72, 68, 0.09);
+  --coast: rgba(28, 72, 68, 0.34);
   --pin: #d4572a;
   --pin-glow: rgba(212, 87, 42, 0.26);
   --route: #d4572a;
@@ -135,6 +137,10 @@ body.travel {
   touch-action: pan-y;
 }
 
+#map.zoomed {
+  touch-action: none;
+}
+
 #map.can-drag {
   cursor: grab;
 }
@@ -145,6 +151,39 @@ body.travel {
 
 #map.on-pin {
   cursor: pointer;
+}
+
+/* + and - in the map's top right corner. */
+.zoom {
+  position: absolute;
+  top: 8px;
+  right: 8px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.zoom button {
+  width: 32px;
+  height: 32px;
+  padding: 0;
+  border: 1px solid var(--rule);
+  border-radius: 50%;
+  background: color-mix(in srgb, var(--ground) 80%, transparent);
+  color: var(--ink-soft);
+  font: 400 19px/1 var(--hand-mono);
+  cursor: pointer;
+  transition: color 150ms ease, border-color 150ms ease, opacity 150ms ease;
+}
+
+.zoom button:hover:not(:disabled) {
+  color: var(--accent);
+  border-color: var(--accent);
+}
+
+.zoom button:disabled {
+  opacity: 0.35;
+  cursor: default;
 }
 
 /* A place's name, shown only while you hover its pin. No box: a soft halo
@@ -345,7 +384,8 @@ body.travel {
     height: 62vw;
   }
 
-  .whole {
+  .whole,
+  .zoom {
     right: var(--gutter);
   }
 }

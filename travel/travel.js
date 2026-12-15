@@ -1,26 +1,26 @@
 /*
  * travel.js: the map and the trips.
  *
- * The map is a field of dots on a canvas, one per patch of land (from
- * land.js), with no background, borders or labels, so it sits on the page
- * like part of it. Places from places.js are pins; Philadelphia is a small
- * ring. Hover a pin for its name.
+ * The map is drawn on a canvas with no background of its own: the land is one
+ * smooth, softly filled shape with a fine coastline (from land.js), and the
+ * water is just the page. The only dots are places I've been (from places.js);
+ * Philadelphia, home, is a small ring. Hover a dot for its name.
  *
  * Trips are worked out from places.js: places listed together, a month or less
- * apart, make one trip. Picking a trip (its card, or one of its pins) glides
+ * apart, make one trip. Picking a trip (its card, or one of its dots) glides
  * the map over to it, draws the route between its stops in order, and dims
  * everything else. "Whole map", Esc, or picking the trip again goes back.
  *
- * The map is plain equirectangular (longitude across, latitude up). Zoomed
- * out, the dots are spaced a few degrees apart; zooming in fills in the dots
- * between them, so the field gets finer instead of the dots getting bigger.
- * With a mouse you can drag the map once it's zoomed in, and pinch on a
- * trackpad to zoom.
+ * Zooming: the + and - buttons, a double-click (or double-tap), pinching on a
+ * trackpad or a phone, or Ctrl/Cmd with the scroll wheel. Once zoomed in, drag
+ * to move around. A plain scroll still scrolls the page.
+ *
+ * The map is plain equirectangular (longitude across, latitude up), cropped to
+ * 84°N-58°S.
  */
 (function () {
   'use strict';
 
-  var LAND = window.LAND;
   var HOME = window.HOME;
   var PLACES = (window.PLACES || []).slice();
   function $(id) { return document.getElementById(id); }
@@ -38,18 +38,26 @@
   var MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July',
     'August', 'September', 'October', 'November', 'December'];
 
+  var NORTH = 84, SOUTH = -58;
+
   /* Land ------------------------------------------------------------------ */
 
-  var bits = (function () {
-    var s = atob(LAND.bits), b = new Uint8Array(s.length);
-    for (var i = 0; i < s.length; i++) b[i] = s.charCodeAt(i);
-    return b;
+  // One path for all of it, in degrees (x = longitude, y = latitude), built
+  // once. Drawing it is a matter of setting the canvas transform to the view.
+  var land = (function () {
+    var path = new Path2D();
+    String(window.LAND || '').split(';').forEach(function (ring) {
+      var n = ring.split(','), x = 0, y = 0;
+      for (var i = 0; i + 1 < n.length; i += 2) {
+        x += +n[i];
+        y += +n[i + 1];
+        if (i === 0) path.moveTo(x / 100, y / 100);
+        else path.lineTo(x / 100, y / 100);
+      }
+      path.closePath();
+    });
+    return path;
   })();
-
-  function isLand(r, c) {
-    var n = r * LAND.cols + c;
-    return (bits[n >> 3] >> (7 - (n & 7))) & 1;
-  }
 
   /* Trips ------------------------------------------------------------------ */
 
@@ -119,14 +127,14 @@
   /* The view --------------------------------------------------------------- */
 
   // view: the map point at the canvas center, and k, pixels per degree.
-  var W = 0, H = 0, dpr = 1, kMin = 1, kMax = 36;
+  var W = 0, H = 0, dpr = 1, kMin = 1, kMax = 140;
   var view = { lon: 0, lat: 0, k: 1 };
   var homeView = { lon: 0, lat: 0, k: 1 };
   var colors = {};
 
   function readColors() {
     var cs = getComputedStyle(document.body);
-    ['land', 'pin', 'pin-glow', 'route', 'home', 'ink'].forEach(function (n) {
+    ['land', 'coast', 'pin', 'pin-glow', 'route', 'home', 'ink'].forEach(function (n) {
       colors[n] = cs.getPropertyValue('--' + n).trim();
     });
   }
@@ -135,20 +143,20 @@
     var k = Math.min(kMax, Math.max(kMin, v.k));
     var halfW = W / 2 / k, halfH = H / 2 / k;
     var lon = Math.min(180 - halfW, Math.max(-180 + halfW, v.lon));
-    var lat = Math.min(LAND.north - halfH, Math.max(LAND.south + halfH, v.lat));
+    var lat = Math.min(NORTH - halfH, Math.max(SOUTH + halfH, v.lat));
     return { lon: lon, lat: lat, k: k };
   }
 
   // Zoomed all the way out: fill the canvas edge to edge (on a phone that
   // crops the sides), centered on the middle of everywhere I've been.
   function fitWorld() {
-    kMin = Math.max(W / 360, H / (LAND.north - LAND.south));
-    // The finest dots are a quarter degree apart; stop zooming before they
-    // spread out (about 9px apart).
-    kMax = Math.max(kMin, 36);
+    kMin = Math.max(W / 360, H / (NORTH - SOUTH));
+    // Closest zoom: about six degrees across on a laptop. Past that the
+    // coastlines (simplified on purpose) start to look rough.
+    kMax = Math.max(kMin * 2, W / 7);
     var lons = PLACES.map(function (p) { return p.lon; }).concat(HOME ? [HOME.lon] : []);
     var mid = lons.length ? (Math.min.apply(null, lons) + Math.max.apply(null, lons)) / 2 : 0;
-    homeView = clampView({ lon: mid, lat: (LAND.north + LAND.south) / 2, k: kMin });
+    homeView = clampView({ lon: mid, lat: (NORTH + SOUTH) / 2, k: kMin });
   }
 
   // Frame a trip's stops with room around them.
@@ -158,9 +166,9 @@
     var lon0 = Math.min.apply(null, lons), lon1 = Math.max.apply(null, lons);
     var lat0 = Math.min.apply(null, lats), lat1 = Math.max.apply(null, lats);
     var k = Math.min(W * 0.5 / Math.max(lon1 - lon0, 0.5), H * 0.5 / Math.max(lat1 - lat0, 0.5));
-    // Never closer than about 48 degrees across, so coastlines stay readable
-    // and you can tell where in the world you are.
-    k = Math.min(k, W / 48);
+    // Never closer than about 24 degrees across, so you can still tell where
+    // in the world you are. Zoom in by hand for more.
+    k = Math.min(k, W / 24);
     return clampView({ lon: (lon0 + lon1) / 2, lat: (lat0 + lat1) / 2, k: k });
   }
 
@@ -188,43 +196,16 @@
   var route = 0;       // how much of the chosen trip's route is drawn, 0 to 1
 
   function drawLand() {
-    var cell = LAND.cell, cellPx = cell * view.k;
-    // Coarsest spacing (a power of two, in cells) that keeps dots ~6px apart;
-    // the next finer set fades in as there's room for it.
-    var MIN = 6, s = 1;
-    while (s * cellPx < MIN && s < 64) s *= 2;
-    var fine = s > 1 ? Math.min(1, Math.max(0, ((s / 2) * cellPx - MIN / 2) / (MIN / 2))) : 0;
-    var step = fine > 0 ? s / 2 : s;
-    // Dot size follows how far apart the dots look right now.
-    var rad = Math.min(2.4, Math.max(0.75, s * cellPx * (1 - fine / 2) * 0.3));
-
-    var lonL = view.lon - W / 2 / view.k, lonR = view.lon + W / 2 / view.k;
-    var latT = view.lat + H / 2 / view.k, latB = view.lat - H / 2 / view.k;
-    var c0 = Math.max(0, Math.floor((lonL + 180) / cell) - 1);
-    var c1 = Math.min(LAND.cols - 1, Math.ceil((lonR + 180) / cell) + 1);
-    var r0 = Math.max(0, Math.floor((LAND.north - latT) / cell) - 1);
-    var r1 = Math.min(LAND.rows - 1, Math.ceil((LAND.north - latB) / cell) + 1);
-    c0 -= c0 % step; r0 -= r0 % step;
-
-    var coarse = new Path2D(), finer = new Path2D();
-    for (var r = r0; r <= r1; r += step) {
-      var py = y(LAND.north - (r + 0.5) * cell);
-      var rowCoarse = r % s === 0;
-      for (var c = c0; c <= c1; c += step) {
-        if (!isLand(r, c)) continue;
-        var px = x(-180 + (c + 0.5) * cell);
-        var p = rowCoarse && c % s === 0 ? coarse : finer;
-        p.moveTo(px + rad, py);
-        p.arc(px, py, rad, 0, Math.PI * 2);
-      }
-    }
+    // Map degrees straight onto the canvas: x = longitude, y = -latitude.
+    var k = view.k * dpr;
+    ctx.setTransform(k, 0, 0, -k, dpr * (W / 2 - view.lon * view.k), dpr * (H / 2 + view.lat * view.k));
     ctx.fillStyle = colors.land;
-    ctx.fill(coarse);
-    if (fine > 0) {
-      ctx.globalAlpha = fine;
-      ctx.fill(finer);
-      ctx.globalAlpha = 1;
-    }
+    ctx.fill(land);
+    ctx.strokeStyle = colors.coast;
+    ctx.lineWidth = 0.9 / view.k;
+    ctx.lineJoin = 'round';
+    ctx.stroke(land);
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
   }
 
   // A gentle arc between two stops, bowed to one side.
@@ -330,11 +311,11 @@
 
   // Glide to a view: position moves linearly, zoom moves in log space so it
   // feels even, and the route (if any) draws in over the last part.
-  function glide(to, withRoute) {
+  function glide(to, withRoute, ms) {
     if (anim) cancelAnimationFrame(anim.raf);
     var from = { lon: view.lon, lat: view.lat, k: view.k };
     var dist = Math.abs(Math.log(to.k / from.k)) + Math.hypot(to.lon - from.lon, to.lat - from.lat) / 60;
-    var dur = reduced ? 0 : Math.min(1300, 520 + dist * 260);
+    var dur = reduced ? 0 : (ms || Math.min(1300, 520 + dist * 260));
     var t0 = performance.now();
     route = withRoute ? 0 : route;
     anim = { raf: 0 };
@@ -353,9 +334,19 @@
     anim.raf = requestAnimationFrame(frame);
   }
 
+  function atHome() {
+    return !chosen && Math.abs(view.k / homeView.k - 1) < 0.01 &&
+      Math.abs(view.lon - homeView.lon) < 0.5 && Math.abs(view.lat - homeView.lat) < 0.5;
+  }
+
   function settle() {
-    whole.hidden = Math.abs(view.k - kMin) < 0.01 && !chosen;
-    canvas.classList.toggle('can-drag', view.k > kMin * 1.02);
+    whole.hidden = atHome();
+    var zoomed = view.k > kMin * 1.02;
+    canvas.classList.toggle('can-drag', zoomed);
+    // Zoomed in, a finger on the map moves the map; zoomed out, it scrolls the page.
+    canvas.classList.toggle('zoomed', zoomed);
+    zoomIn.disabled = view.k >= kMax * 0.99;
+    zoomOut.disabled = view.k <= kMin * 1.01;
   }
 
   /* Choosing a trip ------------------------------------------------------- */
@@ -366,7 +357,6 @@
     if (chosen === t || !t) { showAll(); return; }
     chosen = t;
     cards.forEach(function (b, n) { b.setAttribute('aria-pressed', String(n === t.n)); });
-    whole.hidden = false;
     glide(fitTrip(t), true);
   }
 
@@ -379,8 +369,29 @@
 
   whole.addEventListener('click', showAll);
   document.addEventListener('keydown', function (ev) {
-    if (ev.key === 'Escape' && (chosen || view.k > kMin * 1.02)) showAll();
+    if (ev.key === 'Escape' && !atHome()) showAll();
   });
+
+  /* Zooming by hand -------------------------------------------------------- */
+
+  var zoomIn = $('zoom-in'), zoomOut = $('zoom-out');
+
+  // Zoom by a factor around a point on the canvas (its center by default),
+  // keeping that point still under the cursor or fingers.
+  function zoomAt(f, mx, my, smooth) {
+    if (mx == null) { mx = W / 2; my = H / 2; }
+    var lon = view.lon + (mx - W / 2) / view.k;
+    var lat = view.lat - (my - H / 2) / view.k;
+    var k = Math.min(kMax, Math.max(kMin, view.k * f));
+    var to = clampView({ lon: lon - (mx - W / 2) / k, lat: lat + (my - H / 2) / k, k: k });
+    if (smooth) { glide(to, false, 380); return; }
+    view = to;
+    draw();
+    settle();
+  }
+
+  zoomIn.addEventListener('click', function () { zoomAt(2, null, null, true); });
+  zoomOut.addEventListener('click', function () { zoomAt(0.5, null, null, true); });
 
   /* Trip cards ------------------------------------------------------------- */
 
@@ -470,7 +481,7 @@
     var all = PLACES.concat(HOME ? [HOME] : []);
     all.forEach(function (p) {
       var dx = x(p.lon) - mx, dy = y(p.lat) - my, d = dx * dx + dy * dy;
-      // Pins of the trip on show win ties with pins behind them.
+      // Dots of the trip on show win ties with dots behind them.
       if (chosen && p.t === chosen) d *= 0.6;
       if (d < bestD) { bestD = d; best = p; }
     });
@@ -482,78 +493,134 @@
     return { x: ev.clientX - r.left, y: ev.clientY - r.top };
   }
 
-  var drag = null;
+  function setHover(p) {
+    if (p === hovered) return;
+    if (hovered && hovered.el) hovered.el.classList.remove('lit');
+    hovered = p;
+    if (p && p.el) p.el.classList.add('lit');
+    canvas.classList.toggle('on-pin', !!p);
+    if (!anim) draw();
+  }
+
+  // Fingers or a mouse button on the map. One pointer drags; two pinch.
+  var down = {};      // pointerId -> {x, y}
+  var gesture = null; // what the pointers started from
+  var lastTap = 0;
+
+  function pointers() { return Object.keys(down).map(function (id) { return down[id]; }); }
+
+  function startGesture() {
+    var ps = pointers();
+    var v = { lon: view.lon, lat: view.lat, k: view.k };
+    if (ps.length === 1) gesture = { kind: 'drag', x: ps[0].x, y: ps[0].y, view: v, moved: gesture && gesture.moved };
+    else if (ps.length >= 2) {
+      var a = ps[0], b = ps[1];
+      gesture = { kind: 'pinch', view: v, moved: true,
+        d: Math.hypot(a.x - b.x, a.y - b.y) || 1, cx: (a.x + b.x) / 2, cy: (a.y + b.y) / 2 };
+    } else gesture = null;
+  }
+
+  canvas.addEventListener('pointerdown', function (ev) {
+    if (ev.button > 0) return;
+    if (anim) { cancelAnimationFrame(anim.raf); anim = null; }
+    down[ev.pointerId] = local(ev);
+    try { canvas.setPointerCapture(ev.pointerId); } catch (e) {}
+    startGesture();
+  });
 
   canvas.addEventListener('pointermove', function (ev) {
     var m = local(ev);
-    if (drag) {
-      var dx = m.x - drag.x, dy = m.y - drag.y;
-      if (Math.abs(dx) + Math.abs(dy) > 3) drag.moved = true;
-      if (drag.moved) {
-        view = clampView({ lon: drag.lon - dx / view.k, lat: drag.lat + dy / view.k, k: view.k });
-        canvas.classList.add('dragging');
-        hovered = null;
-        draw();
-      }
+    if (!down[ev.pointerId]) {
+      if (ev.pointerType === 'mouse') setHover(pinAt(m.x, m.y));
       return;
     }
-    var p = pinAt(m.x, m.y);
-    canvas.classList.toggle('on-pin', !!p);
-    if (p !== hovered) {
-      if (hovered && hovered.el) hovered.el.classList.remove('lit');
-      hovered = p;
-      if (p && p.el) p.el.classList.add('lit');
-      if (!anim) draw();
+    down[ev.pointerId] = m;
+    var g = gesture;
+    if (!g) return;
+    if (g.kind === 'drag') {
+      var dx = m.x - g.x, dy = m.y - g.y;
+      if (!g.moved && Math.abs(dx) + Math.abs(dy) < 4) return;
+      // Zoomed out on a touch screen, leave swipes to the page.
+      if (ev.pointerType !== 'mouse' && view.k <= kMin * 1.02) return;
+      g.moved = true;
+      canvas.classList.add('dragging');
+      setHover(null);
+      view = clampView({ lon: g.view.lon - dx / g.view.k, lat: g.view.lat + dy / g.view.k, k: g.view.k });
+      draw();
+      settle();
+    } else {
+      var ps = pointers();
+      if (ps.length < 2) return;
+      var a = ps[0], b = ps[1];
+      var d = Math.hypot(a.x - b.x, a.y - b.y) || 1;
+      var cx = (a.x + b.x) / 2, cy = (a.y + b.y) / 2;
+      var k = Math.min(kMax, Math.max(kMin, g.view.k * d / g.d));
+      // The point that was between the fingers stays between them.
+      var lon = g.view.lon + (g.cx - W / 2) / g.view.k;
+      var lat = g.view.lat - (g.cy - H / 2) / g.view.k;
+      view = clampView({ lon: lon - (cx - W / 2) / k, lat: lat + (cy - H / 2) / k, k: k });
+      setHover(null);
+      draw();
+      settle();
     }
   });
 
-  canvas.addEventListener('pointerleave', function () {
-    if (drag) return;
-    if (hovered && hovered.el) hovered.el.classList.remove('lit');
-    hovered = null;
-    canvas.classList.remove('on-pin');
-    if (!anim) draw();
-  });
-
-  canvas.addEventListener('pointerdown', function (ev) {
-    // Dragging is for a mouse on a zoomed-in map; on touch, the page scrolls.
-    if (ev.pointerType !== 'mouse' || view.k <= kMin * 1.02 || anim) return;
-    var m = local(ev);
-    drag = { x: m.x, y: m.y, lon: view.lon, lat: view.lat, moved: false };
-    canvas.setPointerCapture(ev.pointerId);
-  });
-
-  function endDrag() {
+  function lift(ev) {
+    if (!down[ev.pointerId]) return null;
+    var g = gesture;
+    delete down[ev.pointerId];
     canvas.classList.remove('dragging');
-    var was = drag;
-    drag = null;
-    return was && was.moved;
+    if (pointers().length) { startGesture(); gesture.moved = true; return null; }
+    gesture = null;
+    return g;
   }
 
   canvas.addEventListener('pointerup', function (ev) {
-    if (endDrag()) return;
+    var g = lift(ev);
+    if (!g || g.moved) return;
     var m = local(ev);
+    // A double-tap zooms in (a mouse double-click is handled below).
+    if (ev.pointerType !== 'mouse') {
+      var now = performance.now();
+      if (now - lastTap < 320) { lastTap = 0; zoomAt(2, m.x, m.y, true); return; }
+      lastTap = now;
+    }
     var p = pinAt(m.x, m.y);
     if (p && p !== HOME) choose(p.t === chosen ? null : p.t);
+    else if (ev.pointerType !== 'mouse' && p) setHover(p);
   });
-  canvas.addEventListener('pointercancel', endDrag);
 
-  // Pinch on a trackpad (the browser sends it as a wheel event with ctrlKey).
-  // A plain scroll wheel still scrolls the page.
-  canvas.addEventListener('wheel', function (ev) {
-    if (!ev.ctrlKey) return;
+  canvas.addEventListener('pointercancel', function (ev) { lift(ev); });
+
+  canvas.addEventListener('pointerleave', function (ev) {
+    if (ev.pointerType === 'mouse' && !down[ev.pointerId]) setHover(null);
+  });
+
+  canvas.addEventListener('dblclick', function (ev) {
     ev.preventDefault();
-    if (anim) return;
     var m = local(ev);
-    var lon = view.lon + (m.x - W / 2) / view.k;
-    var lat = view.lat - (m.y - H / 2) / view.k;
-    var k = Math.min(kMax, Math.max(kMin, view.k * Math.exp(-ev.deltaY * 0.01)));
-    // Keep the point under the fingers still.
-    view = clampView({ lon: lon - (m.x - W / 2) / k, lat: lat + (m.y - H / 2) / k, k: k });
-    draw();
-    settle();
-    if (!chosen) whole.hidden = view.k <= kMin * 1.02;
+    zoomAt(ev.shiftKey ? 0.5 : 2, m.x, m.y, true);
+  });
+
+  // Pinching on a trackpad arrives as a wheel event with ctrlKey set (and
+  // Ctrl/Cmd + scroll wheel looks the same). A plain scroll scrolls the page.
+  canvas.addEventListener('wheel', function (ev) {
+    if (!ev.ctrlKey && !ev.metaKey) return;
+    ev.preventDefault();
+    if (anim) { cancelAnimationFrame(anim.raf); anim = null; }
+    var m = local(ev);
+    var dy = ev.deltaMode === 1 ? ev.deltaY * 16 : ev.deltaY;
+    zoomAt(Math.exp(-dy * 0.01), m.x, m.y, false);
   }, { passive: false });
+
+  // Safari reports trackpad pinches as gesture events instead.
+  var gestureK = 0;
+  canvas.addEventListener('gesturestart', function (ev) { ev.preventDefault(); gestureK = view.k; });
+  canvas.addEventListener('gesturechange', function (ev) {
+    ev.preventDefault();
+    var m = local(ev);
+    zoomAt(gestureK * ev.scale / view.k, m.x, m.y, false);
+  });
 
   /* Start ------------------------------------------------------------------ */
 
@@ -565,6 +632,6 @@
   document.addEventListener('themechange', function () { readColors(); draw(); });
   if (document.fonts && document.fonts.ready) document.fonts.ready.then(draw);
 
-  canvas.setAttribute('aria-label', 'A dot map of the places I\'ve been: ' +
+  canvas.setAttribute('aria-label', 'A map of the places I\'ve been: ' +
     PLACES.map(function (p) { return p.name + ', ' + p.country; }).join('; ') + '.');
 })();
