@@ -93,10 +93,13 @@
     this.maxBranches = num(o.maxBranches, 16000);
     this.onDraw = typeof o.onDraw === 'function' ? o.onDraw : null;
     this.steady = !!o.steady;
+    // Start from the sketch's full re-roll range (-3, 3) instead of (-1, 1),
+    // for stranger shapes from the first tree on.
+    this.wild = !!o.wild;
 
     // State
-    this.offset1 = rand(-1, 1);
-    this.offset2 = rand(-1, 1);
+    this.offset1 = this.wild ? rand(-3, 3) : rand(-1, 1);
+    this.offset2 = this.wild ? rand(-3, 3) : rand(-1, 1);
     this.rotation = Math.PI;
     this._target = this.rotation;
     this._fitted = null; // steady mode: {scale, ...} for the current tree and size
@@ -298,7 +301,7 @@
       // The same scale and root hold for every frame until the next tree.
       if (!this._fitted) {
         var rx = w * self.rootX, ry = h * self.rootY;
-        var side = 1, up = 1, down = 0;
+        var sides = [], ups = [], downs = [];
         var a0 = this._angleAt(0) * this.swing;
         var a1 = this._angleAt(w + h) * this.swing;
         var N = 160;
@@ -306,12 +309,21 @@
         // this quick.
         var coarse = Math.max(stop, h * self.trunk * 0.02);
         for (var k = 0; k <= N; k++) {
+          var sd = 1, u = 1, dn = 0;
           walk(function (x, y, x2, y2) {
-            side = Math.max(side, Math.abs(x2 - rx));
-            up = Math.max(up, ry - y2);
-            down = Math.max(down, y2 - ry);
+            sd = Math.max(sd, Math.abs(x2 - rx));
+            u = Math.max(u, ry - y2);
+            dn = Math.max(dn, y2 - ry);
           }, a0 + (k / N) * (a1 - a0), coarse);
+          sides.push(sd); ups.push(u); downs.push(dn);
         }
+        // Size for most angles rather than the single widest one, so the tree
+        // isn't tiny; a rare extreme pose can run off the edge of the window.
+        function most(list) {
+          list.sort(function (p, q) { return p - q; });
+          return list[Math.floor((list.length - 1) * 0.85)];
+        }
+        var side = most(sides), up = most(ups), down = most(downs);
         var padS = Math.min(this.fitPad, Math.min(w, h) * 0.08);
         var sc = Math.min((w / 2 - padS) / side, (h - padS * 2) / (up + down), this.maxScale);
         this._fitted = { scale: sc, rx: rx, ry: ry, y0: h - padS - down * sc };
