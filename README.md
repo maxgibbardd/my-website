@@ -50,7 +50,9 @@ until it has real settings.
 
 1. Make a folder named after it, with an `index.html` that loads
    `../shared/base.css`, `../shared/house.css`, then its own stylesheet.
-2. Copy the masthead from `projects/index.html`, so every page shares it.
+2. Copy the masthead from `projects/index.html`, so every page shares it, and
+   load `../shared/theme.js` in the `<head>` for the light/dark switch. Give
+   the page's own colors a `:root[data-theme="light"]` version.
 3. Give the page one or two twists of its own (see `shared/README.md`).
 4. In the top-level `index.html`, give the section's link in `nav.limbs` an
    `href`. The tree picks it up.

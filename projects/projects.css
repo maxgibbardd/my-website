@@ -614,3 +614,64 @@ body.is-focus::before {
     grid-template-columns: minmax(0, 1fr);
   }
 }
+
+/* Light mode: Terminal's Basic profile, the light twin of Pro. The masthead
+   stays the house's (cream in light mode) and fades into white. ------------- */
+
+:root[data-theme="light"] body.pro {
+  background:
+    linear-gradient(to bottom, #f5efe4 0, #f5efe4 120px, #ffffff 440px) no-repeat,
+    #ffffff;
+}
+
+:root[data-theme="light"] body.pro .doc {
+  --ground: #ffffff;
+  --ink: #000000;
+  --ink-soft: #1f1f1f;
+  --ink-mute: #4d4d4d;
+  --ink-faint: #8a8a8a;
+  --rule: #e6e6e6;
+  --accent: #008a00;
+  --cursor: #8c8c8c;
+}
+
+:root[data-theme="light"] body.pro ::selection {
+  background: #b4d5fe;
+  color: #000000;
+}
+
+:root[data-theme="light"] .term {
+  background: #fafafa;
+}
+
+:root[data-theme="light"] .term-bar {
+  background: #efefef;
+}
+
+:root[data-theme="light"] .term-bar i {
+  background: #cfcfcf;
+}
+
+:root[data-theme="light"] .expand:hover {
+  border-color: #cccccc;
+  background: #f5f5f5;
+}
+
+:root[data-theme="light"] .feed .line:hover {
+  background: #f0f0f0;
+}
+
+:root[data-theme="light"] .feed .line.is-pinned {
+  background: #ececec;
+}
+
+:root[data-theme="light"] .pad {
+  border-color: #e3dccf;
+}
+
+/* The bike computer's screen is a device, so it stays dark in either mode. */
+:root[data-theme="light"] .screen {
+  --ink: #f2f2f2;
+  --ink-soft: #e5e5e5;
+  --ink-faint: #7a7a7a;
+}

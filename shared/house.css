@@ -21,6 +21,27 @@
   --mono: "IBM Plex Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
 }
 
+/* Light mode (shared/theme.js sets data-theme on <html>): warm cream ground,
+   espresso ink, a deeper green so it holds up on a light background. */
+:root[data-theme="light"] {
+  --ground: #f5efe4;
+  --ground-glow: #fbf8f2;
+  --ink: #2b2119;
+  --ink-soft: #4a3d31;
+  --ink-mute: #76675a;
+  --ink-faint: #a3968a;
+  --rule: #e3d9c9;
+  --accent: #4e7d2e;
+}
+
+/* While switching themes, colors cross-fade instead of snapping. */
+.theme-fade,
+.theme-fade *,
+.theme-fade *::before,
+.theme-fade *::after {
+  transition: background-color 380ms ease, color 380ms ease, border-color 380ms ease, fill 380ms ease !important;
+}
+
 /* A soft cross-fade between pages, in browsers that support it; others just
    navigate as usual. */
 @view-transition {
@@ -95,6 +116,32 @@ body.house {
 
 .elsewhere a.quiet:hover {
   color: var(--ink-mute);
+}
+
+/* The sun/moon switch at the end of the masthead's links. */
+.theme-toggle {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 30px;
+  height: 30px;
+  margin: -6px -6px 0 -4px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  color: var(--ink-mute);
+  cursor: pointer;
+  transition: color 160ms ease, background-color 160ms ease, transform 300ms ease;
+}
+
+.theme-toggle:hover {
+  color: var(--accent);
+  background: color-mix(in srgb, var(--ink) 8%, transparent);
+}
+
+.theme-toggle:active {
+  transform: rotate(-25deg);
 }
 
 @media (max-width: 640px) {

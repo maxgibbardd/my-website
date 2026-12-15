@@ -145,10 +145,16 @@
       href: null
     };
 
-    var inkBright = cssColor('--tree', '#ffffff');
-    var inkRest = cssColor('--tree-rest', '#bdbab2');
-    var accent = cssColor('--accent', '#ff5c2b');
-    var groundLine = rgb(cssColor('--ground-line', '#1f1f22'));
+    var inkBright, inkRest, accent, groundLine;
+    function readColors() {
+      inkBright = cssColor('--tree', '#ffffff');
+      inkRest = cssColor('--tree-rest', '#bdbab2');
+      accent = cssColor('--accent', '#ff5c2b');
+      groundLine = rgb(cssColor('--ground-line', '#1f1f22'));
+    }
+    readColors();
+    // Light/dark switch (shared/theme.js): pick up the new colors and redraw.
+    document.addEventListener('themechange', function () { readColors(); request(); });
 
     // Where each group starts, in generations. Family holds everything below the sections.
     var start = [];

@@ -10,6 +10,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bodoni+Moda:ital,opsz,wght@0,6..96,400..900;1,6..96,400..900&family=Hanken+Grotesk:ital,wght@0,300..800;1,300..700&family=Fraunces:ital,opsz,wght,SOFT@0,9..144,300..700,0..100;1,9..144,300..700,0..100&display=swap">
 <link rel="stylesheet" href="../shared/house.css">
+<script src="../shared/theme.js"></script>
 <meta name="theme-color" content="#1b140f">
 </head>
 <body>
@@ -47,6 +48,7 @@ img{display:block}
 /* The house masthead (shared/house.css), same as every other page. Its band and
    type are set here so the cookbook's own colors don't reach it. */
 .masthead{--gutter:40px;background:#1b140f;color:#f3ebdd;font-family:var(--serif);font-variation-settings:"SOFT" 100;padding-bottom:28px}
+:root[data-theme="light"] .masthead{background:#f5efe4;color:#2b2119}
 @media (max-width:640px){.masthead{--gutter:20px;padding-bottom:22px}}
 
 main{padding-block:28px 120px}
@@ -75,6 +77,7 @@ main{padding-block:28px 120px}
 .bleed{margin-left:calc(50% - 50vw);margin-right:calc(50% - 50vw);padding-left:calc(50vw - 50%);padding-right:calc(50vw - 50%)}
 /* The cover continues the house masthead in the same espresso, so the two read as one band. */
 .cover{background:#1b140f;color:#f3ebdd;text-align:center;margin-top:-28px;padding-top:20px}
+:root[data-theme="light"] .cover{background:#f5efe4;color:#2b2119}
 .cover h1{font-family:var(--f-display);font-weight:500;font-size:clamp(56px,11.5vw,148px);line-height:.9;letter-spacing:-.025em;margin:0}
 .cover p{font-family:var(--f-display);font-style:italic;font-size:clamp(18px,2.1vw,23px);line-height:1.45;opacity:.82;max-width:34ch;margin:24px auto 0}
 .table{display:flex;justify-content:center;align-items:flex-end;gap:clamp(10px,2.2vw,30px);padding-top:52px;margin-bottom:calc(-1 * clamp(34px,5vw,70px))}

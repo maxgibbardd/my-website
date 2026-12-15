@@ -5,6 +5,15 @@
   --tree: #f7f0e3;
   --tree-rest: #d6c8b1;
   --ground-line: #3a2e24;
+  --halo: rgba(27, 20, 15, 0.94);
+}
+
+/* Light mode: an espresso tree on cream. */
+:root[data-theme="light"] {
+  --tree: #2b2119;
+  --tree-rest: #6b5847;
+  --ground-line: #d9cdb9;
+  --halo: rgba(245, 239, 228, 0.94);
 }
 
 html,
@@ -38,7 +47,8 @@ body.home {
   pointer-events: none;
 }
 
-.home .masthead a {
+.home .masthead a,
+.home .masthead button {
   pointer-events: auto;
 }
 
@@ -92,7 +102,7 @@ body.home {
   position: absolute;
   inset: -26px -40px;
   z-index: -1;
-  background: radial-gradient(closest-side, rgba(27, 20, 15, 0.94) 55%, rgba(27, 20, 15, 0));
+  background: radial-gradient(closest-side, var(--halo) 55%, transparent);
 }
 
 .tag.pop .tag-inner {

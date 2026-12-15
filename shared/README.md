@@ -5,6 +5,18 @@ What more than one page uses.
     base.css    reset and base tokens; the private side uses it as-is
     house.css   what every public page shares: colors, type, the masthead
     tree.js     the original Processing fractal tree, ported (shown on Projects)
+    theme.js    the light/dark switch in every masthead; remembers the choice
+
+## Light and dark
+
+Every public page loads `theme.js` in its `<head>`. It sets `data-theme` on
+`<html>` before the page paints (dark by default, or whatever the visitor last
+picked), adds a sun/moon button to the masthead links, and saves the choice so
+it carries across pages and visits. Light mode lives under
+`:root[data-theme="light"]`: the house tokens in `house.css`, plus each room's
+own light look (cream for home and the Library, Terminal's Basic profile for
+Projects, the cookbook's own light colors in the Kitchen). Script-drawn things
+listen for the `themechange` event; the homepage tree uses it to recolor.
 
 ## One house, different rooms
 
