@@ -1,24 +1,60 @@
 /*
- * places.js: where I've been. The map and the trip list are built from this.
+ * places.js: where I've been. The map, the trip cards and each trip's journal
+ * are built from this.
  *
- * One object per place, in the order I went. Fields:
+ * One object per stop, in the order I went. A place I came back to (ending a
+ * trip where it started) gets a second entry. Fields:
  *   name        what to call it on the map
+ *   area        optional: the region or what it's near ("Tatra Mountains")
  *   country     used to name the trip ("Poland & Austria")
  *   lat, lon    decimal degrees (north and east are positive)
  *   when        "YYYY-MM", the month I was there
+ *   by          how I got here from the stop before: "train", "bus", "plane",
+ *               "car", "boat" or "walk". Leave it off the first stop.
+ *   story       my story from this place, in my words. "" until I write one.
+ *   gettingHere my story from the trip here from the stop before. "" until I
+ *               write one.
  *   trip        optional: a name for the trip, if the countries don't say it
  *
- * Trips put themselves together: places next to each other in this list, a
+ * Trips put themselves together: stops next to each other in this list, a
  * month or less apart, are one trip, and the route on the map follows the
  * order here. A trip that starts after this month shows as "Up next".
  */
 window.HOME = { name: 'Philadelphia', country: 'United States', lat: 39.9526, lon: -75.1652 };
 
 window.PLACES = [
-  { name: 'Tatra Mountains', country: 'Poland', lat: 49.23, lon: 19.98, when: '2026-06' },
-  { name: 'Kraków', country: 'Poland', lat: 50.0647, lon: 19.945, when: '2026-06' },
-  { name: 'Katowice', country: 'Poland', lat: 50.2649, lon: 19.0238, when: '2026-06' },
-  { name: 'Vienna', country: 'Austria', lat: 48.2082, lon: 16.3738, when: '2026-06' },
+  {
+    name: 'Warsaw', country: 'Poland', lat: 52.2297, lon: 21.0122, when: '2026-06',
+    story: ''
+  },
+  {
+    name: 'Katowice', country: 'Poland', lat: 50.2649, lon: 19.0238, when: '2026-06',
+    by: 'train', gettingHere: '',
+    story: ''
+  },
+  {
+    name: 'Prague', country: 'Czechia', lat: 50.0755, lon: 14.4378, when: '2026-06',
+    by: 'bus', gettingHere: '',
+    story: ''
+  },
+  {
+    name: 'Vienna', country: 'Austria', lat: 48.2082, lon: 16.3738, when: '2026-06',
+    by: 'train', gettingHere: '',
+    story: ''
+  },
+  {
+    name: 'Zakopane', area: 'Tatra Mountains', country: 'Poland', lat: 49.2992, lon: 19.9496, when: '2026-06',
+    by: 'bus', gettingHere: '',
+    story: ''
+  },
+  {
+    name: 'Warsaw', country: 'Poland', lat: 52.2297, lon: 21.0122, when: '2026-06',
+    by: 'bus', gettingHere: '',
+    story: ''
+  },
 
-  { name: 'Chamonix', country: 'France', lat: 45.9237, lon: 6.8694, when: '2027-03', trip: 'Chamonix' }
+  {
+    name: 'Chamonix', country: 'France', lat: 45.9237, lon: 6.8694, when: '2027-03', trip: 'Chamonix',
+    story: ''
+  }
 ];

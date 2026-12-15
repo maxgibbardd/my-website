@@ -11,6 +11,12 @@ place, the month and its coordinates. Pick a trip and the map glides over to
 it, draws the route between its stops in order and dims everything else;
 "Whole map", Esc or picking the trip again goes back.
 
+Picking a trip also opens its journal under the map: every stop, and between
+them every leg with how I traveled it (train, bus, flight...), each with my
+story for it once I've written one. On the map, trains are solid lines, buses
+dashed and flights dotted. Click a stop in the journal to zoom to it, or a leg
+to frame that stretch; hovering a leg highlights it on the map.
+
 Zoom with the + and - buttons, a double-click or double-tap, a pinch (trackpad
 or phone), or Ctrl/Cmd with the scroll wheel, then drag to move around. A plain
 scroll still scrolls the page.
@@ -26,18 +32,24 @@ sun-bleached paper, teal-tinted land, terracotta dots.
     land.js       the world's coastlines (generated, don't edit)
     tools/        the script that makes land.js (not deployed)
 
-## Adding a place
+## Adding a place or a story
 
-Add an object to `places.js`, in the order I went:
+Add an object to `places.js` for each stop, in the order I went. A place I
+came back to gets a second entry.
 
-    { name: 'Lisbon', country: 'Portugal', lat: 38.72, lon: -9.14, when: '2027-05' }
+    { name: 'Prague', country: 'Czechia', lat: 50.0755, lon: 14.4378, when: '2026-06',
+      by: 'bus', gettingHere: '', story: '' }
 
-- Trips put themselves together: places next to each other in the list, a
+- `by` is how I got there from the stop before: `train`, `bus`, `plane`, `car`,
+  `boat` or `walk`.
+- `story` is my story from that place; `gettingHere` is my story from the trip
+  there. Both stay hidden until they have something in them. A blank line
+  starts a new paragraph.
+- `area` (optional) says where a place is, like "Tatra Mountains".
+- Trips put themselves together: stops next to each other in the list, a
   month or less apart, are one trip. It's named after its countries
-  ("Poland & Austria") unless one of its places has a `trip` name.
-- The route on the map follows the order in the file.
-- A trip that starts after the current month shows as "Up next", with outlined
-  pins and a dashed route.
+  ("Poland, Czechia & Austria") unless one of its stops has a `trip` name.
+- A trip that starts after the current month shows as "Up next".
 - `lat` and `lon` are decimal degrees, north and east positive. Right-click a
   spot in Google Maps to copy them.
 
