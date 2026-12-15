@@ -21,6 +21,12 @@
   --mono: "IBM Plex Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
 }
 
+/* A soft cross-fade between pages, in browsers that support it; others just
+   navigate as usual. */
+@view-transition {
+  navigation: auto;
+}
+
 body.house {
   background: var(--ground);
   color: var(--ink);

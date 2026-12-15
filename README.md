@@ -26,7 +26,7 @@ answer until it has real settings.
 ## Layout
 
     index.html            home: the tree is the navigation
-    projects.html         Projects, a README-style overview
+    projects.html         Technical projects, a README-style overview
     assets/house.css      what every public page shares: colors, type, masthead
     assets/home.css       home only: the tree's colors, glow, hover label
     assets/projects.css   Projects only
@@ -342,9 +342,13 @@ Email and Private top right; stacked on a phone). Copy the masthead markup from
 `projects.html` into each new page.
 
 Each page then gets one or two twists of its own and nothing more. Projects
-adds a monospace layer (IBM Plex Mono) for the technical facts: status, what it
-runs on, links. A new section should pick its own small twist the same way
-rather than restyle the house.
+keeps the house masthead, then fades from espresso to black and switches to
+macOS Terminal's Pro colors in monospace (SF Mono on a Mac, IBM Plex Mono
+elsewhere), like an editor in dark mode. A new section should pick its own
+small twist the same way rather than restyle the house.
+
+Navigating between pages cross-fades in browsers that support view
+transitions (`@view-transition` in `house.css`).
 
 ## The home page
 
@@ -410,7 +414,8 @@ takes over 18ms the finest twigs drop out until there is headroom.
 
 ## The Projects page
 
-`projects.html` reads like a good README: one 760px column, a short intro, then
+`projects.html` ("Technical projects", technical work only) reads like a good
+README: one 780px column, a short intro, then
 one entry per project with a status on the left (a green dot means live or
 underway), two or three sentences, a monospace line of what it runs on, and
 links. Smaller things go in the plain list under "Also". To add a project, copy

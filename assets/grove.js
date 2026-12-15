@@ -58,13 +58,20 @@
 
   var TRUNK_G = SECTIONS.length;   // group index for Family
   var ROOTS_G = TRUNK_G + 1;       // roots draw separately but behave as Family
-  var GROUPS = ROOTS_G + 1;
+  // A stem above the first forks that two sections share (Travel and Library's
+  // common branch). It isn't Family, so Family stays symmetric; it lights with
+  // whichever of its sections is lit, and isn't a target of its own.
+  var SHARED_G = ROOTS_G + 1;
+  var GROUPS = SHARED_G + 1;
 
-  // Roots fan out around straight down.
-  var ROOTS = [-1.12, -0.4, 0.34, 1.06];
-  var ROOT_LEN = 24;
-  var ROOT_RATIO = 0.62;
+  // Roots sprawl out along the ground, from nearly flat on each side to straight
+  // down. Angles are from straight down; children never turn back above ground.
+  var ROOTS = [-1.28, -0.7, -0.1, 0.52, 1.2];
+  var ROOT_REACH = [1, 0.78, 0.9, 0.72, 0.96]; // uneven, like real roots
+  var ROOT_LEN = 32;
+  var ROOT_RATIO = 0.66;
   var ROOT_DEPTH = 6;
+  var ROOT_LIMIT = 1.4;
 
   var REST_ALPHA = 0.8;  // resting branches are slightly see-through; nearness brings them up
 
@@ -152,6 +159,11 @@
     });
     start[TRUNK_G] = 0;
     start[ROOTS_G] = 0;
+    start[SHARED_G] = 2;
+
+    // Sections that grow out of a shared stem rather than straight off a first fork.
+    var owners = [];
+    SECTIONS.forEach(function (s, i) { if (s.depth > 2) owners.push(i); });
 
     // Segment buckets: one per group per generation. Within a group every segment
     // in a generation has the same length, so each bucket strokes as one path.
@@ -161,7 +173,8 @@
       buckets[g] = [];
       for (d = 0; d <= MAX_DEPTH; d++) {
         var cap = g === ROOTS_G ? (d <= ROOT_DEPTH ? ROOTS.length << d : 0)
-          : g === TRUNK_G ? (d <= familyTop ? 1 << d : 0)
+          : g === TRUNK_G ? (d <= 1 ? 1 << d : 0)
+          : g === SHARED_G ? (d >= 2 && d <= familyTop ? 1 << d : 0)
           : d >= start[g] ? 1 << (d - start[g]) : 0;
         buckets[g][d] = { xy: new Float32Array(Math.max(cap, 1) * 4), n: 0, len: 0 };
       }
@@ -211,7 +224,7 @@
         }
         var x2 = x + Math.sin(ang) * len;
         var y2 = y - Math.cos(ang) * len;
-        emit(g, d, x, y, x2, y2, len);
+        emit(g === TRUNK_G && d >= 2 ? SHARED_G : g, d, x, y, x2, y2, len);
         if (len > stopLen && d < MAX_DEPTH) {
           // Inside a section each generation bends a little further, so the
           // part curves toward the cursor rather than swinging stiffly.
@@ -224,15 +237,17 @@
       })(x0, y0, TRUNK * s * TRUNK_SHOW, trunkAng, 0, 0, TRUNK_G);
 
       ROOTS.forEach(function (r, i) {
-        (function root(x, y, len, ang, d) {
+        (function root(x, y, len, ang, d, p) {
           var x2 = x + Math.sin(ang) * len;
           var y2 = y - Math.cos(ang) * len;
           emit(ROOTS_G, d, x, y, x2, y2, len);
           if (len > stopLen * 1.5 && d < ROOT_DEPTH) {
-            root(x2, y2, len * ROOT_RATIO, ang + 0.42, d + 1);
-            root(x2, y2, len * ROOT_RATIO, ang - 0.5, d + 1);
+            var a1 = clamp(ang + 0.44 + 2.5 * jitter(d + 20, p * 2 + i * 977), Math.PI - ROOT_LIMIT, Math.PI + ROOT_LIMIT);
+            var a2 = clamp(ang - 0.5 + 2.5 * jitter(d + 20, p * 2 + 1 + i * 977), Math.PI - ROOT_LIMIT, Math.PI + ROOT_LIMIT);
+            root(x2, y2, len * ROOT_RATIO, a1, d + 1, p * 2);
+            root(x2, y2, len * ROOT_RATIO, a2, d + 1, p * 2 + 1);
           }
-        })(x0, y0, ROOT_LEN * s * (i % 3 === 0 ? 0.8 : 1), Math.PI + r, 0);
+        })(x0, y0, ROOT_LEN * s * ROOT_REACH[i], Math.PI + r, 0, 0);
       });
     }
 
@@ -300,6 +315,7 @@
       var best = -1, bestScore = tol;
       for (var g = 0; g < GROUPS; g++) {
         dist[g] = Infinity;
+        if (g === SHARED_G) continue; // not a target of its own
         var bx = box[g];
         if (px < bx[0] - reach || px > bx[2] + reach || py < bx[1] - reach || py > bx[3] + reach) continue;
         var m = Infinity;
@@ -335,11 +351,24 @@
 
       for (var g = 0; g < GROUPS; g++) {
         var key = g === ROOTS_G ? TRUNK_G : g;
-        var near = Math.max(prox[key], hl[key]);
-        // Green only for parts that go somewhere; the rest just come up to full white.
+        var near, h, v;
+        if (g === SHARED_G) {
+          // Takes its look from whichever of its sections is nearest or lit.
+          near = 0; h = 0; v = 0; key = owners[0];
+          owners.forEach(function (o) {
+            near = Math.max(near, prox[o], hl[o]);
+            if (hl[o] > h) { h = hl[o]; key = o; }
+            v = Math.max(v, vis[o]);
+          });
+        } else {
+          near = Math.max(prox[key], hl[key]);
+          h = hl[key];
+          v = vis[key];
+        }
+        // Green only for parts that go somewhere; the rest just come up to full cream.
         var lit = items[key] && items[key].href ? accent : inkBright;
-        ctx.strokeStyle = rgb(mix(mix(inkRest, inkBright, near), lit, hl[key]));
-        var a = vis[key] * (REST_ALPHA + (1 - REST_ALPHA) * near);
+        ctx.strokeStyle = rgb(mix(mix(inkRest, inkBright, near), lit, h));
+        var a = v * (REST_ALPHA + (1 - REST_ALPHA) * near);
         if (g === ROOTS_G) a *= 0.45 + 0.45 * near;
         ctx.globalAlpha = a;
         var thicken = 1 + 0.12 * near;

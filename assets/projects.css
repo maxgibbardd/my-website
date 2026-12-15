@@ -1,18 +1,48 @@
-/* projects.css: reads like a good README. One calm column, a serif for the
-   writing, and this room's twist: a monospace layer for the technical facts
-   (status, what it runs on, links). */
+/* projects.css: reads like a good README, in the colors of macOS Terminal's
+   Pro theme. The masthead stays the house's (Fraunces, same layout); this room
+   swaps the palette to Pro and sets everything below it in monospace, like an
+   editor in dark mode. One calm column, nothing else. */
+
+/* The masthead keeps the house's espresso and cream; the page then fades from
+   espresso to black just below it, so you settle into Pro instead of jumping. */
+body.pro {
+  background:
+    linear-gradient(to bottom, #1b140f 0, #1b140f 120px, #000000 440px) no-repeat,
+    #000000;
+}
+
+body.pro .doc {
+  /* Terminal.app Pro: black ground, near-white text, the Terminal palette's
+     grays, and its bright green as the one accent. */
+  --ground: #000000;
+  --ink: #f2f2f2;
+  --ink-soft: #e5e5e5;
+  --ink-mute: #bfbfbf;
+  --ink-faint: #666666;
+  --rule: #262626;
+  --accent: #00d900;
+  --cursor: #8c8c8c;
+
+  --code: "SF Mono", ui-monospace, Menlo, "IBM Plex Mono", monospace;
+}
+
+body.pro ::selection {
+  background: #414141;
+  color: #ffffff;
+}
 
 .doc {
-  max-width: 760px;
+  max-width: 780px;
   margin: 0 auto;
   padding: 72px var(--gutter) 96px;
+  font-family: var(--code);
+  color: var(--ink);
 }
 
 .path {
-  margin: 0 0 18px;
-  font-family: var(--mono);
-  font-size: 13px;
-  color: var(--ink-faint);
+  margin: 0 0 20px;
+  font-size: 14px;
+  color: var(--ink-mute);
 }
 
 .path a {
@@ -24,25 +54,42 @@
   color: var(--accent);
 }
 
-.path span {
-  margin: 0 8px;
+.path .prompt {
+  margin-left: 4px;
+  color: var(--ink-faint);
 }
 
 .doc h1 {
   margin: 0;
-  font-size: clamp(40px, 6vw, 56px);
-  font-weight: 520;
-  font-variation-settings: "SOFT" 100, "opsz" 96;
-  line-height: 1.05;
+  font-size: clamp(30px, 5vw, 42px);
+  font-weight: 600;
+  line-height: 1.15;
   letter-spacing: -0.02em;
 }
 
+/* A block cursor after the title, blinking like the one in Terminal. */
+.cursor {
+  display: inline-block;
+  width: 0.55em;
+  height: 0.95em;
+  margin-left: 0.12em;
+  vertical-align: -0.1em;
+  background: var(--cursor);
+  animation: blink 1.1s steps(1) infinite;
+}
+
+@keyframes blink {
+  50% {
+    opacity: 0;
+  }
+}
+
 .lede {
-  max-width: 600px;
-  margin: 18px 0 0;
-  font-size: 19px;
-  line-height: 1.6;
-  color: var(--ink-soft);
+  max-width: 640px;
+  margin: 20px 0 0;
+  font-size: 16px;
+  line-height: 1.7;
+  color: var(--ink-mute);
 }
 
 /* Projects ------------------------------------------------------------------ */
@@ -56,7 +103,7 @@
 
 .project {
   display: grid;
-  grid-template-columns: 132px minmax(0, 1fr);
+  grid-template-columns: 136px minmax(0, 1fr);
   gap: 8px 28px;
   padding: 32px 0;
   border-bottom: 1px solid var(--rule);
@@ -64,8 +111,7 @@
 
 .status {
   margin: 0;
-  padding-top: 7px;
-  font-family: var(--mono);
+  padding-top: 5px;
   font-size: 12px;
   line-height: 1.4;
   color: var(--ink-faint);
@@ -88,26 +134,24 @@
 
 .project h2 {
   margin: 0;
-  font-size: 26px;
-  font-weight: 540;
-  font-variation-settings: "SOFT" 100, "opsz" 48;
-  line-height: 1.2;
-  letter-spacing: -0.01em;
+  font-size: 20px;
+  font-weight: 600;
+  line-height: 1.3;
+  color: var(--ink);
 }
 
 .project .body > p {
   margin: 10px 0 0;
-  font-size: 17px;
-  line-height: 1.65;
+  font-size: 15px;
+  line-height: 1.75;
   color: var(--ink-soft);
 }
 
 .project .body > p.stack {
   margin-top: 14px;
-  font-family: var(--mono);
   font-size: 13px;
   line-height: 1.6;
-  color: var(--ink-mute);
+  color: var(--ink-faint);
 }
 
 .project .body > p.links {
@@ -115,7 +159,6 @@
   flex-wrap: wrap;
   gap: 20px;
   margin-top: 10px;
-  font-family: var(--mono);
   font-size: 13px;
 }
 
@@ -129,16 +172,17 @@
   text-underline-offset: 3px;
 }
 
-/* Also: the smaller things, as a plain list ------------------------------- */
+/* Also: smaller technical things, as a plain list ------------------------ */
 
 .also {
-  margin-top: 64px;
+  margin-top: 56px;
 }
 
 .also h2 {
-  margin: 0 0 14px;
-  font-size: 22px;
-  font-weight: 520;
+  margin: 0 0 12px;
+  font-size: 16px;
+  font-weight: 600;
+  color: var(--ink-mute);
 }
 
 .also ul {
@@ -154,13 +198,13 @@
   justify-content: space-between;
   padding: 12px 0;
   border-bottom: 1px solid var(--rule);
-  font-size: 16px;
+  font-size: 14px;
+  color: var(--ink-soft);
 }
 
 .also li span:last-child {
-  font-size: 15px;
-  font-style: italic;
-  color: var(--ink-mute);
+  font-size: 13px;
+  color: var(--ink-faint);
 }
 
 .end {
@@ -169,7 +213,6 @@
   gap: 12px 24px;
   justify-content: space-between;
   margin-top: 64px;
-  font-family: var(--mono);
   font-size: 12px;
   color: var(--ink-faint);
 }
@@ -181,6 +224,12 @@
 
 .end a:hover {
   color: var(--accent);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .cursor {
+    animation: none;
+  }
 }
 
 @media (max-width: 640px) {
