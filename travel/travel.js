@@ -8,8 +8,11 @@
  *
  * Trips are worked out from places.js: places listed together, a month or less
  * apart, make one trip. Picking a trip (its card, or one of its dots) glides
- * the map over to it, draws the route between its stops in order, and dims
- * everything else. "Whole map", Esc, or picking the trip again goes back.
+ * the map over to it, draws the route between its stops in order, dims
+ * everything else, and opens the trip's journal under the map: each stop and
+ * each leg between them (train, bus...), with my story for it when I've
+ * written one. Trains are solid lines on the map, buses dashed, flights
+ * dotted. "Whole map", Esc, or picking the trip again goes back.
  *
  * Zooming: the + and - buttons, a double-click (or double-tap), pinching on a
  * trackpad or a phone, or Ctrl/Cmd with the scroll wheel. Once zoomed in, drag
@@ -98,7 +101,23 @@
     return monthName(t.start) + ' – ' + monthName(t.end);
   }
 
+  var MODES = {
+    train: { label: 'Train', dash: [] },
+    bus: { label: 'Bus', dash: [6, 5] },
+    car: { label: 'Car', dash: [10, 5] },
+    plane: { label: 'Flight', dash: [1, 6] },
+    boat: { label: 'Boat', dash: [12, 4, 2, 4] },
+    walk: { label: 'On foot', dash: [1, 4] }
+  };
+  function mode(by) { return MODES[by] || { label: by ? by.charAt(0).toUpperCase() + by.slice(1) : 'Then', dash: [] }; }
+
   trips.forEach(function (t, n) {
+    // The legs between stops, each with how I traveled it and its story.
+    t.legs = [];
+    for (var i = 1; i < t.stops.length; i++) {
+      var to = t.stops[i];
+      t.legs.push({ n: i - 1, from: t.stops[i - 1], to: to, by: to.by, story: to.gettingHere || '' });
+    }
     var countries = [];
     t.stops.forEach(function (p) { if (countries.indexOf(p.country) < 0) countries.push(p.country); });
     t.n = n;
@@ -110,10 +129,12 @@
   /* The count under the title ---------------------------------------------- */
 
   (function () {
-    var countries = [], places = 0, ahead = 0;
+    var countries = [], seen = [], places = 0, ahead = 0;
     PLACES.forEach(function (p) {
       if (p.t.ahead) return;
-      places++;
+      // Coming back to a place doesn't make it a new one.
+      var key = p.name + '|' + p.country;
+      if (seen.indexOf(key) < 0) { seen.push(key); places++; }
       if (countries.indexOf(p.country) < 0) countries.push(p.country);
     });
     trips.forEach(function (t) { if (t.ahead) ahead++; });
@@ -194,6 +215,7 @@
   var hovered = null;  // the place under the pointer (or named in a card)
   var lit = null;      // the trip whose card is hovered
   var route = 0;       // how much of the chosen trip's route is drawn, 0 to 1
+  var litLeg = null;   // the leg hovered in the journal
 
   function drawLand() {
     // Map degrees straight onto the canvas: x = longitude, y = -latitude.
@@ -212,37 +234,41 @@
   function leg(a, b) {
     var ax = x(a.lon), ay = y(a.lat), bx = x(b.lon), by = y(b.lat);
     var mx = (ax + bx) / 2, my = (ay + by) / 2, dx = bx - ax, dy = by - ay;
-    return { ax: ax, ay: ay, bx: bx, by: by, cx: mx - dy * 0.22, cy: my + dx * 0.22,
+    return { ax: ax, ay: ay, bx: bx, by: by, cx: mx - dy * 0.14, cy: my + dx * 0.14,
       len: Math.sqrt(dx * dx + dy * dy) || 1 };
   }
 
+  // Each leg drawn in the style of how I traveled it; the route draws itself
+  // in from the first stop as amount goes from 0 to 1.
   function drawRoute(t, amount) {
-    if (t.stops.length < 2 || amount <= 0) return;
-    var legs = [], total = 0;
-    for (var i = 1; i < t.stops.length; i++) {
-      var l = leg(t.stops[i - 1], t.stops[i]);
-      legs.push(l);
+    if (t.legs.length < 1 || amount <= 0) return;
+    var arcs = [], total = 0;
+    t.legs.forEach(function (lg) {
+      var l = leg(lg.from, lg.to);
+      l.lg = lg;
+      arcs.push(l);
       total += l.len;
-    }
+    });
     var left = total * amount;
     ctx.save();
     ctx.strokeStyle = colors.route;
-    ctx.lineWidth = 1.6;
     ctx.lineCap = 'round';
-    if (t.ahead) ctx.setLineDash([4, 5]);
-    ctx.beginPath();
-    legs.forEach(function (l) {
+    arcs.forEach(function (l) {
       if (left <= 0) return;
       var f = Math.min(1, left / l.len);
       left -= l.len;
+      var on = litLeg === l.lg;
+      ctx.globalAlpha = (t.ahead ? 0.6 : 1) * (litLeg && !on ? 0.35 : 1);
+      ctx.lineWidth = on ? 2.6 : 1.7;
+      ctx.setLineDash(mode(l.lg.by).dash);
+      ctx.beginPath();
       ctx.moveTo(l.ax, l.ay);
-      // Walk the curve up to f, so the route draws itself in.
-      for (var n = 1, N = 24; n <= N * f + 1e-6; n++) {
+      for (var n = 1, N = 32; n <= N * f + 1e-6; n++) {
         var u = Math.min(f, n / N), v = 1 - u;
         ctx.lineTo(v * v * l.ax + 2 * v * u * l.cx + u * u * l.bx, v * v * l.ay + 2 * v * u * l.cy + u * u * l.by);
       }
+      ctx.stroke();
     });
-    ctx.stroke();
     ctx.restore();
   }
 
@@ -356,15 +382,100 @@
   function choose(t) {
     if (chosen === t || !t) { showAll(); return; }
     chosen = t;
+    litLeg = null;
     cards.forEach(function (b, n) { b.setAttribute('aria-pressed', String(n === t.n)); });
+    openJournal(t);
     glide(fitTrip(t), true);
   }
 
   function showAll() {
     chosen = null;
+    litLeg = null;
     cards.forEach(function (b) { b.setAttribute('aria-pressed', 'false'); });
+    closeJournal();
     route = 0;
     glide(homeView, false);
+  }
+
+  // Glide in close on one place, or frame one leg.
+  function focusPlace(p) {
+    glide(clampView({ lon: p.lon, lat: p.lat, k: Math.min(kMax, W / 12) }), false, 700);
+  }
+
+  function focusLeg(lg) {
+    var lon0 = Math.min(lg.from.lon, lg.to.lon), lon1 = Math.max(lg.from.lon, lg.to.lon);
+    var lat0 = Math.min(lg.from.lat, lg.to.lat), lat1 = Math.max(lg.from.lat, lg.to.lat);
+    var k = Math.min(W * 0.45 / Math.max(lon1 - lon0, 0.5), H * 0.45 / Math.max(lat1 - lat0, 0.5), kMax);
+    glide(clampView({ lon: (lon0 + lon1) / 2, lat: (lat0 + lat1) / 2, k: k }), false, 700);
+  }
+
+  /* The journal: a trip, stop by stop ------------------------------------- */
+
+  var journal = $('journal');
+  var jWhen = journal.querySelector('.j-when');
+  var jName = journal.querySelector('.j-name');
+  var jList = journal.querySelector('.itinerary');
+
+  function el(tag, cls, text) {
+    var n = document.createElement(tag);
+    if (cls) n.className = cls;
+    if (text != null) n.textContent = text;
+    return n;
+  }
+
+  function story(text) {
+    var box = el('div', 'j-story');
+    String(text).split(/\n\s*\n/).forEach(function (para) {
+      if (para.trim()) box.appendChild(el('p', null, para.trim()));
+    });
+    return box;
+  }
+
+  function openJournal(t) {
+    jWhen.textContent = t.when + (t.ahead ? ' · Up next' : '');
+    jName.textContent = t.name;
+    jList.innerHTML = '';
+    t.stops.forEach(function (p, i) {
+      if (i > 0) {
+        var lg = t.legs[i - 1], m = mode(lg.by);
+        var li = el('li', 'j-leg by-' + (lg.by || 'other'));
+        var b = el('button', 'j-ride');
+        b.type = 'button';
+        b.appendChild(el('span', 'j-mode', m.label));
+        b.appendChild(el('span', 'j-span', lg.from.name + ' to ' + lg.to.name));
+        b.addEventListener('mouseenter', function () { litLeg = lg; draw(); });
+        b.addEventListener('mouseleave', function () { if (litLeg === lg) { litLeg = null; draw(); } });
+        b.addEventListener('focus', function () { litLeg = lg; draw(); });
+        b.addEventListener('blur', function () { if (litLeg === lg) { litLeg = null; draw(); } });
+        b.addEventListener('click', function () { focusLeg(lg); });
+        li.appendChild(b);
+        if (lg.story && lg.story.trim()) li.appendChild(story(lg.story));
+        lg.el = li;
+        jList.appendChild(li);
+      }
+      var si = el('li', 'j-stop' + (i === 0 || i === t.stops.length - 1 ? ' is-end' : ''));
+      var sb = el('button', 'j-place');
+      sb.type = 'button';
+      sb.appendChild(el('span', 'j-city', p.name));
+      if (p.area) sb.appendChild(el('span', 'j-area', p.area));
+      sb.addEventListener('mouseenter', function () { setHover(p); });
+      sb.addEventListener('mouseleave', function () { if (hovered === p) setHover(null); });
+      sb.addEventListener('click', function () { focusPlace(p); });
+      si.appendChild(sb);
+      if (p.story && p.story.trim()) si.appendChild(story(p.story));
+      p.jel = si;
+      jList.appendChild(si);
+    });
+    journal.hidden = false;
+    journal.classList.remove('shown');
+    // Next frame, so it fades in.
+    requestAnimationFrame(function () { journal.classList.add('shown'); });
+  }
+
+  function closeJournal() {
+    journal.classList.remove('shown');
+    journal.hidden = true;
+    PLACES.forEach(function (p) { p.jel = null; });
   }
 
   whole.addEventListener('click', showAll);
@@ -423,8 +534,8 @@
       var s = document.createElement('span');
       s.className = 'stop';
       s.textContent = p.name;
-      s.addEventListener('mouseenter', function () { hovered = p; s.classList.add('lit'); draw(); });
-      s.addEventListener('mouseleave', function () { if (hovered === p) hovered = null; s.classList.remove('lit'); draw(); });
+      s.addEventListener('mouseenter', function () { setHover(p); });
+      s.addEventListener('mouseleave', function () { if (hovered === p) setHover(null); });
       p.el = s;
       stops.appendChild(s);
     });
@@ -460,7 +571,7 @@
     if (!p) { tag.classList.remove('shown'); shownFor = null; return; }
     if (shownFor !== p) {
       tag.querySelector('.pin-name').textContent = p.name;
-      var meta = p === HOME ? 'Home' : p.country + ' · ' + monthName(p.m);
+      var meta = p === HOME ? 'Home' : (p.area ? p.area + ', ' : '') + p.country + ' · ' + monthName(p.m);
       tag.querySelector('.pin-meta').textContent = meta + ' · ' + coord(p.lat, 'N', 'S') + ', ' + coord(p.lon, 'E', 'W');
       shownFor = p;
     }
@@ -496,8 +607,10 @@
   function setHover(p) {
     if (p === hovered) return;
     if (hovered && hovered.el) hovered.el.classList.remove('lit');
+    if (hovered && hovered.jel) hovered.jel.classList.remove('lit');
     hovered = p;
     if (p && p.el) p.el.classList.add('lit');
+    if (p && p.jel) p.jel.classList.add('lit');
     canvas.classList.toggle('on-pin', !!p);
     if (!anim) draw();
   }
