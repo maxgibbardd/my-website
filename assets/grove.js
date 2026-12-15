@@ -8,7 +8,7 @@
  * Library, Travel.
  *
  *   - As the cursor gets close, the nearest part leans toward it and brightens.
- *   - Hovering a part lights it (orange if it links somewhere), dims the rest,
+ *   - Hovering a part lights it (green if it links somewhere), dims the rest,
  *     and shows its name. Clicking goes there.
  *   - On touch, the first tap shows the name, the second follows it.
  *   - The whole tree sways a little, as if in wind.
@@ -336,7 +336,7 @@
       for (var g = 0; g < GROUPS; g++) {
         var key = g === ROOTS_G ? TRUNK_G : g;
         var near = Math.max(prox[key], hl[key]);
-        // Orange only for parts that go somewhere; the rest just come up to full white.
+        // Green only for parts that go somewhere; the rest just come up to full white.
         var lit = items[key] && items[key].href ? accent : inkBright;
         ctx.strokeStyle = rgb(mix(mix(inkRest, inkBright, near), lit, hl[key]));
         var a = vis[key] * (REST_ALPHA + (1 - REST_ALPHA) * near);
@@ -366,6 +366,7 @@
     function setHover(g, mode) {
       var nextHow = g < 0 ? 'none' : mode;
       if (g === hover && nextHow === how) return;
+      var changed = g !== hover;
       hover = g;
       how = nextHow;
       if (g < 0) {
@@ -382,6 +383,12 @@
       if (it.href) tag.setAttribute('href', it.href);
       else tag.removeAttribute('href');
       tag.hidden = false;
+      if (changed) {
+        // Restart the settle-in animation for each new name.
+        tag.classList.remove('pop');
+        void tag.offsetWidth;
+        tag.classList.add('pop');
+      }
       canvas.style.cursor = it.href ? 'pointer' : 'default';
       if (!explored) {
         explored = true;

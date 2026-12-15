@@ -1,9 +1,19 @@
-/* home.css: the tree is the page. Name top left, two links top right, nothing else. */
+/* home.css: the tree is the page. Name top left, three links top right, nothing else.
+   Warm and dark: espresso ground, cream tree, green for anything you can follow. */
 
 :root {
-  --tree: #ffffff;
-  --tree-rest: #bdbab2;
-  --ground-line: #1f1f22;
+  --ground: #1b140f;
+  --ground-glow: #2b2018;
+  --ink: #f3ebdd;
+  --ink-soft: #ddd1bf;
+  --ink-mute: #a89a88;
+  --ink-faint: #7a6c5d;
+  --accent: #9cc27a;
+  --tree: #f7f0e3;
+  --tree-rest: #d6c8b1;
+  --ground-line: #3a2e24;
+
+  --serif: Fraunces, Georgia, "Times New Roman", serif;
 }
 
 html,
@@ -13,6 +23,11 @@ body.home {
 
 body.home {
   overflow: hidden;
+  /* A faint warm glow behind the crown, falling off to espresso at the edges. */
+  background:
+    radial-gradient(ellipse 70% 60% at 50% 42%, var(--ground-glow), transparent 75%),
+    var(--ground);
+  font-family: var(--serif);
 }
 
 #grove {
@@ -35,10 +50,11 @@ body.home {
 
 .sign h1 {
   margin: 0;
-  font-size: clamp(26px, 3vw, 38px);
-  font-weight: 800;
+  font-size: clamp(30px, 3.4vw, 44px);
+  font-weight: 560;
+  font-variation-settings: "SOFT" 100, "opsz" 72;
   line-height: 1;
-  letter-spacing: -0.025em;
+  letter-spacing: -0.015em;
 }
 
 .sign h1 a {
@@ -47,34 +63,33 @@ body.home {
 }
 
 .sign p {
-  margin: 10px 0 0;
-  font-family: var(--mono);
-  font-size: 12px;
-  letter-spacing: 0.14em;
-  text-transform: uppercase;
+  margin: 8px 0 0;
+  font-size: 16px;
+  font-style: italic;
+  font-weight: 380;
+  font-variation-settings: "SOFT" 100;
   color: var(--ink-mute);
 }
 
 .elsewhere {
   position: fixed;
-  top: 34px;
+  top: 36px;
   right: var(--gutter);
   display: flex;
-  gap: 24px;
-  font-family: var(--mono);
-  font-size: 12px;
-  letter-spacing: 0.14em;
-  text-transform: uppercase;
+  gap: 26px;
+  font-size: 16px;
+  font-weight: 420;
+  font-variation-settings: "SOFT" 100;
 }
 
 .elsewhere a {
-  color: var(--ink-mute);
+  color: var(--ink-soft);
   text-decoration: none;
   transition: color 160ms ease;
 }
 
 .elsewhere a:hover {
-  color: var(--ink);
+  color: var(--accent);
 }
 
 /* The way into the private side: there, but not asking for attention. */
@@ -82,8 +97,12 @@ body.home {
   color: var(--ink-faint);
 }
 
+.elsewhere a.quiet:hover {
+  color: var(--ink-mute);
+}
+
 /* The section links: read by the tree, reachable by keyboard and screen
-   readers, not drawn. Focusing one lights its limb. */
+   readers, not drawn. Focusing one lights its part of the tree. */
 .limbs {
   position: fixed;
   width: 1px;
@@ -94,38 +113,13 @@ body.home {
   white-space: nowrap;
 }
 
-.hint {
-  position: fixed;
-  left: var(--gutter);
-  bottom: 22px;
-  margin: 0;
-  font-family: var(--mono);
-  font-size: 11px;
-  letter-spacing: 0.12em;
-  text-transform: uppercase;
-  color: var(--ink-faint);
-  pointer-events: none;
-  transition: opacity 800ms ease;
-}
-
-.has-explored .hint {
-  opacity: 0;
-}
-
-/* Hover label ----------------------------------------------------------- */
+/* Hover label: no box, just the name settling in beside the branch. -------- */
 
 .tag {
   position: fixed;
   top: 0;
   left: 0;
   z-index: 2;
-  display: flex;
-  flex-direction: column;
-  gap: 5px;
-  padding: 10px 14px 11px;
-  border: 1px solid #2a2a2e;
-  border-left: 2px solid var(--ink-faint);
-  background: rgba(8, 8, 9, 0.92);
   color: var(--ink);
   text-decoration: none;
   white-space: nowrap;
@@ -137,31 +131,73 @@ body.home {
   display: none;
 }
 
-.tag.is-link {
-  border-left-color: var(--accent);
-}
-
 /* After a first tap on touch, the label itself is a link. */
 .tag.is-anchored.is-link {
   pointer-events: auto;
 }
 
+.tag-inner {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  text-shadow: 0 0 8px var(--ground), 0 0 2px var(--ground);
+}
+
+/* A feathered patch of ground behind the words, so they read over twigs
+   without sitting in a box. */
+.tag-inner::before {
+  content: "";
+  position: absolute;
+  inset: -26px -40px;
+  z-index: -1;
+  background: radial-gradient(closest-side, rgba(27, 20, 15, 0.94) 55%, rgba(27, 20, 15, 0));
+}
+
+.tag.pop .tag-inner {
+  animation: settle 260ms cubic-bezier(0.2, 0.7, 0.2, 1) both;
+}
+
+@keyframes settle {
+  from {
+    opacity: 0;
+    transform: translateY(5px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
 .tag-name {
-  font-size: 18px;
-  font-weight: 800;
+  font-size: 26px;
+  font-style: italic;
+  font-weight: 500;
+  font-variation-settings: "SOFT" 100, "opsz" 48;
   letter-spacing: -0.01em;
+}
+
+.tag.is-link .tag-name {
+  color: var(--accent);
 }
 
 .tag.is-link .tag-name::after {
   content: "\2009\2192";
-  color: var(--accent);
+  font-style: normal;
+  font-size: 0.8em;
 }
 
 .tag-note {
-  font-family: var(--mono);
-  font-size: 11px;
-  letter-spacing: 0.06em;
+  font-size: 14px;
+  font-weight: 380;
+  font-variation-settings: "SOFT" 100;
   color: var(--ink-mute);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .tag.pop .tag-inner {
+    animation: none;
+  }
 }
 
 @media (max-width: 640px) {
@@ -171,15 +207,10 @@ body.home {
 
   /* No room beside the name on a phone, so the links sit under the subtitle. */
   .elsewhere {
-    top: 88px;
+    top: 86px;
     left: var(--gutter);
     right: auto;
-    gap: 20px;
-  }
-
-  /* The roots fill the bottom on a phone, so the hint moves up under the links. */
-  .hint {
-    top: 126px;
-    bottom: auto;
+    gap: 22px;
+    font-size: 15px;
   }
 }

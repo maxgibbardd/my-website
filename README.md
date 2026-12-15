@@ -330,6 +330,12 @@ single-company deep dive.
 
 ## The home page
 
+Look: espresso-brown ground with a faint warm glow behind the crown, a cream
+tree, green for anything you can follow, and Fraunces (a soft, warm serif) for
+all the type. The colors are custom properties at the top of `assets/home.css`;
+`grove.js` reads `--tree`, `--tree-rest`, `--accent` and `--ground-line` from
+there, so changing them there recolors the tree too.
+
 The whole page is one fractal tree, drawn by `assets/grove.js`. Every branch
 splits in two, all the way up from the trunk. The trunk, the first forks and the
 roots are Family. Above that, each section owns one part of the crown, from
@@ -339,8 +345,9 @@ big quarters). GitHub, Email and Private sit top right (under the name on a
 phone).
 
 - As the cursor gets close, the nearest part leans toward it and brightens.
-- Hovering a part dims the rest and shows its name and a one-line note. Parts
-  that link somewhere turn orange; "coming soon" parts and Family turn white.
+- Hovering a part dims the rest and shows its name and a one-line note, which
+  settles in beside the cursor with no box around it. Parts that link somewhere
+  turn green; "coming soon" parts and Family turn cream.
 - Click goes there in the same tab. Cmd/Ctrl-click or middle-click opens a new
   tab, like a normal link.
 - On a phone, the first tap shows the name, the second tap goes.
