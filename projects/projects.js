@@ -7,7 +7,8 @@
  *            sentence to decode it.
  *   pad()    a blank page for Folio: type, see the word count, try focus mode
  *            (Esc to leave). Text stays in this browser.
- *   tree()   the original fractal tree sketch (assets/tree.js), running small.
+ *   tree()   the original fractal tree sketch (shared/tree.js), running small and
+ *            steady: the trunk stays put and the cursor sways the branches.
  *
  * Each piece looks for its own markup and does nothing if it isn't there.
  * No dependencies besides tree.js for the last one.
@@ -265,11 +266,12 @@
     new window.FractalTree(canvas, {
       stroke: '#bfbfbf',
       rerollOn: '#mini-tree-hit',
-      swing: 0.7,
+      steady: true,
       minLen: 2,
       trunk: 0.3,
       rootY: 0.95,
-      maxWidth: 6,
+      maxWidth: 5,
+      minWidth: 0.6,
       fade: 0.04
     });
   }
