@@ -4,8 +4,9 @@
  * One fractal tree. Every branch splits in two, all the way up from the trunk.
  * The trunk, the first forks and the roots are Family: the part everything grows
  * from. Above that, each section owns one part of the crown, from where it
- * splits off out to its tips. Left to right: Projects, Kitchen, Training,
- * Library, Travel.
+ * splits off out to its tips. Left to right: Travel, Library, Projects,
+ * Kitchen, Training. Projects is the main branch: the leader that rises
+ * straight up the middle and tops the crown.
  *
  *   - As the cursor gets close, the nearest part leans toward it and brightens.
  *   - Hovering a part lights it (green if it links somewhere), dims the rest,
@@ -47,12 +48,17 @@
   // the leftmost quarter is split once more, giving five parts. That outer pair
   // sits on the edge so it's easy to reach, and starts a generation later, so it
   // grows a little longer to keep its share. Order matches nav.limbs.
+  //
+  // grow scales a section's branches; lean turns where it starts (radians,
+  // positive is clockwise). Projects is the main branch: it grows longest and
+  // leans upright, so it rises up the middle and tops the crown. Kitchen, its
+  // neighbor, leans out of its way.
   var SECTIONS = [
-    { depth: 3, path: 0, grow: 1.12 },
-    { depth: 3, path: 1, grow: 1.12 },
-    { depth: 2, path: 1, grow: 1 },
-    { depth: 2, path: 2, grow: 1 },
-    { depth: 2, path: 3, grow: 1 }
+    { depth: 3, path: 0, grow: 1.08 },              // Travel
+    { depth: 3, path: 1, grow: 1.08 },              // Library
+    { depth: 2, path: 1, grow: 1.3, lean: 0.07 },   // Projects
+    { depth: 2, path: 2, grow: 0.94, lean: 0.12 },  // Kitchen
+    { depth: 2, path: 3, grow: 0.98 }               // Training
   ];
   var TRUNK_SHOW = 0.72; // drawn trunk height relative to the length the crown grows from
 
@@ -224,6 +230,7 @@
           if (sec >= 0) {
             g = sec;
             len *= SECTIONS[sec].grow;
+            ang += SECTIONS[sec].lean || 0;
             if (bases) { bases[sec][0] = x; bases[sec][1] = y; bases[sec][2] = ang; }
             if (pulls) ang += pulls[sec];
           }
