@@ -14,11 +14,13 @@
  *   - redraws only when something actually changed, not every frame
  *   - optional scroll-driven growth front
  *   - honors prefers-reduced-motion by drawing once and standing still
- *   - optional steady mode (the Projects demo): the trunk stays planted at the
- *     bottom center, branch widths stay the same on screen, and the cursor
- *     eases the branches through a gentle range of angles instead of
- *     whipping them round. The fit is worked out once per tree (over that
- *     whole range), not on every frame, so nothing rescales as you move.
+ *   - optional steady mode (the Projects demo): the cursor over the canvas
+ *     turns the tree just like the sketch (and only there), but the size and
+ *     the trunk's place are worked out once
+ *     per tree, over every angle the cursor can reach, instead of on every
+ *     frame. So the trunk stays planted and the branches keep their widths
+ *     (still thinning toward the tips) while the crown turns. The turn eases
+ *     toward the cursor instead of jumping.
  *
  * No dependencies. Exposes window.FractalTree.
  */
@@ -91,13 +93,11 @@
     this.maxBranches = num(o.maxBranches, 16000);
     this.onDraw = typeof o.onDraw === 'function' ? o.onDraw : null;
     this.steady = !!o.steady;
-    this.angleMin = num(o.angleMin, 0.28); // steady mode: the cursor's range
-    this.angleMax = num(o.angleMax, 0.72);
 
     // State
-    this.offset1 = this.steady ? rand(0.45, 1.35) : rand(-1, 1);
-    this.offset2 = this.steady ? rand(0.45, 1.35) : rand(-1, 1);
-    this.rotation = this.steady ? (this.angleMin + this.angleMax) / 2 : Math.PI;
+    this.offset1 = rand(-1, 1);
+    this.offset2 = rand(-1, 1);
+    this.rotation = Math.PI;
     this._target = this.rotation;
     this._fitted = null; // steady mode: {scale, ...} for the current tree and size
     this.progress = this.growWithScroll ? 0 : 1;
@@ -135,12 +135,12 @@
     }
 
     if (this.pointer && !this.reduced && this.steady) {
-      // Where the cursor is across the window picks an angle in the range;
-      // the tree eases toward it rather than jumping.
-      this._on(global, 'pointermove', function (ev) {
-        var span = (global.innerWidth || 1) + (global.innerHeight || 1);
-        var t = Math.max(0, Math.min(1, (ev.clientX + ev.clientY) / span));
-        self._target = self.angleMin + t * (self.angleMax - self.angleMin);
+      // Only the cursor over the tree's own canvas turns it, measured from
+      // the canvas's corner like the sketch's mouseX + mouseY. When the cursor
+      // leaves, the tree stays where it was. It eases toward each new angle.
+      this._on(this.canvas, 'pointermove', function (ev) {
+        var r = self.canvas.getBoundingClientRect();
+        self._target = self._angleAt((ev.clientX - r.left) + (ev.clientY - r.top));
         self._ease();
       }, { passive: true });
     } else if (this.pointer && !this.reduced) {
@@ -198,6 +198,12 @@
     });
   };
 
+  // The sketch's mapping from cursor position (x + y, from the canvas's
+  // corner) to the turn angle.
+  FractalTree.prototype._angleAt = function (xy) {
+    return (Math.PI * xy * 4) / (this.width || 1) + Math.PI;
+  };
+
   // Steady mode: drift the angle toward the cursor's, a little each frame.
   FractalTree.prototype._ease = function () {
     var self = this;
@@ -218,14 +224,9 @@
   };
 
   FractalTree.prototype.reroll = function () {
-    if (this.steady) {
-      this.offset1 = rand(0.45, 1.35);
-      this.offset2 = rand(0.45, 1.35);
-      this._fitted = null;
-    } else {
-      this.offset1 = rand(-3, 3);
-      this.offset2 = rand(-3, 3);
-    }
+    this.offset1 = rand(-3, 3);
+    this.offset2 = rand(-3, 3);
+    this._fitted = null;
     this.invalidate();
   };
 
@@ -262,8 +263,9 @@
 
     /* One recursion, two uses: measure, then draw. Both must walk the same tree,
        so the fit is computed from exactly what ends up on screen. */
-    function walk(visit, r) {
+    function walk(visit, r, coarse) {
       var turn = r == null ? rot : r;
+      var end = coarse || stop;
       count = 0;
       (function branch(x, y, len, ang, depth) {
         if (count >= self.maxBranches) return;
@@ -277,7 +279,7 @@
         visit(x, y, x2, y2, len, depth, reveal < 1 ? reveal : 1);
         count++;
 
-        if (len > stop) {
+        if (len > end) {
           branch(x2, y2, len * self.ratio, ang + turn * o1, depth + 1);
           branch(x2, y2, len * self.ratio, ang - turn * o2, depth + 1);
         }
@@ -289,27 +291,35 @@
     var dy = 0;
 
     if (this.steady) {
-      // Fit once per tree: over every angle the cursor can reach, how far the
-      // tree spreads from its root. Then plant the root at the bottom center
-      // and scale so the widest reach fits. Same scale every frame after.
+      // Fit once per tree: walk it at angles across everything the cursor can
+      // produce and find how far it ever reaches from its root, sideways, up
+      // and down (it can curl below the root). Plant the root at the center,
+      // low enough for the deepest curl, and scale so the widest reach fits.
+      // The same scale and root hold for every frame until the next tree.
       if (!this._fitted) {
         var rx = w * self.rootX, ry = h * self.rootY;
-        var side = 1, up = 1;
-        for (var k = 0; k <= 8; k++) {
-          var a = this.angleMin + (k / 8) * (this.angleMax - this.angleMin);
+        var side = 1, up = 1, down = 0;
+        var a0 = this._angleAt(0) * this.swing;
+        var a1 = this._angleAt(w + h) * this.swing;
+        var N = 160;
+        // Stopping a few generations early barely changes the reach but keeps
+        // this quick.
+        var coarse = Math.max(stop, h * self.trunk * 0.02);
+        for (var k = 0; k <= N; k++) {
           walk(function (x, y, x2, y2) {
-            side = Math.max(side, Math.abs(x - rx), Math.abs(x2 - rx));
-            up = Math.max(up, ry - y, ry - y2);
-          }, a);
+            side = Math.max(side, Math.abs(x2 - rx));
+            up = Math.max(up, ry - y2);
+            down = Math.max(down, y2 - ry);
+          }, a0 + (k / N) * (a1 - a0), coarse);
         }
         var padS = Math.min(this.fitPad, Math.min(w, h) * 0.08);
-        var sc = Math.min((w / 2 - padS) / side, (h - padS * 2) / up, this.maxScale);
-        this._fitted = { scale: sc, rx: rx, ry: ry, pad: padS };
+        var sc = Math.min((w / 2 - padS) / side, (h - padS * 2) / (up + down), this.maxScale);
+        this._fitted = { scale: sc, rx: rx, ry: ry, y0: h - padS - down * sc };
       }
       var f = this._fitted;
       scale = f.scale;
       dx = w / 2 - f.rx * scale;
-      dy = h - f.pad - f.ry * scale;
+      dy = f.y0 - f.ry * scale;
     } else if (this.fit) {
       var minX = Infinity, maxX = -Infinity, minY = Infinity, maxY = -Infinity;
       walk(function (x, y, x2, y2, len) {
@@ -348,8 +358,8 @@
         ctx.globalAlpha = a;
         alpha = a;
       }
-      // In steady mode, widths are set on screen, so they don't change with
-      // the scale from one tree to the next.
+      // In steady mode, widths are set on screen (still thinning toward the
+      // tips), so they don't change with the scale from one tree to the next.
       ctx.lineWidth = self.steady ? widthFor(len) / scale : widthFor(len);
       ctx.beginPath();
       ctx.moveTo(x, y);
