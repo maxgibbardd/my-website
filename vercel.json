@@ -33,6 +33,11 @@
       "permanent": true
     },
     {
+      "source": "/travel",
+      "destination": "/travel/",
+      "permanent": true
+    },
+    {
       "source": "/api/_lib/:path*",
       "destination": "/",
       "permanent": false

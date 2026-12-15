@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Travel · Max Gibbard</title>
+<meta name="description" content="Where Max Gibbard has traveled, on a map, trip by trip.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght,SOFT@0,9..144,300..700,0..100;1,9..144,300..700,0..100&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<meta name="theme-color" content="#1b140f">
+<link rel="stylesheet" href="../shared/base.css">
+<link rel="stylesheet" href="../shared/house.css">
+<link rel="stylesheet" href="travel.css">
+<script src="../shared/theme.js"></script>
+</head>
+<body class="house travel">
+
+<header class="masthead">
+  <div class="sign">
+    <a class="name" href="../">Max Gibbard</a>
+    <p>Software engineer &middot; Philadelphia</p>
+  </div>
+  <nav class="elsewhere" aria-label="Elsewhere">
+    <a href="https://github.com/maxgibbardd">GitHub</a>
+    <a href="mailto:maxwellgibbard@gmail.com">Email</a>
+    <a class="quiet" href="../private/">Private</a>
+  </nav>
+</header>
+
+<main class="room">
+
+  <nav class="path" aria-label="Breadcrumb"><a href="../">tree</a><span aria-hidden="true">/</span>travel</nav>
+
+  <h1>Travel</h1>
+  <p class="lede">Where I've been. Pick a trip to see it on the map.</p>
+  <p class="tally" id="tally"></p>
+
+  <section class="atlas" aria-label="Map">
+    <div class="map-wrap" id="map-wrap">
+      <canvas id="map" role="img" aria-label="A map of the places I've been"></canvas>
+      <div class="pin-tag" id="pin-tag" aria-hidden="true">
+        <span class="pin-name"></span>
+        <span class="pin-meta"></span>
+      </div>
+      <button class="whole" id="whole" type="button" hidden>Whole map</button>
+    </div>
+  </section>
+
+  <ol class="trips" id="trips" aria-label="Trips"></ol>
+
+  <footer class="end">
+    <span>Updated December 2026</span>
+    <a href="../">Back to the tree</a>
+  </footer>
+
+</main>
+
+<script src="land.js"></script>
+<script src="places.js"></script>
+<script src="travel.js"></script>
+</body>
+</html>
