@@ -27,7 +27,7 @@ are listed at the top of that file.
 - `status` is `read`, `reading` (gets a bookmark ribbon) or `next` (drawn as an
   outline, not on the shelf yet).
 - `note` is my own take, in my words. Once it has something in it, it shows in
-  place of the `about` line.
+  place of the `about` line, in quotes and signed "– Me" (the page adds both).
 - `height` (inches) and `pages` set the book's size on the shelf and desk.
 - `color` and `ink` set the spine and cover; pick an `ink` that reads on the
   `color`.

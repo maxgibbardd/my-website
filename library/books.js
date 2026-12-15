@@ -8,7 +8,8 @@
  *   status          "read", "reading" or "next"
  *   where           optional, how far along ("Almost done", "Halfway")
  *   about           one plain line on what the book is
- *   note            my own thoughts, in my words. When there is one, it shows
+ *   note            my own thoughts, in my words, without quote marks (the page
+ *                   adds them, and signs it "– Me"). When there is one, it shows
  *                   in place of the about line. Leave it "" until I write one.
  *   height, pages   the real book, roughly: height in inches and page count.
  *                   The spine's height and thickness (and the cover on the
@@ -60,7 +61,7 @@ window.BOOKS = [
     status: 'reading',
     where: 'Halfway',
     about: 'How people with new ideas push them forward and get others to come along.',
-    note: "Adam Grant writes amazingly for new readers like me. It's very easy to read, and he gives great examples of “original” people who've made a big difference in the world. The book has given me the confidence to take a different path and think freely.",
+    note: "Adam Grant writes amazingly for new readers like me. It's very easy to read, and he gives great examples of ‘original’ people who've made a big difference in the world. The book has given me the confidence to take a different path and think freely.",
     height: 9.5,
     pages: 336,
     color: '#7b3d6c',
