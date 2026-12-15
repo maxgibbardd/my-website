@@ -1,0 +1,391 @@
+/* travel.css: the house's masthead and Fraunces, in this room's colors. The
+   espresso of the masthead fades into a deep evergreen night, land is a soft
+   sand-tinted shape with a fine coastline and no borders or labels, and the
+   only dots are the places I've been, in sunset orange. In light mode:
+   sun-bleached paper, teal-tinted land and terracotta. The map has no
+   background of its own, so the water is just the page. */
+
+body.travel {
+  --top: #1b140f;
+  --ground: #0f1918;
+  --ground-glow: #162423;
+  --ink: #f1e9da;
+  --ink-soft: #d8d1c1;
+  --ink-mute: #9ba79f;
+  --ink-faint: #67766f;
+  --rule: #213230;
+  --accent: #ff9a5c;
+
+  --land: rgba(228, 214, 186, 0.09);
+  --coast: rgba(228, 214, 186, 0.32);
+  --pin: #ff8f4d;
+  --pin-glow: rgba(255, 143, 77, 0.34);
+  --route: #ffb27a;
+  --home: #a9b5ad;
+  --tag-halo: rgba(15, 25, 24, 0.92);
+  --card: rgba(241, 233, 218, 0.035);
+  --card-on: rgba(255, 143, 77, 0.09);
+
+  --hand-mono: "IBM Plex Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+
+  background:
+    radial-gradient(ellipse 70% 40% at 50% 46%, var(--ground-glow), transparent 75%),
+    linear-gradient(to bottom, var(--top) 0, var(--ground) 420px) no-repeat,
+    var(--ground);
+  min-height: 100vh;
+}
+
+:root[data-theme="light"] body.travel {
+  --top: #f5efe4;
+  --ground: #efe6d3;
+  --ground-glow: #f7f1e4;
+  --ink: #1d2d2b;
+  --ink-soft: #334946;
+  --ink-mute: #5d716c;
+  --ink-faint: #93a19b;
+  --rule: #dccfb7;
+  --accent: #c2502a;
+
+  --land: rgba(28, 72, 68, 0.09);
+  --coast: rgba(28, 72, 68, 0.34);
+  --pin: #d4572a;
+  --pin-glow: rgba(212, 87, 42, 0.26);
+  --route: #d4572a;
+  --home: #5d716c;
+  --tag-halo: rgba(239, 230, 211, 0.94);
+  --card: rgba(29, 45, 43, 0.035);
+  --card-on: rgba(212, 87, 42, 0.08);
+}
+
+.room {
+  max-width: 1120px;
+  margin: 0 auto;
+  padding: 72px var(--gutter) 96px;
+}
+
+.path {
+  margin: 0 0 18px;
+  font-size: 15px;
+  font-style: italic;
+  color: var(--ink-faint);
+}
+
+.path a {
+  color: var(--ink-mute);
+  text-decoration: none;
+}
+
+.path a:hover {
+  color: var(--accent);
+}
+
+.path span {
+  margin: 0 8px;
+}
+
+.room h1 {
+  margin: 0;
+  font-size: clamp(40px, 6vw, 58px);
+  font-weight: 520;
+  font-variation-settings: "SOFT" 100, "opsz" 96;
+  line-height: 1.05;
+  letter-spacing: -0.02em;
+}
+
+.lede {
+  margin: 14px 0 0;
+  font-size: 19px;
+  line-height: 1.6;
+  color: var(--ink-soft);
+}
+
+/* A plain count, in the mono that the coordinates use. */
+.tally {
+  margin: 10px 0 0;
+  font-family: var(--hand-mono);
+  font-size: 13px;
+  letter-spacing: 0.02em;
+  color: var(--ink-mute);
+}
+
+.tally span {
+  white-space: nowrap;
+}
+
+.tally b {
+  font-weight: 500;
+  color: var(--accent);
+}
+
+/* The map ---------------------------------------------------------------- */
+
+.atlas {
+  margin-top: 36px;
+}
+
+.map-wrap {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 360 / 142;
+  min-height: 200px;
+}
+
+#map {
+  display: block;
+  width: 100%;
+  height: 100%;
+  touch-action: pan-y;
+}
+
+#map.zoomed {
+  touch-action: none;
+}
+
+#map.can-drag {
+  cursor: grab;
+}
+
+#map.dragging {
+  cursor: grabbing;
+}
+
+#map.on-pin {
+  cursor: pointer;
+}
+
+/* + and - in the map's top right corner. */
+.zoom {
+  position: absolute;
+  top: 8px;
+  right: 8px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.zoom button {
+  width: 32px;
+  height: 32px;
+  padding: 0;
+  border: 1px solid var(--rule);
+  border-radius: 50%;
+  background: color-mix(in srgb, var(--ground) 80%, transparent);
+  color: var(--ink-soft);
+  font: 400 19px/1 var(--hand-mono);
+  cursor: pointer;
+  transition: color 150ms ease, border-color 150ms ease, opacity 150ms ease;
+}
+
+.zoom button:hover:not(:disabled) {
+  color: var(--accent);
+  border-color: var(--accent);
+}
+
+.zoom button:disabled {
+  opacity: 0.35;
+  cursor: default;
+}
+
+/* A place's name, shown only while you hover its pin. No box: a soft halo
+   behind the words keeps them readable over the dots. */
+.pin-tag {
+  position: absolute;
+  left: 0;
+  top: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  padding: 10px 22px;
+  white-space: nowrap;
+  pointer-events: none;
+  opacity: 0;
+  background: radial-gradient(closest-side, var(--tag-halo) 55%, transparent);
+  transition: opacity 160ms ease;
+}
+
+.pin-tag.shown {
+  opacity: 1;
+}
+
+.pin-name {
+  font-size: 19px;
+  font-weight: 540;
+  font-variation-settings: "SOFT" 100, "opsz" 36;
+  line-height: 1.1;
+}
+
+.pin-meta {
+  font-family: var(--hand-mono);
+  font-size: 11.5px;
+  color: var(--ink-mute);
+}
+
+.whole {
+  position: absolute;
+  right: 0;
+  bottom: -34px;
+  padding: 6px 2px;
+  border: 0;
+  background: none;
+  color: var(--ink-mute);
+  font: italic 15px var(--serif);
+  cursor: pointer;
+}
+
+.whole::before {
+  content: "\2190\00a0";
+  font-style: normal;
+}
+
+.whole:hover {
+  color: var(--accent);
+}
+
+/* Trips ------------------------------------------------------------------ */
+
+.trips {
+  display: grid;
+  position: relative;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 300px), 1fr));
+  gap: 14px;
+  margin: 48px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.trip {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  width: 100%;
+  height: 100%;
+  padding: 16px 18px 18px;
+  border: 1px solid var(--rule);
+  border-radius: 10px;
+  background: var(--card);
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+  transition: border-color 200ms ease, background-color 200ms ease, transform 200ms ease;
+}
+
+.trip:hover {
+  border-color: color-mix(in srgb, var(--pin) 45%, var(--rule));
+}
+
+.trip[aria-pressed="true"] {
+  border-color: var(--pin);
+  background: var(--card-on);
+}
+
+.trip:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+.trip-when {
+  font-family: var(--hand-mono);
+  font-size: 12px;
+  letter-spacing: 0.02em;
+  color: var(--ink-mute);
+}
+
+.trip-name {
+  font-size: 22px;
+  font-weight: 540;
+  font-variation-settings: "SOFT" 100, "opsz" 36;
+  line-height: 1.15;
+}
+
+.trip-stops {
+  font-size: 15px;
+  line-height: 1.55;
+  color: var(--ink-soft);
+}
+
+
+.trip-stops .stop {
+  white-space: nowrap;
+  transition: color 140ms ease;
+}
+
+.trip-stops .stop:hover,
+.trip-stops .stop.lit {
+  color: var(--pin);
+}
+
+.trip-stops .sep {
+  margin: 0 2px;
+  color: var(--ink-faint);
+}
+
+/* A trip I haven't taken yet: outlined, like a pin not yet filled in. */
+.trip.is-ahead {
+  border-style: dashed;
+  background: transparent;
+}
+
+.trip-flag {
+  align-self: flex-start;
+  margin-top: 4px;
+  padding: 2px 9px;
+  border: 1px dashed var(--pin);
+  border-radius: 999px;
+  font-family: var(--hand-mono);
+  font-size: 11px;
+  color: var(--pin);
+}
+
+.end {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px 24px;
+  justify-content: space-between;
+  margin-top: 72px;
+  font-size: 14px;
+  font-style: italic;
+  color: var(--ink-faint);
+}
+
+.end a {
+  color: var(--ink-mute);
+  text-decoration: none;
+}
+
+.end a:hover {
+  color: var(--accent);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .trip,
+  .pin-tag {
+    transition: none;
+  }
+}
+
+@media (max-width: 640px) {
+  .room {
+    padding-top: 48px;
+  }
+
+  .lede {
+    font-size: 17px;
+  }
+
+  .atlas {
+    margin: 28px calc(-1 * var(--gutter)) 0;
+  }
+
+  .map-wrap {
+    min-height: 220px;
+    aspect-ratio: auto;
+    height: 62vw;
+  }
+
+  .whole,
+  .zoom {
+    right: var(--gutter);
+  }
+}
