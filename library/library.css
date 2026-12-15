@@ -1,6 +1,6 @@
 /* library.css: a warm reading room. The house's espresso and Fraunces, plus
-   this room's twists: books drawn to scale on a shelf along a timeline, a desk
-   to open them on, and my notes in a handwritten face. */
+   this room's twists: books drawn to scale on a shelf along a timeline, and a
+   desk to open them on. */
 
 body.library {
   background:
@@ -8,10 +8,8 @@ body.library {
     var(--ground);
   --wood: #5a3d27;
   --wood-edge: #7a5536;
-  --hand: Caveat, "Segoe Print", "Bradley Hand", cursive;
   --card: rgba(43, 32, 24, 0.55);
   --divider: rgba(214, 200, 177, 0.18);
-  --note-bg: rgba(247, 240, 227, 0.05);
   --paper: #efe6d4;
   --lift-shadow: rgba(0, 0, 0, 0.45);
 }
@@ -22,7 +20,6 @@ body.library {
   --wood-edge: #c4976a;
   --card: rgba(255, 255, 255, 0.6);
   --divider: rgba(90, 70, 50, 0.22);
-  --note-bg: rgba(43, 32, 24, 0.04);
   --paper: #fbf6ea;
   --lift-shadow: rgba(60, 40, 20, 0.28);
 }
@@ -69,12 +66,14 @@ body.library {
   color: var(--ink-soft);
 }
 
-/* Shelf on the left, desk on the right; stacked on narrow screens. */
+/* Shelf on the left, desk on the right; stacked on narrow screens. Both hang
+   from the top, so a long note grows the desk downward without moving the
+   shelf. */
 .stage {
   display: grid;
   grid-template-columns: minmax(0, 440px) minmax(0, 1fr);
   gap: 40px;
-  align-items: end;
+  align-items: start;
   margin-top: 48px;
 }
 
@@ -400,25 +399,12 @@ body.library {
   color: var(--ink-soft);
 }
 
-/* My note, in my hand. */
-.note {
-  margin: 18px 0 0;
-  padding: 12px 16px 14px;
-  border-left: 3px solid var(--c);
-  background: var(--note-bg);
-  font-family: var(--hand);
-  font-size: 24px;
-  line-height: 1.35;
-  color: var(--ink);
-}
-
-.note-label {
-  display: block;
-  margin-bottom: 2px;
-  font-family: var(--serif);
-  font-size: 12px;
-  font-style: italic;
-  color: var(--ink-faint);
+/* My note, when there is one, stands in for the about line, in the same type. */
+.book-info .note {
+  margin: 14px 0 0;
+  font-size: 16px;
+  line-height: 1.6;
+  color: var(--ink-soft);
 }
 
 .close {

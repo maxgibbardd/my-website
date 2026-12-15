@@ -15,7 +15,7 @@ so the page doesn't jump. With reduced motion, books open without flying.
 
     index.html    the page
     books.js      the books: edit this to add one or write a note
-    library.css   this room's look: colorful spines, a wooden shelf, notes in a handwritten face
+    library.css   this room's look: colorful spines, a wooden shelf, the desk
     library.js    builds the shelf and timeline from books.js, opens a book
 
 ## Adding a book or a note
@@ -26,8 +26,8 @@ are listed at the top of that file.
 - Books with the same `when` sit together on the shelf, under that label.
 - `status` is `read`, `reading` (gets a bookmark ribbon) or `next` (drawn as an
   outline, not on the shelf yet).
-- `note` is my own take, in my words. Once it has something in it, it shows in a
-  handwritten face in place of the `about` line.
+- `note` is my own take, in my words. Once it has something in it, it shows in
+  place of the `about` line.
 - `height` (inches) and `pages` set the book's size on the shelf and desk.
 - `color` and `ink` set the spine and cover; pick an `ink` that reads on the
   `color`.
