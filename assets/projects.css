@@ -103,10 +103,14 @@ body.pro ::selection {
 
 .project {
   display: grid;
-  grid-template-columns: 136px minmax(0, 1fr);
+  grid-template-columns: 136px minmax(0, 1fr) 36px;
   gap: 8px 28px;
   padding: 32px 0;
   border-bottom: 1px solid var(--rule);
+}
+
+.project .body {
+  grid-column: 2;
 }
 
 .status {
@@ -226,8 +230,354 @@ body.pro ::selection {
   color: var(--accent);
 }
 
+/* Expand column: a quiet square on the right of each project that has more. */
+.expand {
+  grid-column: 3;
+  grid-row: 1;
+  position: relative;
+  width: 32px;
+  height: 32px;
+  margin-top: 0;
+  padding: 0;
+  border: 1px solid var(--rule);
+  border-radius: 6px;
+  background: transparent;
+  color: var(--ink-mute);
+  cursor: pointer;
+  transition: border-color 160ms ease, color 160ms ease, background 160ms ease;
+}
+
+.expand:hover {
+  border-color: #3a3a3a;
+  color: var(--accent);
+  background: #0d0d0d;
+}
+
+.expand::before,
+.expand::after {
+  content: "";
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 12px;
+  height: 1.5px;
+  margin: -0.75px 0 0 -6px;
+  background: currentColor;
+  transition: transform 200ms ease;
+}
+
+.expand::after {
+  transform: rotate(90deg);
+}
+
+.expand[aria-expanded="true"] {
+  color: var(--accent);
+}
+
+.expand[aria-expanded="true"]::after {
+  transform: rotate(0deg);
+}
+
+/* What opens up ------------------------------------------------------------ */
+
+.more {
+  grid-column: 2 / 4;
+  padding-top: 18px;
+}
+
+.more[hidden] {
+  display: none;
+}
+
+.more:not([hidden]) {
+  animation: open 220ms ease backwards; /* no fill afterwards, so focus mode can lift the page */
+}
+
+@keyframes open {
+  from {
+    opacity: 0;
+    transform: translateY(-4px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+.more h3 {
+  margin: 26px 0 0;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--ink-mute);
+}
+
+.more h3::before {
+  content: "## ";
+  color: var(--ink-faint);
+}
+
+.more > p {
+  margin: 8px 0 0;
+  font-size: 14px;
+  line-height: 1.75;
+  color: var(--ink-soft);
+}
+
+.more > p.demo-note {
+  margin-top: 10px;
+  font-size: 12px;
+  line-height: 1.6;
+  color: var(--ink-faint);
+}
+
+/* A small terminal window. */
+.term {
+  overflow: hidden;
+  border: 1px solid var(--rule);
+  border-radius: 8px;
+  background: #0a0a0a;
+}
+
+.term-bar {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin: 0;
+  padding: 8px 12px;
+  border-bottom: 1px solid var(--rule);
+  background: #141414;
+  font-size: 11px;
+  color: var(--ink-faint);
+}
+
+.term-bar i {
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: #333333;
+}
+
+.term-bar span {
+  margin-left: 8px;
+}
+
+/* Cycling computer: feed, screen, decoded fields. */
+.gps {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 210px;
+  gap: 14px;
+  align-items: stretch;
+}
+
+.feed {
+  display: flex;
+  flex-direction: column;
+  padding: 8px 0;
+}
+
+.feed .line {
+  display: block;
+  width: 100%;
+  overflow: hidden;
+  padding: 3px 12px;
+  border: 0;
+  border-left: 2px solid transparent;
+  background: transparent;
+  color: var(--ink-faint);
+  font: inherit;
+  font-size: 11.5px;
+  line-height: 1.6;
+  text-align: left;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.feed .line:last-child,
+.feed .line:nth-last-child(2) {
+  color: var(--ink-soft);
+}
+
+.feed .line:hover {
+  background: #141414;
+  color: var(--ink);
+}
+
+.feed .line.is-pinned {
+  border-left-color: var(--accent);
+  background: #161616;
+  color: var(--ink);
+}
+
+.screen {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  padding: 14px 16px;
+  border: 6px solid #1a1a1a;
+  border-radius: 10px;
+  background: #050505;
+  box-shadow: inset 0 0 0 1px #222222;
+}
+
+.screen-label {
+  margin: 0;
+  font-size: 11px;
+  color: var(--ink-faint);
+}
+
+.screen-speed {
+  margin: 0;
+  font-size: 52px;
+  font-weight: 600;
+  line-height: 1;
+  letter-spacing: -0.03em;
+  color: var(--ink);
+  font-variant-numeric: tabular-nums;
+}
+
+.screen-row {
+  display: flex;
+  gap: 14px;
+  margin: 14px 0 0;
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+}
+
+.screen-row dt {
+  font-size: 10px;
+  color: var(--ink-faint);
+}
+
+.screen-row dd {
+  margin: 2px 0 0;
+  color: var(--ink-soft);
+}
+
+.decoded {
+  grid-column: 1 / -1;
+  min-height: 74px;
+  padding: 12px 14px;
+  border: 1px solid var(--rule);
+  border-radius: 8px;
+  font-size: 12px;
+}
+
+.decoded-head {
+  margin: 0 0 8px;
+  color: var(--ink-mute);
+}
+
+.decoded dl {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 22px;
+  margin: 0;
+}
+
+.decoded dt {
+  font-size: 10px;
+  color: var(--ink-faint);
+}
+
+.decoded dd {
+  margin: 1px 0 0;
+  color: var(--ink);
+  font-variant-numeric: tabular-nums;
+}
+
+/* Folio: a quiet page to type on. */
+.pad {
+  position: relative;
+  border: 1px solid #2a2622;
+  border-radius: 8px;
+  background: #f6f2ea;
+  color: #2b2620;
+}
+
+.pad textarea {
+  display: block;
+  width: 100%;
+  min-height: 180px;
+  padding: 26px 30px 12px;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  font-family: Lora, "Source Serif 4", Georgia, serif;
+  font-size: 17px;
+  line-height: 1.7;
+  resize: vertical;
+}
+
+.pad textarea:focus {
+  outline: none;
+}
+
+.pad textarea::placeholder {
+  color: #a39b8f;
+}
+
+.pad-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin: 0;
+  padding: 8px 14px 10px 30px;
+  border-top: 1px solid #e6dfd2;
+  font-size: 11px;
+  color: #8a8174;
+}
+
+.pad-bar button {
+  padding: 4px 10px;
+  border: 1px solid #d9d1c3;
+  border-radius: 5px;
+  background: transparent;
+  color: #5c5449;
+  font: inherit;
+  cursor: pointer;
+}
+
+.pad-bar button:hover {
+  border-color: #b9ae9c;
+  color: #2b2620;
+}
+
+/* Focus mode: everything but the page fades away. */
+body.is-focus::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: 40;
+  background: rgba(0, 0, 0, 0.93);
+  animation: open 240ms ease both;
+}
+
+.pad.is-focused {
+  z-index: 41;
+}
+
+/* The original tree. */
+.term .tree-hit {
+  display: block;
+  width: 100%;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  cursor: pointer;
+}
+
+.term .tree-hit canvas {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 16 / 7;
+}
+
 @media (prefers-reduced-motion: reduce) {
-  .cursor {
+  .cursor,
+  .more:not([hidden]),
+  body.is-focus::before {
     animation: none;
   }
 }
@@ -238,12 +588,29 @@ body.pro ::selection {
   }
 
   .project {
-    grid-template-columns: minmax(0, 1fr);
-    gap: 10px;
+    grid-template-columns: minmax(0, 1fr) 36px;
+    gap: 10px 16px;
     padding: 28px 0;
   }
 
   .status {
+    grid-column: 1;
     padding-top: 0;
+  }
+
+  .project .body {
+    grid-column: 1 / -1;
+  }
+
+  .expand {
+    grid-column: 2;
+  }
+
+  .more {
+    grid-column: 1 / -1;
+  }
+
+  .gps {
+    grid-template-columns: minmax(0, 1fr);
   }
 }

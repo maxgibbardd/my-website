@@ -31,7 +31,8 @@ answer until it has real settings.
     assets/home.css       home only: the tree's colors, glow, hover label
     assets/projects.css   Projects only
     assets/grove.js       the homepage tree
-    assets/tree.js        the original Processing port (not used by a page now)
+    assets/tree.js        the original Processing port (shown on Projects)
+    assets/projects.js    the Projects page demos
     assets/base.css       reset and tokens; the private side still uses it as-is
 
     private/              everything behind the login
@@ -421,10 +422,22 @@ underway), two or three sentences, a monospace line of what it runs on, and
 links. Smaller things go in the plain list under "Also". To add a project, copy
 an `<li class="project">` block; add `is-active` to its status for the dot.
 
+Projects with more to show get an expand button in a narrow right-hand column;
+it opens a `.more` block (how it works, what's next, and any demo). Leave the
+button out for a project with nothing more yet. The demos live in
+`assets/projects.js`:
+
+- Cycling computer: simulated NMEA sentences (valid checksums) for a ride up
+  Kelly Drive, decoded in the browser onto a mock of the planned screen. Click a
+  sentence to decode it.
+- Folio: a blank page with a word count and focus mode (Esc to leave). Text
+  stays in the visitor's browser.
+- This site: the original Processing tree (`assets/tree.js`), running small.
+
 ## The tree
 
-`assets/tree.js` is the original Processing sketch, ported. No page uses it
-right now; it's kept as the original. What carried over
+`assets/tree.js` is the original Processing sketch, ported. It runs small on
+the Projects page, under "This site". What carried over
 unchanged:
 
 - two independent offsets seeded at `random(-1, 1)`, so the tree is never symmetric
