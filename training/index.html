@@ -1,0 +1,142 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Training · Max Gibbard</title>
+<meta name="description" content="How Max Gibbard trains, and where: mobility first, a rotating lifting split, runs and rides on the Schuylkill River Trail.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght,SOFT@0,9..144,300..700,0..100;1,9..144,300..700,0..100&display=swap">
+<meta name="theme-color" content="#1b140f">
+<link rel="stylesheet" href="../shared/base.css">
+<link rel="stylesheet" href="../shared/house.css">
+<link rel="stylesheet" href="training.css">
+<script src="../shared/theme.js"></script>
+</head>
+<body class="house training">
+
+<header class="masthead">
+  <div class="sign">
+    <a class="name" href="../">Max Gibbard</a>
+    <p>Software engineer &middot; Philadelphia</p>
+  </div>
+  <nav class="elsewhere" aria-label="Elsewhere">
+    <a href="https://github.com/maxgibbardd">GitHub</a>
+    <a href="mailto:maxwellgibbard@gmail.com">Email</a>
+    <a class="quiet" href="../private/">Private</a>
+  </nav>
+</header>
+
+<main class="room">
+
+  <nav class="path" aria-label="Breadcrumb"><a href="../">tree</a><span aria-hidden="true">/</span>training</nav>
+
+  <h1>Training</h1>
+  <p class="lede">How I train, and where.</p>
+
+  <!-- How -->
+  <section class="how" aria-labelledby="how">
+    <h2 id="how">How</h2>
+    <p>
+      Mobility and full range of motion come first. I train the ATG way: deep squats,
+      knees over toes, strong at the bottom of the movement, not just the top. Strength
+      and cardio build on that.
+    </p>
+    <p>
+      I like to mix it up: lifting, yoga, runs and rides. Six days a week, one day off.
+      I'm working toward an Ironman.
+    </p>
+    <ul class="mix" aria-label="What a week has in it">
+      <li style="--c: var(--strength)">Strength</li>
+      <li style="--c: var(--mobility)">Mobility</li>
+      <li style="--c: var(--cardio)">Runs &amp; rides</li>
+      <li style="--c: var(--yoga)">Yoga</li>
+    </ul>
+  </section>
+
+  <!-- The rotation -->
+  <section class="rotation" aria-labelledby="rotation">
+    <h2 id="rotation">The rotation</h2>
+    <p class="section-lede">
+      Upper body, lower body, full body, round and round. Each time through, the whole
+      rotation runs as one kind of wave.
+    </p>
+
+    <div class="wheel-wrap">
+      <svg class="wheel" id="wheel" viewBox="0 0 240 240" role="img" aria-labelledby="wheel-title">
+        <title id="wheel-title">Upper, lower and full body days in a loop</title>
+        <circle class="track" cx="120" cy="120" r="92"></circle>
+        <path class="seg" data-day="0" d=""></path>
+        <path class="seg" data-day="1" d=""></path>
+        <path class="seg" data-day="2" d=""></path>
+        <circle class="runner-dot" r="6" cx="120" cy="28"></circle>
+        <text class="seg-label" data-day="0">Upper</text>
+        <text class="seg-label" data-day="1">Lower</text>
+        <text class="seg-label" data-day="2">Full</text>
+        <text class="wave-name" id="wave-name" x="120" y="116">Heavy</text>
+        <text class="wave-sub" id="wave-sub" x="120" y="138">wave</text>
+      </svg>
+
+      <div class="waves">
+        <div class="wave-tabs" role="tablist" aria-label="Waves">
+          <button type="button" role="tab" data-wave="0" aria-selected="true">Heavy</button>
+          <button type="button" role="tab" data-wave="1" aria-selected="false">Volume</button>
+          <button type="button" role="tab" data-wave="2" aria-selected="false">Slow tempo</button>
+        </div>
+        <p class="wave-text" id="wave-text" aria-live="polite"></p>
+        <h3>Staples</h3>
+        <ul class="staples">
+          <li>Weighted pull-ups</li>
+          <li>Weighted dips</li>
+          <li>Push-ups, lots</li>
+          <li>Deep dumbbell press</li>
+          <li>ATG split squats</li>
+          <li>Jefferson curls</li>
+          <li>Seated good mornings</li>
+          <li>Core to finish</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <!-- Where -->
+  <section class="where" aria-labelledby="where">
+    <h2 id="where">Where</h2>
+
+    <svg class="river" id="river" viewBox="0 40 900 170" aria-hidden="true">
+      <path class="water" d="M-20,150 C120,120 200,190 330,160 S560,90 660,120 S820,170 920,110"></path>
+      <path class="trail" id="trail" d="M-20,120 C120,90 200,160 330,130 S560,60 660,90 S820,140 920,80"></path>
+      <circle class="trail-runner" r="7"></circle>
+    </svg>
+
+    <ul class="places">
+      <li class="place">
+        <p class="place-kind" style="--c: var(--cardio)">Runs &amp; rides</p>
+        <h3>Schuylkill River Trail</h3>
+        <p>My favorite place to train in Philly. Runs and rides along the river.</p>
+      </li>
+      <li class="place">
+        <p class="place-kind" style="--c: var(--cardio)">Runs</p>
+        <h3>Run club</h3>
+        <p>I just joined one in Philadelphia. We grab coffee together after every run.</p>
+      </li>
+      <li class="place">
+        <p class="place-kind" style="--c: var(--strength)">Strength &amp; mobility</p>
+        <h3>The gym</h3>
+        <p>Lifting days, about an hour each, always with warm-up, mobility and core in the mix.</p>
+      </li>
+    </ul>
+  </section>
+
+  <footer class="end">
+    <span>Updated December 2026</span>
+    <a href="../">Back to the tree</a>
+  </footer>
+
+</main>
+
+<script src="training.js"></script>
+
+</body>
+</html>

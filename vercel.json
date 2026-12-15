@@ -33,6 +33,11 @@
       "permanent": true
     },
     {
+      "source": "/training",
+      "destination": "/training/",
+      "permanent": true
+    },
+    {
       "source": "/api/_lib/:path*",
       "destination": "/",
       "permanent": false
