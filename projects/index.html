@@ -1,0 +1,225 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Technical projects · Max Gibbard</title>
+<meta name="description" content="Technical projects by Max Gibbard: what each one runs on and where it stands.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght,SOFT@0,9..144,300..700,0..100;1,9..144,300..700,0..100&family=IBM+Plex+Mono:wght@400;500;600&display=swap">
+<meta name="theme-color" content="#1b140f">
+<link rel="stylesheet" href="../shared/base.css">
+<link rel="stylesheet" href="../shared/house.css">
+<link rel="stylesheet" href="projects.css">
+<script src="../shared/theme.js"></script>
+</head>
+<body class="house pro">
+
+<header class="masthead">
+  <div class="sign">
+    <a class="name" href="../">Max Gibbard</a>
+    <p>Software engineer &middot; Philadelphia</p>
+  </div>
+  <nav class="elsewhere" aria-label="Elsewhere">
+    <a href="https://github.com/maxgibbardd">GitHub</a>
+    <a href="mailto:maxwellgibbard@gmail.com">Email</a>
+    <a class="quiet" href="../private/">Private</a>
+  </nav>
+</header>
+
+<main class="doc">
+
+  <nav class="path" aria-label="Breadcrumb"><a href="../">~</a>/projects <span class="prompt" aria-hidden="true">%</span></nav>
+
+  <h1>Technical projects<span class="cursor" aria-hidden="true"></span></h1>
+  <p class="lede">
+    Hardware, desktop and web projects: why I built each one, what it runs on, and
+    where it stands.
+  </p>
+
+  <ol class="projects">
+
+    <li class="project">
+      <p class="status is-active">In progress</p>
+      <div class="body">
+        <h2>Cycling computer</h2>
+        <p>
+          Bike computers cost hundreds of dollars, so I'm building my own. It combines
+          something I love doing, riding, with the embedded work I do professionally. The
+          firmware reads GPS data now; parsing it and building the screen are next.
+        </p>
+        <p class="stack">ESP32-S3 Feather · GPS FeatherWing · Nextion 3.2" display · 1200&nbsp;mAh LiPo · C</p>
+      </div>
+      <button class="expand" type="button" aria-expanded="false" aria-controls="more-bike" aria-label="More about the cycling computer"></button>
+      <div class="more" id="more-bike" hidden>
+        <div class="gps" data-gps>
+          <div class="term">
+            <p class="term-bar"><i></i><i></i><i></i><span>serial · GPS FeatherWing</span></p>
+            <div class="feed" aria-label="Simulated GPS sentences"></div>
+          </div>
+          <div class="screen" aria-label="Mock of the planned screen">
+            <p class="screen-label">mph</p>
+            <p class="screen-speed" data-speed>0.0</p>
+            <dl class="screen-row">
+              <div><dt>dist</dt><dd><span data-dist>0.00</span> mi</dd></div>
+              <div><dt>time</dt><dd data-time>0:00:00</dd></div>
+              <div><dt>sats</dt><dd data-sats>0</dd></div>
+            </dl>
+          </div>
+          <div class="decoded" aria-live="polite"></div>
+        </div>
+        <p class="demo-note">
+          A simulated ride up Kelly Drive. Left: the raw NMEA sentences a GPS module sends,
+          once a second. Right: what the screen will show once the firmware parses them.
+          Click any sentence to decode it.
+        </p>
+        <h3>How it works</h3>
+        <p>
+          The GPS streams NMEA sentences over serial. The ESP32 reads them, pulls out time,
+          position and speed, and draws them on the Nextion display. All of it runs off one
+          LiPo.
+        </p>
+        <h3>Next</h3>
+        <p>
+          Parse the sentences, build the on-screen interface, then send rides to a small app
+          of my own that shows them cleanly.
+        </p>
+      </div>
+    </li>
+
+    <li class="project">
+      <p class="status is-active">v1.0.0</p>
+      <div class="body">
+        <h2>Folio</h2>
+        <p>
+          I wanted to write more, and I wanted a quiet, separate place to do it. Folio is a
+          desktop word processor that works offline and keeps files on your computer. It was
+          also a good way to practice UI on a real app people type in.
+        </p>
+        <p class="stack">Electron · Tiptap · Mac, Windows, Linux</p>
+        <p class="links">
+          <a href="https://folio-livid-phi.vercel.app/">site <span aria-hidden="true">&#8599;</span></a>
+          <a href="https://github.com/maxgibbardd/folio">source <span aria-hidden="true">&#8599;</span></a>
+        </p>
+      </div>
+      <button class="expand" type="button" aria-expanded="false" aria-controls="more-folio" aria-label="More about Folio"></button>
+      <div class="more" id="more-folio" hidden>
+        <div class="pad" data-pad>
+          <textarea aria-label="A blank page to try" placeholder="Start writing. What you type stays in this browser."></textarea>
+          <p class="pad-bar"><span data-count>0 words</span><button type="button" data-focus aria-pressed="false">Focus mode</button></p>
+        </div>
+        <p class="demo-note">A blank page in the spirit of Folio. Focus mode hides everything else; Esc brings it back.</p>
+        <h3>How it works</h3>
+        <p>
+          An Electron app around a Tiptap editor. It makes no network connections, and
+          documents are ordinary files. It opens and saves .folio, .docx, .md, .txt and
+          .html, exports PDF, and has an outline, find and replace, and focus mode.
+        </p>
+        <h3>Next</h3>
+        <p>Using it for my own writing and fixing what comes up.</p>
+      </div>
+    </li>
+
+    <li class="project">
+      <p class="status is-active">Live</p>
+      <div class="body">
+        <h2>This site</h2>
+        <p>
+          One place for everything I'm into. The tree on the front page is the menu: family
+          is the trunk, and each section is a branch. Plain HTML, CSS and a canvas, no
+          framework.
+        </p>
+        <p class="stack">HTML · CSS · Canvas 2D · Vercel</p>
+        <p class="links"><a href="../">the tree <span aria-hidden="true">&#8599;</span></a></p>
+      </div>
+      <button class="expand" type="button" aria-expanded="false" aria-controls="more-site" aria-label="More about this site"></button>
+      <div class="more" id="more-site" hidden>
+        <div class="term">
+          <p class="term-bar"><i></i><i></i><i></i><span>tree.js</span></p>
+          <button class="tree-hit" id="mini-tree-hit" type="button" aria-label="Re-roll the tree's angles">
+            <canvas id="mini-tree" aria-hidden="true"></canvas>
+          </button>
+        </div>
+        <p class="demo-note">
+          One of the first things I ever built was a fractal tree in Processing. This is that
+          sketch, ported. Move your cursor to bend it; click to re-roll the angles.
+        </p>
+        <h3>How it works</h3>
+        <p>
+          The homepage grows one tree from the same recursion: every branch splits in two at
+          0.67 of its parent's length. Each section is the part of the crown above one
+          branch, so hovering finds the nearest branch and lights everything that grows from
+          it.
+        </p>
+        <h3>Next</h3>
+        <p>Training and Travel.</p>
+      </div>
+    </li>
+
+    <li class="project">
+      <p class="status is-active">Live</p>
+      <div class="body">
+        <h2>Cookbook</h2>
+        <p>One place for all my recipes, and a record of what I've cooked. It lives on this site as the Kitchen.</p>
+        <p class="stack">HTML · CSS · JavaScript · Vercel</p>
+        <p class="links"><a href="../kitchen/">open <span aria-hidden="true">&#8599;</span></a></p>
+      </div>
+      <button class="expand" type="button" aria-expanded="false" aria-controls="more-cook" aria-label="More about the cookbook"></button>
+      <div class="more" id="more-cook" hidden>
+        <h3>How it works</h3>
+        <p>
+          One static page with the recipes held in a list in the code. Amounts scale with the
+          serving count, steps with a time get a timer, and each recipe has its own share page
+          with a preview card.
+        </p>
+        <h3>Next</h3>
+        <p>More recipes, with my own photos of each dish.</p>
+      </div>
+    </li>
+
+    <li class="project">
+      <p class="status">Day job</p>
+      <div class="body">
+        <h2>H-47 software</h2>
+        <p>
+          My day job: embedded systems and test software for the H-47 Chinook at Boeing in
+          Ridley Park. The details stay at work.
+        </p>
+        <p class="stack">Embedded · Test software · Since June 2026</p>
+      </div>
+    </li>
+
+  </ol>
+
+  <section class="also" aria-labelledby="also">
+    <h2 id="also">Also</h2>
+    <ul>
+      <li><span>Lion's Paw Alumni Association website</span><span>Contributing developer</span></li>
+    </ul>
+  </section>
+
+  <footer class="end">
+    <span>Updated December 2026</span>
+    <a href="../">Back to the tree</a>
+  </footer>
+
+</main>
+
+<script src="../shared/tree.js"></script>
+<script src="projects.js"></script>
+<script>
+  // Expand buttons: open and close each project's extra column.
+  document.querySelectorAll('.expand').forEach(function (b) {
+    b.addEventListener('click', function () {
+      var open = b.getAttribute('aria-expanded') !== 'true';
+      b.setAttribute('aria-expanded', open ? 'true' : 'false');
+      var more = document.getElementById(b.getAttribute('aria-controls'));
+      more.hidden = !open;
+      // The tree canvas measures itself; let it know it's visible now.
+      if (open) window.dispatchEvent(new Event('resize'));
+    });
+  });
+</script>
+</body>
+</html>

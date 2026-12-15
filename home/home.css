@@ -1,0 +1,151 @@
+/* home.css: the tree is the page. Colors, type and the masthead come from
+   house.css; this adds the tree's own colors, the glow, and the hover label. */
+
+:root {
+  --tree: #f7f0e3;
+  --tree-rest: #d6c8b1;
+  --ground-line: #3a2e24;
+  --halo: rgba(27, 20, 15, 0.94);
+}
+
+/* Light mode: an espresso tree on cream. */
+:root[data-theme="light"] {
+  --tree: #2b2119;
+  --tree-rest: #6b5847;
+  --ground-line: #d9cdb9;
+  --halo: rgba(245, 239, 228, 0.94);
+}
+
+html,
+body.home {
+  height: 100%;
+}
+
+body.home {
+  overflow: hidden;
+  /* A faint warm glow behind the crown, falling off to espresso at the edges. */
+  background:
+    radial-gradient(ellipse 70% 60% at 50% 42%, var(--ground-glow), transparent 75%),
+    var(--ground);
+}
+
+#grove {
+  position: fixed;
+  inset: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+  touch-action: manipulation;
+}
+
+/* The masthead floats over the tree; only its links take the pointer. */
+.home .masthead {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  pointer-events: none;
+}
+
+.home .masthead a,
+.home .masthead button {
+  pointer-events: auto;
+}
+
+/* The section links: read by the tree, reachable by keyboard and screen
+   readers, not drawn. Focusing one lights its part of the tree. */
+.limbs {
+  position: fixed;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+/* Hover label: no box, just the name settling in beside the branch. -------- */
+
+.tag {
+  position: fixed;
+  top: 0;
+  left: 0;
+  z-index: 2;
+  color: var(--ink);
+  text-decoration: none;
+  white-space: nowrap;
+  pointer-events: none;
+  will-change: transform;
+}
+
+.tag[hidden] {
+  display: none;
+}
+
+/* After a first tap on touch, the label itself is a link. */
+.tag.is-anchored.is-link {
+  pointer-events: auto;
+}
+
+.tag-inner {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  text-shadow: 0 0 8px var(--ground), 0 0 2px var(--ground);
+}
+
+/* A feathered patch of ground behind the words, so they read over twigs
+   without sitting in a box. */
+.tag-inner::before {
+  content: "";
+  position: absolute;
+  inset: -26px -40px;
+  z-index: -1;
+  background: radial-gradient(closest-side, var(--halo) 55%, transparent);
+}
+
+.tag.pop .tag-inner {
+  animation: settle 260ms cubic-bezier(0.2, 0.7, 0.2, 1) both;
+}
+
+@keyframes settle {
+  from {
+    opacity: 0;
+    transform: translateY(5px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+.tag-name {
+  font-size: 26px;
+  font-style: italic;
+  font-weight: 500;
+  font-variation-settings: "SOFT" 100, "opsz" 48;
+  letter-spacing: -0.01em;
+}
+
+.tag.is-link .tag-name {
+  color: var(--accent);
+}
+
+.tag.is-link .tag-name::after {
+  content: "\2009\2192";
+  font-style: normal;
+  font-size: 0.8em;
+}
+
+.tag-note {
+  font-size: 14px;
+  font-weight: 380;
+  color: var(--ink-mute);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .tag.pop .tag-inner {
+    animation: none;
+  }
+}

@@ -1,0 +1,158 @@
+/*
+ * house.css: what every public page shares, so the site feels like one house
+ * with differently decorated rooms. Colors, type, and the masthead (name top
+ * left, links top right). Each page adds its own stylesheet for its one or two
+ * twists and should leave these alone.
+ *
+ * Load after base.css (which the private side still uses as-is).
+ */
+
+:root {
+  --ground: #1b140f;
+  --ground-glow: #2b2018;
+  --ink: #f3ebdd;
+  --ink-soft: #ddd1bf;
+  --ink-mute: #a89a88;
+  --ink-faint: #7a6c5d;
+  --rule: #33281f;
+  --accent: #9cc27a;
+
+  --serif: Fraunces, Georgia, "Times New Roman", serif;
+  --mono: "IBM Plex Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+}
+
+/* Light mode (shared/theme.js sets data-theme on <html>): warm cream ground,
+   espresso ink, a deeper green so it holds up on a light background. */
+:root[data-theme="light"] {
+  --ground: #f5efe4;
+  --ground-glow: #fbf8f2;
+  --ink: #2b2119;
+  --ink-soft: #4a3d31;
+  --ink-mute: #76675a;
+  --ink-faint: #a3968a;
+  --rule: #e3d9c9;
+  --accent: #4e7d2e;
+}
+
+/* While switching themes, colors cross-fade instead of snapping. */
+.theme-fade,
+.theme-fade *,
+.theme-fade *::before,
+.theme-fade *::after {
+  transition: background-color 380ms ease, color 380ms ease, border-color 380ms ease, fill 380ms ease !important;
+}
+
+/* A soft cross-fade between pages, in browsers that support it; others just
+   navigate as usual. */
+@view-transition {
+  navigation: auto;
+}
+
+body.house {
+  background: var(--ground);
+  color: var(--ink);
+  font-family: var(--serif);
+  font-variation-settings: "SOFT" 100;
+}
+
+/* Masthead ---------------------------------------------------------------- */
+
+.masthead {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px 32px;
+  align-items: flex-start;
+  justify-content: space-between;
+  padding: 30px var(--gutter) 0;
+}
+
+.sign h1,
+.sign .name {
+  display: block;
+  margin: 0;
+  font-size: clamp(30px, 3.4vw, 44px);
+  font-weight: 560;
+  font-variation-settings: "SOFT" 100, "opsz" 72;
+  line-height: 1;
+  letter-spacing: -0.015em;
+  text-decoration: none;
+}
+
+.sign a {
+  color: inherit;
+  text-decoration: none;
+}
+
+.sign p {
+  margin: 8px 0 0;
+  font-size: 16px;
+  font-style: italic;
+  font-weight: 380;
+  color: var(--ink-mute);
+}
+
+.elsewhere {
+  display: flex;
+  gap: 26px;
+  padding-top: 6px;
+  font-size: 16px;
+  font-weight: 420;
+}
+
+.elsewhere a {
+  color: var(--ink-soft);
+  text-decoration: none;
+  transition: color 160ms ease;
+}
+
+.elsewhere a:hover {
+  color: var(--accent);
+}
+
+/* The way into the private side: there, but not asking for attention. */
+.elsewhere a.quiet {
+  color: var(--ink-faint);
+}
+
+.elsewhere a.quiet:hover {
+  color: var(--ink-mute);
+}
+
+/* The sun/moon switch at the end of the masthead's links. */
+.theme-toggle {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 30px;
+  height: 30px;
+  margin: -6px -6px 0 -4px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  color: var(--ink-mute);
+  cursor: pointer;
+  transition: color 160ms ease, background-color 160ms ease, transform 300ms ease;
+}
+
+.theme-toggle:hover {
+  color: var(--accent);
+  background: color-mix(in srgb, var(--ink) 8%, transparent);
+}
+
+.theme-toggle:active {
+  transform: rotate(-25deg);
+}
+
+@media (max-width: 640px) {
+  .masthead {
+    flex-direction: column;
+    padding-top: 22px;
+  }
+
+  .elsewhere {
+    gap: 22px;
+    padding-top: 0;
+    font-size: 15px;
+  }
+}

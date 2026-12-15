@@ -1,0 +1,1055 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style>
+<title>Kitchen · Max Gibbard</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bodoni+Moda:ital,opsz,wght@0,6..96,400..900;1,6..96,400..900&family=Hanken+Grotesk:ital,wght@0,300..800;1,300..700&family=Fraunces:ital,opsz,wght,SOFT@0,9..144,300..700,0..100;1,9..144,300..700,0..100&display=swap">
+<link rel="stylesheet" href="../shared/house.css">
+<script src="../shared/theme.js"></script>
+<meta name="theme-color" content="#1b140f">
+</head>
+<body>
+<style>
+/* Concept: the cookbook as a restaurant's printed menu. Bottle-green house color, brass for fine
+   detail, porcelain paper. Bodoni for anything you'd read on a menu, Hanken Grotesk for the work. */
+:root{
+  --paper:#FBFBF8; --paper-2:#F0EFE9; --ink:#1A1A18; --stone:#6B675E; --hair:#DFDCD3;
+  --green:#1F3B2D; --mast:#1F3B2D; --on-mast:#F3F0E6; --brass:#9C7840; --brass-2:#C9A86E;
+  --alarm:#9A2F1F; --plate:#FFFFFF;
+  --f-display:"Bodoni Moda",Didot,"Bodoni 72",Georgia,serif;
+  --f-body:"Hanken Grotesk",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    color-scheme:dark;
+    --paper:#121513; --paper-2:#1B1F1C; --ink:#ECE9E1; --stone:#A39E92; --hair:#2D322E;
+    --green:#8FBA9E; --mast:#15241B; --on-mast:#EEEADF; --brass:#C9A46A; --brass-2:#D9BC86; --alarm:#E27A66; --plate:#E9E5DA;
+  }
+}
+:root[data-theme="dark"]{
+  color-scheme:dark;
+  --paper:#121513; --paper-2:#1B1F1C; --ink:#ECE9E1; --stone:#A39E92; --hair:#2D322E;
+  --green:#8FBA9E; --mast:#15241B; --on-mast:#EEEADF; --brass:#C9A46A; --brass-2:#D9BC86; --alarm:#E27A66; --plate:#E9E5DA;
+}
+
+*{box-sizing:border-box}
+body{overflow-x:clip;background:var(--paper);color:var(--ink);font-family:var(--f-body);font-size:17px;line-height:1.6;-webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility}
+button,input,textarea,select{font:inherit;color:inherit}
+:focus-visible{outline:2px solid var(--brass);outline-offset:3px}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.wrap{max-width:1160px;margin:0 auto;padding-left:max(20px,env(safe-area-inset-left,0px));padding-right:max(20px,env(safe-area-inset-right,0px))}
+img{display:block}
+
+/* The house masthead (shared/house.css), same as every other page. Its band and
+   type are set here so the cookbook's own colors don't reach it. */
+.masthead{--gutter:40px;background:#1b140f;color:#f3ebdd;font-family:var(--serif);font-variation-settings:"SOFT" 100;padding-bottom:28px}
+:root[data-theme="light"] .masthead{background:#f5efe4;color:#2b2119}
+@media (max-width:640px){.masthead{--gutter:20px;padding-bottom:22px}}
+
+main{padding-block:28px 120px}
+.notice{border-top:1px solid var(--hair);border-bottom:1px solid var(--hair);padding:14px 0;color:var(--stone);margin-bottom:32px}
+.notice strong{color:var(--ink)}
+
+/* Text buttons */
+.linkish{all:unset;cursor:pointer;font-weight:600;font-size:15px;color:var(--ink);display:inline-flex;align-items:center;gap:6px;text-decoration:underline;text-decoration-color:transparent;text-underline-offset:5px;text-decoration-thickness:1px;transition:text-decoration-color .15s}
+.linkish:hover{text-decoration-color:var(--brass)}
+.linkish:focus-visible{outline:2px solid var(--brass);outline-offset:3px}
+.textbtn{all:unset;cursor:pointer;font-weight:600;font-size:14.5px;border-bottom:1px solid var(--brass);padding-bottom:1px;line-height:1.3}
+.textbtn:hover{color:var(--green)}
+.textbtn:focus-visible{outline:2px solid var(--brass);outline-offset:3px}
+.textbtn[aria-pressed="true"]{color:var(--green);border-color:var(--green)}
+.textbtn:disabled{opacity:.5;cursor:default}
+.btn{display:inline-flex;align-items:center;gap:8px;border:1px solid var(--ink);background:transparent;border-radius:0;padding:10px 20px;font-weight:600;font-size:14.5px;cursor:pointer;line-height:1.2}
+.btn:hover{background:var(--ink);color:var(--paper)}
+.btn.primary{background:var(--mast);border-color:var(--mast);color:var(--on-mast)}
+.btn.primary:hover{filter:brightness(1.15)}
+.btn.danger{color:var(--alarm);border-color:var(--alarm)}
+.btn.danger:hover{background:var(--alarm);color:var(--paper)}
+.btn.danger.solid{background:var(--alarm);color:var(--paper)}
+.btn:disabled{opacity:.55;cursor:default}
+
+/* Home: cover */
+.bleed{margin-left:calc(50% - 50vw);margin-right:calc(50% - 50vw);padding-left:calc(50vw - 50%);padding-right:calc(50vw - 50%)}
+/* The cover continues the house masthead in the same espresso, so the two read as one band. */
+.cover{background:#1b140f;color:#f3ebdd;text-align:center;margin-top:-28px;padding-top:20px}
+:root[data-theme="light"] .cover{background:#f5efe4;color:#2b2119}
+.cover h1{font-family:var(--f-display);font-weight:500;font-size:clamp(56px,11.5vw,148px);line-height:.9;letter-spacing:-.025em;margin:0}
+.cover p{font-family:var(--f-display);font-style:italic;font-size:clamp(18px,2.1vw,23px);line-height:1.45;opacity:.82;max-width:34ch;margin:24px auto 0}
+.table{display:flex;justify-content:center;align-items:flex-end;gap:clamp(10px,2.2vw,30px);padding-top:52px;margin-bottom:calc(-1 * clamp(34px,5vw,70px))}
+.tplate{all:unset;box-sizing:border-box;cursor:pointer;flex:none;width:clamp(68px,14vw,172px);aspect-ratio:1;border-radius:50%;padding:clamp(4px,.6vw,8px);background:var(--plate);
+  box-shadow:0 0 0 clamp(3px,.45vw,6px) var(--c),0 20px 32px -14px rgba(0,0,0,.55);display:grid;place-items:center;
+  font-family:var(--f-display);font-style:italic;font-size:clamp(30px,5vw,66px);line-height:1;color:var(--ct);transition:transform .4s cubic-bezier(.3,1.5,.5,1)}
+.tplate img{width:100%;height:100%;border-radius:50%;object-fit:cover}
+.tplate:not(:has(img)){background:color-mix(in srgb,var(--c) 16%,var(--plate))}
+.tplate:nth-child(odd){transform:translateY(-16px) rotate(-7deg)}
+.tplate:nth-child(even){transform:rotate(6deg)}
+.tplate:hover,.tplate:focus-visible{transform:translateY(-26px) rotate(0) scale(1.05)}
+.tplate:focus-visible{outline:2px solid var(--brass-2);outline-offset:6px}
+@media (max-width:640px){.tplate:nth-child(n+5){display:none}}
+
+/* Home: latest dish */
+.feature{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:64px;align-items:center;margin-bottom:104px;padding-top:calc(clamp(34px,5vw,70px) + 72px);padding-bottom:72px;background:color-mix(in srgb,var(--c) 13%,var(--paper))}
+.feature .feature-img{box-shadow:0 26px 44px -24px rgba(0,0,0,.5)}
+.feature .kicker{color:var(--ct)}
+.feature .textbtn{border-color:var(--c);border-bottom-width:2px}
+.feature-img{all:unset;cursor:pointer;display:block;overflow:hidden;background:var(--paper-2)}
+.feature-img img{width:100%;aspect-ratio:1/1;object-fit:cover;transition:transform .6s ease}
+.feature-img:hover img{transform:scale(1.025)}
+.feature-img:focus-visible{outline:2px solid var(--brass);outline-offset:4px}
+.kicker{font-family:var(--f-display);font-style:italic;font-size:19px;color:var(--green);margin:0}
+.feature h2{font-family:var(--f-display);font-weight:500;font-size:clamp(38px,4.8vw,64px);line-height:1;letter-spacing:-.02em;margin:12px 0 22px;text-wrap:balance}
+.feature p.desc{color:var(--stone);font-size:18px;max-width:42ch;margin:0 0 28px}
+@media (max-width:820px){.feature{grid-template-columns:minmax(0,1fr);gap:28px;margin-bottom:80px;padding-bottom:48px}}
+
+/* Home: the menu */
+.menu{max-width:860px;margin:0 auto}
+.menu-tools{display:flex;flex-wrap:wrap;align-items:flex-end;gap:16px 28px;margin:0 0 72px}
+#search{flex:1 1 260px;min-width:0;border:0;border-bottom:1px solid var(--ink);border-radius:0;background:transparent;padding:10px 0;font-size:17px;outline:0}
+#search:focus{border-bottom-color:var(--brass);box-shadow:0 1px 0 var(--brass)}
+#search::placeholder{color:var(--stone);font-family:var(--f-display);font-style:italic;font-size:18px}
+.menu-actions{display:flex;gap:24px;align-items:center}
+.course + .course,#list + .course{margin-top:80px}
+.course-h{font-family:var(--f-display);font-style:italic;font-weight:500;font-size:clamp(34px,4.4vw,48px);line-height:1.1;text-align:center;margin:0 0 30px;color:var(--ct)}
+.course-h::after{content:"";display:block;width:44px;height:4px;border-radius:2px;background:var(--c);margin:16px auto 0}
+.dishes{list-style:none;margin:0;padding:0;border-top:1px solid var(--hair)}
+.dish{all:unset;box-sizing:border-box;cursor:pointer;width:100%;display:grid;grid-template-columns:96px minmax(0,1fr);gap:26px;align-items:center;padding:22px 0;border-bottom:1px solid var(--hair)}
+.dish:focus-visible{outline:2px solid var(--brass);outline-offset:4px}
+.plate{width:96px;height:96px;border-radius:50%;padding:6px;background:var(--plate);box-shadow:0 0 0 3px var(--c),0 12px 20px -10px rgba(30,30,20,.45);display:grid;place-items:center;font-family:var(--f-display);font-style:italic;font-size:38px;line-height:1;color:var(--ct);transition:transform .45s cubic-bezier(.3,1.4,.5,1)}
+.plate img{width:100%;height:100%;border-radius:50%;object-fit:cover}
+.plate:not(:has(img)){background:color-mix(in srgb,var(--c) 16%,var(--plate))}
+.plate.clock{font-style:normal;font-size:24px}
+.dish:hover .plate{transform:rotate(-14deg)}
+.dish-line{display:flex;align-items:baseline;gap:14px}
+.dish-name{font-family:var(--f-display);font-weight:500;font-size:clamp(21px,2.5vw,27px);line-height:1.18;transition:color .15s}
+.dish:hover .dish-name{color:var(--ct)}
+.leader{flex:1;min-width:20px;border-bottom:1px dotted var(--stone);opacity:.55;transform:translateY(-6px)}
+.dish-time{font-family:var(--f-display);font-style:italic;font-size:18px;color:var(--stone);white-space:nowrap}
+.dish-desc{display:block;color:var(--stone);font-size:15.5px;line-height:1.5;margin-top:6px;max-width:60ch}
+@media (max-width:560px){
+  .dish{grid-template-columns:72px minmax(0,1fr);gap:16px;padding:18px 0}
+  .plate{width:72px;height:72px;font-size:28px;padding:4px}
+  .plate.clock{font-size:19px}
+  .leader{display:none}
+  .dish-line{flex-direction:column;gap:2px}
+  .dish-time{font-size:16px}
+  .dish-desc{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+}
+.empty{color:var(--stone);font-family:var(--f-display);font-style:italic;font-size:19px;text-align:center;padding:32px 0}
+.foot{margin:112px auto 0;max-width:860px;padding-top:24px;border-top:1px solid var(--hair);color:var(--stone);font-size:14.5px;text-align:center}
+
+/* Recipe page */
+.crumb{margin-bottom:28px}
+.crumb-bar{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:44px}
+.share-wrap{display:inline-flex;align-items:center;gap:10px}
+.share-msg{font-size:14px;color:var(--green);font-weight:600;overflow-wrap:anywhere;text-align:right}
+.share-btn{all:unset;box-sizing:border-box;cursor:pointer;width:44px;height:44px;display:grid;place-items:center;color:var(--ink);transition:color .15s}
+.share-btn:hover{color:var(--brass)}
+.share-btn:active{transform:scale(.92)}
+.share-btn:focus-visible{outline:2px solid var(--brass);outline-offset:0}
+.share-btn svg{width:22px;height:22px;margin-top:-2px}
+
+.band{background:color-mix(in srgb,var(--c) 14%,var(--paper));margin-top:-28px;padding-top:18px;padding-bottom:64px;margin-bottom:72px}
+.band .crumb{margin-bottom:22px}
+.band .r-hero-btn{border:clamp(6px,1vw,12px) solid #fff;box-shadow:0 28px 46px -24px rgba(0,0,0,.5);transform:rotate(-1.6deg);transition:transform .3s ease}
+.band .r-hero-btn:hover{transform:rotate(0)}
+.spread{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:64px;align-items:center;margin:0}
+.spread.solo{grid-template-columns:minmax(0,1fr);text-align:center;max-width:860px;margin-inline:auto}
+@media (max-width:820px){.spread{grid-template-columns:minmax(0,1fr);gap:32px}.band{padding-bottom:44px;margin-bottom:56px}}
+.r-cat{font-family:var(--f-display);font-style:italic;font-weight:600;font-size:20px;color:var(--ct);margin:0}
+.r-title{font-family:var(--f-display);font-weight:500;font-size:clamp(42px,5.8vw,80px);line-height:.98;letter-spacing:-.022em;margin:12px 0 22px;text-wrap:balance}
+.r-desc{color:var(--stone);font-size:18.5px;line-height:1.55;margin:0;max-width:46ch}
+.solo .r-desc{margin-inline:auto}
+.facts{display:flex;flex-wrap:wrap;margin-top:34px;border-top:1px solid color-mix(in srgb,var(--c) 35%,transparent);border-bottom:1px solid color-mix(in srgb,var(--c) 35%,transparent)}
+.solo .facts{justify-content:center}
+.fact{padding:14px 30px 14px 0;margin-right:30px;border-right:1px solid color-mix(in srgb,var(--c) 35%,transparent)}
+.fact:last-child{border-right:0;margin-right:0;padding-right:0}
+.solo .fact{padding-left:0}
+.fact-k{display:block;font-size:13.5px;color:var(--stone);line-height:1.3}
+.fact-v{display:flex;align-items:center;gap:6px;font-family:var(--f-display);font-size:25px;line-height:1.25;font-variant-numeric:lining-nums}
+.stepper button{all:unset;cursor:pointer;width:30px;height:30px;display:grid;place-items:center;font-family:var(--f-body);font-size:20px;font-weight:600;color:var(--c-on,#fff);background:var(--c);border-radius:50%}
+.stepper button:hover{filter:brightness(1.12)}
+.stepper button:focus-visible{outline:2px solid var(--brass);outline-offset:1px}
+.stepper output{min-width:1.6em;text-align:center;font-variant-numeric:tabular-nums lining-nums}
+.r-actions{display:flex;flex-wrap:wrap;gap:12px 24px;margin-top:18px;align-items:center}
+.solo .r-actions{justify-content:center}
+
+/* Photos */
+.r-hero{margin:0}
+.r-hero-btn{all:unset;box-sizing:border-box;cursor:zoom-in;display:block;width:100%;overflow:hidden;background:var(--paper-2)}
+.r-hero-btn:focus-visible{outline:2px solid var(--brass);outline-offset:4px}
+.r-hero-btn img{width:100%;aspect-ratio:1/1;object-fit:cover}
+.r-hero figcaption,.step-photo figcaption{font-family:var(--f-display);font-style:italic;font-size:15px;color:var(--stone);margin-top:10px}
+.r-thumbs{display:flex;gap:10px;margin-top:12px;overflow-x:auto;padding:3px}
+.r-thumb{all:unset;cursor:pointer;flex:none;width:72px;height:72px;overflow:hidden;opacity:.6;transition:opacity .15s}
+.r-thumb img{width:100%;height:100%;object-fit:cover}
+.r-thumb:hover{opacity:1}
+.r-thumb[aria-current="true"]{opacity:1;outline:1px solid var(--brass);outline-offset:2px}
+.step-photo{margin:20px 0 0;max-width:460px}
+.step-photo button{all:unset;cursor:zoom-in;display:block;overflow:hidden}
+.step-photo button:focus-visible{outline:2px solid var(--brass);outline-offset:3px}
+.step-photo img{width:100%;aspect-ratio:4/3;object-fit:cover}
+.lb{border:0;padding:0;background:transparent;max-width:min(96vw,1400px);max-height:94vh;overflow:visible}
+.lb::backdrop{background:rgba(10,14,11,.9)}
+.lb img{max-width:min(96vw,1400px);max-height:86vh;object-fit:contain;cursor:zoom-out}
+.lb p{margin:12px 0 0;text-align:center;color:#EEEADF;font-family:var(--f-display);font-style:italic;font-size:16px}
+
+/* Ingredients and steps */
+.r-grid{display:grid;grid-template-columns:minmax(0,330px) minmax(0,1fr);gap:80px;align-items:start}
+@media (max-width:900px){.r-grid{grid-template-columns:minmax(0,1fr);gap:56px}}
+.box-h{font-family:var(--f-display);font-weight:500;font-size:32px;line-height:1.1;margin:0 0 16px;display:flex;justify-content:space-between;align-items:baseline;gap:12px}
+.box-h .linkish{font-size:14px;font-family:var(--f-body)}
+.hint{font-family:var(--f-display);font-style:italic;font-weight:400;font-size:16px;color:var(--stone)}
+.ing-group{font-family:var(--f-display);font-style:italic;font-weight:500;font-size:19px;color:var(--ct);margin:28px 0 4px}
+.ing-list{list-style:none;margin:0;padding:0}
+.ing{border-top:1px solid var(--hair)}
+.ing:first-child{border-top:0}
+.ing label{display:grid;grid-template-columns:20px minmax(0,1fr);gap:14px;align-items:start;padding:11px 0;cursor:pointer;font-size:16px;line-height:1.4}
+.ing input{appearance:none;width:18px;height:18px;border:1.5px solid var(--c);border-radius:50%;margin:2px 0 0;display:grid;place-items:center;cursor:pointer;background:transparent;transition:background .15s,border-color .15s}
+.ing input:hover{border-color:var(--green)}
+.ing input:checked{background:var(--green);border-color:var(--green)}
+.ing input:checked::after{content:"";width:8px;height:4px;border:solid var(--paper);border-width:0 0 2px 2px;transform:translateY(-1px) rotate(-45deg)}
+.amt{font-weight:650;font-variant-numeric:tabular-nums lining-nums;margin-right:6px;white-space:nowrap}
+.ing.done .ing-text{color:var(--stone);text-decoration:line-through;text-decoration-color:var(--hair);text-decoration-thickness:1px}
+.basket{display:flex;align-items:center;gap:12px;margin:0 0 6px;font-size:13.5px;color:var(--stone)}
+.basket-bar{flex:1;height:2px;background:var(--hair);min-width:0}
+.basket-bar i{display:block;height:100%;background:var(--c);transition:width .3s ease}
+.basket.full{color:var(--green);font-weight:600}
+.basket.full .basket-bar i{background:var(--green)}
+.equip{list-style:none;margin:0;padding:0}
+.equip li{padding:10px 0;border-top:1px solid var(--hair);font-size:16px}
+.equip li:first-child{border-top:0}
+
+.r-intro{font-family:var(--f-display);font-size:21px;line-height:1.55;margin:0 0 64px;max-width:58ch}
+.r-intro p{margin:0}
+.r-intro p + p{margin-top:16px}
+.steps{list-style:none;margin:0;padding:0}
+.step{display:grid;grid-template-columns:80px minmax(0,1fr);gap:8px;padding:32px 0;border-top:1px solid var(--hair)}
+.step-n{all:unset;cursor:pointer;font-family:var(--f-display);font-weight:400;font-size:56px;line-height:.9;color:var(--ct);font-variant-numeric:lining-nums;width:64px;height:56px;transition:color .15s}
+.step-n:hover{color:var(--ink)}
+.step-n:focus-visible{outline:2px solid var(--brass);outline-offset:4px}
+.step.done .step-n{color:var(--green)}
+.step.done .step-body{opacity:.45}
+.step.done .step-t{text-decoration:line-through;text-decoration-thickness:1px}
+.step-t{font-family:var(--f-display);font-weight:500;font-size:26px;line-height:1.2;margin:4px 0 12px}
+.step p{margin:0;max-width:62ch}
+.cue,.tip{margin-top:16px;max-width:62ch;font-size:16px;line-height:1.55}
+.cue b,.tip b{font-family:var(--f-display);font-style:italic;font-weight:500;font-size:17.5px;margin-right:8px}
+.cue b{color:var(--green)}
+.tip b{color:var(--brass)}
+@media (max-width:560px){
+  .step{grid-template-columns:52px minmax(0,1fr);padding:26px 0}
+  .step-n{font-size:42px;width:44px;height:44px}
+  .step-t{font-size:23px}
+}
+.timer{all:unset;cursor:pointer;margin-top:18px;display:inline-flex;align-items:center;gap:8px;font-weight:600;font-size:14.5px;border-bottom:2px solid var(--c);padding:2px 0;font-variant-numeric:tabular-nums}
+.timer:hover{color:var(--green)}
+.timer:focus-visible{outline:2px solid var(--brass);outline-offset:3px}
+.timer svg{width:15px;height:15px;flex:none}
+.timer.running{color:var(--green);border-color:var(--green)}
+.timer.done{color:var(--alarm);border-color:var(--alarm);animation:pulse 1s ease-in-out infinite}
+@keyframes pulse{50%{opacity:.45}}
+
+.notes{margin-top:96px;padding-top:40px;border-top:1px solid var(--ink);display:grid;grid-template-columns:minmax(0,330px) minmax(0,1fr);gap:80px}
+@media (max-width:900px){.notes{grid-template-columns:minmax(0,1fr);gap:16px}}
+.notes h2{font-family:var(--f-display);font-weight:500;font-size:32px;line-height:1.1;margin:0}
+.notes ul{list-style:none;margin:0;padding:0;max-width:66ch}
+.notes li{padding:12px 0;border-top:1px solid var(--hair)}
+.notes li:first-child{border-top:0;padding-top:4px}
+
+/* Plan page */
+.plan-recipes{display:flex;flex-wrap:wrap;gap:12px 24px;margin-top:26px}
+.solo .plan-recipes{justify-content:center}
+.timeline{list-style:none;margin:0 auto;padding:0;max-width:760px}
+.tl{display:grid;grid-template-columns:96px minmax(0,1fr);gap:20px;padding:24px 0;border-top:1px solid var(--hair)}
+.tl-at{font-family:var(--f-display);font-style:italic;font-size:24px;line-height:1.2;color:var(--brass);font-variant-numeric:lining-nums}
+.tl-body h3{font-family:var(--f-display);font-weight:500;font-size:22px;margin:0 0 6px;line-height:1.25}
+.tl-body ul{margin:0;padding-left:18px}
+.tl-body li{margin:4px 0}
+.tl-body li::marker{color:var(--brass)}
+
+/* Edit form */
+.form{max-width:760px;display:grid;gap:22px}
+.form h1{font-family:var(--f-display);font-weight:500;font-size:clamp(34px,4.6vw,52px);letter-spacing:-.02em;margin:4px 0 0}
+.row{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,200px),1fr));gap:20px}
+.field{display:grid;gap:6px}
+.field label{font-weight:600;font-size:14.5px}
+.field input,.field textarea{width:100%;background:transparent;border:1px solid var(--hair);border-radius:0;padding:10px 12px;font-size:16px}
+.field input:focus,.field textarea:focus{border-color:var(--brass);outline:0}
+.field textarea{resize:vertical;line-height:1.5}
+.field textarea.mono{font-variant-numeric:tabular-nums;font-size:15px}
+.field .hint,.form .hint{font-family:var(--f-body);font-style:normal;font-size:13.5px;color:var(--stone);line-height:1.45}
+.hint code{font-family:ui-monospace,Menlo,monospace;font-size:12.5px;background:var(--paper-2);padding:0 4px}
+.form-actions{display:flex;flex-wrap:wrap;gap:12px;align-items:center;padding-top:6px}
+.spacer{flex:1}
+.form-err{color:var(--alarm);border-left:2px solid var(--alarm);padding:6px 12px;font-weight:600}
+.confirm{display:inline-flex;flex-wrap:wrap;gap:10px;align-items:center;color:var(--alarm);font-weight:600}
+
+/* Timer tray */
+.tray{position:fixed;right:0;bottom:0;padding:16px;padding-right:max(16px,env(safe-area-inset-right,0px));padding-bottom:calc(16px + env(safe-area-inset-bottom,0px));display:flex;flex-direction:column;gap:10px;z-index:20;max-width:100%;filter:drop-shadow(0 10px 16px rgba(20,20,10,.28))}
+
+/* Finishing touch */
+.finale{margin:8px 0 0;padding:36px 0 0;border-top:1px solid var(--hair);text-align:center;font-family:var(--f-display);font-style:italic;font-size:26px;color:var(--stone)}
+.finale span{color:var(--ct);font-weight:600}
+.finale.pop span{display:inline-block;animation:bell .7s ease}
+@keyframes bell{0%{transform:scale(.6);opacity:0}55%{transform:scale(1.12) rotate(-3deg);opacity:1}100%{transform:none}}
+
+/* Timers as kitchen order tickets */
+.ticket{all:unset;box-sizing:border-box;cursor:pointer;position:relative;display:grid;grid-template-columns:auto auto;align-items:baseline;gap:2px 16px;width:236px;background:#FFFFFF;color:#1A1A18;padding:12px 16px 16px;transform:rotate(-1.2deg);transition:transform .2s ease;
+  -webkit-mask:conic-gradient(from -45deg at bottom,#0000,#000 1deg 89deg,#0000 90deg) 50% / 12px 100%;mask:conic-gradient(from -45deg at bottom,#0000,#000 1deg 89deg,#0000 90deg) 50% / 12px 100%}
+.ticket:nth-child(even){transform:rotate(1deg)}
+.ticket:hover{transform:rotate(0) translateY(-2px)}
+.ticket:focus-visible{outline:2px solid var(--brass);outline-offset:3px}
+.ticket-k{font-family:var(--f-display);font-style:italic;font-size:15px;color:#6B675E}
+.ticket b{justify-self:end;font-variant-numeric:tabular-nums;font-size:19px;font-weight:700;color:#1F3B2D}
+.ticket-l{grid-column:1 / -1;font-size:13.5px;line-height:1.35;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;padding-top:6px;border-top:1px dashed #CFCBBF;margin-top:6px}
+.ticket.done{animation:ding .9s ease-in-out infinite}
+.ticket.done .ticket-k,.ticket.done b{color:#9A2F1F}
+@keyframes ding{0%,100%{transform:rotate(-1.2deg)}25%{transform:rotate(2deg)}75%{transform:rotate(-3deg)}}
+
+/* Course colors read lighter on the dark page */
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]) [data-c]{--ct:color-mix(in srgb,var(--c) 58%,#fff) !important}}
+:root[data-theme="dark"] [data-c]{--ct:color-mix(in srgb,var(--c) 58%,#fff) !important}
+:root{--c:#9C7840;--ct:#7D5F30}
+
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+
+<header class="masthead">
+  <div class="sign">
+    <a class="name" href="../">Max Gibbard</a>
+    <p>Software engineer &middot; Philadelphia</p>
+  </div>
+  <nav class="elsewhere" aria-label="Elsewhere">
+    <a href="https://github.com/maxgibbardd">GitHub</a>
+    <a href="mailto:maxwellgibbard@gmail.com">Email</a>
+    <a class="quiet" href="../private/">Private</a>
+  </nav>
+</header>
+
+<main class="wrap" id="main" aria-live="polite"></main>
+<div class="tray" id="tray" hidden></div>
+
+<script>
+(() => {
+"use strict";
+
+const SEED_RECIPES = [{"baseServings": 8, "category": "Soups", "createdAt": "2026-09-27T12:00:00.000Z", "description": "Chuck roast seared hard, then braised low with red wine, root vegetables, and potatoes until it falls apart.", "ingredients": [{"amount": 3.5, "name": "beef chuck roast, cut into 1 1/2-inch cubes", "unit": "lb"}, {"amount": 2, "name": "salt", "unit": "tsp"}, {"amount": 1.5, "name": "black pepper", "unit": "tsp"}, {"amount": 3, "name": "vegetable oil", "unit": "tbsp"}, {"amount": 2, "name": "yellow onions, diced"}, {"amount": 4, "name": "carrots, sliced into coins"}, {"amount": 4, "name": "celery stalks, sliced"}, {"amount": 6, "name": "garlic cloves, minced"}, {"amount": 3, "name": "tomato paste", "unit": "tbsp"}, {"amount": 3, "name": "all-purpose flour", "unit": "tbsp"}, {"amount": 1.3333, "name": "dry red wine", "unit": "cup"}, {"amount": 8, "name": "beef broth", "unit": "cup"}, {"amount": 1.5, "name": "Worcestershire sauce", "unit": "tbsp"}, {"amount": 3, "name": "bay leaves"}, {"amount": 1.5, "name": "dried thyme", "unit": "tsp"}, {"amount": 1.5, "name": "russet potatoes, peeled and cubed", "unit": "lb"}, {"amount": 1.5, "name": "frozen peas", "unit": "cup"}, {"amount": 3, "name": "fresh parsley or chives, chopped", "unit": "tbsp"}], "notes": "No wine? Use more broth plus 1 tbsp red wine vinegar.\nKeeps 3 to 4 days in the fridge and freezes well. Better the next day.", "steps": [{"text": "Pat the beef dry and season with the salt and pepper.", "title": "Season the beef"}, {"minutes": 20, "text": "Heat the oil in a Dutch oven over medium-high. Sear the beef in batches, without crowding, until deeply browned on all sides. Set aside.", "title": "Sear the beef"}, {"minutes": 7, "text": "Lower the heat to medium. Add the onions, carrots, and celery and cook until softened, scraping up the browned bits.", "title": "Soften the vegetables"}, {"minutes": 2, "text": "Stir in the garlic, tomato paste, and flour. Cook until fragrant and the paste darkens.", "title": "Build the base"}, {"minutes": 3, "text": "Pour in the wine and simmer, scraping the bottom, until reduced by about half.", "title": "Deglaze"}, {"minutes": 90, "text": "Return the beef and its juices. Add the broth, Worcestershire, bay leaves, and thyme. Bring to a simmer, cover, and cook on low until the beef is nearly tender.", "title": "Braise"}, {"minutes": 30, "text": "Add the potatoes and simmer uncovered until the potatoes and beef are fully tender. Russets break down a little, which thickens the broth.", "title": "Add the potatoes"}, {"minutes": 2, "text": "Pull the bay leaves. Stir in the peas for a couple of minutes, adjust the salt, and top with parsley.", "title": "Finish"}], "time": "About 3 hr", "title": "Braised Beef and Vegetable Soup", "updatedAt": "2026-09-27T12:00:00.000Z", "id": "braised-beef-soup"}, {"baseServings": 4, "category": "Bowls", "createdAt": "2026-10-12T12:00:00.000Z", "description": "Six whole-food ingredients built around beans, greens and olive oil. Each bowl is a full meal: about 1,100 calories and 40g fiber.", "ingredients": [{"amount": 3, "name": "cans black beans (15 oz), rinsed"}, {"amount": 2, "name": "large sweet potatoes, cut into 3/4-inch cubes"}, {"amount": 1.5, "name": "dry quinoa, rinsed", "unit": "cup"}, {"amount": 1, "name": "bunch kale, stems removed, chopped"}, {"amount": 2, "name": "avocados"}, {"amount": 1, "name": "large red onion, thinly sliced"}, {"amount": 0.5, "group": "Dressing and seasoning", "name": "lime juice (about 4 limes), divided", "unit": "cup"}, {"amount": 5, "group": "Dressing and seasoning", "name": "extra virgin olive oil, divided", "unit": "tbsp"}, {"amount": 2, "group": "Dressing and seasoning", "name": "ground cumin", "unit": "tsp"}, {"amount": 1, "group": "Dressing and seasoning", "name": "smoked paprika", "unit": "tsp"}, {"amount": 1.5, "group": "Dressing and seasoning", "name": "salt, divided", "unit": "tsp"}, {"amount": 0.5, "group": "Dressing and seasoning", "name": "black pepper", "unit": "tsp"}], "notes": "Per bowl (approximate): 1,100 calories, 35 to 40g protein, 40g+ fiber.\nKeeps 4 days in the fridge; add the avocado when you eat.\nSwap in salmon a couple times a week if you want omega-3s.", "steps": [{"text": "Toss the onion with half the lime juice and a big pinch of salt. Let it sit while you cook; it softens and turns pink.", "title": "Pickle the onion"}, {"minutes": 28, "text": "Heat the oven to 425°F. Toss the sweet potatoes with 1 1/2 tbsp oil, 1 tsp cumin, the smoked paprika, and 1/2 tsp salt. Roast in one layer, flipping halfway, until browned.", "title": "Roast the sweet potatoes"}, {"minutes": 20, "text": "Bring the quinoa and 3 cups water to a boil. Cover, simmer on low 15 minutes, then rest covered 5 minutes and fluff.", "title": "Cook the quinoa"}, {"text": "Put the kale in a big bowl with 1 tbsp oil and a pinch of salt. Squeeze and rub it for 1 to 2 minutes until it darkens and softens. This keeps it tender for days.", "title": "Massage the kale"}, {"text": "Whisk the rest of the lime juice, the remaining oil, the remaining cumin and salt, and the pepper.", "title": "Make the dressing"}, {"text": "Divide the kale into 4 containers. Top with quinoa, beans, sweet potatoes, and the pickled onion. Drizzle with dressing now or keep it on the side; the kale holds up either way.", "title": "Pack the bowls"}, {"text": "Add half an avocado, sliced, right before eating.", "title": "Serve"}], "time": "About 45 min", "title": "Black Bean, Sweet Potato and Kale Longevity Bowls", "updatedAt": "2026-10-12T12:00:00.000Z", "id": "longevity-bean-bowls", "photos": [{"src": "photos/longevity-bean-bowls/bowl.jpg", "thumb": "photos/longevity-bean-bowls/bowl-sm.jpg", "alt": "A meal-prep container of black beans, roasted sweet potato, kale and grains topped with bright pink pickled onions"}]}, {"baseServings": 8, "category": "Mains", "createdAt": "2026-09-27T12:00:00.000Z", "description": "Potato and cheddar pierogi, boiled, then pan-fried in butter and tossed with crispy bacon and caramelized onions.", "ingredients": [{"amount": 6, "group": "Dough", "name": "all-purpose flour", "unit": "cup"}, {"amount": 2, "group": "Dough", "name": "salt", "unit": "tsp"}, {"amount": 2, "group": "Dough", "name": "large eggs"}, {"amount": 1, "group": "Dough", "name": "sour cream", "unit": "cup"}, {"amount": 1, "group": "Dough", "name": "warm water", "unit": "cup"}, {"amount": 4, "group": "Dough", "name": "butter, melted", "unit": "tbsp"}, {"amount": 3, "group": "Filling", "name": "russet potatoes, peeled and cubed", "unit": "lb"}, {"amount": 8, "group": "Filling", "name": "sharp cheddar, shredded", "unit": "oz"}, {"amount": 4, "group": "Filling", "name": "butter", "unit": "tbsp"}, {"amount": 1.5, "group": "Filling", "name": "salt", "unit": "tsp"}, {"amount": 0.5, "group": "Filling", "name": "black pepper", "unit": "tsp"}, {"amount": 1, "group": "To finish", "name": "thick-cut bacon, chopped", "unit": "lb"}, {"amount": 4, "group": "To finish", "name": "large yellow onions, thinly sliced"}, {"amount": 4, "group": "To finish", "name": "butter, for frying", "unit": "tbsp"}, {"amount": 1, "group": "To finish", "name": "sour cream, for serving", "unit": "cup"}, {"amount": 0.25, "group": "To finish", "name": "chives or parsley, chopped", "unit": "cup"}], "notes": "Makes about 72 pierogi at 8 servings.\nWant more whole grain next time? Swap up to half the flour for white whole wheat and rest the dough a little longer.\nTo freeze: spread boiled but unfried pierogi on a sheet pan, freeze, then bag. Fry straight from frozen with a splash of water and a lid for the first few minutes.", "steps": [{"minutes": 30, "text": "Whisk the flour with the salt. Add the eggs, sour cream, warm water, and melted butter. Stir, then knead about 5 minutes until smooth and soft. If it's sticky, dust in a little more flour. Wrap and rest so it relaxes and rolls out easily.", "title": "Make the dough"}, {"minutes": 15, "text": "Boil the potatoes in salted water until fork-tender.", "title": "Boil the potatoes"}, {"text": "Drain and mash the potatoes with the cheddar, butter, salt, and pepper. Let cool enough to handle.", "title": "Make the filling"}, {"minutes": 10, "text": "Cook the bacon in a large skillet over medium heat until crisp. Lift it out with a slotted spoon and leave the fat in the pan.", "title": "Cook the bacon"}, {"minutes": 40, "text": "Add the onions to the bacon fat. Cook low and slow, stirring every few minutes, until deep golden. Set aside with the bacon.", "title": "Caramelize the onions"}, {"text": "Roll the dough about 1/8 inch thick and cut 3-inch circles. Put a heaping teaspoon of filling in each, fold, and pinch the edges firmly. Dab the edge with water if it won't seal.", "title": "Roll and fill", "photo": 1}, {"minutes": 4, "text": "Boil in batches in salted water. Once they float, cook 1 to 2 minutes more, then lift out.", "title": "Boil the pierogi"}, {"minutes": 6, "text": "Melt the butter in the onion skillet over medium-high heat. Fry the pierogi until golden on both sides, then toss with the bacon and onions. Serve with sour cream and chives.", "title": "Pan-fry and finish"}], "time": "About 2 hr", "title": "Potato Cheddar Pierogi with Bacon and Caramelized Onions", "updatedAt": "2026-09-27T19:00:00.000Z", "id": "pierogi-bacon-onion", "photos": [{"src": "photos/pierogi-bacon-onion/fried.jpg", "thumb": "photos/pierogi-bacon-onion/fried-sm.jpg", "alt": "A cutting board piled with pan-fried pierogi, browned on top", "caption": "Pan-fried and ready to eat"}, {"src": "photos/pierogi-bacon-onion/filled.jpg", "thumb": "photos/pierogi-bacon-onion/filled-sm.jpg", "alt": "Rows of filled, crimped pierogi on a dark countertop, ready to boil", "caption": "Filled and crimped, ready to boil"}]}, {"baseServings": 4, "category": "Mains", "createdAt": "2026-10-26T12:00:00.000Z", "updatedAt": "2026-10-26T12:00:00.000Z", "title": "Spinach, Tomato and Red Pepper Quiche", "description": "A deep-dish quiche loaded with eggs, greens and roasted vegetables. One quarter is a full meal: about 700 calories and 40g protein.", "time": "About 1 hr 20 min", "ingredients": [{"amount": 1, "name": "9-inch deep-dish pie crust, whole wheat if you can find it"}, {"amount": 8, "name": "large eggs"}, {"amount": 1, "name": "whole milk", "unit": "cup"}, {"amount": 10, "name": "fresh spinach (or 10 oz frozen, thawed and squeezed dry)", "unit": "oz"}, {"amount": 1, "name": "large red bell pepper, diced"}, {"amount": 1, "name": "pint cherry tomatoes, halved"}, {"amount": 1, "name": "medium yellow onion, diced"}, {"amount": 3, "name": "garlic cloves, minced"}, {"amount": 4, "name": "feta, crumbled", "unit": "oz"}, {"amount": 3, "name": "gruyère or sharp cheddar, shredded", "unit": "oz"}, {"amount": 2, "group": "Oil and seasoning", "name": "extra virgin olive oil", "unit": "tbsp"}, {"amount": 1, "group": "Oil and seasoning", "name": "salt, divided", "unit": "tsp"}, {"amount": 1, "group": "Oil and seasoning", "name": "black pepper, divided", "unit": "tsp"}, {"amount": 0.25, "group": "Oil and seasoning", "name": "ground nutmeg", "unit": "tsp"}, {"amount": 0.5, "group": "Oil and seasoning", "name": "red pepper flakes (optional)", "unit": "tsp"}], "steps": [{"title": "Heat the oven", "text": "Heat the oven to 375°F. Put a sheet pan on the lower rack to catch drips and to give the crust a hot surface to sit on."}, {"title": "Blind bake the crust", "minutes": 15, "text": "Prick the crust all over with a fork, line it with parchment, fill with dried beans or pie weights, and bake until the edges are set and lightly golden. Lift out the weights and parchment. This is the step that keeps the bottom from going soggy."}, {"title": "Roast the tomatoes", "minutes": 20, "text": "While the crust bakes, toss the halved cherry tomatoes with 1 tbsp olive oil, 1/4 tsp salt and a few grinds of pepper. Roast cut side up on a second sheet pan until they collapse and the edges darken. Roasting instead of using them raw is what keeps the quiche from going watery."}, {"title": "Cook the vegetables", "minutes": 10, "text": "Heat the remaining 1 tbsp oil in a large skillet over medium. Cook the onion and bell pepper with 1/4 tsp salt until soft and starting to brown, 7 to 8 minutes. Add the garlic and cook 1 minute more."}, {"title": "Wilt the spinach", "minutes": 4, "text": "Add the spinach by the handful and stir until fully wilted. Tip the whole pan into a strainer and press hard with a spatula to squeeze out the liquid, then spread it on a plate to cool for a few minutes. Dry filling, custardy quiche."}, {"title": "Mix the custard", "text": "Whisk the eggs, milk, remaining 1/2 tsp salt, remaining pepper, the nutmeg and the pepper flakes until completely smooth, with no streaks of white left."}, {"title": "Build it", "text": "Scatter the gruyère over the bottom of the crust, then the spinach mixture, then the feta. Pour the custard over slowly and let it settle into the gaps. Arrange the roasted tomatoes on top, cut side up."}, {"title": "Bake", "minutes": 45, "text": "Bake on the hot sheet pan until the center is just set and barely jiggles when you nudge the pan, 40 to 50 minutes. If the crust edge browns too fast, tent it with foil."}, {"title": "Rest before cutting", "minutes": 15, "text": "Let it rest. The custard firms up as it cools and the slices come out clean instead of sliding apart."}], "notes": "Per quarter (approximate): 700 calories, 40g protein, 6g fiber.\nKeeps 4 days in the fridge. Reheat slices at 325°F for 15 min, not in the microwave, or the crust goes limp.\nSwap ins that work: mushrooms (cook them down hard first), broccoli, swiss chard, goat cheese instead of feta.\nTo skip the crust, oil a 9-inch pie dish well and bake 35 to 40 min. Saves about 150 calories a slice.\nThe two rules for quiche: dry the filling, and pull it from the oven while the center still jiggles a little.", "id": "spinach-tomato-pepper-quiche", "photos": [{"src": "photos/spinach-tomato-pepper-quiche/slice.jpg", "thumb": "photos/spinach-tomato-pepper-quiche/slice-sm.jpg", "alt": "A golden, cheese-topped slice of quiche with a forkful showing cherry tomato, spinach and peppers"}]}, {"baseServings": 6, "category": "Soups", "createdAt": "2026-12-13T12:00:00.000Z", "updatedAt": "2026-12-13T12:00:00.000Z", "title": "Marry Me Meatball Soup", "description": "Sausage and beef meatballs seared hard, then simmered in a creamy parmesan beef broth with sun-dried tomatoes, mushrooms and shallots.", "time": "About 1 hr", "intro": "The whole soup is built in one pot. The meatballs go in first and leave browned bits on the bottom, and everything after that is about getting those bits back into the broth. Have all your chopping done before the meat hits the pan; once the searing starts, the rest moves quickly.\nYou don't need breadcrumbs or egg. The sausage has enough fat and salt to hold the meatballs together on its own.", "photos": [{"src": "photos/marry-me-meatball-soup/bowl.jpg", "thumb": "photos/marry-me-meatball-soup/bowl-sm.jpg", "alt": "A bowl of creamy orange meatball soup with a seared meatball, sun-dried tomatoes, sliced onions, mushrooms and herbs", "caption": "Made December 2026"}], "equipment": ["Dutch oven or heavy 5 to 6 qt pot", "Large bowl for mixing", "Box grater or Microplane for the parmesan", "Instant-read thermometer (optional)"], "ingredients": [{"amount": 1, "unit": "lb", "group": "Meatballs", "name": "sweet Italian sausage, casings removed"}, {"amount": 1, "unit": "lb", "group": "Meatballs", "name": "ground beef (80/20)"}, {"amount": 3, "group": "Meatballs", "name": "garlic cloves, minced"}, {"amount": 2, "unit": "tsp", "group": "Meatballs", "name": "Italian seasoning"}, {"amount": 2, "unit": "tsp", "group": "Meatballs", "name": "smoked paprika"}, {"amount": 1, "unit": "tsp", "group": "Meatballs", "name": "ground cumin"}, {"amount": 0.5, "unit": "tsp", "group": "Meatballs", "name": "ground allspice"}, {"amount": 0.75, "unit": "tsp", "group": "Meatballs", "name": "salt"}, {"amount": 1, "unit": "tsp", "group": "Meatballs", "name": "black pepper"}, {"amount": 1, "unit": "tbsp", "group": "Meatballs", "name": "olive oil, or oil from the sun-dried tomato jar"}, {"amount": 1, "group": "Soup", "name": "medium yellow onion, halved and thinly sliced"}, {"amount": 2, "group": "Soup", "name": "shallots, minced"}, {"amount": 8, "unit": "oz", "group": "Soup", "name": "cremini mushrooms, sliced"}, {"amount": 0.5, "unit": "cup", "group": "Soup", "name": "oil-packed sun-dried tomatoes, drained and chopped"}, {"amount": 3, "group": "Soup", "name": "garlic cloves, minced"}, {"amount": 4, "unit": "cup", "group": "Soup", "name": "beef broth"}, {"amount": 1, "unit": "cup", "group": "Soup", "name": "heavy cream, at room temperature"}, {"amount": 0.75, "unit": "cup", "group": "Soup", "name": "parmesan, finely grated from a block"}, {"amount": 0.25, "unit": "cup", "group": "Soup", "name": "fresh parsley, chopped"}, {"group": "Soup", "name": "salt and pepper, to taste"}], "steps": [{"title": "Prep everything first", "text": "Slice the onion, mince the shallots, slice the mushrooms and chop the sun-dried tomatoes. Mince all 6 garlic cloves at once and split them into two piles: half for the meatballs, half for the soup. Grate the parmesan and set the cream out so it loses its chill.", "tip": "Cold cream poured into hot broth is more likely to split. Twenty minutes on the counter is enough."}, {"title": "Mix and roll the meatballs", "text": "In a large bowl, combine the sausage, beef, the meatball garlic, Italian seasoning, smoked paprika, cumin, allspice, salt and pepper. Mix with your hands just until the spices are evenly through the meat. Roll into 1 1/2-inch balls; you should get about 24.", "tip": "Stop mixing as soon as it looks even. Overworked meat turns dense and springy. Wet your hands between balls so the meat doesn't stick."}, {"title": "Sear the meatballs", "minutes": 10, "text": "Heat the oil in the pot over medium-high until it shimmers. Add the meatballs in a single layer with space between them, working in two batches. Turn them every couple of minutes until browned on most sides. They don't need to cook through. Move them to a plate and leave the fat in the pot.", "cue": "A dark brown crust has formed and each meatball lets go of the pot on its own. If one sticks, give it another 30 seconds before you turn it.", "tip": "Crowding drops the pan temperature and the meat steams instead of browning. Two batches is worth the extra few minutes."}, {"title": "Sweat the vegetables", "minutes": 8, "text": "Turn the heat down to medium. Add the onion, shallots, mushrooms and sun-dried tomatoes with a pinch of salt. Stir often, scraping the bottom as the vegetables release their liquid. Add the soup garlic for the last minute.", "cue": "The onions are soft and translucent, the mushrooms have shrunk by about half, and the bottom of the pot is clean of browned bits.", "tip": "The mushroom liquid is what lifts the browned bits off the pot. If the bottom starts to scorch, add a splash of broth."}, {"title": "Simmer the broth", "minutes": 10, "text": "Pour in the beef broth and scrape the bottom once more. Bring to a boil, then lower to a steady simmer so the flavors come together.", "cue": "Small, steady bubbles across the surface, not a rolling boil."}, {"title": "Stir in the cream and parmesan", "text": "Turn the heat to low. Stir in the cream, then add the parmesan a handful at a time, stirring until each addition melts before you add the next.", "cue": "The broth is smooth, slightly thickened and an even pale orange, with no strings of cheese.", "tip": "Keep it off a hard boil from here on; high heat makes cream split and parmesan clump. Pre-shredded parmesan is coated to stop caking and tends to go grainy, so grate it from a block."}, {"title": "Finish the meatballs in the soup", "minutes": 10, "text": "Return the meatballs and any juices from the plate to the pot. Keep it at a gentle simmer, stirring now and then, until the meatballs are cooked through.", "cue": "The center of a meatball reads 160°F, or one cut in half shows no pink."}, {"title": "Season and serve", "text": "Taste the broth and adjust the salt and pepper. Stir in most of the parsley and scatter the rest on top of each bowl.", "tip": "If it tastes flat, it almost always needs salt. Add a little at a time and taste again."}], "notes": "The sausage is already seasoned, so taste before adding more salt at the end.\nGood over orzo or small pasta, or with crusty bread for the broth. Cook pasta separately so it doesn't soak up the soup overnight.\nKeeps 3 to 4 days in the fridge. Reheat gently on the stove; the cream can separate if it boils. A splash of broth loosens it.\nFreezing works, but the cream may turn slightly grainy when thawed. Whisk it as it reheats.\nWant heat? Add a pinch of red pepper flakes with the garlic.", "id": "marry-me-meatball-soup"}];
+const SEED_PLANS = [{"blocks": [{"at": "0:00", "items": ["Mix, knead 5 minutes, wrap, and let rest."], "title": "Pierogi dough"}, {"at": "0:10", "items": ["Cube and season the beef.", "Dice 2 onions, 4 carrots, and 4 celery stalks. Mince 6 garlic cloves."], "title": "Soup prep"}, {"at": "0:25", "items": ["Brown in batches, about 20 minutes. Don't crowd the pot."], "title": "Sear the beef"}, {"at": "0:45", "items": ["Soften the vegetables, add the garlic, tomato paste, and flour, then deglaze with the wine."], "title": "Build the soup"}, {"at": "1:00", "items": ["90 minutes, covered, on low.", "Peel and cube all the potatoes. Soup potatoes go in a bowl of cold water; pierogi potatoes go on to boil.", "While they boil, chop the bacon and slice the other 4 onions."], "title": "Start the braise"}, {"at": "1:20", "items": ["Drain, mash with the cheddar, butter, salt, and pepper. Let cool."], "title": "Pierogi filling"}, {"at": "1:25", "items": ["Crisp the bacon, lift it out, then start the onions low in the fat. About 40 minutes; stir every few minutes."], "title": "Bacon and onions"}, {"at": "1:40", "items": ["The big hands-on block, about 50 minutes for 72. Stir the onions between batches."], "title": "Roll and fill pierogi"}, {"at": "2:30", "items": ["Drain the soup potatoes, add them to the braise, and simmer uncovered 30 minutes.", "Bring a big pot of salted water to a boil. Boil all the pierogi in batches, then spread them on a sheet pan to cool."], "title": "Two things at once"}, {"at": "3:00", "items": ["Soup: pull the bay leaves, stir in the peas, and season.", "Fry only tonight's pierogi in butter and toss with some of the bacon and onions."], "title": "Finish and eat"}, {"at": "After", "items": ["Soup: portion into containers. Fridge 4 servings and freeze the rest. It keeps 3 to 4 days in the fridge.", "Pierogi: keep them boiled but unfried. Fridge a few days' worth; freeze the rest on the sheet pan, then bag.", "Bacon and onions: separate container. For each meal, fry pierogi about 5 minutes and toss with a scoop."], "title": "Pack it up"}], "createdAt": "2026-09-27T12:00:00.000Z", "duration": "3:15", "intro": "Eight servings of each: dinner tonight, the rest for the week. The soup braise is the longest step, so everything else fits inside it.", "recipeIds": ["pierogi-bacon-onion", "braised-beef-soup"], "title": "Pierogi and beef soup meal prep", "totalTime": "About 3 hr 15 min", "id": "sunday-meal-prep"}];
+
+/* ---------- tiny DOM helper ---------- */
+function h(tag, props, ...kids){
+  const el = document.createElement(tag);
+  if (props) for (const [k, v] of Object.entries(props)){
+    if (v == null || v === false) continue;
+    if (k === "class") el.className = v;
+    else if (k.startsWith("on") && typeof v === "function") el.addEventListener(k.slice(2), v);
+    else if (k === "value" || k === "checked") el[k] = v;
+    else el.setAttribute(k, v === true ? "" : v);
+  }
+  for (const kid of kids.flat(Infinity)){
+    if (kid == null || kid === false) continue;
+    el.append(kid instanceof Node ? kid : document.createTextNode(String(kid)));
+  }
+  return el;
+}
+const $ = (s, r = document) => r.querySelector(s);
+const svgClock = () => {
+  const ns = "http://www.w3.org/2000/svg";
+  const s = document.createElementNS(ns, "svg");
+  s.setAttribute("viewBox", "0 0 24 24"); s.setAttribute("fill", "none");
+  s.setAttribute("stroke", "currentColor"); s.setAttribute("stroke-width", "2.2");
+  s.setAttribute("stroke-linecap", "round"); s.setAttribute("aria-hidden", "true");
+  const c = document.createElementNS(ns, "circle"); c.setAttribute("cx", "12"); c.setAttribute("cy", "13"); c.setAttribute("r", "8"); c.setAttribute("fill", "none");
+  const p = document.createElementNS(ns, "path"); p.setAttribute("d", "M12 9v4l2.5 2M9.5 2.5h5");
+  s.append(c, p); return s;
+};
+
+/* ---------- food emoji ---------- */
+const EMOJI = [
+  [/quiche|frittata|omelet|egg/i, "🥚"], [/pierogi|dumpling|gnocchi/i, "🥟"],
+  [/soup|stew|chili|broth|ramen/i, "🍲"], [/salad|slaw/i, "🥗"], [/bowl/i, "🥣"],
+  [/pasta|spaghetti|noodle|lasagna/i, "🍝"], [/pizza|flatbread/i, "🍕"],
+  [/taco|burrito|quesadilla/i, "🌮"], [/burger|patty/i, "🍔"], [/sandwich|melt|toast/i, "🥪"],
+  [/bread|focaccia|roll|bun|dough/i, "🍞"], [/cake|cookie|pie|brownie|dessert|tart/i, "🍰"],
+  [/chicken|poultry|wing/i, "🍗"], [/beef|steak|brisket|short rib/i, "🥩"],
+  [/pork|bacon|sausage/i, "🥓"], [/fish|salmon|tuna|shrimp|cod/i, "🐟"],
+  [/rice|curry|stir.?fry/i, "🍚"], [/bean|lentil|chickpea/i, "🫘"],
+  [/potato|fries/i, "🥔"], [/mushroom/i, "🍄"], [/tomato/i, "🍅"],
+  [/breakfast|pancake|waffle/i, "🥞"], [/drink|smoothie|juice/i, "🥤"],
+];
+function foodEmoji(r){
+  const hay = [r.title, r.category, r.description].filter(Boolean).join(" ");
+  for (const [re, e] of EMOJI) if (re.test(hay)) return e;
+  return "🥘";
+}
+
+/* ---------- amounts ---------- */
+function gcd(a, b){ return b ? gcd(b, a % b) : a; }
+function frac(x){
+  if (!isFinite(x) || x <= 0) return "";
+  let whole = Math.floor(x + 1e-9), rem = x - whole;
+  let best = { n: 0, d: 1, err: rem };
+  const dens = whole >= 4 ? [2, 3, 4] : [2, 3, 4, 8];
+  for (const d of dens) for (let n = 0; n <= d; n++){
+    const err = Math.abs(rem - n / d);
+    if (err < best.err - 1e-9) best = { n, d, err };
+  }
+  if (best.n === best.d){ whole += 1; best.n = 0; }
+  if (best.n){ const g = gcd(best.n, best.d); best.n /= g; best.d /= g; }
+  const fs = best.n ? best.n + "/" + best.d : "";
+  if (!whole && !fs) return "pinch";
+  return whole ? (fs ? whole + " " + fs : String(whole)) : fs;
+}
+const PLURAL = { cup: "cups", can: "cans", pinch: "pinches" };
+function qty(amount, unit, factor = 1){
+  const a = Number(amount);
+  if (!a) return "";
+  const x = a * factor;
+  const n = frac(x);
+  if (!unit) return n;
+  const u = x > 1.01 && PLURAL[unit] ? PLURAL[unit] : unit;
+  return n + " " + u;
+}
+function parseAmount(s){
+  s = s.trim();
+  let m = s.match(/^(\d+)\s+(\d+)\/(\d+)$/); if (m) return +m[1] + (+m[2] / +m[3]);
+  m = s.match(/^(\d+)\/(\d+)$/); if (m) return +m[1] / +m[2];
+  const n = parseFloat(s); return isFinite(n) ? n : null;
+}
+const UNITS = { cup:"cup",cups:"cup",c:"cup",tbsp:"tbsp",tbs:"tbsp",tablespoon:"tbsp",tablespoons:"tbsp",tsp:"tsp",teaspoon:"tsp",teaspoons:"tsp",lb:"lb",lbs:"lb",pound:"lb",pounds:"lb",oz:"oz",ounce:"oz",ounces:"oz",g:"g",gram:"g",grams:"g",kg:"kg",ml:"ml",l:"l",liter:"l",liters:"l",pinch:"pinch",pinches:"pinch",can:"can",cans:"can",qt:"qt",quart:"qt",quarts:"qt",pint:"pint",pints:"pint" };
+function parseIngredients(text){
+  const out = []; let group = "";
+  for (let line of text.split("\n")){
+    line = line.replace(/^[-*•]\s*/, "").trim();
+    if (!line) continue;
+    if (line.endsWith(":")){ group = line.slice(0, -1).trim(); continue; }
+    const m = line.match(/^(\d+\s+\d+\/\d+|\d+\/\d+|\d*\.?\d+)\s+(.*)$/);
+    let amount = null, unit = "", name = line;
+    if (m){
+      amount = parseAmount(m[1]);
+      const rest = m[2];
+      const um = rest.match(/^([A-Za-z]+)\.?\s+(.*)$/);
+      if (um && UNITS[um[1].toLowerCase()]){ unit = UNITS[um[1].toLowerCase()]; name = um[2]; }
+      else name = rest;
+    }
+    const ing = { name: name.trim() };
+    if (amount) ing.amount = amount;
+    if (unit) ing.unit = unit;
+    if (group) ing.group = group;
+    out.push(ing);
+  }
+  return out;
+}
+function ingredientsToText(list){
+  let g = "", lines = [];
+  for (const i of list || []){
+    const ig = i.group || "";
+    if (ig !== g){ if (lines.length) lines.push(""); if (ig) lines.push(ig + ":"); g = ig; }
+    lines.push([i.amount ? frac(i.amount) : "", i.unit || "", i.name].filter(Boolean).join(" "));
+  }
+  return lines.join("\n");
+}
+function parseSteps(text){
+  const out = [];
+  for (let line of text.split("\n")){
+    line = line.replace(/^\s*(\d+[.)]|[-*•])\s*/, "").trim();
+    if (!line) continue;
+    let minutes = null;
+    const tm = line.match(/\((\d+(?:\.\d+)?)\s*(min|mins|minutes|hr|hrs|hour|hours)\)\s*$/i);
+    if (tm){ minutes = Math.round(parseFloat(tm[1]) * (/^h/i.test(tm[2]) ? 60 : 1)); line = line.slice(0, tm.index).trim(); }
+    let title = "", body = line;
+    const c = line.indexOf(": ");
+    if (c > 0 && c <= 40 && !line.slice(0, c).includes(".")){ title = line.slice(0, c).trim(); body = line.slice(c + 2).trim(); }
+    const s = { text: body };
+    if (title) s.title = title;
+    if (minutes) s.minutes = minutes;
+    out.push(s);
+  }
+  return out;
+}
+function stepsToText(list){
+  return (list || []).map(s => (s.title ? s.title + ": " : "") + s.text + (s.minutes ? " (" + s.minutes + " min)" : "")).join("\n");
+}
+function fmtMin(m){
+  if (m < 60) return m + " min";
+  const hr = Math.floor(m / 60), mm = m % 60;
+  return hr + " hr" + (mm ? " " + mm + " min" : "");
+}
+function fmtClock(sec){
+  const hr = Math.floor(sec / 3600), m = Math.floor((sec % 3600) / 60), s = sec % 60;
+  const pad = n => String(n).padStart(2, "0");
+  return hr ? hr + ":" + pad(m) + ":" + pad(s) : m + ":" + pad(s);
+}
+function slugify(s){ return (s || "recipe").toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "").slice(0, 60) || "recipe"; }
+
+/* ---------- state ---------- */
+const S = {
+  view: "home", id: null, q: "", cat: "All",
+  servings: {}, photo: {}, checked: new Set(), stepsDone: new Set(), lastPick: null, timers: {}, tick: null, ac: null,
+  wake: null, wakeFailed: false, confirmDelete: false,
+  status: "loading", loadedR: false, loadedP: false, hash: "",
+  canEdit: null,
+};
+let recipes = [], plans = [], db = null;
+try { S.hash = (location.hash || "").slice(1); } catch {}
+
+const showEdit = () => S.canEdit !== false && !!db;
+const byTitle = (a, b) => (a.title || "").localeCompare(b.title || "");
+
+function go(view, id){
+  S.view = view; S.id = id || null; S.confirmDelete = false;
+  $("#main").dataset.view = "";
+  try {
+    const tok = (view === "recipe" || view === "plan") ? id : "";
+    history.replaceState(null, "", tok ? "#" + tok : location.pathname + location.search);
+  } catch {}
+  render();
+  try { window.scrollTo({ top: 0 }); } catch {}
+}
+
+/* ---------- views ---------- */
+// Each course has a food color: fill, text on a light page, and ink that sits on the fill.
+const COURSES = {
+  Starters: ["#D9822B", "#A35F18", "#1A1A18"], Soups: ["#C0492E", "#A63D25", "#FFFFFF"],
+  Salads: ["#5C8A3A", "#4A7230", "#FFFFFF"], Bowls: ["#E3A72F", "#8F650F", "#1A1A18"],
+  Mains: ["#6B3361", "#6B3361", "#FFFFFF"], Sides: ["#3E7C6E", "#31665A", "#FFFFFF"],
+  Desserts: ["#B23A62", "#9E3156", "#FFFFFF"], Drinks: ["#2B6F8A", "#245E75", "#FFFFFF"],
+  "Cook days": ["#2B6F8A", "#245E75", "#FFFFFF"]
+};
+const cv = cat => { const [c, t, on] = COURSES[cat] || ["#9C7840", "#7D5F30", "#FFFFFF"]; return "--c:" + c + ";--ct:" + t + ";--c-on:" + on; };
+const shortTime = t => String(t || "").replace(/^about\s+/i, "");
+const initial = r => ((r.title || "?").match(/[A-Za-z]/) || ["?"])[0].toUpperCase();
+function feedMe(){
+  const pool = recipes.filter(r => r.id !== S.lastPick);
+  const pick = pool[Math.floor(Math.random() * pool.length)] || recipes[0];
+  if (pick){ S.lastPick = pick.id; go("recipe", pick.id); }
+}
+function viewHome(){
+  const withPhoto = recipes.filter(r => r.photos?.length).sort((a, b) => String(b.createdAt || "").localeCompare(String(a.createdAt || "")));
+  const latest = withPhoto[0];
+  return h("div", null,
+    h("section", { class: "cover bleed" },
+      h("h1", null, "Max's Cookbook"),
+      h("p", null, "What I've been cooking lately. Pull up a chair."),
+      recipes.length ? h("div", { class: "table", role: "list", "aria-label": "Dishes" },
+        recipes.slice().sort((a, b) => String(b.createdAt || "").localeCompare(String(a.createdAt || ""))).slice(0, 6).map(r =>
+          h("button", { class: "tplate", type: "button", role: "listitem", "data-c": "", style: cv(r.category), title: r.title, "aria-label": "Open " + r.title, onclick: () => go("recipe", r.id) },
+            r.photos?.[0] ? h("img", { src: r.photos[0].thumb || r.photos[0].src, alt: "", decoding: "async" }) : initial(r)))
+      ) : h("div", { style: "height:56px" })
+    ),
+    S.status === "error" ? h("p", { class: "notice" }, h("strong", null, "Couldn't load recipes. "), "Reload the page to try again.") : null,
+    latest ? h("section", { class: "feature bleed", "data-c": "", style: cv(latest.category), "aria-label": "Most recent" },
+      h("button", { class: "feature-img", type: "button", "aria-label": "Open " + latest.title, onclick: () => go("recipe", latest.id) },
+        h("img", { src: latest.photos[0].src, alt: latest.photos[0].alt || latest.title, decoding: "async", fetchpriority: "high" })),
+      h("div", null,
+        h("p", { class: "kicker" }, "Most recently cooked"),
+        h("h2", null, latest.title),
+        latest.description ? h("p", { class: "desc" }, latest.description) : null,
+        h("button", { class: "textbtn", type: "button", onclick: () => go("recipe", latest.id) }, "Open the recipe")
+      )
+    ) : null,
+    h("section", { class: "menu", "aria-label": "Recipes" },
+      h("div", { class: "menu-tools" },
+        h("label", { class: "sr", for: "search" }, "Search recipes"),
+        h("input", { id: "search", type: "search", placeholder: "Search by dish or ingredient", value: S.q, autocomplete: "off",
+          oninput: e => { S.q = e.target.value; const l = $("#list"); if (l) l.replaceChildren(...listItems()); } }),
+        h("span", { class: "menu-actions" },
+          recipes.length > 1 ? h("button", { class: "textbtn", type: "button", onclick: feedMe }, "Feed me something") : null,
+          showEdit() ? h("button", { class: "textbtn", type: "button", onclick: () => startEdit(null) }, "Add a recipe") : null
+        )
+      ),
+      h("div", { id: "list" }, listItems()),
+      plans.length ? h("section", { class: "course", "data-c": "", style: cv("Cook days") },
+        h("h2", { class: "course-h" }, "Cook days"),
+        h("ul", { class: "dishes" }, plans.slice().sort(byTitle).map(p => h("li", null, planCard(p))))
+      ) : null
+    ),
+    h("p", { class: "foot" }, "Cooked something good? Ask Claude in chat to write it up and add it here.")
+  );
+}
+function dishRow(r){
+  const ph = r.photos?.[0];
+  return h("button", { class: "dish", type: "button", onclick: () => go("recipe", r.id) },
+    h("span", { class: "plate", "aria-hidden": "true" }, ph ? h("img", { src: ph.thumb || ph.src, alt: "", loading: "lazy", decoding: "async" }) : initial(r)),
+    h("span", null,
+      h("span", { class: "dish-line" },
+        h("span", { class: "dish-name" }, r.title || "Untitled"),
+        h("span", { class: "leader", "aria-hidden": "true" }),
+        r.time ? h("span", { class: "dish-time" }, shortTime(r.time)) : null
+      ),
+      r.description ? h("span", { class: "dish-desc" }, r.description) : null
+    )
+  );
+}
+function listItems(){
+  if (!S.loadedR) return [h("p", { class: "empty" }, S.status === "loading" ? "Setting the table…" : "No recipes to show.")];
+  if (!recipes.length) return [h("p", { class: "empty" }, "No recipes yet. Add your first one.")];
+  const q = S.q.trim().toLowerCase();
+  const list = recipes.filter(r => !q ||
+    (r.title || "").toLowerCase().includes(q) || (r.description || "").toLowerCase().includes(q) ||
+    (r.ingredients || []).some(i => (i.name || "").toLowerCase().includes(q))).sort(byTitle);
+  if (!list.length) return [h("p", { class: "empty" }, "Nothing on the menu matches “" + S.q.trim() + "”.")];
+  const order = ["Starters", "Soups", "Salads", "Bowls", "Mains", "Sides", "Desserts", "Drinks"];
+  const rank = c => { const i = order.indexOf(c); return i < 0 ? order.length : i; };
+  const cats = [...new Set(list.map(r => r.category || "Other"))].sort((a, b) => rank(a) - rank(b) || a.localeCompare(b));
+  return cats.map(c => h("section", { class: "course", "data-c": "", style: cv(c) },
+    h("h2", { class: "course-h" }, c),
+    h("ul", { class: "dishes" }, list.filter(r => (r.category || "Other") === c).map(r => h("li", null, dishRow(r))))
+  ));
+}
+function planCard(p){
+  const names = (p.recipeIds || []).map(id => recipes.find(r => r.id === id)?.title).filter(Boolean);
+  return h("button", { class: "dish", type: "button", onclick: () => go("plan", p.id) },
+    h("span", { class: "plate clock", "aria-hidden": "true" }, p.duration || String((p.blocks || []).length)),
+    h("span", null,
+      h("span", { class: "dish-line" },
+        h("span", { class: "dish-name" }, p.title || "Cook day"),
+        h("span", { class: "leader", "aria-hidden": "true" }),
+        p.totalTime ? h("span", { class: "dish-time" }, shortTime(p.totalTime)) : null
+      ),
+      names.length ? h("span", { class: "dish-desc" }, names.join(" and ")) : null
+    )
+  );
+}
+function notFound(kind){
+  return h("div", null,
+    h("div", { class: "crumb" }, h("button", { class: "linkish", type: "button", onclick: () => go("home") }, "← All recipes")),
+    h("p", { class: "empty" }, S.loadedR ? "That " + kind + " isn't in the cookbook anymore." : "Loading…")
+  );
+}
+
+function basketText(got, total){
+  if (!got) return "Nothing in the basket yet";
+  if (got === total) return "Basket full. Start cooking 🧑‍🍳";
+  return got + " of " + total + " in the basket";
+}
+function basketBar(r, ings){
+  const got = ings.filter((_, i) => S.checked.has(r.id + ":" + i)).length;
+  return h("div", { class: "basket" + (got === ings.length ? " full" : ""), id: "basket" },
+    h("span", { class: "basket-bar", "aria-hidden": "true" }, h("i", { style: "width:" + Math.round(got / ings.length * 100) + "%" })),
+    h("span", { id: "basket-label" }, basketText(got, ings.length)));
+}
+function updateBasket(r, ings){
+  const box = $("#basket"); if (!box) return;
+  const got = ings.filter((_, i) => S.checked.has(r.id + ":" + i)).length;
+  box.classList.toggle("full", got === ings.length);
+  const fill = box.querySelector(".basket-bar i");
+  if (fill) fill.style.width = Math.round(got / ings.length * 100) + "%";
+  const lab = $("#basket-label"); if (lab) lab.textContent = basketText(got, ings.length);
+}
+
+/* ---------- sharing ---------- */
+const svgShare = () => {
+  const ns = "http://www.w3.org/2000/svg";
+  const s = document.createElementNS(ns, "svg");
+  s.setAttribute("viewBox", "0 0 24 24"); s.setAttribute("fill", "none");
+  s.setAttribute("stroke", "currentColor"); s.setAttribute("stroke-width", "2.2");
+  s.setAttribute("stroke-linecap", "round"); s.setAttribute("stroke-linejoin", "round"); s.setAttribute("aria-hidden", "true");
+  const p = document.createElementNS(ns, "path"); p.setAttribute("d", "M12 3v12M7.5 7.5 12 3l4.5 4.5M8 11H6.5A1.5 1.5 0 0 0 5 12.5v7A1.5 1.5 0 0 0 6.5 21h11a1.5 1.5 0 0 0 1.5-1.5v-7a1.5 1.5 0 0 0-1.5-1.5H16");
+  s.append(p); return s;
+};
+// Each seed recipe has a page at /kitchen/r/<id>/ carrying its preview card (built by tools/share-cards.mjs).
+async function shareRecipe(r){
+  const onSite = /^https?:$/.test(location.protocol) && SEED_RECIPES.some(x => x.id === r.id);
+  const url = onSite ? location.origin + "/kitchen/r/" + r.id + "/" : location.href.split("#")[0] + "#" + r.id;
+  const msg = $("#share-msg");
+  if (navigator.share){
+    try { await navigator.share({ title: r.title, url }); return; } catch (e){ if (e && e.name === "AbortError") return; }
+  }
+  try {
+    await navigator.clipboard.writeText(url);
+    if (msg){ msg.textContent = "Link copied"; setTimeout(() => { if (msg.isConnected) msg.textContent = ""; }, 2200); }
+  } catch {
+    if (msg) msg.textContent = url;
+  }
+}
+
+/* ---------- photos ---------- */
+function openPhoto(p){
+  let d = $("#lb");
+  if (!d){
+    d = h("dialog", { id: "lb", class: "lb", "aria-label": "Photo" });
+    d.addEventListener("click", () => d.close());
+    document.body.append(d);
+  }
+  d.replaceChildren(h("img", { src: p.src, alt: p.alt || "" }), p.caption ? h("p", null, p.caption) : null);
+  d.showModal();
+}
+function heroPhotos(r){
+  const ps = r.photos || [];
+  if (!ps.length) return null;
+  const i = Math.min(S.photo[r.id] || 0, ps.length - 1), p = ps[i];
+  return h("figure", { class: "r-hero" },
+    h("button", { class: "r-hero-btn", type: "button", "aria-label": "Open photo full size", onclick: () => openPhoto(p) },
+      h("img", { src: p.src, alt: p.alt || r.title, decoding: "async", fetchpriority: "high" })),
+    p.caption ? h("figcaption", null, p.caption) : null,
+    ps.length > 1 ? h("div", { class: "r-thumbs", role: "group", "aria-label": "More photos" },
+      ps.map((q, j) => h("button", { class: "r-thumb", type: "button", "aria-current": String(j === i), "aria-label": q.alt || "Photo " + (j + 1),
+        onclick: () => { S.photo[r.id] = j; render(); } }, h("img", { src: q.thumb || q.src, alt: "", loading: "lazy" })))) : null
+  );
+}
+function stepPhoto(r, s){
+  const p = s.photo != null ? (r.photos || [])[s.photo] : null;
+  if (!p) return null;
+  return h("figure", { class: "step-photo" },
+    h("button", { type: "button", "aria-label": "Open photo full size", onclick: () => openPhoto(p) },
+      h("img", { src: p.thumb || p.src, alt: p.alt || "", loading: "lazy", decoding: "async" })),
+    p.caption ? h("figcaption", null, p.caption) : null);
+}
+
+const allDone = r => (r.steps || []).length > 0 && r.steps.every((_, i) => S.stepsDone.has(r.id + "#" + i));
+function viewRecipe(){
+  const r = recipes.find(x => x.id === S.id);
+  if (!r) return notFound("recipe");
+  const base = Number(r.baseServings) || 4;
+  const sv = S.servings[r.id] ?? base;
+  const f = sv / base;
+  const ings = r.ingredients || [];
+  const groups = [];
+  ings.forEach((ing, i) => {
+    const g = ing.group || "";
+    if (!groups.length || groups[groups.length - 1].name !== g) groups.push({ name: g, items: [] });
+    groups[groups.length - 1].items.push([i, ing]);
+  });
+  const anyChecked = ings.some((_, i) => S.checked.has(r.id + ":" + i));
+  const setSv = n => { S.servings[r.id] = Math.max(1, Math.min(60, n)); render(); };
+
+  return h("article", { "data-c": "", style: cv(r.category) },
+    h("div", { class: "band bleed" },
+    h("div", { class: "crumb crumb-bar" },
+      h("button", { class: "linkish", type: "button", onclick: () => go("home") }, "← All recipes"),
+      h("span", { class: "share-wrap" },
+        h("span", { class: "share-msg", id: "share-msg", role: "status", "aria-live": "polite" }),
+        h("button", { class: "share-btn", id: "share", type: "button", "aria-label": "Share this recipe", title: "Share", onclick: () => shareRecipe(r) }, svgShare()))
+    ),
+    h("div", { class: "spread" + (r.photos?.length ? "" : " solo") },
+      heroPhotos(r),
+      h("header", { class: "r-head" },
+        h("p", { class: "r-cat" }, r.category || "Recipe"),
+        h("h1", { class: "r-title" }, r.title || "Untitled"),
+        r.description ? h("p", { class: "r-desc" }, r.description) : null,
+        h("div", { class: "facts" },
+          r.time ? h("div", { class: "fact" }, h("span", { class: "fact-k" }, "Time"), h("span", { class: "fact-v" }, shortTime(r.time))) : null,
+          h("div", { class: "fact" },
+            h("span", { class: "fact-k", id: "serves-k" }, "Serves"),
+            h("span", { class: "fact-v stepper", role: "group", "aria-labelledby": "serves-k" },
+              h("button", { type: "button", "aria-label": "Fewer servings", onclick: () => setSv(sv - 1) }, "−"),
+              h("output", { "aria-live": "polite" }, String(sv)),
+              h("button", { type: "button", "aria-label": "More servings", onclick: () => setSv(sv + 1) }, "+"))
+          ),
+          ings.length ? h("div", { class: "fact" }, h("span", { class: "fact-k" }, "Ingredients"), h("span", { class: "fact-v" }, String(ings.length))) : null
+        ),
+        h("div", { class: "r-actions" },
+          sv !== base ? h("button", { class: "textbtn", type: "button", onclick: () => setSv(base) }, "Back to " + base + " servings") : null,
+          ("wakeLock" in navigator) ? h("button", { class: "textbtn", id: "wake", type: "button", "aria-pressed": String(!!S.wake), disabled: S.wakeFailed, onclick: toggleWake }, S.wakeFailed ? "Screen lock not available" : S.wake ? "Screen stays on" : "Keep screen on") : null,
+          showEdit() ? h("button", { class: "textbtn", type: "button", onclick: () => startEdit(r) }, "Edit") : null
+        )
+      )
+    )),
+    h("div", { class: "r-grid" },
+      h("aside", { class: "ing-box", "aria-label": "Ingredients" },
+        h("h2", { class: "box-h" }, "Ingredients",
+          anyChecked ? h("button", { class: "linkish", type: "button", onclick: () => { ings.forEach((_, i) => S.checked.delete(r.id + ":" + i)); render(); } }, "Uncheck all") : null),
+        ings.length ? basketBar(r, ings) : null,
+        groups.map(g => [
+          g.name ? h("h3", { class: "ing-group" }, g.name) : null,
+          h("ul", { class: "ing-list" }, g.items.map(([i, ing]) => {
+            const key = r.id + ":" + i, id = "ing-" + r.id + "-" + i, on = S.checked.has(key);
+            const a = qty(ing.amount, ing.unit, f);
+            return h("li", { class: "ing" + (on ? " done" : "") },
+              h("label", { for: id },
+                h("input", { type: "checkbox", id, checked: on, onchange: e => {
+                  e.target.checked ? S.checked.add(key) : S.checked.delete(key);
+                  e.target.closest(".ing").classList.toggle("done", e.target.checked);
+                  updateBasket(r, ings);
+                } }),
+                h("span", { class: "ing-text" }, a ? h("span", { class: "amt" }, a) : null, ing.name)
+              )
+            );
+          }))
+        ]),
+        r.equipment?.length ? [h("h3", { class: "ing-group" }, "Equipment"), h("ul", { class: "equip" }, r.equipment.map(e => h("li", null, e)))] : null
+      ),
+      h("section", { "aria-label": "Steps" },
+        r.intro ? h("div", { class: "r-intro" }, String(r.intro).split("\n").filter(Boolean).map(t => h("p", null, t))) : null,
+        h("h2", { class: "box-h" }, "Method", h("span", { class: "hint" }, "Tap a number as you go")),
+        h("ol", { class: "steps" }, (r.steps || []).map((s, i) => {
+          const skey = r.id + "#" + i, sdone = S.stepsDone.has(skey);
+          return h("li", { class: "step" + (sdone ? " done" : "") },
+            h("button", { class: "step-n", type: "button", "aria-pressed": String(sdone),
+              "aria-label": "Mark step " + (i + 1) + (sdone ? " not done" : " done"),
+              onclick: e => {
+                const li = e.target.closest(".step");
+                const now = !S.stepsDone.has(skey);
+                now ? S.stepsDone.add(skey) : S.stepsDone.delete(skey);
+                li.classList.toggle("done", now);
+                e.target.setAttribute("aria-pressed", String(now));
+                e.target.setAttribute("aria-label", "Mark step " + (i + 1) + (now ? " not done" : " done"));
+                e.target.textContent = now ? "✓" : String(i + 1);
+                const fin = $("#finale"); if (fin){ const was = fin.hidden; fin.hidden = !allDone(r); if (was && !fin.hidden) fin.classList.add("pop"); }
+              } }, sdone ? "✓" : String(i + 1)),
+            h("div", { class: "step-body" },
+              s.title ? h("h3", { class: "step-t" }, s.title) : null,
+              h("p", null, s.text),
+              s.cue ? h("div", { class: "cue" }, h("b", null, "Ready when"), s.cue) : null,
+              s.tip ? h("div", { class: "tip" }, h("b", null, "Tip"), s.tip) : null,
+              stepPhoto(r, s),
+              s.minutes ? timerBtn(r, i, s) : null
+            )
+          );
+        })),
+        h("p", { class: "finale", id: "finale", hidden: !allDone(r) }, h("span", null, "Order up."), " Enjoy it.")
+      )
+    ),
+    r.notes ? h("aside", { class: "notes" }, h("h2", null, "Notes"), h("ul", null, String(r.notes).split("\n").filter(x => x.trim()).map(t => h("li", null, t)))) : null
+  );
+}
+
+function viewPlan(){
+  const p = plans.find(x => x.id === S.id);
+  if (!p) return notFound("plan");
+  const linked = (p.recipeIds || []).map(id => recipes.find(r => r.id === id)).filter(Boolean);
+  return h("article", { "data-c": "", style: cv("Cook days") },
+    h("div", { class: "band bleed" },
+    h("div", { class: "crumb" }, h("button", { class: "linkish", type: "button", onclick: () => go("home") }, "← All recipes")),
+    h("div", { class: "spread solo" },
+      h("header", { class: "r-head" },
+        h("p", { class: "r-cat" }, "Cook day"),
+        h("h1", { class: "r-title" }, p.title || "Cook day"),
+        p.intro ? h("p", { class: "r-desc" }, p.intro) : null,
+        h("div", { class: "facts" },
+          p.totalTime ? h("div", { class: "fact" }, h("span", { class: "fact-k" }, "Start to finish"), h("span", { class: "fact-v" }, shortTime(p.totalTime))) : null,
+          h("div", { class: "fact" }, h("span", { class: "fact-k" }, "Recipes"), h("span", { class: "fact-v" }, String(linked.length)))
+        ),
+        linked.length ? h("div", { class: "plan-recipes" }, linked.map(r => h("button", { class: "textbtn", type: "button", onclick: () => go("recipe", r.id) }, r.title))) : null,
+        h("p", { class: "hint", style: "margin-top:18px" }, "Times are counted from when you start.")
+      )
+    )),
+    h("ol", { class: "timeline" }, (p.blocks || []).map(b => h("li", { class: "tl" },
+      h("span", { class: "tl-at" }, b.at || ""),
+      h("div", { class: "tl-body" },
+        h("h3", null, b.title || ""),
+        (b.items || []).length ? h("ul", null, b.items.map(it => h("li", null, it))) : null
+      )
+    )))
+  );
+}
+
+/* ---------- edit ---------- */
+function startEdit(r){ S.editing = r ? r.id : null; go("edit", r ? r.id : null); }
+function viewEdit(){
+  const r = S.editing ? recipes.find(x => x.id === S.editing) : null;
+  const cats = [...new Set(recipes.map(x => x.category).filter(Boolean))].sort();
+  const field = (id, label, input, hint) => h("div", { class: "field" }, h("label", { for: id }, label), input, hint ? h("div", { class: "hint" }, hint) : null);
+  const form = h("form", { class: "form", novalidate: true, onsubmit: onSave },
+    h("div", { class: "crumb" }, h("button", { class: "linkish", type: "button", onclick: () => r ? go("recipe", r.id) : go("home") }, "← Cancel")),
+    h("h1", null, r ? "Edit recipe" : "New recipe"),
+    field("f-title", "Name", h("input", { id: "f-title", required: true, value: r?.title || "", placeholder: "Chicken paprikash" })),
+    h("div", { class: "row" },
+      field("f-cat", "Category", h("input", { id: "f-cat", list: "f-cats", value: r?.category || "", placeholder: "Mains" })),
+      field("f-serv", "Serves", h("input", { id: "f-serv", type: "number", min: "1", max: "60", inputmode: "numeric", value: String(r?.baseServings || 4) })),
+      field("f-time", "Total time", h("input", { id: "f-time", value: r?.time || "", placeholder: "About 1 hour" }))
+    ),
+    h("datalist", { id: "f-cats" }, cats.map(c => h("option", { value: c }))),
+    field("f-desc", "Short description", h("textarea", { id: "f-desc", rows: "2", value: r?.description || "" })),
+    field("f-ings", "Ingredients", h("textarea", { id: "f-ings", class: "mono", rows: "12", value: ingredientsToText(r?.ingredients),
+      placeholder: "Dough:\n3 cups flour\n1 tsp salt\n2 large eggs\n\nFilling:\n1 1/2 lb potatoes, cubed" }),
+      ["One per line, amount first: ", h("code", null, "1 1/2 cups flour"), ". A line ending in a colon starts a group: ", h("code", null, "Filling:"), ". Amounts scale with servings."]),
+    field("f-steps", "Steps", h("textarea", { id: "f-steps", rows: "12", value: stepsToText(r?.steps),
+      placeholder: "Make the dough: Mix the flour and salt, then knead until smooth. (30 min)\nBoil the potatoes: Cook until fork-tender. (15 min)" }),
+      ["One step per line. Start with a short title and a colon if you want one. End with a time like ", h("code", null, "(30 min)"), " or ", h("code", null, "(1.5 hr)"), " to get a timer button."]),
+    field("f-notes", "Notes", h("textarea", { id: "f-notes", rows: "3", value: r?.notes || "", placeholder: "Swaps, storage, what I'd change next time" })),
+    h("p", { class: "form-err", id: "form-err", hidden: true }),
+    h("div", { class: "form-actions" },
+      h("button", { class: "btn primary", type: "submit", id: "f-save" }, r ? "Save changes" : "Add to cookbook"),
+      h("button", { class: "btn", type: "button", onclick: () => r ? go("recipe", r.id) : go("home") }, "Cancel"),
+      h("span", { class: "spacer" }),
+      r ? h("span", { id: "del-slot" }, deleteControl(r)) : null
+    )
+  );
+  return form;
+}
+function deleteControl(r){
+  if (!S.confirmDelete) return h("button", { class: "btn danger", type: "button", onclick: () => { S.confirmDelete = true; $("#del-slot").replaceChildren(deleteControl(r)); } }, "Delete recipe");
+  return h("span", { class: "confirm" }, "Delete for good?",
+    h("button", { class: "btn danger solid", type: "button", onclick: () => onDelete(r) }, "Delete"),
+    h("button", { class: "btn", type: "button", onclick: () => { S.confirmDelete = false; $("#del-slot").replaceChildren(deleteControl(r)); } }, "Keep it"));
+}
+function formError(msg){ const e = $("#form-err"); if (!e) return; e.textContent = msg; e.hidden = !msg; if (msg) e.scrollIntoView({ block: "nearest" }); }
+function writeError(e){
+  const code = e && e.code;
+  if (code === "invalid_argument") return "Only the cookbook's owner or editors can save changes.";
+  if (code === "quota_exceeded") return "The cookbook is full. Delete a recipe to make room.";
+  return "Couldn't save. Check your connection and try again.";
+}
+async function onSave(ev){
+  ev.preventDefault();
+  const v = id => ($("#" + id)?.value || "").trim();
+  const title = v("f-title");
+  if (!title){ formError("Give the recipe a name."); $("#f-title").focus(); return; }
+  const ingredients = parseIngredients(v("f-ings"));
+  const steps = parseSteps(v("f-steps"));
+  if (!ingredients.length && !steps.length){ formError("Add at least one ingredient or step."); return; }
+  if (!db){ formError("Saving only works when the cookbook is open in Claude."); return; }
+  const existing = S.editing ? recipes.find(x => x.id === S.editing) : null;
+  const now = new Date().toISOString();
+  const serv = Math.max(1, Math.min(60, parseInt(v("f-serv"), 10) || 4));
+  const { id: _old, ...kept } = existing || {};
+  const data = { ...kept, title, category: v("f-cat"), description: v("f-desc"), baseServings: serv, time: v("f-time"),
+    ingredients, steps, notes: v("f-notes"), createdAt: existing?.createdAt || now, updatedAt: now };
+  const id = existing ? existing.id : slugify(title) + "-" + Math.random().toString(36).slice(2, 6);
+  const btn = $("#f-save"); btn.disabled = true; btn.textContent = "Saving…"; formError("");
+  try {
+    await db.collection("recipes").doc(id).set(data);
+    const i = recipes.findIndex(x => x.id === id);
+    const rec = { id, ...data };
+    if (i >= 0) recipes[i] = rec; else recipes.push(rec);
+    if (existing && S.servings[id] != null && existing.baseServings !== serv) delete S.servings[id];
+    go("recipe", id);
+  } catch (e){
+    btn.disabled = false; btn.textContent = existing ? "Save changes" : "Add to cookbook";
+    formError(writeError(e));
+    if (e && e.code === "invalid_argument") S.canEdit = false;
+  }
+}
+async function onDelete(r){
+  try {
+    await db.doc("recipes/" + r.id).delete();
+    recipes = recipes.filter(x => x.id !== r.id);
+    go("home");
+  } catch (e){ formError(writeError(e)); }
+}
+
+/* ---------- timers ---------- */
+function timerBtn(r, i, s){
+  const key = r.id + "-" + i;
+  return h("button", { class: "timer", type: "button", "data-timer": key, "aria-label": "Timer for " + (s.title || "step " + (i + 1)),
+    onclick: () => toggleTimer(key, s.minutes, (r.title || "") + ": " + (s.title || "Step " + (i + 1)), r.id) },
+    svgClock(), h("span", { class: "tl-label" }, fmtMin(s.minutes)));
+}
+function toggleTimer(key, minutes, label, recipeId){
+  if (S.timers[key]){ delete S.timers[key]; }
+  else {
+    try { S.ac = S.ac || new (window.AudioContext || window.webkitAudioContext)(); S.ac.resume && S.ac.resume(); } catch {}
+    S.timers[key] = { end: Date.now() + minutes * 60000, minutes, label, recipeId, done: false };
+  }
+  if (!S.tick && Object.keys(S.timers).length) S.tick = setInterval(tickTimers, 1000);
+  tickTimers();
+}
+function beep(){
+  const ac = S.ac; if (!ac) return;
+  try {
+    const t0 = ac.currentTime;
+    for (let k = 0; k < 3; k++){
+      const o = ac.createOscillator(), g = ac.createGain();
+      o.type = "sine"; o.frequency.value = 880;
+      g.gain.setValueAtTime(0.0001, t0 + k * 0.45);
+      g.gain.exponentialRampToValueAtTime(0.25, t0 + k * 0.45 + 0.02);
+      g.gain.exponentialRampToValueAtTime(0.0001, t0 + k * 0.45 + 0.3);
+      o.connect(g).connect(ac.destination); o.start(t0 + k * 0.45); o.stop(t0 + k * 0.45 + 0.32);
+    }
+  } catch {}
+}
+function tickTimers(){
+  const now = Date.now();
+  document.querySelectorAll("[data-timer]").forEach(el => {
+    const t = S.timers[el.dataset.timer];
+    el.classList.toggle("running", !!t && !t.done);
+    el.classList.toggle("done", !!t && t.done);
+    const lab = el.querySelector(".tl-label");
+    if (!t){
+      const step = recipes.find(r => el.dataset.timer.startsWith(r.id + "-"));
+      const idx = step ? +el.dataset.timer.slice(step.id.length + 1) : -1;
+      const m = step?.steps?.[idx]?.minutes; if (m) lab.textContent = fmtMin(m);
+    }
+  });
+  const tray = $("#tray"); const items = [];
+  for (const [key, t] of Object.entries(S.timers)){
+    const left = Math.max(0, Math.round((t.end - now) / 1000));
+    if (left === 0 && !t.done){ t.done = true; beep(); }
+    const el = document.querySelector('[data-timer="' + key + '"]');
+    if (el){ el.classList.toggle("running", !t.done); el.classList.toggle("done", t.done); el.querySelector(".tl-label").textContent = t.done ? "Time's up" : fmtClock(left) + " left"; }
+    items.push(h("button", { class: "ticket" + (t.done ? " done" : ""), type: "button", title: t.done ? "Clear this timer" : "Open recipe",
+      onclick: () => { if (t.done) { delete S.timers[key]; tickTimers(); } if (S.view !== "recipe" || S.id !== t.recipeId) go("recipe", t.recipeId); } },
+      h("span", { class: "ticket-k" }, t.done ? "Order up" : "On the stove"),
+      h("b", null, t.done ? "Time's up" : fmtClock(left)),
+      h("span", { class: "ticket-l" }, t.label)));
+  }
+  tray.replaceChildren(...items); tray.hidden = !items.length;
+  if (!items.length && S.tick){ clearInterval(S.tick); S.tick = null; }
+}
+
+/* ---------- wake lock ---------- */
+async function toggleWake(){
+  try {
+    if (S.wake){ await S.wake.release(); S.wake = null; }
+    else {
+      S.wake = await navigator.wakeLock.request("screen");
+      S.wake.addEventListener("release", () => { S.wake = null; updateWake(); });
+    }
+  } catch { S.wake = null; S.wakeFailed = true; }
+  updateWake();
+}
+function updateWake(){
+  const b = $("#wake"); if (!b) return;
+  b.setAttribute("aria-pressed", String(!!S.wake)); b.disabled = S.wakeFailed;
+  b.textContent = S.wakeFailed ? "Screen lock not available" : S.wake ? "Screen stays on" : "Keep screen on";
+}
+
+/* ---------- render ---------- */
+function render(){
+  const main = $("#main");
+  if (S.view === "edit" && main.dataset.view === "edit") return; // don't wipe a form in progress
+  const a = document.activeElement, keepSearch = a && a.id === "search", pos = keepSearch ? a.selectionStart : null;
+  const v = S.view === "recipe" ? viewRecipe() : S.view === "plan" ? viewPlan() : S.view === "edit" ? viewEdit() : viewHome();
+  main.replaceChildren(v);
+  main.dataset.view = S.view;
+  if (keepSearch){ const s = $("#search"); if (s){ s.focus(); try { s.setSelectionRange(pos, pos); } catch {} } }
+  tickTimers();
+}
+function tryHash(){
+  if (!S.hash || !S.loadedR || !S.loadedP) return;
+  const t = S.hash; S.hash = "";
+  if (recipes.some(r => r.id === t)) go("recipe", t);
+  else if (plans.some(p => p.id === t)) go("plan", t);
+}
+
+$("#brand")?.addEventListener("click", () => go("home"));
+render();
+
+/* ---------- data ---------- */
+(async () => {
+  try { db = await window.claude?.use?.("db"); } catch { db = null; }
+  if (!db){
+    recipes = SEED_RECIPES.slice(); plans = SEED_PLANS.slice();
+    S.status = "static"; S.loadedR = true; S.loadedP = true; render(); tryHash(); return;
+  }
+  S.status = "ok";
+  const fail = () => { S.status = "error"; S.loadedR = true; render(); };
+  db.collection("recipes").onSnapshot(snap => {
+    recipes = snap.docs.map(d => ({ id: d.id, ...d.data() }));
+    S.loadedR = true; render(); tryHash();
+  }, fail);
+  db.collection("plans").onSnapshot(snap => {
+    plans = snap.docs.map(d => ({ id: d.id, ...d.data() }));
+    S.loadedP = true; render(); tryHash();
+  }, () => { S.loadedP = true; render(); });
+  render();
+})();
+(async () => {
+  try {
+    const u = await window.claude?.use?.("user");
+    S.canEdit = u ? await u.canEdit() : null;
+  } catch { S.canEdit = null; }
+  render();
+})();
+})();
+</script>
+
+</body>
+</html>

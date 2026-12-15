@@ -1,0 +1,68 @@
+/*
+ * books.js: what's on the shelf, in reading order (left to right).
+ *
+ * To add a book, add an object. Fields:
+ *   title, author   as on the cover
+ *   when            the timeline label it sits under. Books with the same label
+ *                   sit together; labels appear in the order they first show up.
+ *   status          "read", "reading" or "next"
+ *   where           optional, how far along ("Almost done", "Halfway")
+ *   about           one plain line on what the book is
+ *   note            my own thoughts, in my words. Leave it "" until I write one;
+ *                   an empty note isn't shown.
+ *   color           the spine and cover color; ink is the text color on it
+ */
+window.BOOKS = [
+  {
+    title: 'The Dark Side of Innocence',
+    author: 'Terri Cheney',
+    when: 'Summer 2026',
+    status: 'read',
+    about: "Terri Cheney's memoir of growing up with bipolar disorder, years before anyone gave it a name.",
+    note: '',
+    color: '#c4533a',
+    ink: '#fbefe6'
+  },
+  {
+    title: 'The Martian',
+    author: 'Andy Weir',
+    when: 'Now',
+    status: 'reading',
+    where: 'Almost done',
+    about: 'An astronaut left behind on Mars has to work out how to survive until someone can reach him.',
+    note: '',
+    color: '#e0a23a',
+    ink: '#2a1d0c'
+  },
+  {
+    title: 'The Transparency Society',
+    author: 'Byung-Chul Han',
+    when: 'Now',
+    status: 'reading',
+    about: 'A short essay on what the push for total openness does to people and to a society.',
+    note: '',
+    color: '#2f8a82',
+    ink: '#e9f5f2'
+  },
+  {
+    title: 'Originals',
+    author: 'Adam Grant',
+    when: 'Now',
+    status: 'reading',
+    where: 'Halfway',
+    about: 'How people with new ideas push them forward and get others to come along.',
+    note: '',
+    color: '#7b3d6c',
+    ink: '#f7eaf2'
+  },
+  {
+    title: 'Project Hail Mary',
+    author: 'Andy Weir',
+    when: 'Up next',
+    status: 'next',
+    about: 'A lone astronaut wakes up on a mission to save Earth, with no memory of how he got there.',
+    note: '',
+    color: '#8fb06a',
+    ink: '#18220f'
+  }
+];
