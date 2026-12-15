@@ -175,7 +175,13 @@
       (b.status === 'read' && b.when ? ' · ' + b.when : '');
     info.appendChild(el('p', 'state' + (b.status === 'read' ? ' is-read' : ''), state));
     // My own take, once I've written one, stands in for the plain summary.
-    if (b.note && b.note.trim()) info.appendChild(el('p', 'note', b.note));
+    if (b.note && b.note.trim()) {
+      // In quotes, signed by me.
+      var q = el('blockquote', 'note');
+      q.appendChild(el('p', null, '\u201C' + b.note.trim() + '\u201D'));
+      q.appendChild(el('p', 'note-by', '\u2013 Me'));
+      info.appendChild(q);
+    }
     else info.appendChild(el('p', 'about', b.about));
     var x = el('button', 'close', 'Put it back');
     x.type = 'button';

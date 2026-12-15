@@ -399,12 +399,23 @@ body.library {
   color: var(--ink-soft);
 }
 
-/* My note, when there is one, stands in for the about line, in the same type. */
+/* My note, when there is one, stands in for the about line, in the same type:
+   in quotes, signed "– Me". */
 .book-info .note {
   margin: 14px 0 0;
   font-size: 16px;
   line-height: 1.6;
   color: var(--ink-soft);
+}
+
+.note p {
+  margin: 0;
+}
+
+.note .note-by {
+  margin-top: 6px;
+  font-style: italic;
+  color: var(--ink-mute);
 }
 
 .close {
@@ -571,7 +582,8 @@ body.library {
     font-size: 21px;
   }
 
-  .book-info .about {
+  .book-info .about,
+  .book-info .note {
     font-size: 15px;
   }
 
