@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Library · Max Gibbard</title>
+<meta name="description" content="What Max Gibbard has been reading, in order, with his own notes.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght,SOFT@0,9..144,300..700,0..100;1,9..144,300..700,0..100&family=Caveat:wght@500;600&display=swap">
+<meta name="theme-color" content="#1b140f">
+<link rel="stylesheet" href="../shared/base.css">
+<link rel="stylesheet" href="../shared/house.css">
+<link rel="stylesheet" href="library.css">
+</head>
+<body class="house library">
+
+<header class="masthead">
+  <div class="sign">
+    <a class="name" href="../">Max Gibbard</a>
+    <p>Software engineer &middot; Philadelphia</p>
+  </div>
+  <nav class="elsewhere" aria-label="Elsewhere">
+    <a href="https://github.com/maxgibbardd">GitHub</a>
+    <a href="mailto:maxwellgibbard@gmail.com">Email</a>
+    <a class="quiet" href="../private/">Private</a>
+  </nav>
+</header>
+
+<main class="room">
+
+  <nav class="path" aria-label="Breadcrumb"><a href="../">tree</a><span aria-hidden="true">/</span>library</nav>
+
+  <h1>Library</h1>
+  <p class="lede">What I've been reading, in order. Pull a book off the shelf to open it.</p>
+
+  <section class="shelf-wrap" aria-label="Bookshelf">
+    <div class="shelf" id="shelf"></div>
+    <div class="board" aria-hidden="true"></div>
+    <ol class="timeline" id="timeline"></ol>
+  </section>
+
+  <article class="open-book" id="open-book" hidden aria-live="polite"></article>
+
+  <footer class="end">
+    <span>Updated December 2026</span>
+    <a href="../">Back to the tree</a>
+  </footer>
+
+</main>
+
+<script src="books.js"></script>
+<script src="library.js"></script>
+
+</body>
+</html>

@@ -15,11 +15,12 @@ section.
 | [`index.html`](index.html) + [`home/`](home/) | The tree, the front page | `/` |
 | [`projects/`](projects/) | Technical projects | `/projects/` |
 | [`kitchen/`](kitchen/) | The cookbook | `/kitchen/` |
+| [`library/`](library/) | What I'm reading, on a shelf | `/library/` |
 | [`shared/`](shared/) | Styles and scripts more than one page uses | |
 | [`private/`](private/) | Training log and finances, behind a login | `/private/` |
 | [`api/`](api/) | The one serverless function the private side talks to | `/api/` |
 
-Still to come, each as its own folder: `training/`, `library/`, `travel/`.
+Still to come, each as its own folder: `training/` and `travel/`.
 
 The rest is plumbing:
 

@@ -28,6 +28,11 @@
       "permanent": true
     },
     {
+      "source": "/library",
+      "destination": "/library/",
+      "permanent": true
+    },
+    {
       "source": "/api/_lib/:path*",
       "destination": "/",
       "permanent": false
