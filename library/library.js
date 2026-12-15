@@ -64,6 +64,33 @@
 
   var dims = books.map(measure);
 
+  // A long word on a small cover ("Transparency" on a 7-inch book on a phone)
+  // can run past the edge. Once the fonts are in, step each cover's type down
+  // until its longest word fits.
+  function fitCovers() {
+    var probe = el('div', 'cover');
+    probe.style.cssText = 'position:absolute;left:-9999px;top:0;visibility:hidden';
+    var t = probe.appendChild(el('p', 'cover-title'));
+    t.style.whiteSpace = 'nowrap';
+    document.body.appendChild(probe);
+    books.forEach(function (b, i) {
+      var d = dims[i];
+      probe.style.width = d.cW + 'px';
+      probe.style.height = d.cH + 'px';
+      t.textContent = b.title.split(/\s+/).sort(function (a, z) { return z.length - a.length; })[0];
+      while (d.font > 8) {
+        probe.style.fontSize = d.font + 'px';
+        var cs = getComputedStyle(probe);
+        var room = probe.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight);
+        if (t.scrollWidth <= room) break;
+        d.font -= 0.5;
+      }
+    });
+    probe.remove();
+  }
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(fitCovers);
+  else fitCovers();
+
   /* Shelf and timeline ----------------------------------------------------- */
 
   var spines = [];
@@ -147,13 +174,9 @@
     var state = STATE[b.status] + (b.where ? ' · ' + b.where : '') +
       (b.status === 'read' && b.when ? ' · ' + b.when : '');
     info.appendChild(el('p', 'state' + (b.status === 'read' ? ' is-read' : ''), state));
-    info.appendChild(el('p', 'about', b.about));
-    if (b.note && b.note.trim()) {
-      var note = el('p', 'note');
-      note.appendChild(el('span', 'note-label', 'My take'));
-      note.appendChild(document.createTextNode(b.note));
-      info.appendChild(note);
-    }
+    // My own take, once I've written one, stands in for the plain summary.
+    if (b.note && b.note.trim()) info.appendChild(el('p', 'note', b.note));
+    else info.appendChild(el('p', 'about', b.about));
     var x = el('button', 'close', 'Put it back');
     x.type = 'button';
     x.addEventListener('click', putBack);

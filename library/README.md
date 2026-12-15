@@ -26,8 +26,8 @@ are listed at the top of that file.
 - Books with the same `when` sit together on the shelf, under that label.
 - `status` is `read`, `reading` (gets a bookmark ribbon) or `next` (drawn as an
   outline, not on the shelf yet).
-- `note` is my own take, in my words. It stays hidden until it has something in
-  it, then shows in a handwritten face under "My take".
+- `note` is my own take, in my words. Once it has something in it, it shows in a
+  handwritten face in place of the `about` line.
 - `height` (inches) and `pages` set the book's size on the shelf and desk.
 - `color` and `ink` set the spine and cover; pick an `ink` that reads on the
   `color`.
