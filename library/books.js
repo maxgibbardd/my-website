@@ -10,6 +10,9 @@
  *   about           one plain line on what the book is
  *   note            my own thoughts, in my words. Leave it "" until I write one;
  *                   an empty note isn't shown.
+ *   height, pages   the real book, roughly: height in inches and page count.
+ *                   The spine's height and thickness (and the cover on the
+ *                   desk) are drawn to scale from these.
  *   color           the spine and cover color; ink is the text color on it
  */
 window.BOOKS = [
@@ -20,6 +23,8 @@ window.BOOKS = [
     status: 'read',
     about: "Terri Cheney's memoir of growing up with bipolar disorder, years before anyone gave it a name.",
     note: '',
+    height: 9.25,
+    pages: 260,
     color: '#c4533a',
     ink: '#fbefe6'
   },
@@ -31,6 +36,8 @@ window.BOOKS = [
     where: 'Almost done',
     about: 'An astronaut left behind on Mars has to work out how to survive until someone can reach him.',
     note: '',
+    height: 8,
+    pages: 384,
     color: '#e0a23a',
     ink: '#2a1d0c'
   },
@@ -41,6 +48,8 @@ window.BOOKS = [
     status: 'reading',
     about: 'A short essay on what the push for total openness does to people and to a society.',
     note: '',
+    height: 7,
+    pages: 60,
     color: '#2f8a82',
     ink: '#e9f5f2'
   },
@@ -52,6 +61,8 @@ window.BOOKS = [
     where: 'Halfway',
     about: 'How people with new ideas push them forward and get others to come along.',
     note: '',
+    height: 9.5,
+    pages: 336,
     color: '#7b3d6c',
     ink: '#f7eaf2'
   },
@@ -62,6 +73,8 @@ window.BOOKS = [
     status: 'next',
     about: 'A lone astronaut wakes up on a mission to save Earth, with no memory of how he got there.',
     note: '',
+    height: 9.5,
+    pages: 496,
     color: '#8fb06a',
     ink: '#18220f'
   }
