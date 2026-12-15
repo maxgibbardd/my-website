@@ -142,12 +142,9 @@ body.library {
   transform: translateY(-10px);
 }
 
-.spine.is-open {
-  transform: translateY(-18px) rotate(-2deg);
-  box-shadow:
-    inset 3px 0 0 rgba(255, 255, 255, 0.14),
-    inset -4px 0 0 rgba(0, 0, 0, 0.16),
-    0 12px 24px rgba(0, 0, 0, 0.45);
+.spine:hover:not(.is-open),
+.spine:focus-visible:not(.is-open) {
+  transform: translateY(-10px) rotate(-1.5deg);
 }
 
 /* One book leaning, because shelves never stay neat. */
@@ -159,6 +156,21 @@ body.library {
 .spine.lean:hover,
 .spine.lean:focus-visible {
   transform: rotate(4deg) translateY(-10px);
+}
+
+/* The book beside an empty slot slumps into it. */
+.spine.slump-left {
+  transform: rotate(-11deg);
+  transform-origin: bottom left;
+  transition-duration: 420ms;
+  transition-delay: 180ms;
+}
+
+.spine.slump-right {
+  transform: rotate(11deg);
+  transform-origin: bottom right;
+  transition-duration: 420ms;
+  transition-delay: 180ms;
 }
 
 /* Up next: not on the shelf yet, just an outline waiting for it. */
@@ -248,7 +260,74 @@ body.library {
   border: 1px solid var(--rule);
   border-radius: 12px;
   background: rgba(43, 32, 24, 0.55);
-  animation: settle 280ms cubic-bezier(0.2, 0.7, 0.2, 1) both;
+}
+
+/* Once the book lands, the card's lines settle in one after another. */
+.open-book .book-info > * {
+  opacity: 0;
+}
+
+.open-book.landed .book-info > * {
+  animation: settle 380ms cubic-bezier(0.2, 0.7, 0.2, 1) both;
+  animation-delay: calc(var(--i, 0) * 70ms);
+}
+
+.open-book.landed .cover {
+  animation: land 340ms cubic-bezier(0.3, 1.5, 0.5, 1) both;
+}
+
+@keyframes land {
+  from {
+    transform: scale(1.04);
+  }
+  to {
+    transform: none;
+  }
+}
+
+/* The stand-in book that flies between shelf and card. */
+.flyer {
+  position: fixed;
+  z-index: 30;
+  pointer-events: none;
+  transform-origin: center;
+  will-change: transform, left, top, width, height;
+}
+
+.flyer .face {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  background: var(--c);
+  color: var(--k);
+}
+
+.flyer .face-spine {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 4px 4px 2px 2px;
+  box-shadow: inset 3px 0 0 rgba(255, 255, 255, 0.14), inset -4px 0 0 rgba(0, 0, 0, 0.16);
+}
+
+.flyer .face-cover {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  padding: 16px 14px;
+  border-radius: 3px 8px 8px 3px;
+  box-shadow: inset 6px 0 0 rgba(0, 0, 0, 0.14);
+}
+
+.flyer {
+  filter: drop-shadow(0 16px 22px rgba(0, 0, 0, 0.45));
+}
+
+.flyer.is-next .face {
+  background: var(--ground);
+  color: var(--c);
+  outline: 2px dashed var(--c);
+  outline-offset: -2px;
 }
 
 .open-book[hidden] {
@@ -398,9 +477,11 @@ body.library {
 
 @media (prefers-reduced-motion: reduce) {
   .spine,
-  .open-book {
+  .open-book .book-info > *,
+  .open-book .cover {
     transition: none;
-    animation: none;
+    animation: none !important;
+    opacity: 1;
   }
 }
 

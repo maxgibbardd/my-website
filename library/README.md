@@ -2,7 +2,9 @@
 
 What I'm reading, at `/library/`. The books stand on a shelf in the order I read
 them, with a timeline underneath ("Summer 2026", "Now", "Up next"). Click a spine
-to open the book.
+and the book lifts out, tips back, turns in the air so its spine becomes its
+cover, and lands on the card; the book beside the gap slumps into it. "Put it
+back" (or Esc) plays it in reverse. With reduced motion the card just opens.
 
     index.html    the page
     books.js      the books: edit this to add one or write a note
