@@ -10,22 +10,24 @@
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght,SOFT@0,9..144,300..700,0..100;1,9..144,300..700,0..100&display=swap">
 <meta name="theme-color" content="#1b140f">
 <link rel="stylesheet" href="assets/base.css">
+<link rel="stylesheet" href="assets/house.css">
 <link rel="stylesheet" href="assets/home.css">
 </head>
-<body class="home">
+<body class="house home">
 
 <canvas id="grove" data-trunk="Family" data-trunk-note="Where all of it grows from" aria-hidden="true"></canvas>
 
-<header class="sign">
-  <h1><a href="index.html">Max Gibbard</a></h1>
-  <p>Software engineer &middot; Philadelphia</p>
+<header class="masthead">
+  <div class="sign">
+    <h1><a href="index.html">Max Gibbard</a></h1>
+    <p>Software engineer &middot; Philadelphia</p>
+  </div>
+  <nav class="elsewhere" aria-label="Elsewhere">
+    <a href="https://github.com/maxgibbardd">GitHub</a>
+    <a href="mailto:maxwellgibbard@gmail.com">Email</a>
+    <a class="quiet" href="private/">Private</a>
+  </nav>
 </header>
-
-<nav class="elsewhere" aria-label="Elsewhere">
-  <a href="https://github.com/maxgibbardd">GitHub</a>
-  <a href="mailto:maxwellgibbard@gmail.com">Email</a>
-  <a class="quiet" href="private/">Private</a>
-</nav>
 
 <!-- The tree reads these, left to right: the first two are the smaller pair on
      the outer left edge, the last three are the big quarters of the crown.
@@ -33,7 +35,7 @@
 <nav class="limbs" aria-label="Sections">
   <a role="link" aria-disabled="true" tabindex="0" data-note="Trails, trains and a notebook">Travel</a>
   <a role="link" aria-disabled="true" tabindex="0" data-note="What I'm reading and listening to">Library</a>
-  <a href="projects.html" data-note="Hardware and software I finished">Projects</a>
+  <a href="projects.html" data-note="Things I've built, and what they run on">Projects</a>
   <a href="https://cookbook-site-gamma.vercel.app" data-note="The cookbook. Simple food, full plates">Kitchen</a>
   <a role="link" aria-disabled="true" tabindex="0" data-note="Swim, bike, run">Training</a>
 </nav>

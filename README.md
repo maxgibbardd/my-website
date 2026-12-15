@@ -26,9 +26,13 @@ answer until it has real settings.
 ## Layout
 
     index.html            home: the tree is the navigation
-    projects.html         Projects, the blueprint sheet
-    assets/               grove.js (the homepage tree), tree.js (the free-form
-                          tree used by section pages) and the public stylesheets
+    projects.html         Projects, a README-style overview
+    assets/house.css      what every public page shares: colors, type, masthead
+    assets/home.css       home only: the tree's colors, glow, hover label
+    assets/projects.css   Projects only
+    assets/grove.js       the homepage tree
+    assets/tree.js        the original Processing port (not used by a page now)
+    assets/base.css       reset and tokens; the private side still uses it as-is
 
     private/              everything behind the login
       login.html          the door
@@ -328,13 +332,25 @@ worked out in the browser from price, shares and earnings
 Savings rate, the P/E-against-growth chart, a concept card and a
 single-company deep dive.
 
+## One house, different rooms
+
+Every public page loads `base.css`, then `assets/house.css`, then its own
+stylesheet. `house.css` holds what stays the same everywhere: espresso ground,
+cream ink, green for anything you can follow, Fraunces (a soft, warm serif) for
+the type, and the masthead (name top left linking back to the tree; GitHub,
+Email and Private top right; stacked on a phone). Copy the masthead markup from
+`projects.html` into each new page.
+
+Each page then gets one or two twists of its own and nothing more. Projects
+adds a monospace layer (IBM Plex Mono) for the technical facts: status, what it
+runs on, links. A new section should pick its own small twist the same way
+rather than restyle the house.
+
 ## The home page
 
-Look: espresso-brown ground with a faint warm glow behind the crown, a cream
-tree, green for anything you can follow, and Fraunces (a soft, warm serif) for
-all the type. The colors are custom properties at the top of `assets/home.css`;
-`grove.js` reads `--tree`, `--tree-rest`, `--accent` and `--ground-line` from
-there, so changing them there recolors the tree too.
+The tree's own colors (`--tree`, `--tree-rest`, `--ground-line`) are at the
+top of `assets/home.css`; `grove.js` reads those plus `--accent` from CSS, so
+changing them there recolors the tree too.
 
 The whole page is one fractal tree, drawn by `assets/grove.js`. Every branch
 splits in two, all the way up from the trunk. The trunk, the first forks and the
@@ -392,10 +408,18 @@ In `assets/grove.js`:
 Every frame is drawn as one batched path per section per generation. If a frame
 takes over 18ms the finest twigs drop out until there is headroom.
 
+## The Projects page
+
+`projects.html` reads like a good README: one 760px column, a short intro, then
+one entry per project with a status on the left (a green dot means live or
+underway), two or three sentences, a monospace line of what it runs on, and
+links. Smaller things go in the plain list under "Also". To add a project, copy
+an `<li class="project">` block; add `is-active` to its status for the dot.
+
 ## The tree
 
-`assets/tree.js` is the original Processing sketch, ported, and still draws the
-free-form tree on section pages. What carried over
+`assets/tree.js` is the original Processing sketch, ported. No page uses it
+right now; it's kept as the original. What carried over
 unchanged:
 
 - two independent offsets seeded at `random(-1, 1)`, so the tree is never symmetric

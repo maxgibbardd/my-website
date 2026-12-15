@@ -1,19 +1,10 @@
-/* home.css: the tree is the page. Name top left, three links top right, nothing else.
-   Warm and dark: espresso ground, cream tree, green for anything you can follow. */
+/* home.css: the tree is the page. Colors, type and the masthead come from
+   house.css; this adds the tree's own colors, the glow, and the hover label. */
 
 :root {
-  --ground: #1b140f;
-  --ground-glow: #2b2018;
-  --ink: #f3ebdd;
-  --ink-soft: #ddd1bf;
-  --ink-mute: #a89a88;
-  --ink-faint: #7a6c5d;
-  --accent: #9cc27a;
   --tree: #f7f0e3;
   --tree-rest: #d6c8b1;
   --ground-line: #3a2e24;
-
-  --serif: Fraunces, Georgia, "Times New Roman", serif;
 }
 
 html,
@@ -27,7 +18,6 @@ body.home {
   background:
     radial-gradient(ellipse 70% 60% at 50% 42%, var(--ground-glow), transparent 75%),
     var(--ground);
-  font-family: var(--serif);
 }
 
 #grove {
@@ -39,66 +29,17 @@ body.home {
   touch-action: manipulation;
 }
 
-/* Name ------------------------------------------------------------------ */
-
-.sign {
+/* The masthead floats over the tree; only its links take the pointer. */
+.home .masthead {
   position: fixed;
-  top: 30px;
-  left: var(--gutter);
+  top: 0;
+  left: 0;
+  right: 0;
   pointer-events: none;
 }
 
-.sign h1 {
-  margin: 0;
-  font-size: clamp(30px, 3.4vw, 44px);
-  font-weight: 560;
-  font-variation-settings: "SOFT" 100, "opsz" 72;
-  line-height: 1;
-  letter-spacing: -0.015em;
-}
-
-.sign h1 a {
-  text-decoration: none;
+.home .masthead a {
   pointer-events: auto;
-}
-
-.sign p {
-  margin: 8px 0 0;
-  font-size: 16px;
-  font-style: italic;
-  font-weight: 380;
-  font-variation-settings: "SOFT" 100;
-  color: var(--ink-mute);
-}
-
-.elsewhere {
-  position: fixed;
-  top: 36px;
-  right: var(--gutter);
-  display: flex;
-  gap: 26px;
-  font-size: 16px;
-  font-weight: 420;
-  font-variation-settings: "SOFT" 100;
-}
-
-.elsewhere a {
-  color: var(--ink-soft);
-  text-decoration: none;
-  transition: color 160ms ease;
-}
-
-.elsewhere a:hover {
-  color: var(--accent);
-}
-
-/* The way into the private side: there, but not asking for attention. */
-.elsewhere a.quiet {
-  color: var(--ink-faint);
-}
-
-.elsewhere a.quiet:hover {
-  color: var(--ink-mute);
 }
 
 /* The section links: read by the tree, reachable by keyboard and screen
@@ -190,27 +131,11 @@ body.home {
 .tag-note {
   font-size: 14px;
   font-weight: 380;
-  font-variation-settings: "SOFT" 100;
   color: var(--ink-mute);
 }
 
 @media (prefers-reduced-motion: reduce) {
   .tag.pop .tag-inner {
     animation: none;
-  }
-}
-
-@media (max-width: 640px) {
-  .sign {
-    top: 22px;
-  }
-
-  /* No room beside the name on a phone, so the links sit under the subtitle. */
-  .elsewhere {
-    top: 86px;
-    left: var(--gutter);
-    right: auto;
-    gap: 22px;
-    font-size: 15px;
   }
 }
