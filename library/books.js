@@ -60,7 +60,7 @@ window.BOOKS = [
     status: 'reading',
     where: 'Halfway',
     about: 'How people with new ideas push them forward and get others to come along.',
-    note: '',
+    note: "Adam Grant writes awesomely. It's easy to read, and he finds great examples of original people who've done amazing work. He's given me the confidence to believe I can take a different path.",
     height: 9.5,
     pages: 336,
     color: '#7b3d6c',
