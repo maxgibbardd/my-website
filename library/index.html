@@ -35,13 +35,21 @@
   <h1>Library</h1>
   <p class="lede">What I've been reading, in order. Pull a book off the shelf to open it.</p>
 
-  <section class="shelf-wrap" aria-label="Bookshelf">
-    <div class="shelf" id="shelf"></div>
-    <div class="board" aria-hidden="true"></div>
-    <ol class="timeline" id="timeline"></ol>
-  </section>
+  <div class="stage">
+    <section class="shelf-wrap" aria-label="Bookshelf">
+      <div class="shelf" id="shelf"></div>
+      <div class="board" aria-hidden="true"></div>
+      <ol class="timeline" id="timeline"></ol>
+    </section>
 
-  <article class="open-book" id="open-book" hidden aria-live="polite"></article>
+    <!-- The desk keeps its size whether or not a book is open, so the page
+         never jumps when one is taken or put back. -->
+    <section class="desk" id="desk" aria-live="polite" aria-label="Open book">
+      <div class="slot" id="slot"></div>
+      <div class="book-info" id="info"></div>
+      <p class="desk-empty" id="desk-empty">Pick a book off the shelf.</p>
+    </section>
+  </div>
 
   <footer class="end">
     <span>Updated December 2026</span>

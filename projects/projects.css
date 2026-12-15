@@ -675,3 +675,13 @@ body.is-focus::before {
   --ink-soft: #e5e5e5;
   --ink-faint: #7a7a7a;
 }
+
+/* Focus mode fades the rest of the page to the page's own color: near-black
+   in dark mode, near-white in light mode. */
+:root[data-theme="light"] body.is-focus::before {
+  background: rgba(255, 255, 255, 0.94);
+}
+
+:root[data-theme="light"] .pad.is-focused {
+  box-shadow: 0 18px 50px rgba(0, 0, 0, 0.12);
+}

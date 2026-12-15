@@ -1,6 +1,6 @@
 /* library.css: a warm reading room. The house's espresso and Fraunces, plus
-   this room's twists: a shelf of colorful spines along a timeline, and my
-   notes in a handwritten face. */
+   this room's twists: books drawn to scale on a shelf along a timeline, a desk
+   to open them on, and my notes in a handwritten face. */
 
 body.library {
   background:
@@ -12,6 +12,8 @@ body.library {
   --card: rgba(43, 32, 24, 0.55);
   --divider: rgba(214, 200, 177, 0.18);
   --note-bg: rgba(247, 240, 227, 0.05);
+  --paper: #efe6d4;
+  --lift-shadow: rgba(0, 0, 0, 0.45);
 }
 
 /* Light mode: a sunny reading room, same books, lighter wood. */
@@ -21,10 +23,12 @@ body.library {
   --card: rgba(255, 255, 255, 0.6);
   --divider: rgba(90, 70, 50, 0.22);
   --note-bg: rgba(43, 32, 24, 0.04);
+  --paper: #fbf6ea;
+  --lift-shadow: rgba(60, 40, 20, 0.28);
 }
 
 .room {
-  max-width: 900px;
+  max-width: 1000px;
   margin: 0 auto;
   padding: 72px var(--gutter) 96px;
 }
@@ -65,12 +69,20 @@ body.library {
   color: var(--ink-soft);
 }
 
+/* Shelf on the left, desk on the right; stacked on narrow screens. */
+.stage {
+  display: grid;
+  grid-template-columns: minmax(0, 440px) minmax(0, 1fr);
+  gap: 40px;
+  align-items: end;
+  margin-top: 48px;
+}
+
 /* The shelf -------------------------------------------------------------- */
 
 .shelf-wrap {
-  margin-top: 56px;
   overflow-x: auto;
-  padding: 24px 4px 4px;
+  padding: 30px 4px 4px;
   scrollbar-width: thin;
 }
 
@@ -80,17 +92,17 @@ body.library {
   justify-content: center;
   width: max-content;
   min-width: 100%;
-  min-height: 290px;
-  padding: 0 18px;
+  min-height: 270px;
+  padding: 0 12px;
 }
 
 .group {
   display: flex;
   align-items: flex-end;
   justify-content: center;
-  gap: 6px;
-  min-width: 128px;
-  padding: 0 22px;
+  gap: 3px;
+  min-width: 112px;
+  padding: 0 16px;
 }
 
 .group + .group {
@@ -103,19 +115,18 @@ body.library {
   align-items: center;
   justify-content: center;
   flex: none;
-  padding: 14px 0;
+  padding: 0;
   border: 0;
-  border-radius: 4px 4px 2px 2px;
+  border-radius: 3px 3px 1px 1px;
   background: var(--c);
   color: var(--k);
   box-shadow:
-    inset 3px 0 0 rgba(255, 255, 255, 0.14),
-    inset -4px 0 0 rgba(0, 0, 0, 0.16),
+    inset 2px 0 0 rgba(255, 255, 255, 0.16),
+    inset -3px 0 0 rgba(0, 0, 0, 0.16),
     0 2px 0 rgba(0, 0, 0, 0.25);
   font: inherit;
   cursor: pointer;
-  transform-origin: bottom center;
-  transition: transform 220ms cubic-bezier(0.2, 0.7, 0.2, 1), box-shadow 220ms ease;
+  transition: transform 260ms cubic-bezier(0.2, 0.7, 0.2, 1);
 }
 
 /* Two bands near the top and bottom, like a real binding. */
@@ -125,64 +136,41 @@ body.library {
   position: absolute;
   left: 0;
   right: 0;
-  height: 3px;
+  height: 2px;
   background: rgba(0, 0, 0, 0.18);
 }
 
 .spine::before {
-  top: 14px;
+  top: 12px;
 }
 
 .spine::after {
-  bottom: 14px;
+  bottom: 12px;
 }
 
 .spine-title {
   writing-mode: vertical-rl;
   transform: rotate(180deg);
-  font-size: 14px;
   font-weight: 560;
   letter-spacing: 0.01em;
+  line-height: 1;
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
-  max-height: calc(100% - 20px);
+  max-height: calc(100% - 24px);
 }
 
+/* Hover: the book slides up a little in its slot, nothing more. */
 .spine:hover,
 .spine:focus-visible {
-  transform: translateY(-10px);
+  transform: translateY(-8px);
 }
 
-.spine:hover:not(.is-open),
-.spine:focus-visible:not(.is-open) {
-  transform: translateY(-10px) rotate(-1.5deg);
-}
-
-/* One book leaning, because shelves never stay neat. */
-.spine.lean {
-  transform: rotate(4deg);
-  margin-left: 8px;
-}
-
-.spine.lean:hover,
-.spine.lean:focus-visible {
-  transform: rotate(4deg) translateY(-10px);
-}
-
-/* The book beside an empty slot slumps into it. */
-.spine.slump-left {
-  transform: rotate(-11deg);
-  transform-origin: bottom left;
-  transition-duration: 420ms;
-  transition-delay: 180ms;
-}
-
-.spine.slump-right {
-  transform: rotate(11deg);
-  transform-origin: bottom right;
-  transition-duration: 420ms;
-  transition-delay: 180ms;
+/* While a book is out, its slot is empty. */
+.spine.is-out {
+  visibility: hidden;
+  transform: none;
+  transition: none;
 }
 
 /* Up next: not on the shelf yet, just an outline waiting for it. */
@@ -202,10 +190,10 @@ body.library {
 /* A bookmark ribbon on the ones I'm reading now. */
 .ribbon {
   position: absolute;
-  top: -16px;
-  right: 9px;
-  width: 9px;
-  height: 30px;
+  top: -14px;
+  right: calc(50% - 4px);
+  width: 8px;
+  height: 26px;
   background: var(--accent);
   clip-path: polygon(0 0, 100% 0, 100% 100%, 50% 78%, 0 100%);
 }
@@ -214,7 +202,6 @@ body.library {
   width: max-content;
   min-width: 100%;
   height: 14px;
-  margin: 0 0 0;
   border-radius: 3px;
   background: linear-gradient(to bottom, var(--wood-edge), var(--wood) 40%, color-mix(in srgb, var(--wood) 70%, #000));
   box-shadow: 0 8px 18px rgba(0, 0, 0, 0.35);
@@ -227,7 +214,7 @@ body.library {
   width: max-content;
   min-width: 100%;
   margin: 0;
-  padding: 16px 18px 0;
+  padding: 16px 12px 0;
   list-style: none;
 }
 
@@ -235,7 +222,7 @@ body.library {
   position: relative;
   flex: none;
   box-sizing: border-box;
-  padding: 10px 22px 0;
+  padding: 10px 16px 0;
   font-size: 15px;
   font-style: italic;
   color: var(--ink-mute);
@@ -246,7 +233,7 @@ body.library {
   content: "";
   position: absolute;
   top: 0;
-  left: 22px;
+  left: 16px;
   width: 7px;
   height: 7px;
   border-radius: 50%;
@@ -261,118 +248,80 @@ body.library {
   color: var(--ink);
 }
 
-/* The open book ---------------------------------------------------------- */
+/* The desk ---------------------------------------------------------------- */
 
-.open-book {
+.desk {
+  position: relative;
   display: grid;
-  grid-template-columns: 170px minmax(0, 1fr);
-  gap: 28px;
-  margin-top: 40px;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: 26px;
+  align-items: center;
+  min-height: 300px;
   padding: 26px;
   border: 1px solid var(--rule);
-  border-radius: 12px;
+  border-radius: 14px;
   background: var(--card);
 }
 
-/* Once the book lands, the card's lines settle in one after another. */
-.open-book .book-info > * {
-  opacity: 0;
-}
-
-.open-book.landed .book-info > * {
-  animation: settle 380ms cubic-bezier(0.2, 0.7, 0.2, 1) both;
-  animation-delay: calc(var(--i, 0) * 70ms);
-}
-
-.open-book.landed .cover {
-  animation: land 340ms cubic-bezier(0.3, 1.5, 0.5, 1) both;
-}
-
-@keyframes land {
-  from {
-    transform: scale(1.04);
-  }
-  to {
-    transform: none;
-  }
-}
-
-/* The stand-in book that flies between shelf and card. */
-.flyer {
-  position: fixed;
-  z-index: 30;
-  pointer-events: none;
-  transform-origin: center;
-  will-change: transform, left, top, width, height;
-}
-
-.flyer .face {
-  position: absolute;
-  inset: 0;
-  overflow: hidden;
-  background: var(--c);
-  color: var(--k);
-}
-
-.flyer .face-spine {
+/* The slot is sized (in script) to the biggest cover, so the desk never
+   changes size. Covers sit on its bottom edge, like books standing up. */
+.slot {
+  position: relative;
   display: flex;
-  align-items: center;
+  align-items: flex-end;
   justify-content: center;
-  border-radius: 4px 4px 2px 2px;
-  box-shadow: inset 3px 0 0 rgba(255, 255, 255, 0.14), inset -4px 0 0 rgba(0, 0, 0, 0.16);
+  border-radius: 8px;
+  transition: outline-color 300ms ease;
+  outline: 1.5px dashed transparent;
+  outline-offset: 6px;
 }
 
-.flyer .face-cover {
-  display: flex;
-  flex-direction: column;
-  justify-content: space-between;
-  padding: 16px 14px;
-  border-radius: 3px 8px 8px 3px;
-  box-shadow: inset 6px 0 0 rgba(0, 0, 0, 0.14);
+.desk.is-empty .slot {
+  outline-color: var(--divider);
 }
 
-.flyer {
-  filter: drop-shadow(0 16px 22px rgba(0, 0, 0, 0.45));
+/* The words and the empty-desk line share the space beside the slot. */
+.book-info,
+.desk-empty {
+  grid-column: 2;
+  grid-row: 1;
 }
 
-.flyer.is-next .face {
-  background: var(--ground);
-  color: var(--c);
-  outline: 2px dashed var(--c);
-  outline-offset: -2px;
+.desk-empty {
+  margin: 0;
+  font-size: 17px;
+  font-style: italic;
+  color: var(--ink-faint);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 300ms ease;
 }
 
-.open-book[hidden] {
-  display: none;
-}
-
-@keyframes settle {
-  from {
-    opacity: 0;
-    transform: translateY(8px);
-  }
-  to {
-    opacity: 1;
-    transform: none;
-  }
+.desk.is-empty .desk-empty {
+  opacity: 1;
+  transition-delay: 120ms;
 }
 
 .cover {
   display: flex;
   flex-direction: column;
   justify-content: space-between;
-  aspect-ratio: 2 / 3;
-  padding: 16px 14px;
-  border-radius: 3px 8px 8px 3px;
+  padding: 1em 0.9em;
+  border-radius: 2px 6px 6px 2px;
   background: var(--c);
   color: var(--k);
   box-shadow:
-    inset 6px 0 0 rgba(0, 0, 0, 0.14),
-    0 10px 24px rgba(0, 0, 0, 0.4);
+    inset 5px 0 0 rgba(0, 0, 0, 0.14),
+    0 10px 24px var(--lift-shadow);
 }
 
-.cover.is-next {
-  background: transparent;
+.cover.is-hidden {
+  visibility: hidden;
+}
+
+.cover.is-next,
+.book3d.is-next .front {
+  background: var(--ground);
   color: var(--c);
   box-shadow: none;
   outline: 2px dashed var(--c);
@@ -381,21 +330,42 @@ body.library {
 
 .cover-title {
   margin: 0;
-  font-size: 19px;
+  font-size: 1.25em;
   font-weight: 600;
   line-height: 1.2;
 }
 
 .cover-author {
   margin: 0;
-  font-size: 13px;
+  font-size: 0.85em;
   font-style: italic;
   opacity: 0.85;
 }
 
+/* The card's words: hidden until the book lands, then they settle in one
+   after another; they fade out quickly when the book leaves. */
+.book-info > * {
+  opacity: 0;
+  transform: translateY(6px);
+  transition: opacity 360ms ease, transform 420ms cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+
+.book-info.shown > * {
+  opacity: 1;
+  transform: none;
+  transition-delay: calc(var(--i, 0) * 60ms);
+}
+
+.book-info.leaving > * {
+  opacity: 0;
+  transform: none;
+  transition: opacity 150ms ease;
+  transition-delay: 0ms;
+}
+
 .book-info h2 {
   margin: 0;
-  font-size: 28px;
+  font-size: 26px;
   font-weight: 540;
   font-variation-settings: "SOFT" 100, "opsz" 48;
   line-height: 1.15;
@@ -410,10 +380,10 @@ body.library {
 
 .book-info .state {
   display: inline-block;
-  margin: 14px 0 0;
+  margin: 12px 0 0;
   padding: 3px 10px;
   border-radius: 999px;
-  background: rgba(156, 194, 122, 0.14);
+  background: color-mix(in srgb, var(--accent) 16%, transparent);
   color: var(--accent);
   font-size: 13px;
 }
@@ -424,15 +394,15 @@ body.library {
 }
 
 .book-info .about {
-  margin: 16px 0 0;
-  font-size: 17px;
+  margin: 14px 0 0;
+  font-size: 16px;
   line-height: 1.6;
   color: var(--ink-soft);
 }
 
 /* My note, in my hand. */
 .note {
-  margin: 20px 0 0;
+  margin: 18px 0 0;
   padding: 12px 16px 14px;
   border-left: 3px solid var(--c);
   background: var(--note-bg);
@@ -452,7 +422,7 @@ body.library {
 }
 
 .close {
-  margin-top: 18px;
+  margin-top: 16px;
   padding: 0;
   border: 0;
   background: transparent;
@@ -466,6 +436,92 @@ body.library {
 .close:hover {
   color: var(--accent);
 }
+
+/* The book in the air: a little 3D box moved with transforms only. --------- */
+
+.book3d {
+  position: absolute;
+  left: 0;
+  top: 0;
+  z-index: 30;
+  pointer-events: none;
+  transform-style: preserve-3d;
+  will-change: transform;
+}
+
+.book3d .f {
+  position: absolute;
+  backface-visibility: hidden;
+}
+
+.book3d .front {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  padding: 1em 0.9em;
+  border-radius: 2px 6px 6px 2px;
+  background: var(--c);
+  color: var(--k);
+  box-shadow:
+    inset 5px 0 0 rgba(0, 0, 0, 0.14),
+    0 18px 30px var(--lift-shadow);
+}
+
+.book3d .back {
+  border-radius: 6px 2px 2px 6px;
+  background: color-mix(in srgb, var(--c) 82%, #000);
+}
+
+.book3d .spine-face {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 3px 3px 1px 1px;
+  background: var(--c);
+  color: var(--k);
+  box-shadow: inset 2px 0 0 rgba(255, 255, 255, 0.16), inset -3px 0 0 rgba(0, 0, 0, 0.16);
+}
+
+.book3d .spine-face::before,
+.book3d .spine-face::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  height: 2px;
+  background: rgba(0, 0, 0, 0.18);
+}
+
+.book3d .spine-face::before {
+  top: 12px;
+}
+
+.book3d .spine-face::after {
+  bottom: 12px;
+}
+
+/* Page edges: fine stripes in paper color. */
+.book3d .pages {
+  background:
+    repeating-linear-gradient(90deg, rgba(0, 0, 0, 0.06) 0 1px, transparent 1px 3px),
+    var(--paper);
+}
+
+.book3d .pages:nth-child(n+5) {
+  background:
+    repeating-linear-gradient(0deg, rgba(0, 0, 0, 0.06) 0 1px, transparent 1px 3px),
+    var(--paper);
+}
+
+.book3d.is-next .spine-face {
+  background: var(--ground);
+  color: var(--c);
+  box-shadow: none;
+  outline: 2px dashed var(--c);
+  outline-offset: -2px;
+}
+
+/* ------------------------------------------------------------------------- */
 
 .end {
   display: flex;
@@ -489,40 +545,57 @@ body.library {
 
 @media (prefers-reduced-motion: reduce) {
   .spine,
-  .open-book .book-info > *,
-  .open-book .cover {
-    transition: none;
-    animation: none !important;
-    opacity: 1;
+  .book-info > * {
+    transition: none !important;
   }
 }
 
-@media (max-width: 640px) {
-  .room {
-    padding-top: 48px;
+@media (max-width: 720px) {
+  .stage {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 28px;
+    margin-top: 36px;
+  }
+
+  .shelf {
+    min-height: 220px;
   }
 
   .group {
-    min-width: 92px;
+    min-width: 100px;
     padding: 0 10px;
   }
 
   .timeline li {
     padding: 10px 10px 0;
-    font-size: 14px;
+    font-size: 13px;
   }
 
   .timeline li::before {
     left: 10px;
   }
 
-  .open-book {
-    grid-template-columns: 110px minmax(0, 1fr);
+  .desk {
     gap: 18px;
+    min-height: 230px;
     padding: 18px;
   }
 
-  .cover-title {
+  .book-info h2 {
+    font-size: 21px;
+  }
+
+  .book-info .about {
     font-size: 15px;
+  }
+
+  .desk-empty {
+    font-size: 15px;
+  }
+}
+
+@media (max-width: 640px) {
+  .room {
+    padding-top: 48px;
   }
 }

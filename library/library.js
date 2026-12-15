@@ -1,16 +1,43 @@
 /*
- * library.js: builds the shelf and timeline from books.js, and opens a book
- * when its spine is clicked (or chosen with the keyboard).
+ * library.js: the shelf, the timeline, and the desk.
+ *
+ * Books are drawn to scale from books.js (height in inches, page count), so a
+ * thin essay looks thin and a fat novel looks fat.
+ *
+ * Taking a book: it slides straight up out of its slot, then glides to the desk
+ * while turning, so its spine rotates round to its cover the way a real book
+ * does in your hand. The flying book is a small 3D box (cover, spine, page
+ * edges) moved with transforms only, and it's placed in page coordinates, so
+ * the page can scroll mid-flight without throwing it off.
+ *
+ * The desk keeps its size whether or not a book is open, so nothing on the
+ * page jumps when a book is taken or put back. Choosing another book while one
+ * is out sends the first one home and the new one out at the same time.
+ *
+ * With reduced motion, books open and close without flying.
  */
 (function () {
   'use strict';
 
   var books = window.BOOKS || [];
-  var shelf = document.getElementById('shelf');
-  var timeline = document.getElementById('timeline');
-  var panel = document.getElementById('open-book');
-  var spines = [];
-  var open = -1;
+  function $(id) { return document.getElementById(id); }
+  var shelf = $('shelf');
+  var timeline = $('timeline');
+  var desk = $('desk');
+  var slot = $('slot');
+  var info = $('info');
+
+  var reduced = false, narrow = false;
+  try {
+    reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    narrow = window.matchMedia('(max-width: 720px)').matches;
+  } catch (e) {}
+
+  // Pixels per inch of book: on the shelf, and on the desk.
+  var SPINE = narrow ? 21 : 27;
+  var COVER = narrow ? 17 : 24;
+
+  var STATE = { read: 'Read', reading: 'Reading now', next: 'Up next' };
 
   function el(tag, cls, text) {
     var n = document.createElement(tag);
@@ -19,20 +46,27 @@
     return n;
   }
 
-  // Spines vary a little in height and width, the way real books do. Fixed per
-  // title so the shelf looks the same on every visit.
-  function hash(s) {
-    var h = 0;
-    for (var i = 0; i < s.length; i++) h = (h * 31 + s.charCodeAt(i)) | 0;
-    return Math.abs(h);
+  // Real proportions: height from inches, thickness from page count, covers 2:3.
+  function measure(b) {
+    var inches = b.height || 8.5;
+    var pages = b.pages || 300;
+    var H = Math.round(inches * SPINE);
+    var T = Math.round((12 + pages * 0.085) * (narrow ? 0.85 : 1));
+    var cH = Math.round(inches * COVER);
+    var cW = Math.round(cH * 0.66);
+    return { H: H, T: T, W: Math.round(H * 0.66), cH: cH, cW: cW, font: Math.max(11, Math.round(cW * 0.12)) };
   }
 
-  var narrow = false;
-  try { narrow = window.matchMedia('(max-width: 640px)').matches; } catch (e) {}
+  function titleSize(T) {
+    if (narrow) return T < 18 ? 8.75 : T < 24 ? 9.5 : T < 36 ? 10.5 : 11.5;
+    return T < 24 ? 11 : T < 36 ? 12.5 : 14;
+  }
 
-  var STATE = { read: 'Read', reading: 'Reading now', next: 'Up next' };
+  var dims = books.map(measure);
 
-  // Group books by their timeline label, in the order the labels first appear.
+  /* Shelf and timeline ----------------------------------------------------- */
+
+  var spines = [];
   var groups = [];
   books.forEach(function (b, i) {
     var g = groups[groups.length - 1];
@@ -43,28 +77,25 @@
   groups.forEach(function (g) {
     var box = el('div', 'group');
     g.items.forEach(function (i) {
-      var b = books[i];
-      var h = hash(b.title);
-      var s = el('button', 'spine');
+      var b = books[i], d = dims[i];
+      var s = el('button', 'spine' + (b.status === 'next' ? ' is-next' : ''));
       s.type = 'button';
       s.style.setProperty('--c', b.color);
       s.style.setProperty('--k', b.ink);
-      // Tall enough for the title, plus a little variety.
-      s.style.height = Math.max(210, b.title.length * 8 + 64) + (h % 22) + 'px';
-      s.style.width = (narrow ? 40 + (h % 8) : 46 + (h % 14)) + 'px';
-      if (b.status === 'next') s.classList.add('is-next');
-      if (i === books.length - 2 && books.length > 3) s.classList.add('lean');
+      s.style.height = d.H + 'px';
+      s.style.width = d.T + 'px';
       s.setAttribute('aria-label', b.title + ' by ' + b.author + ', ' + STATE[b.status].toLowerCase());
-      s.appendChild(el('span', 'spine-title', b.title));
+      s.setAttribute('aria-pressed', 'false');
+      var t = el('span', 'spine-title', b.title);
+      t.style.fontSize = titleSize(d.T) + 'px';
+      s.appendChild(t);
       if (b.status === 'reading') s.appendChild(el('span', 'ribbon'));
-      s.addEventListener('click', function () { toggle(i); });
+      s.addEventListener('click', function () { choose(i); });
       spines[i] = s;
       box.appendChild(s);
     });
     shelf.appendChild(box);
-
-    var li = el('li', g.when === 'Now' ? 'is-now' : '', g.when);
-    timeline.appendChild(li);
+    timeline.appendChild(el('li', g.when === 'Now' ? 'is-now' : '', g.when));
   });
 
   // Line each timeline label up under its group of books.
@@ -79,55 +110,38 @@
   window.addEventListener('resize', align);
   if (document.fonts && document.fonts.ready) document.fonts.ready.then(align);
 
-  /* Opening and putting back --------------------------------------------- */
+  // The desk's slot is as big as the biggest cover, so the desk never resizes.
+  var maxH = 0, maxW = 0;
+  dims.forEach(function (d) { maxH = Math.max(maxH, d.cH); maxW = Math.max(maxW, d.cW); });
+  slot.style.width = maxW + 'px';
+  slot.style.height = maxH + 'px';
+  desk.classList.add('is-empty');
 
-  var reduced = false;
-  try { reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches; } catch (e) {}
-  var FLY = 900;          // ms for the trip between shelf and card
-  var busy = false;       // ignore clicks while a book is in the air
-  var slumped = null;
+  /* The desk ---------------------------------------------------------------- */
 
-  function toggle(i) {
-    if (busy) return;
-    if (open === i) { putBack(); return; }
-    if (open >= 0) { settle(open); open = -1; }
-    take(i);
+  var open = -1;     // which book is on the desk
+  var flying = 0;    // books in the air right now
+
+  function putCover(i) {
+    var b = books[i], d = dims[i];
+    slot.innerHTML = '';
+    var c = el('div', 'cover' + (b.status === 'next' ? ' is-next' : ''));
+    c.setAttribute('aria-hidden', 'true');
+    c.style.setProperty('--c', b.color);
+    c.style.setProperty('--k', b.ink);
+    c.style.width = d.cW + 'px';
+    c.style.height = d.cH + 'px';
+    c.style.fontSize = d.font + 'px';
+    c.appendChild(el('p', 'cover-title', b.title));
+    c.appendChild(el('p', 'cover-author', b.author));
+    slot.appendChild(c);
+    return c;
   }
 
-  // The book beside the gap slumps into it, like real books do.
-  function slump(i) {
-    var n = spines[i + 1] || spines[i - 1];
-    if (!n) return;
-    n.classList.add(spines[i + 1] ? 'slump-left' : 'slump-right');
-    slumped = n;
-  }
-
-  function unslump() {
-    if (slumped) slumped.classList.remove('slump-left', 'slump-right');
-    slumped = null;
-  }
-
-  // Back on the shelf with no animation (used when switching books).
-  function settle(i) {
-    spines[i].classList.remove('is-open');
-    spines[i].style.visibility = '';
-    unslump();
-    panel.hidden = true;
-  }
-
-  function fill(b) {
-    panel.innerHTML = '';
-    panel.classList.remove('landed');
-    panel.style.setProperty('--c', b.color);
-    panel.style.setProperty('--k', b.ink);
-
-    var cover = el('div', 'cover' + (b.status === 'next' ? ' is-next' : ''));
-    cover.setAttribute('aria-hidden', 'true');
-    cover.appendChild(el('p', 'cover-title', b.title));
-    cover.appendChild(el('p', 'cover-author', b.author));
-    panel.appendChild(cover);
-
-    var info = el('div', 'book-info');
+  function putInfo(i) {
+    var b = books[i];
+    info.innerHTML = '';
+    info.style.setProperty('--c', b.color);
     info.appendChild(el('h2', null, b.title));
     info.appendChild(el('p', 'by', 'by ' + b.author));
     var state = STATE[b.status] + (b.where ? ' · ' + b.where : '') +
@@ -144,119 +158,184 @@
     x.type = 'button';
     x.addEventListener('click', putBack);
     info.appendChild(x);
-    panel.appendChild(info);
-
-    // Each line of the card settles in a beat after the one before.
-    Array.prototype.forEach.call(info.children, function (c, k) { c.style.setProperty('--i', k); });
-    return cover;
+    // Each line settles in a beat after the one before.
+    Array.prototype.forEach.call(info.children, function (n, k) { n.style.setProperty('--i', k); });
   }
 
-  // A stand-in book that flies between the shelf and the card. It turns
-  // edge-on halfway, which is where its spine face swaps for its cover.
-  function flyer(b) {
-    var f = el('div', 'flyer' + (b.status === 'next' ? ' is-next' : ''));
-    f.style.setProperty('--c', b.color);
-    f.style.setProperty('--k', b.ink);
-    var face1 = el('div', 'face face-spine');
-    face1.appendChild(el('span', 'spine-title', b.title));
-    var face2 = el('div', 'face face-cover');
-    face2.appendChild(el('p', 'cover-title', b.title));
-    face2.appendChild(el('p', 'cover-author', b.author));
-    f.appendChild(face1);
-    f.appendChild(face2);
-    document.body.appendChild(f);
-    return { el: f, spine: face1, cover: face2 };
+  // Fade the card's words out, then run next.
+  function clearInfo(next) {
+    info.classList.remove('shown');
+    info.classList.add('leaving');
+    setTimeout(function () {
+      info.classList.remove('leaving');
+      if (next) next();
+    }, reduced ? 0 : 160);
   }
 
-  // A box centered on (cx, cy) with the size of rect r.
-  function at(cx, cy, r) {
-    return { left: (cx - r.width / 2) + 'px', top: (cy - r.height / 2) + 'px', width: r.width + 'px', height: r.height + 'px' };
+  /* The flying book --------------------------------------------------------- */
+
+  // A small 3D box: front cover, back, spine, page edges, top and bottom.
+  function book3d(i) {
+    var b = books[i], d = dims[i];
+    var box = el('div', 'book3d' + (b.status === 'next' ? ' is-next' : ''));
+    box.style.setProperty('--c', b.color);
+    box.style.setProperty('--k', b.ink);
+    box.style.width = d.W + 'px';
+    box.style.height = d.H + 'px';
+    box.style.marginLeft = (-d.W / 2) + 'px';
+    box.style.marginTop = (-d.H / 2) + 'px';
+
+    function face(cls, w, h, transform) {
+      var f = el('div', 'f ' + cls);
+      f.style.width = w + 'px';
+      f.style.height = h + 'px';
+      f.style.left = ((d.W - w) / 2) + 'px';
+      f.style.top = ((d.H - h) / 2) + 'px';
+      f.style.transform = transform;
+      box.appendChild(f);
+      return f;
+    }
+
+    // The front is drawn at shelf scale and shrinks to desk scale in flight,
+    // so its type is sized to match the desk cover once it lands.
+    var front = face('front', d.W, d.H, 'translateZ(' + d.T / 2 + 'px)');
+    front.style.fontSize = (d.font * d.H / d.cH) + 'px';
+    front.appendChild(el('p', 'cover-title', b.title));
+    front.appendChild(el('p', 'cover-author', b.author));
+    face('back', d.W, d.H, 'rotateY(180deg) translateZ(' + d.T / 2 + 'px)');
+    var spine = face('spine-face', d.T, d.H, 'rotateY(-90deg) translateZ(' + d.W / 2 + 'px)');
+    var t = el('span', 'spine-title', b.title);
+    t.style.fontSize = titleSize(d.T) + 'px';
+    spine.appendChild(t);
+    face('pages', d.T, d.H, 'rotateY(90deg) translateZ(' + d.W / 2 + 'px)');
+    face('pages', d.W, d.T, 'rotateX(90deg) translateZ(' + d.H / 2 + 'px)');
+    face('pages', d.W, d.T, 'rotateX(-90deg) translateZ(' + d.H / 2 + 'px)');
+
+    document.body.appendChild(box);
+    return box;
   }
 
-  // Shelf to card. The book lifts out, tips back, then turns edge-on; its size
-  // changes only while it's edge-on, so it never looks stretched. With reverse
-  // it plays card to shelf.
-  function fly(fl, shelfRect, cardRect, reverse) {
-    var s = shelfRect, c = cardRect;
-    var sx = s.left + s.width / 2, sy = s.top + s.height / 2;
-    var cx = c.left + c.width / 2, cy = c.top + c.height / 2;
-    var ly = sy - 70;                         // lifted out of the shelf
-    function lerp(a, b, t) { return a + (b - a) * t; }
-    var p = 'perspective(900px) ';
-    var frames = [
-      Object.assign(at(sx, sy, s), { transform: p + 'rotateZ(0deg) rotateY(0deg)', offset: 0 }),
-      Object.assign(at(sx, ly, s), { transform: p + 'rotateZ(-7deg) rotateY(0deg)', offset: 0.28 }),
-      Object.assign(at(lerp(sx, cx, 0.4), lerp(ly, cy, 0.3), s), { transform: p + 'rotateZ(-5deg) rotateY(88deg)', offset: 0.56 }),
-      Object.assign(at(lerp(sx, cx, 0.6), lerp(ly, cy, 0.55), c), { transform: p + 'rotateZ(-3deg) rotateY(88deg)', offset: 0.68 }),
-      Object.assign(at(cx, cy, c), { transform: p + 'rotateZ(0deg) rotateY(0deg)', offset: 1 })
-    ];
-    if (reverse) frames = frames.reverse().map(function (f) { f.offset = 1 - f.offset; return f; });
-    var timing = { duration: FLY, easing: 'cubic-bezier(0.45, 0, 0.2, 1)', fill: 'forwards' };
-    // Faces swap at the edge-on moment.
-    var swap = reverse ? 0.38 : 0.62;
-    var first = [{ opacity: 1 }, { opacity: 1, offset: swap }, { opacity: 0, offset: swap + 0.01 }, { opacity: 0 }];
-    var second = [{ opacity: 0 }, { opacity: 0, offset: swap }, { opacity: 1, offset: swap + 0.01 }, { opacity: 1 }];
-    fl.spine.animate(reverse ? second : first, timing);
-    fl.cover.animate(reverse ? first : second, timing);
-    return fl.el.animate(frames, timing).finished;
+  // Center of an element in page coordinates (so scrolling can't move the target).
+  function center(n) {
+    var r = n.getBoundingClientRect();
+    return { x: r.left + r.width / 2 + window.scrollX, y: r.top + r.height / 2 + window.scrollY };
   }
 
-  // Make sure the card will be on screen before the book sets off for it.
-  function bringIntoView() {
-    var r = panel.getBoundingClientRect();
-    var over = r.bottom - (window.innerHeight - 24);
-    if (over <= 0) return Promise.resolve();
-    window.scrollBy({ top: Math.min(over, r.top - 80), behavior: reduced ? 'auto' : 'smooth' });
-    return new Promise(function (done) { setTimeout(done, reduced ? 0 : 420); });
+  // The visible face is kept in the screen plane (depth z) so the book is
+  // exactly spine-sized on the shelf and cover-sized on the desk.
+  function pose(x, y, z, turn, scale) {
+    return 'translate(' + x + 'px,' + y + 'px) perspective(1600px) translateZ(' + (-z) + 'px) rotateY(' + turn + 'deg) scale(' + scale + ')';
   }
+
+  // Shelf to desk, or with home=true, desk back to shelf.
+  function fly(box, i, shelfPt, deskPt, home) {
+    var d = dims[i];
+    var s = d.cH / d.H;
+    var lift = Math.min(d.H * 0.45, 110);
+    var onShelf = pose(shelfPt.x, shelfPt.y, d.W / 2, 90, 1);
+    var pulled = pose(shelfPt.x, shelfPt.y - lift, d.W / 2, 90, 1);
+    var onDesk = pose(deskPt.x, deskPt.y, d.T * s / 2, 0, s);
+    var frames = home
+      ? [
+          { transform: onDesk, offset: 0, easing: 'cubic-bezier(0.45, 0, 0.25, 1)' },
+          { transform: pulled, offset: 0.74, easing: 'cubic-bezier(0.25, 0, 0.15, 1)' },
+          { transform: onShelf, offset: 1 }
+        ]
+      : [
+          { transform: onShelf, offset: 0, easing: 'cubic-bezier(0.3, 0, 0.2, 1)' },
+          { transform: pulled, offset: 0.24, easing: 'cubic-bezier(0.45, 0, 0.15, 1)' },
+          { transform: onDesk, offset: 1 }
+        ];
+    box.style.transform = frames[0].transform;
+    return box.animate(frames, { duration: home ? 700 : 760, fill: 'forwards' }).finished;
+  }
+
+  /* Taking and putting back ------------------------------------------------- */
 
   function take(i) {
-    var b = books[i];
     var s = spines[i];
     open = i;
-    s.classList.add('is-open');
-    var cover = fill(b);
-    panel.hidden = false;
+    s.setAttribute('aria-pressed', 'true');
+    desk.classList.remove('is-empty');
+    var cover = putCover(i);
 
-    if (reduced || !panel.animate) { panel.classList.add('landed'); return; }
+    if (reduced || !document.body.animate) {
+      s.classList.add('is-out');
+      putInfo(i);
+      info.classList.add('shown');
+      return;
+    }
 
-    busy = true;
-    panel.style.visibility = 'hidden';
-    bringIntoView().then(function () {
-      var from = s.getBoundingClientRect();
-      var to = cover.getBoundingClientRect();
-      var fl = flyer(b);
-      s.style.visibility = 'hidden';
-      slump(i);
-      return fly(fl, from, to, false).then(function () {
-        panel.style.visibility = '';
-        panel.classList.add('landed');
-        fl.el.remove();
-        busy = false;
-      });
+    cover.classList.add('is-hidden');
+    var from = center(s);
+    var to = center(cover);
+    var box = book3d(i);
+    s.classList.add('is-out');
+    flying++;
+
+    // On a phone the desk can be below the fold: scroll it in while the book flies.
+    var r = desk.getBoundingClientRect();
+    if (r.bottom > window.innerHeight) {
+      window.scrollBy({ top: r.bottom - window.innerHeight + 24, behavior: 'smooth' });
+    }
+
+    fly(box, i, from, to, false).then(function () {
+      box.remove();
+      flying--;
+      if (open !== i) return;
+      cover.classList.remove('is-hidden');
+      putInfo(i);
+      // Next frame, so the lines start from hidden and settle in.
+      requestAnimationFrame(function () { info.classList.add('shown'); });
     });
   }
 
-  function putBack() {
-    if (open < 0 || busy) return;
-    var i = open;
-    var b = books[i];
+  // Send book i from the desk back to its slot.
+  function sendHome(i) {
     var s = spines[i];
-    var cover = panel.querySelector('.cover');
+    s.setAttribute('aria-pressed', 'false');
+    var cover = slot.querySelector('.cover');
 
-    if (reduced || !panel.animate || !cover) { settle(i); open = -1; s.focus(); return; }
+    if (reduced || !document.body.animate || !cover) {
+      s.classList.remove('is-out');
+      if (cover) cover.remove();
+      return Promise.resolve();
+    }
 
-    busy = true;
-    var from = cover.getBoundingClientRect();
-    var fl = flyer(b);
-    panel.hidden = true;               // the page can shift when the card goes,
-    var to = s.getBoundingClientRect(); // so find the slot after that
-    fly(fl, to, from, true).then(function () {
-      fl.el.remove();
-      settle(i);
-      open = -1;
-      busy = false;
-      s.focus({ preventScroll: true });
+    var from = center(s);
+    var to = center(cover);
+    var box = book3d(i);
+    cover.remove();
+    flying++;
+    return fly(box, i, from, to, true).then(function () {
+      s.classList.remove('is-out');
+      box.remove();
+      flying--;
+    });
+  }
+
+  function choose(i) {
+    if (flying) return;
+    if (open === i) { putBack(); return; }
+    if (open >= 0) {
+      // Handoff: the open book goes home while the new one comes out.
+      var prev = open;
+      clearInfo(null);
+      sendHome(prev);
+      take(i);
+      return;
+    }
+    take(i);
+  }
+
+  function putBack() {
+    if (open < 0 || flying) return;
+    var i = open;
+    open = -1;
+    clearInfo(function () { if (open < 0) info.innerHTML = ''; });
+    sendHome(i).then(function () {
+      if (open < 0) desk.classList.add('is-empty');
+      spines[i].focus({ preventScroll: true });
     });
   }
 

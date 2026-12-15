@@ -1,10 +1,17 @@
 # Library
 
 What I'm reading, at `/library/`. The books stand on a shelf in the order I read
-them, with a timeline underneath ("Summer 2026", "Now", "Up next"). Click a spine
-and the book lifts out, tips back, turns in the air so its spine becomes its
-cover, and lands on the card; the book beside the gap slumps into it. "Put it
-back" (or Esc) plays it in reverse. With reduced motion the card just opens.
+them, with a timeline underneath ("Summer 2026", "Now", "Up next"), and a desk
+beside the shelf (below it on a phone).
+
+Books are drawn to scale: spine height from the book's height, thickness from
+its page count, and the cover on the desk to match. Click a spine and the book
+slides straight up out of its slot, then glides to the desk while turning, so
+its spine rotates round to its cover like a real book in your hand. The flying
+book is a small 3D box (cover, spine, page edges) moved with transforms only.
+Choosing another book while one is out sends the first home and the second out
+at the same time. "Put it back" (or Esc) returns it. The desk never changes size,
+so the page doesn't jump. With reduced motion, books open without flying.
 
     index.html    the page
     books.js      the books: edit this to add one or write a note
@@ -21,5 +28,6 @@ are listed at the top of that file.
   outline, not on the shelf yet).
 - `note` is my own take, in my words. It stays hidden until it has something in
   it, then shows in a handwritten face under "My take".
+- `height` (inches) and `pages` set the book's size on the shelf and desk.
 - `color` and `ink` set the spine and cover; pick an `ink` that reads on the
   `color`.
