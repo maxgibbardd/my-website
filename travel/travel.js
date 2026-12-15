@@ -230,11 +230,12 @@
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
   }
 
-  // A gentle arc between two stops, bowed to one side.
+  // A straight leg between two stops. (Kept as a curve with its control point
+  // in the middle, so the draw-in below works the same for any shape.)
   function leg(a, b) {
     var ax = x(a.lon), ay = y(a.lat), bx = x(b.lon), by = y(b.lat);
-    var mx = (ax + bx) / 2, my = (ay + by) / 2, dx = bx - ax, dy = by - ay;
-    return { ax: ax, ay: ay, bx: bx, by: by, cx: mx - dy * 0.14, cy: my + dx * 0.14,
+    var dx = bx - ax, dy = by - ay;
+    return { ax: ax, ay: ay, bx: bx, by: by, cx: (ax + bx) / 2, cy: (ay + by) / 2,
       len: Math.sqrt(dx * dx + dy * dy) || 1 };
   }
 
@@ -253,6 +254,7 @@
     ctx.save();
     ctx.strokeStyle = colors.route;
     ctx.lineCap = 'round';
+    ctx.lineJoin = 'round';
     arcs.forEach(function (l) {
       if (left <= 0) return;
       var f = Math.min(1, left / l.len);
@@ -263,7 +265,7 @@
       ctx.setLineDash(mode(l.lg.by).dash);
       ctx.beginPath();
       ctx.moveTo(l.ax, l.ay);
-      for (var n = 1, N = 32; n <= N * f + 1e-6; n++) {
+      for (var n = 1, N = 16; n <= N * f + 1e-6; n++) {
         var u = Math.min(f, n / N), v = 1 - u;
         ctx.lineTo(v * v * l.ax + 2 * v * u * l.cx + u * u * l.bx, v * v * l.ay + 2 * v * u * l.cy + u * u * l.by);
       }
