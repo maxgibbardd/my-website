@@ -5,8 +5,8 @@
  * The trunk, the first forks and the roots are Family: the part everything grows
  * from. Above that, each section owns one part of the crown, from where it
  * splits off out to its tips. Left to right: Travel, Library, Projects,
- * Kitchen, Training. Projects is the main branch: the leader that rises
- * straight up the middle and tops the crown.
+ * Kitchen, Training. Projects sits in the middle: its branch rises straight
+ * up the center, about the same size as its neighbors.
  *
  *   - As the cursor gets close, the nearest part leans toward it and brightens.
  *   - Hovering a part lights it (green if it links somewhere), dims the rest,
@@ -50,15 +50,14 @@
   // grows a little longer to keep its share. Order matches nav.limbs.
   //
   // grow scales a section's branches; lean turns where it starts (radians,
-  // positive is clockwise). Projects is the main branch: it grows longest and
-  // leans upright, so it rises up the middle and tops the crown. Kitchen, its
-  // neighbor, leans out of its way.
+  // positive is clockwise). Projects leans in so it rises up the center, and
+  // is a touch longer; Kitchen and Training lean over to make room.
   var SECTIONS = [
-    { depth: 3, path: 0, grow: 1.08 },              // Travel
-    { depth: 3, path: 1, grow: 1.08 },              // Library
-    { depth: 2, path: 1, grow: 1.3, lean: 0.07 },   // Projects
-    { depth: 2, path: 2, grow: 0.94, lean: 0.12 },  // Kitchen
-    { depth: 2, path: 3, grow: 0.98 }               // Training
+    { depth: 3, path: 0, grow: 1.12 },              // Travel
+    { depth: 3, path: 1, grow: 1.12 },              // Library
+    { depth: 2, path: 1, grow: 1.1, lean: 0.17 },   // Projects
+    { depth: 2, path: 2, grow: 0.98, lean: 0.16 },  // Kitchen
+    { depth: 2, path: 3, grow: 1, lean: 0.04 }      // Training
   ];
   var TRUNK_SHOW = 0.72; // drawn trunk height relative to the length the crown grows from
 
