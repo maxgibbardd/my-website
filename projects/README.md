@@ -1,0 +1,26 @@
+# Projects
+
+The Technical projects page, at `/projects/`.
+
+    index.html     the page
+    projects.css   this room's look: Terminal's Pro colors, monospace, the expand column
+    projects.js    the demos inside the expanded projects
+
+`index.html` ("Technical projects", technical work only) reads like a good
+README: one 780px column, a short intro, then
+one entry per project with a status on the left (a green dot means live or
+underway), two or three sentences, a monospace line of what it runs on, and
+links. Smaller things go in the plain list under "Also". To add a project, copy
+an `<li class="project">` block; add `is-active` to its status for the dot.
+
+Projects with more to show get an expand button in a narrow right-hand column;
+it opens a `.more` block (how it works, what's next, and any demo). Leave the
+button out for a project with nothing more yet. The demos live in
+`projects.js`:
+
+- Cycling computer: simulated NMEA sentences (valid checksums) for a ride up
+  Kelly Drive, decoded in the browser onto a mock of the planned screen. Click a
+  sentence to decode it.
+- Folio: a blank page with a word count and focus mode (Esc to leave). Text
+  stays in the visitor's browser.
+- This site: the original Processing tree (`../shared/tree.js`), running small.

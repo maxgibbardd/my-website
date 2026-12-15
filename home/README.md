@@ -1,0 +1,65 @@
+# Home
+
+The front page: one fractal tree that is also the navigation. The page itself is `index.html` at the top of the repo (Vercel serves it at `/`); this folder holds its stylesheet and the tree.
+
+    home.css    the tree's colors, the warm glow, the hover label
+    grove.js    draws the tree, handles the lean, hover, taps and keyboard
+
+The tree's own colors (`--tree`, `--tree-rest`, `--ground-line`) are at the
+top of `home.css`; `grove.js` reads those plus `--accent` from CSS, so
+changing them there recolors the tree too.
+
+The whole page is one fractal tree, drawn by `grove.js`. Every branch
+splits in two, all the way up from the trunk. The trunk, the first forks and the
+roots are Family. Above that, each section owns one part of the crown, from
+where it splits off out to its tips. Left to right: Travel and Library (the
+smaller pair on the outer left edge), then Projects, Kitchen and Training (the
+big quarters). GitHub, Email and Private sit top right (under the name on a
+phone).
+
+- As the cursor gets close, the nearest part leans toward it and brightens.
+- Hovering a part dims the rest and shows its name and a one-line note, which
+  settles in beside the cursor with no box around it. Parts that link somewhere
+  turn green; "coming soon" parts and Family turn cream.
+- Click goes there in the same tab. Cmd/Ctrl-click or middle-click opens a new
+  tab, like a normal link.
+- On a phone, the first tap shows the name, the second tap goes.
+- The tree sways slightly, like a tree in a breeze. With `prefers-reduced-motion`
+  it holds still (no sway, no lean); brightening and hover still work.
+- Keyboard: the section links are real `<a>` elements in `nav.limbs`, visually
+  hidden. Tabbing to one lights its part and shows its label; Enter follows it.
+
+## Adding or finishing a section
+
+The tree reads its sections from `nav.limbs` in `index.html`, in the same
+left-to-right order as `SECTIONS` in `grove.js`:
+
+    <a href="projects/" data-note="Things I've built, and what they run on">Projects</a>
+    <a role="link" aria-disabled="true" tabindex="0" data-note="Swim, bike, run">Training</a>
+
+A link with no `href` shows "coming soon" and doesn't navigate. When
+`training/` exists, give it `href="training/"` and drop the `role`,
+`aria-disabled` and `tabindex` attributes. Nothing in `grove.js` changes.
+
+To swap which section gets which part of the tree, reorder the links.
+
+The trunk's label comes from `data-trunk` and `data-trunk-note` on the canvas.
+
+## Tuning the shape
+
+In `grove.js`:
+
+- `SECTIONS`: which branch each section starts at, named by generation (`depth`,
+  trunk = 0) and position across that generation counted from the left
+  (`path`). The five must cover the crown without overlapping. `grow`
+  lengthens a section that starts a generation later so it keeps its share.
+- `TURN_L` / `TURN_R`: the two unequal turn angles at every fork, as in the
+  original sketch. `JITTER` and `SEED` add a small fixed wobble per branch so
+  the tree looks grown rather than stamped.
+- `TRUNK_SHOW`: how tall the trunk is drawn relative to the crown.
+- Pull strength is the `0.16` in the lean calculation in `frame()`; `reach` is
+  how far away a part starts to notice the cursor. Only the nearest section
+  leans, so the crown never pulls apart.
+
+Every frame is drawn as one batched path per section per generation. If a frame
+takes over 18ms the finest twigs drop out until there is headroom.

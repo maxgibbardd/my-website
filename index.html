@@ -9,9 +9,9 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght,SOFT@0,9..144,300..700,0..100;1,9..144,300..700,0..100&display=swap">
 <meta name="theme-color" content="#1b140f">
-<link rel="stylesheet" href="assets/base.css">
-<link rel="stylesheet" href="assets/house.css">
-<link rel="stylesheet" href="assets/home.css">
+<link rel="stylesheet" href="shared/base.css">
+<link rel="stylesheet" href="shared/house.css">
+<link rel="stylesheet" href="home/home.css">
 </head>
 <body class="house home">
 
@@ -35,14 +35,14 @@
 <nav class="limbs" aria-label="Sections">
   <a role="link" aria-disabled="true" tabindex="0" data-note="Trails, trains and a notebook">Travel</a>
   <a role="link" aria-disabled="true" tabindex="0" data-note="What I'm reading and listening to">Library</a>
-  <a href="projects.html" data-note="Things I've built, and what they run on">Projects</a>
-  <a href="https://cookbook-site-gamma.vercel.app" data-note="The cookbook. Simple food, full plates">Kitchen</a>
+  <a href="projects/" data-note="Things I've built, and what they run on">Projects</a>
+  <a href="kitchen/" data-note="The cookbook. Simple food, full plates">Kitchen</a>
   <a role="link" aria-disabled="true" tabindex="0" data-note="Swim, bike, run">Training</a>
 </nav>
 
 <a class="tag" id="tag" hidden><span class="tag-inner"><span class="tag-name"></span><span class="tag-note"></span></span></a>
 
-<script src="assets/grove.js"></script>
+<script src="home/grove.js"></script>
 <script>
   new Grove(
     document.getElementById('grove'),

@@ -9,27 +9,27 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght,SOFT@0,9..144,300..700,0..100;1,9..144,300..700,0..100&family=IBM+Plex+Mono:wght@400;500;600&display=swap">
 <meta name="theme-color" content="#1b140f">
-<link rel="stylesheet" href="assets/base.css">
-<link rel="stylesheet" href="assets/house.css">
-<link rel="stylesheet" href="assets/projects.css">
+<link rel="stylesheet" href="../shared/base.css">
+<link rel="stylesheet" href="../shared/house.css">
+<link rel="stylesheet" href="projects.css">
 </head>
 <body class="house pro">
 
 <header class="masthead">
   <div class="sign">
-    <a class="name" href="index.html">Max Gibbard</a>
+    <a class="name" href="../">Max Gibbard</a>
     <p>Software engineer &middot; Philadelphia</p>
   </div>
   <nav class="elsewhere" aria-label="Elsewhere">
     <a href="https://github.com/maxgibbardd">GitHub</a>
     <a href="mailto:maxwellgibbard@gmail.com">Email</a>
-    <a class="quiet" href="private/">Private</a>
+    <a class="quiet" href="../private/">Private</a>
   </nav>
 </header>
 
 <main class="doc">
 
-  <nav class="path" aria-label="Breadcrumb"><a href="index.html">~</a>/projects <span class="prompt" aria-hidden="true">%</span></nav>
+  <nav class="path" aria-label="Breadcrumb"><a href="../">~</a>/projects <span class="prompt" aria-hidden="true">%</span></nav>
 
   <h1>Technical projects<span class="cursor" aria-hidden="true"></span></h1>
   <p class="lede">
@@ -130,7 +130,7 @@
           framework.
         </p>
         <p class="stack">HTML · CSS · Canvas 2D · Vercel</p>
-        <p class="links"><a href="index.html">the tree <span aria-hidden="true">&#8599;</span></a></p>
+        <p class="links"><a href="../">the tree <span aria-hidden="true">&#8599;</span></a></p>
       </div>
       <button class="expand" type="button" aria-expanded="false" aria-controls="more-site" aria-label="More about this site"></button>
       <div class="more" id="more-site" hidden>
@@ -152,7 +152,7 @@
           it.
         </p>
         <h3>Next</h3>
-        <p>Kitchen (the cookbook moving in), Training, Library and Travel.</p>
+        <p>Training, Library and Travel.</p>
       </div>
     </li>
 
@@ -160,19 +160,20 @@
       <p class="status is-active">Live</p>
       <div class="body">
         <h2>Cookbook</h2>
-        <p>One place for all my recipes, and a record of what I've cooked.</p>
-        <p class="stack">Static HTML · Vercel</p>
-        <p class="links">
-          <a href="https://cookbook-site-gamma.vercel.app">open <span aria-hidden="true">&#8599;</span></a>
-          <a href="https://github.com/maxgibbardd/cookbook-site">source <span aria-hidden="true">&#8599;</span></a>
-        </p>
+        <p>One place for all my recipes, and a record of what I've cooked. It lives on this site as the Kitchen.</p>
+        <p class="stack">HTML · CSS · JavaScript · Vercel</p>
+        <p class="links"><a href="../kitchen/">open <span aria-hidden="true">&#8599;</span></a></p>
       </div>
       <button class="expand" type="button" aria-expanded="false" aria-controls="more-cook" aria-label="More about the cookbook"></button>
       <div class="more" id="more-cook" hidden>
         <h3>How it works</h3>
-        <p>One static page with the recipes held in a list in the code. Every push to main redeploys it.</p>
+        <p>
+          One static page with the recipes held in a list in the code. Amounts scale with the
+          serving count, steps with a time get a timer, and each recipe has its own share page
+          with a preview card.
+        </p>
         <h3>Next</h3>
-        <p>Moving into this site as the Kitchen section.</p>
+        <p>More recipes, with my own photos of each dish.</p>
       </div>
     </li>
 
@@ -199,13 +200,13 @@
 
   <footer class="end">
     <span>Updated December 2026</span>
-    <a href="index.html">Back to the tree</a>
+    <a href="../">Back to the tree</a>
   </footer>
 
 </main>
 
-<script src="assets/tree.js"></script>
-<script src="assets/projects.js"></script>
+<script src="../shared/tree.js"></script>
+<script src="projects.js"></script>
 <script>
   // Expand buttons: open and close each project's extra column.
   document.querySelectorAll('.expand').forEach(function (b) {
