@@ -16,11 +16,12 @@ section.
 | [`projects/`](projects/) | Technical projects | `/projects/` |
 | [`kitchen/`](kitchen/) | The cookbook | `/kitchen/` |
 | [`library/`](library/) | What I'm reading, on a shelf | `/library/` |
+| [`training/`](training/) | How I train, and where | `/training/` |
 | [`shared/`](shared/) | Styles and scripts more than one page uses | |
 | [`private/`](private/) | Training log and finances, behind a login | `/private/` |
 | [`api/`](api/) | The one serverless function the private side talks to | `/api/` |
 
-Still to come, each as its own folder: `training/` and `travel/`.
+Still to come, as its own folder: `travel/`.
 
 The rest is plumbing:
 
