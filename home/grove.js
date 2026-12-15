@@ -57,11 +57,12 @@
   //
   // grow scales a section's branches; lean turns where it starts (radians,
   // positive is clockwise). The side pairs lean outward, the inner ones most,
-  // so they fan out and leave the middle of the crown to Projects.
+  // so they fan out and leave the middle of the crown to Projects, which
+  // grows a touch longer so it stands just above the rest.
   var SECTIONS = [
     { depth: 2, path: 0, grow: 1.02, lean: -0.08 },  // Travel
     { depth: 2, path: 1, grow: 1.02, lean: -0.28 },  // Training
-    { depth: 1, path: 1, grow: 1.02 },               // Projects
+    { depth: 1, path: 1, grow: 1.09 },               // Projects
     { depth: 2, path: 4, grow: 1.02, lean: 0.28 },   // Kitchen
     { depth: 2, path: 5, grow: 1.02, lean: 0.08 }    // Library
   ];
