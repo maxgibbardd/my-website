@@ -1,276 +1,182 @@
-/* home.css — the switchboard. Black ground, heavy grotesque, the tree at full size. */
+/* home.css: the tree is the page. Name top left, two links top right, nothing else. */
 
-.hero {
-  padding: 72px 0;
+:root {
+  --tree: #ffffff;
+  --tree-rest: #bdbab2;
+  --ground-line: #1f1f22;
 }
 
-.hero-row {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 56px;
-  align-items: flex-end;
+html,
+body.home {
+  height: 100%;
 }
 
-.hero-copy {
-  flex: 999 1 440px;
-  min-width: 0;
-  display: flex;
-  flex-direction: column;
-  justify-content: flex-end;
+body.home {
+  overflow: hidden;
 }
 
-.eyebrow {
-  margin: 0 0 32px;
+#grove {
+  position: fixed;
+  inset: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+  touch-action: manipulation;
+}
+
+/* Name ------------------------------------------------------------------ */
+
+.sign {
+  position: fixed;
+  top: 30px;
+  left: var(--gutter);
+  pointer-events: none;
+}
+
+.sign h1 {
+  margin: 0;
+  font-size: clamp(26px, 3vw, 38px);
+  font-weight: 800;
+  line-height: 1;
+  letter-spacing: -0.025em;
+}
+
+.sign h1 a {
+  text-decoration: none;
+  pointer-events: auto;
+}
+
+.sign p {
+  margin: 10px 0 0;
   font-family: var(--mono);
   font-size: 12px;
-  letter-spacing: 0.18em;
+  letter-spacing: 0.14em;
   text-transform: uppercase;
-  color: var(--accent);
-}
-
-.hero h1 {
-  margin: 0;
-  font-size: clamp(44px, 8vw, 118px);
-  line-height: 0.92;
-  font-weight: 900;
-  letter-spacing: -0.035em;
-}
-
-.hero p {
-  max-width: 560px;
-  margin: 36px 0 0;
-  font-size: 19px;
-  line-height: 1.6;
-  color: var(--ink-soft);
-}
-
-.facts {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px 48px;
-  margin: 40px 0 0;
-  font-family: var(--mono);
-  font-size: 13px;
-  line-height: 1.9;
   color: var(--ink-mute);
 }
 
-.facts div {
+.elsewhere {
+  position: fixed;
+  top: 34px;
+  right: var(--gutter);
   display: flex;
-  gap: 12px;
-}
-
-.facts dt {
-  width: 64px;
-  color: var(--ink-faint);
-}
-
-.facts dd {
-  margin: 0;
-  color: var(--ink-soft);
-}
-
-.hero .tree-panel {
-  flex: 1 1 420px;
-}
-
-.hero .tree-hit canvas {
-  aspect-ratio: 1600 / 920;
-}
-
-/* The section index ----------------------------------------------------- */
-
-.index {
-  border-top: 1px solid var(--rule);
-}
-
-.band {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 24px 32px;
-  align-items: center;
-  padding: 28px 24px;
-  border-bottom: 1px solid var(--rule);
-  text-decoration: none;
-  transition: background 160ms ease;
-}
-
-a.band:hover {
-  background: rgba(255, 255, 255, 0.05);
-}
-
-a.band:hover .go {
-  transform: translateX(8px);
-}
-
-.band .num {
-  width: 36px;
+  gap: 24px;
   font-family: var(--mono);
-  font-size: 13px;
-  letter-spacing: 0.1em;
-  color: var(--accent);
-}
-
-.band .body {
-  flex: 999 1 320px;
-  min-width: 0;
-}
-
-.band .title {
-  display: block;
-  font-size: clamp(26px, 4vw, 34px);
-  font-weight: 800;
-  letter-spacing: -0.02em;
-}
-
-.band .blurb {
-  display: block;
-  margin-top: 6px;
-  font-size: 15px;
-  color: var(--ink-mute);
-}
-
-.band .swatch {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  width: 168px;
-  height: 92px;
-  font-size: 11px;
+  font-size: 12px;
   letter-spacing: 0.14em;
   text-transform: uppercase;
 }
 
-.band .go {
-  transition: transform 160ms ease;
-}
-
-.band.soon {
-  opacity: 0.55;
-}
-
-.band.soon .num,
-.band.soon .title {
+.elsewhere a {
   color: var(--ink-mute);
+  text-decoration: none;
+  transition: color 160ms ease;
 }
 
-.band .pending {
+.elsewhere a:hover {
+  color: var(--ink);
+}
+
+/* The way into the private side: there, but not asking for attention. */
+.elsewhere a.quiet {
+  color: var(--ink-faint);
+}
+
+/* The section links: read by the tree, reachable by keyboard and screen
+   readers, not drawn. Focusing one lights its limb. */
+.limbs {
+  position: fixed;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.hint {
+  position: fixed;
+  left: var(--gutter);
+  bottom: 22px;
+  margin: 0;
   font-family: var(--mono);
   font-size: 11px;
-  letter-spacing: 0.16em;
+  letter-spacing: 0.12em;
   text-transform: uppercase;
   color: var(--ink-faint);
+  pointer-events: none;
+  transition: opacity 800ms ease;
 }
 
-/* Swatches preview each section's palette and type */
-.sw-blueprint {
-  background: #10243a;
-  border: 1px solid #1e3c5c;
-  color: #7fd4f5;
-  font-family: var(--mono);
+.has-explored .hint {
+  opacity: 0;
 }
 
-.sw-woodcut {
-  background: #f4ede1;
-  border: 1px solid #dcd2be;
-  color: #9e3c24;
-  font-family: Georgia, "Times New Roman", serif;
-  font-size: 20px;
-  letter-spacing: 0;
-  text-transform: none;
-}
+/* Hover label ----------------------------------------------------------- */
 
-.sw-telemetry {
-  background: #08110d;
-  border: 1px solid #1c3024;
-  color: #b8f23a;
-  font-family: var(--mono);
-}
-
-.sw-catalog {
-  background: #e8e3d6;
-  border: 1px solid #cfc8b6;
-  color: #27467e;
-  font-family: "Courier New", Courier, monospace;
-  font-size: 14px;
-  letter-spacing: 0.06em;
-  text-transform: none;
-}
-
-.sw-treeline {
-  background: #efebe2;
-  border: 1px solid #d5cfc2;
-  color: #1f4a3e;
-  font-family: Georgia, "Times New Roman", serif;
-  font-weight: 700;
-  font-size: 18px;
-  letter-spacing: 0;
-  text-transform: none;
-}
-
-/* Why a tree + footer --------------------------------------------------- */
-
-.note {
+.tag {
+  position: fixed;
+  top: 0;
+  left: 0;
+  z-index: 2;
   display: flex;
-  flex-wrap: wrap;
-  gap: 40px;
-  margin-top: 64px;
-  padding: 32px;
-  border: 1px solid var(--rule);
-}
-
-.note h2 {
-  margin: 0 0 14px;
-  font-size: 22px;
-  font-weight: 800;
-  letter-spacing: -0.015em;
-}
-
-.note p {
-  flex: 999 1 400px;
-  min-width: 0;
-  margin: 0;
-  font-size: 17px;
-  line-height: 1.7;
-  color: #b9b7ae;
-}
-
-.note pre {
-  flex: 1 1 300px;
-  margin: 0;
-  overflow-x: auto;
-  font-family: var(--mono);
-  font-size: 12px;
-  line-height: 1.85;
-  color: #8a887f;
-}
-
-.foot {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 16px 40px;
-  justify-content: space-between;
-  margin-top: 56px;
-  padding: 32px 0 72px;
-  border-top: 1px solid var(--rule);
-  font-family: var(--mono);
-  font-size: 12px;
-  letter-spacing: 0.08em;
-  color: var(--ink-faint);
-}
-
-.foot nav {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 24px;
-}
-
-.foot a {
-  color: var(--ink-mute);
-  text-decoration: underline;
-  text-underline-offset: 3px;
-}
-
-.foot a:hover {
+  flex-direction: column;
+  gap: 5px;
+  padding: 10px 14px 11px;
+  border: 1px solid #2a2a2e;
+  border-left: 2px solid var(--ink-faint);
+  background: rgba(8, 8, 9, 0.92);
   color: var(--ink);
+  text-decoration: none;
+  white-space: nowrap;
+  pointer-events: none;
+  will-change: transform;
+}
+
+.tag[hidden] {
+  display: none;
+}
+
+.tag.is-link {
+  border-left-color: var(--accent);
+}
+
+/* After a first tap on touch, the label itself is a link. */
+.tag.is-anchored.is-link {
+  pointer-events: auto;
+}
+
+.tag-name {
+  font-size: 18px;
+  font-weight: 800;
+  letter-spacing: -0.01em;
+}
+
+.tag.is-link .tag-name::after {
+  content: "\2009\2192";
+  color: var(--accent);
+}
+
+.tag-note {
+  font-family: var(--mono);
+  font-size: 11px;
+  letter-spacing: 0.06em;
+  color: var(--ink-mute);
+}
+
+@media (max-width: 640px) {
+  .sign {
+    top: 22px;
+  }
+
+  .elsewhere {
+    top: 26px;
+    gap: 16px;
+  }
+
+  /* The roots fill the bottom on a phone, so the hint moves under the name. */
+  .hint {
+    top: 112px;
+    bottom: auto;
+  }
 }

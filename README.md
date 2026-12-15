@@ -25,9 +25,10 @@ answer until it has real settings.
 
 ## Layout
 
-    index.html            home, the section index
+    index.html            home: the tree is the navigation
     projects.html         Projects, the blueprint sheet
-    assets/               tree.js and the public stylesheets
+    assets/               grove.js (the homepage tree), tree.js (the free-form
+                          tree used by section pages) and the public stylesheets
 
     private/              everything behind the login
       login.html          the door
@@ -327,9 +328,56 @@ worked out in the browser from price, shares and earnings
 Savings rate, the P/E-against-growth chart, a concept card and a
 single-company deep dive.
 
+## The home page
+
+The whole page is one tree, drawn by `assets/grove.js`. Family is the trunk and
+the roots. Five limbs leave the trunk, one per section, left to right: Projects,
+Kitchen, Training, Library, Travel. GitHub, Email and Private sit top right.
+
+- As the cursor gets close, the nearest limb leans toward it and brightens.
+- Hovering a limb dims the others and shows its name and a one-line note.
+  Limbs that link somewhere turn orange; "coming soon" limbs and the trunk turn
+  white. Click to go.
+- On a phone, the first tap shows the name, the second tap goes.
+- The tree sways slightly, like a tree in a breeze. With `prefers-reduced-motion`
+  it holds still (no sway, no lean); brightening and hover still work.
+- Keyboard: the section links are real `<a>` elements in `nav.limbs`, visually
+  hidden. Tabbing to one lights its limb and shows its label; Enter follows it.
+
+### Adding or finishing a section
+
+The tree reads its sections from `nav.limbs` in `index.html`, in order:
+
+    <a href="projects.html" data-note="Hardware and software I finished">Projects</a>
+    <a role="link" aria-disabled="true" tabindex="0" data-note="Swim, bike, run">Training</a>
+
+A link with no `href` shows "coming soon" and doesn't navigate. When
+`training.html` exists, give it `href="training.html"` and drop the `role`,
+`aria-disabled` and `tabindex` attributes. Nothing in `grove.js` changes.
+Kitchen links to the cookbook site until the cookbook moves into this repo.
+
+The trunk's label comes from `data-trunk` and `data-trunk-note` on the canvas.
+
+### Tuning the shape
+
+In `assets/grove.js`:
+
+- `LIMBS`: where each limb leaves the trunk (`at`), its angle (`lean`, radians
+  from vertical) and its first segment length (`len`).
+- `SEED`: the fixed seed for each limb's fork angles. Change it for a different
+  but still fixed tree.
+- Fork angles are kept narrow on purpose so each section's crown stays its own.
+  Widen them and the crowns tangle, which makes it hard to tell sections apart.
+- Pull strength is the `0.16` in the lean calculation in `frame()`; `reach` is
+  how far away a limb starts to notice the cursor.
+
+Every frame is drawn as one batched path per limb per generation. If a frame
+takes over 18ms the finest twigs drop out until there is headroom.
+
 ## The tree
 
-`assets/tree.js` is the original Processing sketch, ported. What carried over
+`assets/tree.js` is the original Processing sketch, ported, and still draws the
+free-form tree on section pages. What carried over
 unchanged:
 
 - two independent offsets seeded at `random(-1, 1)`, so the tree is never symmetric
@@ -376,5 +424,5 @@ carries the label.
 ## Content left to fill
 
 Bracketed placeholders are real gaps, not filler. Currently:
-`[YOUR PUBLIC EMAIL]` in both footers. The four unbuilt pages have more
-(race date, training volume, recipe timings, next books, next trip).
+the four unbuilt pages (race date, training volume, recipe timings, next books,
+next trip).
