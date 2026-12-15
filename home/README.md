@@ -14,8 +14,8 @@ splits in two, all the way up from the trunk. The trunk, the first forks and the
 roots are Family. Above that, each section owns one part of the crown, from
 where it splits off out to its tips. Left to right: Travel and Library (the
 smaller pair on the outer left edge), then Projects, Kitchen and Training (the
-big quarters). Projects is the main branch: it grows longest and rises straight
-up the middle to top the crown, with Kitchen leaning out of its way. GitHub, Email and Private sit top right (under the name on a
+big quarters). Projects sits in the middle: its branch rises straight up the
+center, with Kitchen and Training leaning over to make room. GitHub, Email and Private sit top right (under the name on a
 phone).
 
 - As the cursor gets close, the nearest part leans toward it and brightens.
