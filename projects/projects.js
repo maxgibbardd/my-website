@@ -8,7 +8,7 @@
  *   pad()    a blank page for Folio: type, see the word count, try focus mode
  *            (Esc to leave). Text stays in this browser.
  *   tree()   the original fractal tree sketch (shared/tree.js), running small and
- *            steady: the trunk stays put and the cursor sways the branches.
+ *            steady: the cursor turns it, but the trunk stays put.
  *
  * Each piece looks for its own markup and does nothing if it isn't there.
  * No dependencies besides tree.js for the last one.
@@ -267,6 +267,7 @@
       stroke: '#bfbfbf',
       rerollOn: '#mini-tree-hit',
       steady: true,
+      swing: 0.7,
       minLen: 2,
       trunk: 0.3,
       rootY: 0.95,
