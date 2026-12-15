@@ -1,17 +1,21 @@
 /*
  * grove.js: the homepage tree, used as the site's navigation.
  *
- * Family is the trunk (and the roots under the ground line). Five limbs leave
- * the top of the trunk, one per section.
+ * One fractal tree. Every branch splits in two, all the way up from the trunk.
+ * The trunk, the first forks and the roots are Family: the part everything grows
+ * from. Above that, each section owns one part of the crown, from where it
+ * splits off out to its tips. Left to right: Projects, Kitchen, Training,
+ * Library, Travel.
  *
- *   - As the cursor gets close, the nearest limb leans toward it and brightens.
- *   - Hovering a limb turns it the accent color, dims the rest, and shows its name.
- *   - Clicking goes there. On touch, the first tap shows the name, the second follows it.
+ *   - As the cursor gets close, the nearest part leans toward it and brightens.
+ *   - Hovering a part lights it (orange if it links somewhere), dims the rest,
+ *     and shows its name. Clicking goes there.
+ *   - On touch, the first tap shows the name, the second follows it.
  *   - The whole tree sways a little, as if in wind.
  *
  * Carried over from the original Processing sketch:
  *   - length ratio 0.67 per generation, recursion while len > a stopping length
- *   - two unequal offsets per fork, so no limb is symmetric
+ *   - two unequal turn angles at every fork, so the tree is never symmetric
  *
  * Different on purpose:
  *   - the shape is fixed (seeded), so every section keeps its place
@@ -30,56 +34,52 @@
   'use strict';
 
   var RATIO = 0.67;
-  var TRUNK = 84;       // trunk length, in tree units
-  var MAX_DEPTH = 12;
+  var TRUNK = 100;       // trunk length, in tree units
+  var MAX_DEPTH = 13;
+  var TURN_L = 0.44;     // the two unequal offsets at every fork
+  var TURN_R = 0.37;
+  var JITTER = 0.08;     // small fixed per-branch wobble, so it reads as grown, not stamped
   var SEED = 47;
-  var TRUNK_G = 5;      // group index for the trunk
-  var ROOTS_G = 6;      // roots draw separately but behave as the trunk
-  var GROUPS = 7;
 
-  // Limbs, left to right. at: where they leave the trunk (fraction of its length).
-  // lean: radians from vertical. len: first segment, in tree units.
-  var LIMBS = [
-    { at: 0.80, lean: -1.04, len: 52 },
-    { at: 0.92, lean: -0.52, len: 62 },
-    { at: 1.00, lean: 0.02, len: 70 },
-    { at: 0.94, lean: 0.54, len: 61 },
-    { at: 0.84, lean: 1.06, len: 50 }
+  // Each section is the part of the tree above one branch. A branch is named by
+  // its generation (trunk = 0) and its position across that generation, counted
+  // from the left. Four branches at generation 2 split the crown into quarters;
+  // the leftmost quarter is split once more, giving five parts. That outer pair
+  // sits on the edge so it's easy to reach, and starts a generation later, so it
+  // grows a little longer to keep its share. Order matches nav.limbs.
+  var SECTIONS = [
+    { depth: 3, path: 0, grow: 1.12 },
+    { depth: 3, path: 1, grow: 1.12 },
+    { depth: 2, path: 1, grow: 1 },
+    { depth: 2, path: 2, grow: 1 },
+    { depth: 2, path: 3, grow: 1 }
   ];
+  var TRUNK_SHOW = 0.72; // drawn trunk height relative to the length the crown grows from
+
+  var TRUNK_G = SECTIONS.length;   // group index for Family
+  var ROOTS_G = TRUNK_G + 1;       // roots draw separately but behave as Family
+  var GROUPS = ROOTS_G + 1;
 
   // Roots fan out around straight down.
   var ROOTS = [-1.12, -0.4, 0.34, 1.06];
-  var ROOT_LEN = 22;
+  var ROOT_LEN = 24;
   var ROOT_RATIO = 0.62;
   var ROOT_DEPTH = 6;
 
-  var REST_ALPHA = 0.8;  // resting limbs are slightly see-through; nearness brings them up
+  var REST_ALPHA = 0.8;  // resting branches are slightly see-through; nearness brings them up
 
-  function mulberry32(a) {
-    return function () {
-      a |= 0;
-      a = (a + 0x6d2b79f5) | 0;
-      var t = Math.imul(a ^ (a >>> 15), 1 | a);
-      t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
-      return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
-    };
+  function sectionAt(d, p) {
+    for (var i = 0; i < SECTIONS.length; i++) {
+      if (SECTIONS[i].depth === d && SECTIONS[i].path === p) return i;
+    }
+    return -1;
   }
 
-  // Fixed offsets per limb. The fork that turns back toward the middle opens a
-  // little wider than the one heading outward, so side limbs reach up instead of
-  // curling under.
-  (function seed() {
-    var rnd = mulberry32(SEED);
-    LIMBS.forEach(function (l) {
-      // Narrow forks keep each limb's crown its own, so sections don't tangle.
-      var outward = 0.17 + rnd() * 0.07;
-      var inward = 0.27 + rnd() * 0.08;
-      if (l.lean < -0.1) { l.a1 = inward; l.a2 = outward; }
-      else if (l.lean > 0.1) { l.a1 = outward; l.a2 = inward; }
-      else { l.a1 = 0.2 + rnd() * 0.08; l.a2 = 0.2 + rnd() * 0.08; }
-      l.phase = rnd() * Math.PI * 2;
-    });
-  })();
+  // Fixed per-branch wobble in [-JITTER, JITTER].
+  function jitter(d, p) {
+    var x = Math.sin(d * 127.1 + p * 311.7 + SEED * 74.7) * 43758.5453;
+    return (x - Math.floor(x) - 0.5) * 2 * JITTER;
+  }
 
   function hexToRgb(hex) {
     hex = String(hex || '').trim().replace('#', '');
@@ -124,7 +124,7 @@
     var reduced = reducedMotion();
 
     // Sections come from the nav, so the links live in the HTML.
-    var links = Array.prototype.slice.call(nav.querySelectorAll('a'), 0, LIMBS.length);
+    var links = Array.prototype.slice.call(nav.querySelectorAll('a'), 0, SECTIONS.length);
     var items = links.map(function (a) {
       return {
         name: a.textContent.trim(),
@@ -143,70 +143,85 @@
     var accent = cssColor('--accent', '#ff5c2b');
     var groundLine = rgb(cssColor('--ground-line', '#1f1f22'));
 
-    // Segment buckets: one per group per depth. Within a group every segment at a
-    // given depth has the same length, so each bucket strokes as one path.
+    // Where each group starts, in generations. Family holds everything below the sections.
+    var start = [];
+    var familyTop = 0;
+    SECTIONS.forEach(function (s, i) {
+      start[i] = s.depth;
+      familyTop = Math.max(familyTop, s.depth - 1);
+    });
+    start[TRUNK_G] = 0;
+    start[ROOTS_G] = 0;
+
+    // Segment buckets: one per group per generation. Within a group every segment
+    // in a generation has the same length, so each bucket strokes as one path.
     var buckets = [];
     var g, d;
     for (g = 0; g < GROUPS; g++) {
       buckets[g] = [];
       for (d = 0; d <= MAX_DEPTH; d++) {
-        var cap = g === TRUNK_G ? (d === 0 ? 1 : 0)
-          : g === ROOTS_G ? (d <= ROOT_DEPTH ? ROOTS.length << d : 0)
-          : 1 << d;
+        var cap = g === ROOTS_G ? (d <= ROOT_DEPTH ? ROOTS.length << d : 0)
+          : g === TRUNK_G ? (d <= familyTop ? 1 << d : 0)
+          : d >= start[g] ? 1 << (d - start[g]) : 0;
         buckets[g][d] = { xy: new Float32Array(Math.max(cap, 1) * 4), n: 0, len: 0 };
       }
     }
 
-    var box = [], cen = [], dist = [];
+    var box = [], cen = [], dist = [], base = [];
     var hl = [], vis = [], prox = [], pull = [];
     for (g = 0; g < GROUPS; g++) {
       box[g] = [0, 0, 0, 0];
       cen[g] = [0, 0, 0];
+      base[g] = [0, 0, 0];
       dist[g] = Infinity;
       hl[g] = 0; vis[g] = 1; prox[g] = 0; pull[g] = 0;
     }
 
     var W = 0, H = 0, scale = 1, ox = 0, oy = 0;
     var baseStop = 2.5, stop = baseStop;
-    var hover = -1, how = 'none'; // 'mouse' follows the cursor, 'anchor' sits on the limb
+    var hover = -1, how = 'none'; // 'mouse' follows the cursor, 'anchor' sits on the branch
     var ptr = { x: 0, y: 0, inside: false, type: 'mouse', moved: false };
     var raf = null;
     var explored = false;
 
-    function sway(t, d, phase, node) {
+    function sway(t, d, node) {
       if (reduced) return 0;
       var gust = 0.7 + 0.3 * Math.sin(t * 0.23 + 1.1);
-      var bend = 0.011 * gust * Math.sin(t * 0.85 + d * 0.32 + phase * 0.25);
+      var bend = 0.009 * gust * Math.sin(t * 0.85 + d * 0.32);
       var k = d / MAX_DEPTH;
-      var flutter = 0.035 * k * k * Math.sin(t * 2.6 + (node % 61) * 1.9 + phase);
+      var flutter = 0.035 * k * k * Math.sin(t * 2.6 + (node % 61) * 1.9 + d);
       return bend + flutter;
     }
 
     /* Walk the whole tree once. emit(group, depth, x1, y1, x2, y2, len).
-       pulls: per-limb lean toward the cursor, or null. */
-    function grow(t, s, x0, y0, stopLen, pulls, emit) {
+       pulls: per-section lean toward the cursor, or null.
+       bases: if given, filled with each section's starting point and angle. */
+    function grow(t, s, x0, y0, stopLen, pulls, bases, emit) {
       var trunkAng = reduced ? 0 : 0.004 * Math.sin(t * 0.6);
-      var tl = TRUNK * s;
-      var tx = x0 + Math.sin(trunkAng) * tl;
-      var ty = y0 - Math.cos(trunkAng) * tl;
-      emit(TRUNK_G, 0, x0, y0, tx, ty, tl);
 
-      LIMBS.forEach(function (L, g) {
-        var p = pulls ? pulls[g] : 0;
-        var bx = x0 + (tx - x0) * L.at;
-        var by = y0 + (ty - y0) * L.at;
-        (function limb(x, y, len, ang, d, node) {
-          var x2 = x + Math.sin(ang) * len;
-          var y2 = y - Math.cos(ang) * len;
-          emit(g, d, x, y, x2, y2, len);
-          if (len > stopLen && d < MAX_DEPTH) {
-            // Each generation bends a little further, so the limb curves toward the cursor.
-            var sw = sway(t, d + 1, L.phase, node) + p * 0.22;
-            limb(x2, y2, len * RATIO, ang + L.a1 + sw, d + 1, node * 2);
-            limb(x2, y2, len * RATIO, ang - L.a2 + sw, d + 1, node * 2 + 1);
+      (function branch(x, y, len, ang, d, p, g) {
+        if (g === TRUNK_G) {
+          var sec = sectionAt(d, p);
+          if (sec >= 0) {
+            g = sec;
+            len *= SECTIONS[sec].grow;
+            if (bases) { bases[sec][0] = x; bases[sec][1] = y; bases[sec][2] = ang; }
+            if (pulls) ang += pulls[sec];
           }
-        })(bx, by, L.len * s, trunkAng + L.lean + sway(t, 0, L.phase, 1) + p, 0, 1);
-      });
+        }
+        var x2 = x + Math.sin(ang) * len;
+        var y2 = y - Math.cos(ang) * len;
+        emit(g, d, x, y, x2, y2, len);
+        if (len > stopLen && d < MAX_DEPTH) {
+          // Inside a section each generation bends a little further, so the
+          // part curves toward the cursor rather than swinging stiffly.
+          var bend = sway(t, d + 1, p) + (pulls && g < TRUNK_G ? pulls[g] * 0.22 : 0);
+          // The trunk is drawn shorter than the length the crown grows from.
+          var next = (d === 0 ? TRUNK * s : len) * RATIO;
+          branch(x2, y2, next, ang - TURN_L + jitter(d + 1, p * 2) + bend, d + 1, p * 2, g);
+          branch(x2, y2, next, ang + TURN_R + jitter(d + 1, p * 2 + 1) + bend, d + 1, p * 2 + 1, g);
+        }
+      })(x0, y0, TRUNK * s * TRUNK_SHOW, trunkAng, 0, 0, TRUNK_G);
 
       ROOTS.forEach(function (r, i) {
         (function root(x, y, len, ang, d) {
@@ -231,7 +246,7 @@
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
 
       var minX = Infinity, maxX = -Infinity, minY = Infinity, maxY = -Infinity;
-      grow(0, 1, 0, 0, 0.8, null, function (g, d, x1, y1, x2, y2) {
+      grow(0, 1, 0, 0, 0.8, null, null, function (g, d, x1, y1, x2, y2) {
         minX = Math.min(minX, x1, x2); maxX = Math.max(maxX, x1, x2);
         minY = Math.min(minY, y1, y2); maxY = Math.max(maxY, y1, y2);
       });
@@ -248,9 +263,8 @@
 
     function widthFor(len, g) {
       var trunkPx = TRUNK * scale;
-      var maxW = clamp(trunkPx * 0.075, 5, 16);
-      var w = maxW * Math.pow(len / trunkPx, 1.3);
-      if (g < TRUNK_G) w *= 0.7;
+      var maxW = clamp(trunkPx * 0.08, 5, 18);
+      var w = maxW * Math.pow(len / trunkPx, 1.15);
       if (g === ROOTS_G) w *= 1.6;
       return w < 0.6 ? 0.6 : w;
     }
@@ -262,7 +276,7 @@
         var b0 = box[g]; b0[0] = b0[1] = Infinity; b0[2] = b0[3] = -Infinity;
         cen[g][0] = cen[g][1] = cen[g][2] = 0;
       }
-      grow(t, scale, ox, oy, stop, reduced ? null : pull, function (g, d, x1, y1, x2, y2, len) {
+      grow(t, scale, ox, oy, stop, reduced ? null : pull, base, function (g, d, x1, y1, x2, y2, len) {
         var b = buckets[g][d];
         var i = b.n * 4;
         if (i + 3 >= b.xy.length) return;
@@ -274,14 +288,14 @@
         if (y1 < bx[1]) bx[1] = y1; if (y2 < bx[1]) bx[1] = y2;
         if (x1 > bx[2]) bx[2] = x1; if (x2 > bx[2]) bx[2] = x2;
         if (y1 > bx[3]) bx[3] = y1; if (y2 > bx[3]) bx[3] = y2;
-        if (d <= 4 || g === TRUNK_G) {
+        if (g === TRUNK_G || d <= start[g] + 3) {
           cen[g][0] += (x1 + x2) / 2; cen[g][1] += (y1 + y2) / 2; cen[g][2]++;
         }
       });
     }
 
     /* Distance from a point to each group's nearest branch edge (into dist[]),
-       and the group under the point within tol, or -1. Roots count as the trunk. */
+       and the group under the point within tol, or -1. Roots count as Family. */
     function measure(px, py, tol, reach) {
       var best = -1, bestScore = tol;
       for (var g = 0; g < GROUPS; g++) {
@@ -289,7 +303,7 @@
         var bx = box[g];
         if (px < bx[0] - reach || px > bx[2] + reach || py < bx[1] - reach || py > bx[3] + reach) continue;
         var m = Infinity;
-        for (var d = 0; d <= 9; d++) {
+        for (var d = 0; d <= 10; d++) {
           var b = buckets[g][d];
           if (!b.n) continue;
           var half = widthFor(b.len, g) / 2;
@@ -322,7 +336,7 @@
       for (var g = 0; g < GROUPS; g++) {
         var key = g === ROOTS_G ? TRUNK_G : g;
         var near = Math.max(prox[key], hl[key]);
-        // Orange only for limbs that go somewhere; the rest just come up to full white.
+        // Orange only for parts that go somewhere; the rest just come up to full white.
         var lit = items[key] && items[key].href ? accent : inkBright;
         ctx.strokeStyle = rgb(mix(mix(inkRest, inkBright, near), lit, hl[key]));
         var a = vis[key] * (REST_ALPHA + (1 - REST_ALPHA) * near);
@@ -394,8 +408,11 @@
       tag.style.transform = 'translate(' + Math.round(x) + 'px,' + Math.round(y) + 'px)';
     }
 
-    function go(g) {
-      if (g >= 0 && items[g] && items[g].href) global.location.href = items[g].href;
+    // Same tab by default; Cmd/Ctrl-click or middle-click opens a new tab, like a normal link.
+    function go(g, newTab) {
+      if (g < 0 || !items[g] || !items[g].href) return;
+      if (newTab) global.open(items[g].href, '_blank', 'noopener');
+      else global.location.href = items[g].href;
     }
 
     /* Frame loop --------------------------------------------------------- */
@@ -411,17 +428,21 @@
 
       build(t);
 
-      var reach = Math.max(80, Math.min(W, H) * 0.13); // how far away a limb starts to notice
+      var reach = Math.max(80, Math.min(W, H) * 0.13); // how far away a part starts to notice
       var mouse = ptr.inside && ptr.type === 'mouse';
       var g;
       if (mouse) {
         var hit = measure(ptr.x, ptr.y, 10, reach);
-        // A resting cursor shouldn't steal a limb lit by keyboard focus.
+        // A resting cursor shouldn't steal a part lit by keyboard focus.
         if (how !== 'anchor' || ptr.moved) setHover(hit, 'mouse');
         ptr.moved = false;
       } else {
         for (g = 0; g < GROUPS; g++) dist[g] = Infinity;
       }
+
+      // Only the nearest section leans, so the crown never pulls apart.
+      var nearest = -1;
+      for (g = 0; g < TRUNK_G; g++) if (nearest < 0 || dist[g] < dist[nearest]) nearest = g;
 
       var settling = false;
       var k = reduced ? 1 : 0.18;
@@ -431,12 +452,10 @@
         var tHl = g === hover ? 1 : 0;
         var tVis = hover < 0 || g === hover ? 1 : 0.32;
 
-        // Lean: rotate the limb a little toward the cursor, more the closer it is.
         var tPull = 0;
-        if (g < TRUNK_G && !reduced && tProx > 0) {
-          var L = LIMBS[g];
-          var bx = ox, by = oy - TRUNK * scale * L.at;
-          var diff = Math.atan2(ptr.x - bx, by - ptr.y) - L.lean;
+        if (g === nearest && !reduced && tProx > 0) {
+          var bx = base[g][0], by = base[g][1];
+          var diff = Math.atan2(ptr.x - bx, by - ptr.y) - base[g][2];
           diff = Math.atan2(Math.sin(diff), Math.cos(diff));
           tPull = clamp(diff, -0.6, 0.6) * 0.16 * tProx;
         }
@@ -497,10 +516,16 @@
         request();
         return;
       }
-      go(g);
+      go(g, ev.metaKey || ev.ctrlKey);
     });
 
-    // Keyboard: the section links are visually hidden, so focusing one lights its limb.
+    canvas.addEventListener('auxclick', function (ev) {
+      if (ev.button !== 1) return;
+      var p = local(ev);
+      go(measure(p.x, p.y, 10, 20), true);
+    });
+
+    // Keyboard: the section links are visually hidden, so focusing one lights its part.
     links.forEach(function (a, i) {
       a.addEventListener('focus', function () { setHover(i, 'anchor'); request(); });
       a.addEventListener('blur', function () {

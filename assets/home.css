@@ -169,14 +169,17 @@ body.home {
     top: 22px;
   }
 
+  /* No room beside the name on a phone, so the links sit under the subtitle. */
   .elsewhere {
-    top: 26px;
-    gap: 16px;
+    top: 88px;
+    left: var(--gutter);
+    right: auto;
+    gap: 20px;
   }
 
-  /* The roots fill the bottom on a phone, so the hint moves under the name. */
+  /* The roots fill the bottom on a phone, so the hint moves up under the links. */
   .hint {
-    top: 112px;
+    top: 126px;
     bottom: auto;
   }
 }
