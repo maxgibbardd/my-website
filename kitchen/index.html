@@ -44,16 +44,6 @@ button,input,textarea,select{font:inherit;color:inherit}
 .wrap{max-width:1160px;margin:0 auto;padding-left:max(20px,env(safe-area-inset-left,0px));padding-right:max(20px,env(safe-area-inset-right,0px))}
 img{display:block}
 
-/* Masthead */
-.mast{background:var(--paper);color:var(--green);border-bottom:1px solid var(--hair)}
-.mast .wrap{display:flex;align-items:center;justify-content:space-between;gap:16px;padding-block:15px}
-.brand{all:unset;cursor:pointer;font-family:var(--f-display);font-style:italic;font-size:26px;line-height:1.2}
-.brand:focus-visible{outline:2px solid var(--brass-2);outline-offset:4px}
-.mast-note{margin:0;font-size:14px;color:var(--stone)}
-@media (max-width:640px){.mast-note{display:none}}
-/* The list opens with its own big title, so the title bar only shows on recipe pages,
-   where it is the way back to all recipes. */
-body:has(.cover) .mast{display:none}
 /* The house masthead (shared/house.css), same as every other page. Its band and
    type are set here so the cookbook's own colors don't reach it. */
 .masthead{--gutter:40px;background:#1b140f;color:#f3ebdd;font-family:var(--serif);font-variation-settings:"SOFT" 100;padding-bottom:28px}
@@ -83,7 +73,8 @@ main{padding-block:28px 120px}
 
 /* Home: cover */
 .bleed{margin-left:calc(50% - 50vw);margin-right:calc(50% - 50vw);padding-left:calc(50vw - 50%);padding-right:calc(50vw - 50%)}
-.cover{background:var(--mast);color:var(--on-mast);text-align:center;margin-top:-28px;padding-top:56px}
+/* The cover continues the house masthead in the same espresso, so the two read as one band. */
+.cover{background:#1b140f;color:#f3ebdd;text-align:center;margin-top:-28px;padding-top:20px}
 .cover h1{font-family:var(--f-display);font-weight:500;font-size:clamp(56px,11.5vw,148px);line-height:.9;letter-spacing:-.025em;margin:0}
 .cover p{font-family:var(--f-display);font-style:italic;font-size:clamp(18px,2.1vw,23px);line-height:1.45;opacity:.82;max-width:34ch;margin:24px auto 0}
 .table{display:flex;justify-content:center;align-items:flex-end;gap:clamp(10px,2.2vw,30px);padding-top:52px;margin-bottom:calc(-1 * clamp(34px,5vw,70px))}
@@ -337,12 +328,6 @@ main{padding-block:28px 120px}
   </nav>
 </header>
 
-<div class="mast">
-  <div class="wrap">
-    <button class="brand" id="brand" type="button" aria-label="Max's Cookbook, all recipes">Max's Cookbook</button>
-    <p class="mast-note">Scaled to however many I'm feeding</p>
-  </div>
-</div>
 <main class="wrap" id="main" aria-live="polite"></main>
 <div class="tray" id="tray" hidden></div>
 
@@ -547,7 +532,7 @@ function viewHome(){
   return h("div", null,
     h("section", { class: "cover bleed" },
       h("h1", null, "Max's Cookbook"),
-      h("p", null, "Things I've cooked and want to make again, scaled to however many I'm feeding."),
+      h("p", null, "What I've been cooking lately. Pull up a chair."),
       recipes.length ? h("div", { class: "table", role: "list", "aria-label": "Dishes" },
         recipes.slice().sort((a, b) => String(b.createdAt || "").localeCompare(String(a.createdAt || ""))).slice(0, 6).map(r =>
           h("button", { class: "tplate", type: "button", role: "listitem", "data-c": "", style: cv(r.category), title: r.title, "aria-label": "Open " + r.title, onclick: () => go("recipe", r.id) },
@@ -1031,7 +1016,7 @@ function tryHash(){
   else if (plans.some(p => p.id === t)) go("plan", t);
 }
 
-$("#brand").addEventListener("click", () => go("home"));
+$("#brand")?.addEventListener("click", () => go("home"));
 render();
 
 /* ---------- data ---------- */
