@@ -3,14 +3,15 @@
 The Technical projects page, at `/projects/`.
 
     index.html     the page
-    projects.css   this room's look: Terminal's Pro colors, monospace, the expand column
+    projects.css   this room's look: Terminal's Pro colors, readable type, the expand column
     projects.js    the demos inside the expanded projects
 
-`index.html` ("Technical projects", technical work only) reads like a good
-README: one 780px column, a short intro, then
-one entry per project with a status on the left (a green dot means live or
-underway), two or three sentences, a monospace line of what it runs on, and
-links. Smaller things go in the plain list under "Also". To add a project, copy
+`index.html` ("Technical projects", technical work only) is one 780px column:
+a short intro, then one entry per project with a small status line above the
+title (a green dot means live or underway), two or three sentences, a
+monospace line of what it runs on, and links. The writing is in IBM Plex Sans
+so it's easy to read; monospace is only for the small labels, the stack line,
+links and the demos, in Terminal's Pro colors. Smaller things go in the plain list under "Also". To add a project, copy
 an `<li class="project">` block; add `is-active` to its status for the dot.
 
 Projects with more to show get an expand button in a narrow right-hand column;
