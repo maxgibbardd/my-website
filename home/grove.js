@@ -1,12 +1,10 @@
 /*
  * grove.js: the homepage tree, used as the site's navigation.
  *
- * One fractal tree. Every branch splits in two, all the way up from the trunk.
- * The trunk, the first forks and the roots are Family: the part everything grows
- * from. Above that, each section owns one part of the crown, from where it
- * splits off out to its tips. Left to right: Travel, Library, Projects,
- * Kitchen, Training. Projects sits in the middle: its branch rises straight
- * up the center, about the same size as its neighbors.
+ * One fractal tree. The trunk is Family: what everything grows from. It splits
+ * three ways. The middle branch is Projects, rising up the center. The left
+ * branch splits into Travel and Training, the right into Kitchen and Library.
+ * Above the first forks every branch splits in two, out to the tips.
  *
  *   - As the cursor gets close, the nearest part leans toward it and brightens.
  *   - Hovering a part lights it (green if it links somewhere), dims the rest,
@@ -17,6 +15,7 @@
  * Carried over from the original Processing sketch:
  *   - length ratio 0.67 per generation, recursion while len > a stopping length
  *   - two unequal turn angles at every fork, so the tree is never symmetric
+ *     (the trunk's three-way split is uneven too)
  *
  * Different on purpose:
  *   - the shape is fixed (seeded), so every section keeps its place
@@ -42,32 +41,42 @@
   var JITTER = 0.08;     // small fixed per-branch wobble, so it reads as grown, not stamped
   var SEED = 47;
 
+  // The trunk's three-way split: the angle of each first branch (radians from
+  // straight up, positive is clockwise) and its length relative to the usual
+  // 0.67. Uneven on purpose, like the rest of the tree.
+  var FORK = [-0.66, 0.03, 0.62];
+  var FORK_LEN = [1.08, 1, 1.1];
+
   // Each section is the part of the tree above one branch. A branch is named by
   // its generation (trunk = 0) and its position across that generation, counted
-  // from the left. Four branches at generation 2 split the crown into quarters;
-  // the leftmost quarter is split once more, giving five parts. That outer pair
-  // sits on the edge so it's easy to reach, and starts a generation later, so it
-  // grows a little longer to keep its share. Order matches nav.limbs.
+  // from the left. The three first branches are 0, 1, 2; above them each branch
+  // p splits into 2p and 2p + 1. So Projects is the whole middle branch (1, 1),
+  // and the side branches split into Travel (2, 0) and Training (2, 1) on the
+  // left, Kitchen (2, 4) and Library (2, 5) on the right. Order matches
+  // nav.limbs, left to right.
   //
   // grow scales a section's branches; lean turns where it starts (radians,
-  // positive is clockwise). Projects leans in so it rises up the center, and
-  // is a touch longer; Kitchen and Training lean over to make room.
+  // positive is clockwise). The side pairs lean outward, the inner ones most,
+  // so they fan out and leave the middle of the crown to Projects.
   var SECTIONS = [
-    { depth: 3, path: 0, grow: 1.12 },              // Travel
-    { depth: 3, path: 1, grow: 1.12 },              // Library
-    { depth: 2, path: 1, grow: 1.1, lean: 0.17 },   // Projects
-    { depth: 2, path: 2, grow: 0.98, lean: 0.16 },  // Kitchen
-    { depth: 2, path: 3, grow: 1, lean: 0.04 }      // Training
+    { depth: 2, path: 0, grow: 1.02, lean: -0.08 },  // Travel
+    { depth: 2, path: 1, grow: 1.02, lean: -0.28 },  // Training
+    { depth: 1, path: 1, grow: 1.02 },               // Projects
+    { depth: 2, path: 4, grow: 1.02, lean: 0.28 },   // Kitchen
+    { depth: 2, path: 5, grow: 1.02, lean: 0.08 }    // Library
+  ];
+  // The side branches each carry two sections. They aren't Family: each lights
+  // with whichever of its two sections is lit, and isn't a target of its own.
+  var STEMS = [
+    { path: 0, owners: [0, 1] },
+    { path: 2, owners: [3, 4] }
   ];
   var TRUNK_SHOW = 0.72; // drawn trunk height relative to the length the crown grows from
 
   var TRUNK_G = SECTIONS.length;   // group index for Family
   var ROOTS_G = TRUNK_G + 1;       // roots draw separately but behave as Family
-  // A stem above the first forks that two sections share (Travel and Library's
-  // common branch). It isn't Family, so Family stays symmetric; it lights with
-  // whichever of its sections is lit, and isn't a target of its own.
-  var SHARED_G = ROOTS_G + 1;
-  var GROUPS = SHARED_G + 1;
+  var STEM_G = ROOTS_G + 1;        // the first stem's group; the second follows
+  var GROUPS = STEM_G + STEMS.length;
 
   // Roots sprawl out along the ground, from nearly flat on each side to straight
   // down. Angles are from straight down; children never turn back above ground.
@@ -79,6 +88,12 @@
   var ROOT_LIMIT = 1.4;
 
   var REST_ALPHA = 0.8;  // resting branches are slightly see-through; nearness brings them up
+
+  function stemAt(d, p) {
+    if (d !== 1) return -1;
+    for (var i = 0; i < STEMS.length; i++) if (STEMS[i].path === p) return STEM_G + i;
+    return -1;
+  }
 
   function sectionAt(d, p) {
     for (var i = 0; i < SECTIONS.length; i++) {
@@ -161,20 +176,12 @@
     // Light/dark switch (shared/theme.js): pick up the new colors and redraw.
     document.addEventListener('themechange', function () { readColors(); request(); });
 
-    // Where each group starts, in generations. Family holds everything below the sections.
+    // Where each group starts, in generations.
     var start = [];
-    var familyTop = 0;
-    SECTIONS.forEach(function (s, i) {
-      start[i] = s.depth;
-      familyTop = Math.max(familyTop, s.depth - 1);
-    });
+    SECTIONS.forEach(function (s, i) { start[i] = s.depth; });
     start[TRUNK_G] = 0;
     start[ROOTS_G] = 0;
-    start[SHARED_G] = 2;
-
-    // Sections that grow out of a shared stem rather than straight off a first fork.
-    var owners = [];
-    SECTIONS.forEach(function (s, i) { if (s.depth > 2) owners.push(i); });
+    STEMS.forEach(function (st, i) { start[STEM_G + i] = 1; });
 
     // Segment buckets: one per group per generation. Within a group every segment
     // in a generation has the same length, so each bucket strokes as one path.
@@ -184,8 +191,8 @@
       buckets[g] = [];
       for (d = 0; d <= MAX_DEPTH; d++) {
         var cap = g === ROOTS_G ? (d <= ROOT_DEPTH ? ROOTS.length << d : 0)
-          : g === TRUNK_G ? (d <= 1 ? 1 << d : 0)
-          : g === SHARED_G ? (d >= 2 && d <= familyTop ? 1 << d : 0)
+          : g === TRUNK_G ? (d === 0 ? 1 : 0)
+          : g >= STEM_G ? (d === 1 ? 1 : 0)
           : d >= start[g] ? 1 << (d - start[g]) : 0;
         buckets[g][d] = { xy: new Float32Array(Math.max(cap, 1) * 4), n: 0, len: 0 };
       }
@@ -224,7 +231,7 @@
       var trunkAng = reduced ? 0 : 0.004 * Math.sin(t * 0.6);
 
       (function branch(x, y, len, ang, d, p, g) {
-        if (g === TRUNK_G) {
+        if (g === TRUNK_G || g >= STEM_G) {
           var sec = sectionAt(d, p);
           if (sec >= 0) {
             g = sec;
@@ -232,17 +239,27 @@
             ang += SECTIONS[sec].lean || 0;
             if (bases) { bases[sec][0] = x; bases[sec][1] = y; bases[sec][2] = ang; }
             if (pulls) ang += pulls[sec];
+          } else if (g === TRUNK_G) {
+            var st = stemAt(d, p);
+            if (st >= 0) g = st;
           }
         }
         var x2 = x + Math.sin(ang) * len;
         var y2 = y - Math.cos(ang) * len;
-        emit(g === TRUNK_G && d >= 2 ? SHARED_G : g, d, x, y, x2, y2, len);
+        emit(g, d, x, y, x2, y2, len);
         if (len > stopLen && d < MAX_DEPTH) {
           // Inside a section each generation bends a little further, so the
           // part curves toward the cursor rather than swinging stiffly.
           var bend = sway(t, d + 1, p) + (pulls && g < TRUNK_G ? pulls[g] * 0.22 : 0);
-          // The trunk is drawn shorter than the length the crown grows from.
-          var next = (d === 0 ? TRUNK * s : len) * RATIO;
+          if (d === 0) {
+            // The trunk splits three ways. It's drawn shorter than the length
+            // the crown grows from.
+            for (var k = 0; k < 3; k++) {
+              branch(x2, y2, TRUNK * s * RATIO * FORK_LEN[k], ang + FORK[k] + jitter(1, k) + bend, 1, k, g);
+            }
+            return;
+          }
+          var next = len * RATIO;
           branch(x2, y2, next, ang - TURN_L + jitter(d + 1, p * 2) + bend, d + 1, p * 2, g);
           branch(x2, y2, next, ang + TURN_R + jitter(d + 1, p * 2 + 1) + bend, d + 1, p * 2 + 1, g);
         }
@@ -327,7 +344,7 @@
       var best = -1, bestScore = tol;
       for (var g = 0; g < GROUPS; g++) {
         dist[g] = Infinity;
-        if (g === SHARED_G) continue; // not a target of its own
+        if (g >= STEM_G) continue; // stems aren't targets of their own
         var bx = box[g];
         if (px < bx[0] - reach || px > bx[2] + reach || py < bx[1] - reach || py > bx[3] + reach) continue;
         var m = Infinity;
@@ -364,8 +381,9 @@
       for (var g = 0; g < GROUPS; g++) {
         var key = g === ROOTS_G ? TRUNK_G : g;
         var near, h, v;
-        if (g === SHARED_G) {
+        if (g >= STEM_G) {
           // Takes its look from whichever of its sections is nearest or lit.
+          var owners = STEMS[g - STEM_G].owners;
           near = 0; h = 0; v = 0; key = owners[0];
           owners.forEach(function (o) {
             near = Math.max(near, prox[o], hl[o]);

@@ -30,15 +30,15 @@
   </nav>
 </header>
 
-<!-- The tree reads these, left to right: the first two are the smaller pair on
-     the outer left edge, the last three are the big quarters of the crown.
-     Give a section an href when its page exists. -->
+<!-- The tree reads these, left to right: the left branch's two (Travel,
+     Training), the middle branch (Projects), the right branch's two (Kitchen,
+     Library). Give a section an href when its page exists. -->
 <nav class="limbs" aria-label="Sections">
   <a href="travel/" data-note="Where I've been, trip by trip">Travel</a>
-  <a href="library/" data-note="What I'm reading, in order">Library</a>
+  <a role="link" aria-disabled="true" tabindex="0" data-note="Swim, bike, run">Training</a>
   <a href="projects/" data-note="Things I've built, and what they run on">Projects</a>
   <a href="kitchen/" data-note="The cookbook. Simple food, full plates">Kitchen</a>
-  <a role="link" aria-disabled="true" tabindex="0" data-note="Swim, bike, run">Training</a>
+  <a href="library/" data-note="What I'm reading, in order">Library</a>
 </nav>
 
 <a class="tag" id="tag" hidden><span class="tag-inner"><span class="tag-name"></span><span class="tag-note"></span></span></a>

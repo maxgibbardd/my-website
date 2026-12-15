@@ -9,13 +9,12 @@ The tree's own colors (`--tree`, `--tree-rest`, `--ground-line`) are at the
 top of `home.css`; `grove.js` reads those plus `--accent` from CSS, so
 changing them there recolors the tree too.
 
-The whole page is one fractal tree, drawn by `grove.js`. Every branch
-splits in two, all the way up from the trunk. The trunk, the first forks and the
-roots are Family. Above that, each section owns one part of the crown, from
-where it splits off out to its tips. Left to right: Travel and Library (the
-smaller pair on the outer left edge), then Projects, Kitchen and Training (the
-big quarters). Projects sits in the middle: its branch rises straight up the
-center, with Kitchen and Training leaning over to make room. GitHub, Email and Private sit top right (under the name on a
+The whole page is one fractal tree, drawn by `grove.js`. The trunk and the
+roots are Family. The trunk splits three ways: the middle branch is Projects,
+rising up the center; the left branch splits into Travel and Training; the
+right into Kitchen and Library. Above that every branch splits in two, out to
+its tips. Each side branch lights along with whichever of its two sections is
+hovered. GitHub, Email and Private sit top right (under the name on a
 phone).
 
 - As the cursor gets close, the nearest part leans toward it and brightens.
@@ -42,7 +41,8 @@ A link with no `href` shows "coming soon" and doesn't navigate. When
 `training/` exists, give it `href="training/"` and drop the `role`,
 `aria-disabled` and `tabindex` attributes. Nothing in `grove.js` changes.
 
-To swap which section gets which part of the tree, reorder the links.
+To swap which section gets which part of the tree, reorder the links (left to
+right: Travel, Training, Projects, Kitchen, Library).
 
 The trunk's label comes from `data-trunk` and `data-trunk-note` on the canvas.
 
@@ -50,10 +50,13 @@ The trunk's label comes from `data-trunk` and `data-trunk-note` on the canvas.
 
 In `grove.js`:
 
+- `FORK` / `FORK_LEN`: the angle and length of the trunk's three first
+  branches.
 - `SECTIONS`: which branch each section starts at, named by generation (`depth`,
   trunk = 0) and position across that generation counted from the left
-  (`path`). The five must cover the crown without overlapping. `grow`
-  lengthens a section that starts a generation later so it keeps its share.
+  (`path`; the first branches are 0, 1, 2, and above them branch p splits into
+  2p and 2p + 1). `grow` scales a section, `lean` turns it where it starts.
+- `STEMS`: the two side branches and which two sections each one carries.
 - `TURN_L` / `TURN_R`: the two unequal turn angles at every fork, as in the
   original sketch. `JITTER` and `SEED` add a small fixed wobble per branch so
   the tree looks grown rather than stamped.
