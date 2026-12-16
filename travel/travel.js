@@ -24,7 +24,9 @@
 (function () {
   'use strict';
 
-  var HOME = window.HOME;
+  // Homes are rings, not trips: Philadelphia, plus any others in window.HOMES.
+  var HOMES = (window.HOMES || (window.HOME ? [window.HOME] : [])).slice();
+  HOMES.forEach(function (h) { h.home = true; });
   var PLACES = (window.PLACES || []).slice();
   function $(id) { return document.getElementById(id); }
 
@@ -137,6 +139,8 @@
       if (seen.indexOf(key) < 0) { seen.push(key); places++; }
       if (countries.indexOf(p.country) < 0) countries.push(p.country);
     });
+    // Countries I have a home in count too (the Canada home).
+    HOMES.forEach(function (h) { if (h.country && countries.indexOf(h.country) < 0) countries.push(h.country); });
     trips.forEach(function (t) { if (t.ahead) ahead++; });
     function part(n, one, many) { return '<span><b>' + n + '</b> ' + (n === 1 ? one : many) + '</span>'; }
     var bits = [part(countries.length, 'country', 'countries'), part(places, 'place', 'places'),
@@ -175,7 +179,7 @@
     // Closest zoom: about six degrees across on a laptop. Past that the
     // coastlines (simplified on purpose) start to look rough.
     kMax = Math.max(kMin * 2, W / 7);
-    var lons = PLACES.map(function (p) { return p.lon; }).concat(HOME ? [HOME.lon] : []);
+    var lons = PLACES.map(function (p) { return p.lon; }).concat(HOMES.map(function (h) { return h.lon; }));
     var mid = lons.length ? (Math.min.apply(null, lons) + Math.max.apply(null, lons)) / 2 : 0;
     homeView = clampView({ lon: mid, lat: (NORTH + SOUTH) / 2, k: kMin });
   }
@@ -302,7 +306,10 @@
   }
 
   function drawHome() {
-    if (!HOME) return;
+    HOMES.forEach(drawHomeRing);
+  }
+
+  function drawHomeRing(HOME) {
     var px = x(HOME.lon), py = y(HOME.lat);
     ctx.globalAlpha = chosen ? 0.4 : 1;
     ctx.strokeStyle = colors.home;
@@ -573,8 +580,9 @@
     if (!p) { tag.classList.remove('shown'); shownFor = null; return; }
     if (shownFor !== p) {
       tag.querySelector('.pin-name').textContent = p.name;
-      var meta = p === HOME ? 'Home' : (p.area ? p.area + ', ' : '') + p.country + ' · ' + monthName(p.m);
-      tag.querySelector('.pin-meta').textContent = meta + ' · ' + coord(p.lat, 'N', 'S') + ', ' + coord(p.lon, 'E', 'W');
+      var meta = p.home ? (p.meta || 'Home') : (p.area ? p.area + ', ' : '') + p.country + ' · ' + monthName(p.m);
+      // A private home shows no coordinates.
+      tag.querySelector('.pin-meta').textContent = meta + (p.private ? '' : ' · ' + coord(p.lat, 'N', 'S') + ', ' + coord(p.lon, 'E', 'W'));
       shownFor = p;
     }
     var px = x(p.lon), py = y(p.lat);
@@ -591,7 +599,7 @@
 
   function pinAt(mx, my) {
     var best = null, bestD = 14 * 14;
-    var all = PLACES.concat(HOME ? [HOME] : []);
+    var all = PLACES.concat(HOMES);
     all.forEach(function (p) {
       var dx = x(p.lon) - mx, dy = y(p.lat) - my, d = dx * dx + dy * dy;
       // Dots of the trip on show win ties with dots behind them.
@@ -701,7 +709,7 @@
       lastTap = now;
     }
     var p = pinAt(m.x, m.y);
-    if (p && p !== HOME) choose(p.t === chosen ? null : p.t);
+    if (p && !p.home) choose(p.t === chosen ? null : p.t);
     else if (ev.pointerType !== 'mouse' && p) setHover(p);
   });
 

@@ -22,7 +22,34 @@
  */
 window.HOME = { name: 'Philadelphia', country: 'United States', lat: 39.9526, lon: -75.1652 };
 
+// Other homes, drawn as rings like Philadelphia. `private` hides the
+// coordinates on hover; the position is the lake, not the house.
+window.HOMES = [
+  window.HOME,
+  { name: 'Canada home', country: 'Canada', meta: 'Canada', lat: 44.54, lon: -76.44, private: true }
+];
+
 window.PLACES = [
+  {
+    name: 'Lilongwe', country: 'Malawi', lat: -13.9626, lon: 33.7741, when: '2022-06',
+    story: ''
+  },
+  {
+    name: 'Dzaleka', area: 'Dzaleka refugee camp', country: 'Malawi', lat: -13.6656, lon: 33.8693, when: '2022-06',
+    gettingHere: '',
+    story: ''
+  },
+
+  {
+    name: 'Lilongwe', country: 'Malawi', lat: -13.9626, lon: 33.7741, when: '2023-06',
+    story: ''
+  },
+  {
+    name: 'Dzaleka', area: 'Dzaleka refugee camp', country: 'Malawi', lat: -13.6656, lon: 33.8693, when: '2023-06',
+    gettingHere: '',
+    story: ''
+  },
+
   {
     name: 'Warsaw', country: 'Poland', lat: 52.2297, lon: 21.0122, when: '2026-06',
     story: ''
@@ -50,6 +77,11 @@ window.PLACES = [
   {
     name: 'Warsaw', country: 'Poland', lat: 52.2297, lon: 21.0122, when: '2026-06',
     by: 'bus', gettingHere: '',
+    story: ''
+  },
+
+  {
+    name: 'Seattle', country: 'United States', lat: 47.6062, lon: -122.3321, when: '2026-08', trip: 'Seattle',
     story: ''
   },
 

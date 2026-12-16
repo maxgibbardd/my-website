@@ -6,7 +6,7 @@ and a card for each trip underneath.
 The map is drawn on a canvas with no background, borders or labels, so it sits
 on the page instead of in a box. Land is one soft, smooth shape with a fine
 coastline, and the water is the page. The only dots are places I've been;
-Philadelphia is a small ring. Hover a dot (or a stop's name on a card) for the
+Homes (Philadelphia, the Canada home) are small rings. Hover a dot (or a stop's name on a card) for the
 place, the month and its coordinates. Pick a trip and the map glides over to
 it, draws the route between its stops in order and dims everything else;
 "Whole map", Esc or picking the trip again goes back.
@@ -52,6 +52,11 @@ came back to gets a second entry.
 - A trip that starts after the current month shows as "Up next".
 - `lat` and `lon` are decimal degrees, north and east positive. Right-click a
   spot in Google Maps to copy them.
+
+Homes aren't trips. They're rings on the map, listed in `window.HOMES` in
+`places.js` (Philadelphia and the Canada home). A home with `private: true`
+shows no coordinates on hover, and its position is the lake rather than the
+house, so the address isn't anywhere public.
 
 ## The map data
 
