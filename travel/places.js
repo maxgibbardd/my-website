@@ -14,6 +14,8 @@
  *   story       my story from this place, in my words. "" until I write one.
  *   gettingHere my story from the trip here from the stop before. "" until I
  *               write one.
+ *   unordered   optional: true on any stop of a trip whose order I don't
+ *               remember; that trip shows its places but no route
  *   until       optional: "YYYY-MM", the last month of a long stay
  *   trip        optional: a name for the trip, if the countries don't say it
  *
@@ -31,6 +33,27 @@ window.HOMES = [
 ];
 
 window.PLACES = [
+  {
+    name: 'Brussels', country: 'Belgium', lat: 50.8503, lon: 4.3517, when: '2017-07', until: '2017-08', trip: 'Summer 2017', unordered: true,
+    story: ''
+  },
+  {
+    name: 'Berlin', country: 'Germany', lat: 52.52, lon: 13.405, when: '2017-07', until: '2017-08', trip: 'Summer 2017',
+    story: ''
+  },
+  {
+    name: 'Quedlinburg', country: 'Germany', lat: 51.7892, lon: 11.147, when: '2017-07', until: '2017-08', trip: 'Summer 2017',
+    story: ''
+  },
+  {
+    name: 'Paris', country: 'France', lat: 48.8566, lon: 2.3522, when: '2017-07', until: '2017-08', trip: 'Summer 2017',
+    story: ''
+  },
+  {
+    name: 'Amsterdam', country: 'Netherlands', lat: 52.3676, lon: 4.9041, when: '2017-07', until: '2017-08', trip: 'Summer 2017',
+    story: ''
+  },
+
   {
     name: 'Vancouver', country: 'Canada', lat: 49.2827, lon: -123.1207, when: '2018-07', until: '2018-08', trip: 'Summer 2018',
     story: ''

@@ -46,6 +46,8 @@ came back to gets a second entry.
   there. Both stay hidden until they have something in them. A blank line
   starts a new paragraph.
 - `area` (optional) says where a place is, like "Tatra Mountains".
+- `unordered: true` on any stop of a trip means I don't remember the order:
+  the trip shows its places but draws no route and lists no legs.
 - `until` (optional) is the last month of a long stay, like a summer
   internship: `when: '2024-05', until: '2024-08'` shows as May – August 2024.
 - Trips put themselves together: stops next to each other in the list, a

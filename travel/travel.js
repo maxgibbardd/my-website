@@ -117,7 +117,10 @@
   trips.forEach(function (t, n) {
     // The legs between stops, each with how I traveled it and its story.
     t.legs = [];
-    for (var i = 1; i < t.stops.length; i++) {
+    // A trip whose order I don't remember (any stop marked unordered) gets no
+    // route and no legs, just its places.
+    t.unordered = t.stops.some(function (p) { return p.unordered; });
+    for (var i = 1; i < t.stops.length && !t.unordered; i++) {
       var to = t.stops[i];
       t.legs.push({ n: i - 1, from: t.stops[i - 1], to: to, by: to.by, story: to.gettingHere || '' });
     }
@@ -455,7 +458,7 @@
     jName.textContent = t.name;
     jList.innerHTML = '';
     t.stops.forEach(function (p, i) {
-      if (i > 0) {
+      if (i > 0 && t.legs.length) {
         var lg = t.legs[i - 1], m = mode(lg.by);
         var li = el('li', 'j-leg by-' + (lg.by || 'other'));
         var b = el('button', 'j-ride');
