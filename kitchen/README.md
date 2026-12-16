@@ -1,6 +1,6 @@
 # Kitchen
 
-The cookbook, at `/kitchen/`. It used to be its own repo (`maxgibbardd/cookbook-site`) and moved in here as a section of the site. It keeps its own look: a restaurant's printed menu.
+The cookbook, at `/kitchen/`. It used to be its own repo (`maxgibbardd/cookbook-site`) and moved in here as a section of the site. It keeps its own look: a cook's notebook open on the counter (a paper sheet, a red margin rule, pencil marks, a rosemary sprig). The decisions behind it are in `DESIGN.md`; read that before changing how the page looks.
 
 A single-page recipe site. Everything lives in `index.html`: the styles, the app code, and the recipe
 data itself as `SEED_RECIPES` and `SEED_PLANS` near the top of the script.
@@ -13,6 +13,7 @@ No build step, no dependencies. Open `index.html` in a browser and it works.
 - Ingredients check off into a basket bar that fills as you shop
 - Step numbers tap to mark done
 - Steps with a time get a countdown timer; the tray at the bottom right tracks running timers
+- The index filters by course and searches dish names, descriptions and ingredients
 - "Feed me something" opens a random recipe
 - Keeps the screen awake while cooking, where the browser allows it
 
@@ -74,7 +75,8 @@ node tools/share-cards.mjs
 ```
 
 The card layout is in `tools/share-cards.mjs`: the first photo cropped square on the left, the
-title on the right. Recipes without a photo get their emoji instead.
+title on the right. Recipes without a photo get their emoji instead. (The cards still use the old
+Bodoni look; they haven't been moved to the notebook style yet.)
 
 ## Deploying
 
