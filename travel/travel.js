@@ -588,7 +588,8 @@
 
   /* Trip cards ------------------------------------------------------------- */
 
-  trips.forEach(function (t) {
+  // Newest first (an upcoming trip, if any, at the very top).
+  trips.slice().reverse().forEach(function (t) {
     var li = document.createElement('li');
     var b = document.createElement('button');
     b.type = 'button';

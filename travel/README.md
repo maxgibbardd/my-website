@@ -1,7 +1,7 @@
 # Travel
 
 Where I've been, at `/travel/`: a map of the world with a dot for each place,
-and a card for each trip underneath.
+and a card for each trip underneath, newest first.
 
 The map is drawn on a canvas with no background, borders or labels, so it sits
 on the page instead of in a box. Land is one soft, smooth shape with a fine
