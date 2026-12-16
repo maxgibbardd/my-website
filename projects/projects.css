@@ -694,3 +694,269 @@ body.is-focus::before {
 :root[data-theme="light"] .pad.is-focused {
   box-shadow: 0 18px 50px rgba(0, 0, 0, 0.12);
 }
+
+/* Petal UI: one before/after pair, then a small live piece of the Kitchen. */
+.ba {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+}
+
+.ba figure {
+  margin: 0;
+}
+
+.ba a {
+  display: block;
+  overflow: hidden;
+  border: 1px solid var(--rule);
+  border-radius: 6px;
+}
+
+.ba a:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+.ba img {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.ba figcaption {
+  margin-top: 6px;
+  font-size: 12px;
+  color: var(--ink-faint);
+}
+
+@media (max-width: 560px) {
+  .ba {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* The Kitchen's own colors inside the terminal window, so the marks read as they do there. */
+.nb {
+  --k-desk: #1b140f;
+  --k-sheet: #261d16;
+  --k-ink: #f1e8da;
+  --k-ink-2: #b9ab98;
+  --k-line: #3a2e24;
+  --k-margin: #8a4a40;
+  position: relative;
+  padding: 22px;
+  background: var(--k-desk);
+}
+
+:root[data-theme="light"] .nb {
+  --k-desk: #f5efe4;
+  --k-sheet: #fdfaf4;
+  --k-ink: #2b2119;
+  --k-ink-2: #6e6152;
+  --k-line: #e6ddcd;
+  --k-margin: #d9a198;
+}
+
+.nb-sheet {
+  position: relative;
+  padding: 26px 24px 22px 104px;
+  border-radius: 2px;
+  background: var(--k-sheet);
+  color: var(--k-ink);
+  box-shadow: 0 18px 34px -24px rgba(0, 0, 0, 0.7);
+}
+
+.nb-sheet::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 84px;
+  width: 1px;
+  background: var(--k-margin);
+}
+
+.nb-title {
+  position: relative;
+  display: inline-block;
+  margin: 0 0 18px;
+  font-family: Fraunces, Georgia, serif;
+  font-variation-settings: "SOFT" 100, "opsz" 96;
+  font-weight: 480;
+  font-size: 34px;
+  line-height: 1.05;
+  letter-spacing: -0.02em;
+}
+
+.nb-dishes {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  border-top: 1px solid var(--k-line);
+}
+
+.nb-dishes li {
+  position: relative;
+  border-bottom: 1px solid var(--k-line);
+}
+
+.nb-date {
+  position: absolute;
+  left: -100px;
+  width: 70px;
+  top: 13px;
+  text-align: right;
+  font-size: 11.5px;
+  color: var(--k-ink-2);
+}
+
+.nb-dishes a {
+  --ct: color-mix(in oklab, var(--c) 60%, #fff);
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 16px;
+  min-height: 44px;
+  padding: 10px 0;
+  color: inherit;
+  text-decoration: none;
+}
+
+:root[data-theme="light"] .nb-dishes a {
+  --ct: color-mix(in oklab, var(--c) 78%, #000);
+}
+
+.nb-dishes a:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+.nb-name {
+  position: relative;
+  font-family: Fraunces, Georgia, serif;
+  font-variation-settings: "SOFT" 60;
+  font-size: 18px;
+  line-height: 1.3;
+  transition: color 140ms ease;
+}
+
+.nb-dishes a:hover .nb-name {
+  color: var(--ct);
+}
+
+.nb-time {
+  flex: none;
+  font-size: 12px;
+  color: var(--k-ink-2);
+}
+
+.nb-replay {
+  position: absolute;
+  right: 22px;
+  bottom: 4px;
+  min-height: 32px;
+  padding: 0;
+  border: 0;
+  background: none;
+  font: inherit;
+  font-size: 12px;
+  color: var(--k-ink-2);
+  cursor: pointer;
+}
+
+.nb-replay:hover {
+  color: var(--accent);
+}
+
+.nb-replay:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+.nb .pencil {
+  position: absolute;
+  overflow: visible;
+  pointer-events: none;
+}
+
+.nb .pencil path {
+  fill: none;
+  stroke: var(--ct, var(--k-ink-2));
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-dasharray: 1;
+  stroke-dashoffset: 1;
+}
+
+.nb-title .pencil path {
+  stroke: var(--k-ink-2);
+  stroke-width: 2.4;
+}
+
+.nb .pencil.on path {
+  stroke-dashoffset: 0;
+  transition: stroke-dashoffset 420ms cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+.nb-title .pencil.on path {
+  transition-duration: 900ms;
+}
+
+.nb .sprig {
+  position: absolute;
+  left: 14px;
+  top: 58px;
+  width: 104px;
+  height: auto;
+  overflow: visible;
+  pointer-events: none;
+  transform: rotate(-72deg);
+  transform-origin: 0 50%;
+}
+
+.nb .stem {
+  fill: none;
+  stroke: #8a7553;
+  stroke-width: 2.2;
+  stroke-linecap: round;
+  stroke-dasharray: 1;
+  stroke-dashoffset: 1;
+}
+
+.nb .lf {
+  transform-box: fill-box;
+  transform-origin: 0% 50%;
+  transform: scale(0);
+}
+
+.nb .lf.top { fill: #6f8f5e; }
+.nb .lf.under { fill: #a7b59c; }
+
+.nb .sprig.grow .stem {
+  stroke-dashoffset: 0;
+  transition: stroke-dashoffset 800ms cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+.nb .sprig.grow .lf {
+  transform: scale(1);
+  transition: transform 420ms cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+@media (max-width: 560px) {
+  .nb { padding: 14px; }
+  .nb-sheet { padding: 22px 16px 18px 70px; }
+  .nb-sheet::before { left: 56px; }
+  .nb-date { left: -66px; width: 50px; font-size: 10.5px; }
+  .nb-title { font-size: 28px; }
+  .nb .sprig { left: 8px; top: 52px; width: 84px; transform: rotate(-76deg); }
+  .nb-replay { right: 14px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .nb .pencil.on path,
+  .nb .sprig.grow .stem,
+  .nb .sprig.grow .lf {
+    transition: none !important;
+  }
+}

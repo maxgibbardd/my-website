@@ -5,6 +5,7 @@ The Technical projects page, at `/projects/`.
     index.html     the page
     projects.css   this room's look: Terminal's Pro colors, readable type, the expand column
     projects.js    the demos inside the expanded projects
+    img/           images for the expanded projects (the Kitchen before and after)
 
 `index.html` ("Technical projects", technical work only) is one 780px column:
 a short intro, then one entry per project with a small status line above the
@@ -25,3 +26,7 @@ button out for a project with nothing more yet. The demos live in
 - Folio: a blank page with a word count and focus mode (Esc to leave). Text
   stays in the visitor's browser.
 - This site: the original Processing tree (`../shared/tree.js`), running small.
+- Petal UI: one before/after pair of the Kitchen's first screen, then a small live
+  piece of the Kitchen in its own colors. The rosemary sprig grows and the pencil
+  line draws under the title and each dish whenever the section opens (Replay runs
+  it again; hovering a dish redraws its line).

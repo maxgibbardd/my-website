@@ -278,7 +278,98 @@
     });
   }
 
+
+  /* Petal UI: the Kitchen's pencil line and rosemary sprig ------------------ */
+
+  function notebook() {
+    var root = document.querySelector('[data-nb]');
+    if (!root) return;
+    var NS = 'http://www.w3.org/2000/svg';
+    var sheet = root.querySelector('.nb-sheet');
+    var title = root.querySelector('.nb-title');
+    var names = root.querySelectorAll('.nb-name');
+    var more = root.closest('.more');
+    var still = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    var timers = [];
+
+    function rnd(seed) { var s = seed; return function () { s = (s * 9301 + 49297) % 233280; return s / 233280; }; }
+
+    // A wobbly pencil line under the last line of an element's text, measured in pixels.
+    function pencil(el, seed) {
+      var old = el.querySelector('.pencil'); if (old) old.remove();
+      var rg = document.createRange(); rg.selectNodeContents(el);
+      var rs = rg.getClientRects(); if (!rs.length) return null;
+      var last = rs[rs.length - 1], box = el.getBoundingClientRect(), r = rnd(seed);
+      var w = Math.max(20, last.width + 6), y = function () { return (4 + (r() - 0.5) * 2.4).toFixed(2); };
+      var s = document.createElementNS(NS, 'svg');
+      s.setAttribute('class', 'pencil'); s.setAttribute('width', w); s.setAttribute('height', 8);
+      s.setAttribute('viewBox', '0 0 ' + w + ' 8'); s.setAttribute('aria-hidden', 'true');
+      s.style.left = (last.left - box.left - 3) + 'px';
+      s.style.top = (last.bottom - box.top - 2) + 'px';
+      s.innerHTML = '<path pathLength="1" d="M1 ' + y() + ' C ' + (w * 0.3).toFixed(1) + ' ' + y() + ', ' + (w * 0.62).toFixed(1) + ' ' + y() + ', ' + (w - 1).toFixed(1) + ' ' + y() + '"/>';
+      el.appendChild(s);
+      return s;
+    }
+    function draw(s) {
+      if (!s) return;
+      if (still) { s.classList.add('on'); return; }
+      requestAnimationFrame(function () { requestAnimationFrame(function () { s.classList.add('on'); }); });
+    }
+
+    // A rosemary sprig: bowed stem, near-opposite needles angled to the tip, shorter toward it.
+    function sprig(len, pairs, seed, bend) {
+      var r = rnd(seed), out = '';
+      function P(t) { return [t * len, -bend * 4 * t * (1 - t)]; }
+      for (var i = 0; i < pairs; i++) {
+        var t = 0.08 + 0.86 * (i / (pairs - 1)), p = P(t);
+        var a = Math.atan2(-bend * 4 * (1 - 2 * t), len) * 180 / Math.PI;
+        var L = (len * 0.105) * (1 - 0.45 * t) + r() * 2, w = Math.max(1.4, L * 0.13);
+        [-1, 1].forEach(function (side) {
+          var ang = a + side * (42 - 16 * t) + (r() - 0.5) * 7, d = Math.round(380 + i * 32 + (side > 0 ? 16 : 0));
+          out += '<g transform="translate(' + p[0].toFixed(1) + ' ' + (p[1] + side * 1.1).toFixed(1) + ') rotate(' + ang.toFixed(1) + ')">' +
+            '<path class="lf under" style="transition-delay:' + d + 'ms" d="M0 0 Q ' + (L * 0.45).toFixed(1) + ' ' + (w * 1.3).toFixed(2) + ' ' + L.toFixed(1) + ' 0Z"/>' +
+            '<path class="lf top" style="transition-delay:' + d + 'ms" d="M0 0 Q ' + (L * 0.45).toFixed(1) + ' ' + (-w).toFixed(2) + ' ' + L.toFixed(1) + ' 0 Q ' + (L * 0.45).toFixed(1) + ' ' + w.toFixed(2) + ' 0 0Z"/></g>';
+        });
+      }
+      var s = document.createElementNS(NS, 'svg');
+      s.setAttribute('class', 'sprig'); s.setAttribute('aria-hidden', 'true');
+      s.setAttribute('viewBox', '-10 ' + (-bend * 2 - 22) + ' ' + (len + 26) + ' ' + (bend * 2 + 40));
+      s.innerHTML = '<path class="stem" pathLength="1" d="M0 0 Q ' + len / 2 + ' ' + (-bend * 2) + ' ' + len + ' 0"/>' + out +
+        '<path class="lf top" style="transition-delay:' + (380 + pairs * 32) + 'ms" d="M' + len + ' 0 q 6 -1 11 -1 q -5 2 -11 1Z"/>';
+      return s;
+    }
+
+    function play() {
+      timers.forEach(clearTimeout); timers = [];
+      var old = sheet.querySelector('.sprig'); if (old) old.remove();
+      root.querySelectorAll('.pencil').forEach(function (p) { p.remove(); });
+      var sp = sprig(176, 17, 7, 6);
+      sheet.insertBefore(sp, sheet.firstChild);
+      if (still) sp.classList.add('grow');
+      else requestAnimationFrame(function () { requestAnimationFrame(function () { sp.classList.add('grow'); }); });
+      draw(pencil(title, 11));
+      // Then the pencil runs under each dish in turn, the way a hover draws it on the Kitchen.
+      Array.prototype.forEach.call(names, function (n, k) {
+        timers.push(setTimeout(function () { draw(pencil(n, 17 * k + 5)); }, still ? 0 : 1300 + k * 450));
+      });
+    }
+
+    Array.prototype.forEach.call(names, function (n, k) {
+      var a = n.parentNode;
+      function on() { draw(pencil(n, 17 * k + 5)); }
+      a.addEventListener('mouseenter', on);
+      a.addEventListener('focus', on);
+    });
+    root.querySelector('[data-replay]').addEventListener('click', play);
+
+    // Play whenever the section is opened.
+    if (more) {
+      new MutationObserver(function () { if (!more.hidden) play(); }).observe(more, { attributes: true, attributeFilter: ['hidden'] });
+    }
+  }
+
   gps();
   folioPad();
   tree();
+  notebook();
 })();
