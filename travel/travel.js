@@ -250,10 +250,19 @@
     if (t.legs.length < 1 || amount <= 0) return;
     var arcs = [], total = 0;
     t.legs.forEach(function (lg) {
-      var l = leg(lg.from, lg.to);
-      l.lg = lg;
-      arcs.push(l);
-      total += l.len;
+      // A leg across the Pacific (more than 180 degrees of longitude apart)
+      // goes the short way: off one edge of the map and back in at the other.
+      var d = lg.to.lon - lg.from.lon;
+      var parts = Math.abs(d) <= 180 ? [[lg.from, lg.to]] : (function () {
+        var s = d > 0 ? -360 : 360;
+        return [[lg.from, { lon: lg.to.lon + s, lat: lg.to.lat }], [{ lon: lg.from.lon - s, lat: lg.from.lat }, lg.to]];
+      })();
+      parts.forEach(function (pr) {
+        var l = leg(pr[0], pr[1]);
+        l.lg = lg;
+        arcs.push(l);
+        total += l.len;
+      });
     });
     var left = total * amount;
     ctx.save();

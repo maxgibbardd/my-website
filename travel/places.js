@@ -32,6 +32,51 @@ window.HOMES = [
 
 window.PLACES = [
   {
+    name: 'Vancouver', country: 'Canada', lat: 49.2827, lon: -123.1207, when: '2018-07', until: '2018-08', trip: 'Summer 2018',
+    story: ''
+  },
+  {
+    name: 'Maui', area: 'Hawaii', country: 'United States', lat: 20.7984, lon: -156.3319, when: '2018-07', until: '2018-08', trip: 'Summer 2018',
+    by: 'plane', gettingHere: '',
+    story: ''
+  },
+  {
+    name: 'Bangkok', country: 'Thailand', lat: 13.7563, lon: 100.5018, when: '2018-07', until: '2018-08', trip: 'Summer 2018',
+    by: 'plane', gettingHere: '',
+    story: ''
+  },
+  {
+    name: 'Princess Cave', area: 'Railay, Krabi', country: 'Thailand', lat: 8.0046, lon: 98.8403, when: '2018-07', until: '2018-08', trip: 'Summer 2018',
+    gettingHere: '',
+    story: ''
+  },
+  {
+    name: 'Istanbul', country: 'Turkey', lat: 41.0082, lon: 28.9784, when: '2018-07', until: '2018-08', trip: 'Summer 2018',
+    by: 'plane', gettingHere: '',
+    story: ''
+  },
+  {
+    name: 'Santorini', country: 'Greece', lat: 36.4166, lon: 25.4316, when: '2018-07', until: '2018-08', trip: 'Summer 2018',
+    by: 'plane', gettingHere: '',
+    story: ''
+  },
+  {
+    name: 'Paros', country: 'Greece', lat: 37.0853, lon: 25.1515, when: '2018-07', until: '2018-08', trip: 'Summer 2018',
+    gettingHere: '',
+    story: ''
+  },
+  {
+    name: 'Athens', country: 'Greece', lat: 37.9838, lon: 23.7275, when: '2018-07', until: '2018-08', trip: 'Summer 2018',
+    gettingHere: '',
+    story: ''
+  },
+  {
+    name: 'Istanbul', country: 'Turkey', lat: 41.0082, lon: 28.9784, when: '2018-07', until: '2018-08', trip: 'Summer 2018',
+    gettingHere: '',
+    story: ''
+  },
+
+  {
     name: 'Lilongwe', country: 'Malawi', lat: -13.9626, lon: 33.7741, when: '2022-06',
     story: ''
   },
