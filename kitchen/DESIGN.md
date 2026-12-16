@@ -14,7 +14,7 @@ photos and times. Cooking: Max on a phone propped on the counter, hands busy, gl
 ingredients, steps and timers.
 
 ## Restraint: what we leave out
-- No cover hero, no tagline under the title. The title and the index are the page.
+- No cover hero, no tagline under the title. The title, the plate row and the index are the page.
 - No "most recently cooked" feature band. The date in the margin says what's new.
 - No emoji stand-ins for photos. A dish without a photo gets an empty dashed frame, waiting for one.
 - No Bodoni. The house serif (Fraunces) carries the display type.
@@ -37,6 +37,12 @@ cousin of the fractal tree on the homepage. **Pencil** is the everyday hand: eve
    color; the selected course gets a pencil underline; tapping a step number replaces it with a
    pencil tick and strikes the step title.
 5. Quietest: the browser tab icon is a tiny sprig.
+
+**The plate row** (added after launch, Max's call): every dish with a photo sits on a round plate
+rimmed in its course color, in an endless row under the title. It drifts slowly to the left and
+stops while you hover, drag, scroll or tab through it. Hovering a plate turns it straight and draws
+the pencil line under the dish name. This brings back what the old page did best, the food, without
+the big cover.
 
 ## Focus
 | Screen | The person's main thing | How it survives navigation and state changes |
@@ -95,3 +101,5 @@ Exits are about 70% of entrances. Reduced motion shows the final state at once.
 - 2026-12-16: Dropped the cover hero, its tagline, the "most recently cooked" band, Bodoni and the
   emoji fallbacks. Added a course filter and dates made in the margin. The "Ask Claude to add it"
   footer now shows only where the page can edit (inside Claude), not to public visitors.
+- 2026-12-16: Max missed the old plate photos. Showed taped photos vs the old plate row in the same
+  spot; he chose the plates, as an endless row you can scroll either way.

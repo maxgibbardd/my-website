@@ -123,6 +123,36 @@ h1.title{position:relative;margin:0;font-family:var(--display);font-variation-se
 #search{flex:0 1 320px;min-width:0;background:transparent;border:0;border-bottom:1px solid var(--ink-2);border-radius:0;padding:10px 0;font-size:16px;outline:0;color:var(--ink)}
 #search::placeholder{color:var(--ink-2);opacity:1}
 #search:focus{border-bottom-color:var(--accent);box-shadow:0 1px 0 var(--accent)}
+/* The plate row: every dish with a photo, on a plate rimmed in its course color, in a row that
+   never ends. It drifts slowly; scroll, swipe or drag it either way and it just keeps going. */
+.plates{position:relative;margin:30px -48px 0 -24px;overflow-x:auto;overflow-y:hidden;scrollbar-width:none;overscroll-behavior-x:contain;cursor:grab;
+  -webkit-mask:linear-gradient(to right,transparent,#000 48px,#000 calc(100% - 64px),transparent);mask:linear-gradient(to right,transparent,#000 48px,#000 calc(100% - 64px),transparent)}
+.plates::-webkit-scrollbar{display:none}
+.plates.dragging{cursor:grabbing}
+.plates ul{list-style:none;display:flex;gap:30px;width:max-content;margin:0;padding:22px 24px 4px}
+.plate{flex:none;width:150px}
+.pin-link{all:unset;box-sizing:border-box;cursor:pointer;display:block;width:100%;text-align:center}
+.pin-link:focus-visible{outline:none}
+.pin-link:focus-visible .plate-dish{outline:2px solid var(--accent);outline-offset:9px}
+.plate-dish{display:block;width:150px;height:150px;border-radius:50%;padding:7px;background:#f3ede2;
+  box-shadow:0 0 0 5px var(--c),0 18px 26px -14px rgba(0,0,0,.75);transform:rotate(var(--r,0deg));transition:transform 420ms cubic-bezier(.3,1.4,.5,1)}
+:root[data-theme="light"] .plate-dish{background:#fff;box-shadow:0 0 0 5px var(--c),0 16px 22px -14px rgba(80,60,40,.5)}
+.plate:nth-child(odd) .plate-dish{--r:-6deg;translate:0 -8px}
+.plate:nth-child(even) .plate-dish{--r:5deg}
+.pin-link:hover .plate-dish,.pin-link:focus-visible .plate-dish{transform:rotate(0deg) scale(1.04)}
+.plate-dish img{display:block;width:100%;height:100%;border-radius:50%;object-fit:cover;pointer-events:none;-webkit-user-drag:none}
+.pin-cap{position:relative;display:block;margin:14px auto 0;max-width:100%;font-family:var(--display);font-style:italic;font-variation-settings:"SOFT" 100;font-size:15px;line-height:1.3;color:var(--ct);
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding-bottom:6px;opacity:0;transition:opacity var(--base) var(--ease)}
+.pin-link:hover .pin-cap,.pin-link:focus-visible .pin-cap{opacity:1}
+.pin-cap > .pencil{top:auto!important;bottom:0}
+@media (hover:none){.pin-cap{opacity:1;color:var(--ink-2)}}
+@media (max-width:760px){
+  .plates{margin:22px -18px 0 -14px}
+  .plates ul{gap:22px;padding:18px 18px 2px 14px}
+  .plate{width:112px}
+  .plate-dish{width:112px;height:112px;padding:5px;box-shadow:0 0 0 4px var(--c),0 14px 20px -12px rgba(0,0,0,.75)}
+  .pin-cap{font-size:13.5px}
+}
 .tools{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:4px 24px;margin:22px 0 8px}
 .courses{display:flex;flex-wrap:wrap;gap:0 22px}
 .courses button{all:unset;position:relative;cursor:pointer;min-height:44px;display:inline-flex;align-items:center;font-family:var(--mono);font-size:13.5px;color:var(--ink-2);transition:color var(--quick)}
@@ -655,6 +685,7 @@ function viewHome(){
       h("input", { id: "search", type: "search", placeholder: "Search dishes or ingredients", value: S.q, autocomplete: "off",
         oninput: e => { S.q = e.target.value; const l = $("#list"); if (l) l.replaceChildren(...listItems()); } })
     ),
+    pinnedPhotos(),
     h("div", { class: "tools" },
       cats.length > 1 ? h("div", { class: "courses", role: "group", "aria-label": "Courses" },
         ["All", ...cats].map(c => h("button", { type: "button", "data-cat": c, "data-c": "", style: c === "All" ? "--c:#8a7a66" : cv(c),
@@ -667,6 +698,62 @@ function viewHome(){
     h("div", { id: "list", "aria-live": "polite" }, listItems()),
     showEdit() ? h("p", { class: "foot" }, "Cooked something good? Ask Claude in chat to write it up and add it here.") : null
   );
+}
+function pinnedPhotos(){
+  const ps = recipes.filter(r => r.photos?.length).sort((a, b) => String(b.createdAt || "").localeCompare(String(a.createdAt || "")));
+  if (ps.length < 2) return null;
+  const plate = (r, copy) => h("li", { class: "plate", "data-c": "", style: cv(r.category), "aria-hidden": copy ? "true" : null },
+    h("button", { class: "pin-link", type: "button", tabindex: copy ? "-1" : null, "aria-label": copy ? null : r.title, onclick: () => go("recipe", r.id) },
+      h("span", { class: "plate-dish" }, h("img", { src: r.photos[0].thumb || r.photos[0].src, alt: "", decoding: "async", draggable: "false" })),
+      h("span", { class: "pin-cap", "aria-hidden": "true" }, r.title)));
+  // Three identical sets side by side; the scroll position is kept inside the middle one, so the
+  // row looks endless in both directions. Only the middle set is reachable by keyboard and screen reader.
+  // Each set holds at least eight plates (dishes repeat when there are fewer), so one set is always
+  // wider than the row and the loop never shows a gap.
+  const set = []; while (set.length < 8) set.push(...ps);
+  return h("div", { class: "plates", "aria-label": "Dishes with photos" },
+    h("ul", null, [0, 1, 2].map(k => set.map((r, i) => plate(r, k !== 1 || i >= ps.length)))));
+}
+function plateRow(){
+  if (S.plateStop) S.plateStop();
+  const box = $(".plates"); if (!box) return;
+  const ul = box.firstChild, n = ul.children.length / 3; // plates per set
+  const setW = () => ul.children[n].offsetLeft - ul.children[0].offsetLeft;
+  let w = setW(), held = false, idleUntil = 0, raf = 0, last = 0, x = 0, vis = true, focusIn = false;
+  const wrap = () => {
+    if (focusIn || !w) return;
+    if (box.scrollLeft < w * .5) box.scrollLeft += w;
+    else if (box.scrollLeft > w * 1.5) box.scrollLeft -= w;
+  };
+  box.scrollLeft = w; x = w;
+  // Only follow the scroll position when someone else moved it; the drift keeps its own sub-pixel x.
+  box.addEventListener("scroll", () => { wrap(); if (Math.abs(box.scrollLeft - x) > 2) x = box.scrollLeft; }, { passive: true });
+  const pause = ms => { idleUntil = performance.now() + ms; };
+  box.addEventListener("pointerenter", e => { if (e.pointerType === "mouse") held = true; });
+  box.addEventListener("pointerleave", () => { held = false; });
+  box.addEventListener("wheel", () => pause(2500), { passive: true });
+  box.addEventListener("touchstart", () => pause(4000), { passive: true });
+  box.addEventListener("focusin", () => { focusIn = true; });
+  box.addEventListener("focusout", e => { if (!box.contains(e.relatedTarget)) focusIn = false; });
+  // Drag with a mouse to scroll; a drag doesn't count as a click on a plate.
+  let drag = null; const ac = new AbortController(), sig = { signal: ac.signal };
+  box.addEventListener("pointerdown", e => { if (e.pointerType !== "mouse" || e.button) return; drag = { x: e.clientX, s: box.scrollLeft, moved: false }; });
+  addEventListener("pointermove", e => { if (!drag) return; const dx = e.clientX - drag.x; if (Math.abs(dx) > 5){ drag.moved = true; box.classList.add("dragging"); } if (drag.moved) box.scrollLeft = drag.s - dx; }, sig);
+  addEventListener("pointerup", () => { if (!drag) return; const moved = drag.moved; drag = null; box.classList.remove("dragging"); if (moved){ pause(2500); const stop = ev => { ev.stopPropagation(); ev.preventDefault(); }; box.addEventListener("click", stop, { capture: true, once: true }); setTimeout(() => box.removeEventListener("click", stop, { capture: true }), 0); } }, sig);
+  // A slow drift to the left, paused while someone is using the row, off screen, or with reduced motion.
+  const io = "IntersectionObserver" in window ? new IntersectionObserver(es => { vis = es[0].isIntersecting; }) : null;
+  if (io) io.observe(box);
+  const step = t => {
+    raf = requestAnimationFrame(step);
+    const dt = last ? Math.min(64, t - last) : 0; last = t;
+    if (reduce || held || focusIn || drag || !vis || document.hidden || t < idleUntil) { x = box.scrollLeft; return; }
+    x += dt * 0.022; box.scrollLeft = x;
+    const before = box.scrollLeft; wrap(); if (box.scrollLeft !== before) x += box.scrollLeft - before;
+  };
+  raf = requestAnimationFrame(step);
+  const onResize = () => { const p = w ? box.scrollLeft / w : 1; w = setW(); box.scrollLeft = w * p; x = box.scrollLeft; };
+  addEventListener("resize", onResize, sig);
+  S.plateStop = () => { cancelAnimationFrame(raf); io?.disconnect(); ac.abort(); S.plateStop = null; };
 }
 function dishRow(r){
   const ph = r.photos?.[0];
@@ -963,7 +1050,8 @@ function afterRender(){
       if (!grewOnce){ grewOnce = true; try { sessionStorage.setItem("kitchen-sprig", "1"); } catch {} }
     }
     markCourses(true);
-  }
+    plateRow();
+  } else if (S.plateStop) S.plateStop();
   if (S.view === "recipe"){
     const r = recipes.find(x => x.id === S.id);
     document.querySelectorAll(".step.done .step-t").forEach((t, k) => drawOn(pencil(t, k + 3, "strike"), true));
@@ -972,19 +1060,19 @@ function afterRender(){
 }
 // Pencil underline under a dish name while it's hovered or focused.
 document.addEventListener("pointerover", e => {
-  const d = e.target.closest?.(".dish"); if (!d || d.contains(e.relatedTarget)) return;
-  const n = d.querySelector(".dish-name"); if (n) drawOn(pencil(n, seedOf(n.textContent)));
+  const d = e.target.closest?.(".dish, .pin-link"); if (!d || d.contains(e.relatedTarget)) return;
+  const n = d.querySelector(".dish-name, .pin-cap"); if (n) drawOn(pencil(n, seedOf(n.textContent)));
 });
 document.addEventListener("pointerout", e => {
-  const d = e.target.closest?.(".dish"); if (!d || d.contains(e.relatedTarget) || d === document.activeElement) return;
-  d.querySelectorAll(".dish-name > .pencil").forEach(x => x.remove());
+  const d = e.target.closest?.(".dish, .pin-link"); if (!d || d.contains(e.relatedTarget) || d === document.activeElement) return;
+  d.querySelectorAll(".dish-name > .pencil, .pin-cap > .pencil").forEach(x => x.remove());
 });
 document.addEventListener("focusin", e => {
-  const d = e.target.closest?.(".dish"); if (!d) return;
-  const n = d.querySelector(".dish-name"); if (n) drawOn(pencil(n, seedOf(n.textContent)));
+  const d = e.target.closest?.(".dish, .pin-link"); if (!d) return;
+  const n = d.querySelector(".dish-name, .pin-cap"); if (n) drawOn(pencil(n, seedOf(n.textContent)));
 });
 document.addEventListener("focusout", e => {
-  const d = e.target.closest?.(".dish"); if (d) d.querySelectorAll(".dish-name > .pencil").forEach(x => x.remove());
+  const d = e.target.closest?.(".dish, .pin-link"); if (d) d.querySelectorAll(".dish-name > .pencil, .pin-cap > .pencil").forEach(x => x.remove());
 });
 // Lines are measured in pixels, so redraw the steady ones when the layout width changes.
 let lastW = innerWidth;
