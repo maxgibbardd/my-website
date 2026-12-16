@@ -132,6 +132,33 @@
     t.ahead = t.start > thisMonth;
   });
 
+  /* Countries from far away ------------------------------------------------ */
+
+  // Zoomed out, places in the same country that sit close together (Santorini,
+  // Paros and Athens) share one dot. Clicking it zooms in to show them apart.
+  // Places far apart in one country (Seattle and Maui) keep their own dots.
+  var CLUSTER_UNTIL = 2.2;   // clustered while zoomed in less than this times all the way out
+  var NEAR = 7;              // degrees: how close places must be to share a dot
+  var clusters = (function () {
+    var seen = {}, groups = [];
+    PLACES.forEach(function (p) {
+      var key = p.name + '|' + p.country;
+      if (seen[key]) return;
+      seen[key] = true;
+      var g = groups.filter(function (c) {
+        return c.country === p.country && Math.hypot(c.places[0].lon - p.lon, c.places[0].lat - p.lat) < NEAR;
+      })[0];
+      if (g) g.places.push(p);
+      else groups.push({ cluster: true, country: p.country, name: p.country, places: [p] });
+    });
+    groups.forEach(function (c) {
+      c.lat = c.places.reduce(function (a, p) { return a + p.lat; }, 0) / c.places.length;
+      c.lon = c.places.reduce(function (a, p) { return a + p.lon; }, 0) / c.places.length;
+      c.ahead = c.places.every(function (p) { return p.t.ahead; });
+    });
+    return groups;
+  })();
+
   /* The count under the title ---------------------------------------------- */
 
   (function () {
@@ -337,6 +364,36 @@
     ctx.globalAlpha = 1;
   }
 
+  function clustered() { return !chosen && !lit && view.k < kMin * CLUSTER_UNTIL; }
+
+  // A country dot: a pin with a thin ring around it, saying there's more inside.
+  function drawCluster(c) {
+    if (c.places.length === 1) { drawPin(c.places[0], false); return; }
+    drawPin({ lon: c.lon, lat: c.lat, t: { ahead: c.ahead } }, false);
+    if (hovered === c) {
+      var px = x(c.lon), py = y(c.lat);
+      ctx.beginPath(); ctx.arc(px, py, 5.5, 0, Math.PI * 2); ctx.fillStyle = colors.pin; ctx.fill();
+    }
+    ctx.beginPath();
+    ctx.arc(x(c.lon), y(c.lat), hovered === c ? 10.5 : 9, 0, Math.PI * 2);
+    ctx.lineWidth = 1.2;
+    ctx.strokeStyle = colors.pin;
+    ctx.globalAlpha = 0.7;
+    ctx.stroke();
+    ctx.globalAlpha = 1;
+  }
+
+  // Zoom in on a country dot far enough that its places come apart.
+  function openCluster(c) {
+    var lons = c.places.map(function (p) { return p.lon; }), lats = c.places.map(function (p) { return p.lat; });
+    var lon0 = Math.min.apply(null, lons), lon1 = Math.max.apply(null, lons);
+    var lat0 = Math.min.apply(null, lats), lat1 = Math.max.apply(null, lats);
+    var k = Math.min(W * 0.5 / Math.max(lon1 - lon0, 0.5), H * 0.5 / Math.max(lat1 - lat0, 0.5), W / 10);
+    k = Math.max(k, kMin * CLUSTER_UNTIL * 1.2);
+    setHover(null);
+    glide(clampView({ lon: (lon0 + lon1) / 2, lat: (lat0 + lat1) / 2, k: k }), false, 800);
+  }
+
   function draw() {
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     ctx.clearRect(0, 0, W, H);
@@ -345,9 +402,12 @@
     var focus = chosen || lit;
     if (chosen) drawRoute(chosen, route);
     else if (lit) drawRoute(lit, 1);
-    // Pins of the trip in focus go on top.
-    PLACES.forEach(function (p) { if (!focus || p.t !== focus) drawPin(p, !!focus); });
-    if (focus) focus.stops.forEach(function (p) { drawPin(p, false); });
+    if (clustered()) clusters.forEach(drawCluster);
+    else {
+      // Pins of the trip in focus go on top.
+      PLACES.forEach(function (p) { if (!focus || p.t !== focus) drawPin(p, !!focus); });
+      if (focus) focus.stops.forEach(function (p) { drawPin(p, false); });
+    }
     placeTag();
   }
 
@@ -593,10 +653,15 @@
     if (!p) { tag.classList.remove('shown'); shownFor = null; return; }
     if (shownFor !== p) {
       tag.querySelector('.pin-name').textContent = p.name;
+      if (p.cluster) {
+        tag.querySelector('.pin-meta').textContent = joinNames(p.places.map(function (q) { return q.name; }));
+        shownFor = p;
+      } else {
       var meta = p.home ? (p.meta || 'Home') : (p.area ? p.area + ', ' : '') + p.country + ' · ' + span({ start: p.m, end: p.mEnd });
       // A private home shows no coordinates.
       tag.querySelector('.pin-meta').textContent = meta + (p.private ? '' : ' · ' + coord(p.lat, 'N', 'S') + ', ' + coord(p.lon, 'E', 'W'));
       shownFor = p;
+      }
     }
     var px = x(p.lon), py = y(p.lat);
     var tw = tag.offsetWidth, th = tag.offsetHeight;
@@ -612,7 +677,7 @@
 
   function pinAt(mx, my) {
     var best = null, bestD = 14 * 14;
-    var all = PLACES.concat(HOMES);
+    var all = (clustered() ? clusters.map(function (c) { return c.places.length === 1 ? c.places[0] : c; }) : PLACES).concat(HOMES);
     all.forEach(function (p) {
       var dx = x(p.lon) - mx, dy = y(p.lat) - my, d = dx * dx + dy * dy;
       // Dots of the trip on show win ties with dots behind them.
@@ -722,7 +787,8 @@
       lastTap = now;
     }
     var p = pinAt(m.x, m.y);
-    if (p && !p.home) choose(p.t === chosen ? null : p.t);
+    if (p && p.cluster) openCluster(p);
+    else if (p && !p.home) choose(p.t === chosen ? null : p.t);
     else if (ev.pointerType !== 'mouse' && p) setHover(p);
   });
 

@@ -7,7 +7,10 @@ The map is drawn on a canvas with no background, borders or labels, so it sits
 on the page instead of in a box. Land is one soft, smooth shape with a fine
 coastline, and the water is the page. The only dots are places I've been;
 Homes (Philadelphia, the Canada home) are small rings. Hover a dot (or a stop's name on a card) for the
-place, the month and its coordinates. Pick a trip and the map glides over to
+place, the month and its coordinates. Zoomed all the way out, places close
+together in one country share a single dot with a ring around it (Greece:
+Santorini, Paros & Athens); click it and the map zooms in until they come
+apart. Pick a trip and the map glides over to
 it, draws the route between its stops in order and dims everything else;
 "Whole map", Esc or picking the trip again goes back.
 
