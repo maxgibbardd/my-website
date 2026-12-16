@@ -74,7 +74,8 @@
   var today = new Date();
   var thisMonth = today.getFullYear() * 12 + today.getMonth();
 
-  PLACES.forEach(function (p, i) { p.m = month(p.when); p.i = i; });
+  // `until` (optional) is the last month of a long stay, like a summer somewhere.
+  PLACES.forEach(function (p, i) { p.m = month(p.when); p.mEnd = p.until ? month(p.until) : p.m; p.i = i; });
 
   var trips = [];
   PLACES.forEach(function (p) {
@@ -84,7 +85,7 @@
       t = { key: key, start: p.m, end: p.m, stops: [] };
       trips.push(t);
     }
-    t.end = Math.max(t.end, p.m);
+    t.end = Math.max(t.end, p.mEnd);
     t.stops.push(p);
     p.t = t;
   });
@@ -580,7 +581,7 @@
     if (!p) { tag.classList.remove('shown'); shownFor = null; return; }
     if (shownFor !== p) {
       tag.querySelector('.pin-name').textContent = p.name;
-      var meta = p.home ? (p.meta || 'Home') : (p.area ? p.area + ', ' : '') + p.country + ' · ' + monthName(p.m);
+      var meta = p.home ? (p.meta || 'Home') : (p.area ? p.area + ', ' : '') + p.country + ' · ' + span({ start: p.m, end: p.mEnd });
       // A private home shows no coordinates.
       tag.querySelector('.pin-meta').textContent = meta + (p.private ? '' : ' · ' + coord(p.lat, 'N', 'S') + ', ' + coord(p.lon, 'E', 'W'));
       shownFor = p;

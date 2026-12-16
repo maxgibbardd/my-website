@@ -14,6 +14,7 @@
  *   story       my story from this place, in my words. "" until I write one.
  *   gettingHere my story from the trip here from the stop before. "" until I
  *               write one.
+ *   until       optional: "YYYY-MM", the last month of a long stay
  *   trip        optional: a name for the trip, if the countries don't say it
  *
  * Trips put themselves together: stops next to each other in this list, a
@@ -48,6 +49,11 @@ window.PLACES = [
     name: 'Dzaleka', area: 'Dzaleka refugee camp', country: 'Malawi', lat: -13.6656, lon: 33.8693, when: '2023-06',
     gettingHere: '',
     story: ''
+  },
+
+  {
+    name: 'El Segundo', country: 'United States', lat: 33.9192, lon: -118.4165, when: '2024-05', until: '2024-08',
+    trip: 'El Segundo', story: ''
   },
 
   {

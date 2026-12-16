@@ -124,7 +124,7 @@ h1.title{position:relative;margin:0;font-family:var(--display);font-variation-se
 #search::placeholder{color:var(--ink-2);opacity:1}
 #search:focus{border-bottom-color:var(--accent);box-shadow:0 1px 0 var(--accent)}
 /* The plate row: every dish with a photo, on a plate rimmed in its course color, in a row that
-   never ends. It drifts slowly; scroll, swipe or drag it either way and it just keeps going. */
+   never ends. Scroll, swipe or drag it either way and it just keeps going. */
 .plates{position:relative;margin:30px -48px 0 -24px;overflow-x:auto;overflow-y:hidden;scrollbar-width:none;overscroll-behavior-x:contain;cursor:grab;
   -webkit-mask:linear-gradient(to right,transparent,#000 48px,#000 calc(100% - 64px),transparent);mask:linear-gradient(to right,transparent,#000 48px,#000 calc(100% - 64px),transparent)}
 .plates::-webkit-scrollbar{display:none}
@@ -714,6 +714,8 @@ function pinnedPhotos(){
   return h("div", { class: "plates", "aria-label": "Dishes with photos" },
     h("ul", null, [0, 1, 2].map(k => set.map((r, i) => plate(r, k !== 1 || i >= ps.length)))));
 }
+// The row used to drift on its own; Max preferred it still. Flip to true to bring the drift back.
+const DRIFT = false;
 function plateRow(){
   if (S.plateStop) S.plateStop();
   const box = $(".plates"); if (!box) return;
@@ -746,7 +748,7 @@ function plateRow(){
   const step = t => {
     raf = requestAnimationFrame(step);
     const dt = last ? Math.min(64, t - last) : 0; last = t;
-    if (reduce || held || focusIn || drag || !vis || document.hidden || t < idleUntil) { x = box.scrollLeft; return; }
+    if (!DRIFT || reduce || held || focusIn || drag || !vis || document.hidden || t < idleUntil) { x = box.scrollLeft; return; }
     x += dt * 0.022; box.scrollLeft = x;
     const before = box.scrollLeft; wrap(); if (box.scrollLeft !== before) x += box.scrollLeft - before;
   };
