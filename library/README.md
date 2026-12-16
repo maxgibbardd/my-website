@@ -14,8 +14,11 @@ at the same time. "Put it back" (or Esc) returns it. The desk never changes size
 so the page doesn't jump. The book I'm reading now starts out open on the desk,
 so the page opens on my words. With reduced motion, books open without flying.
 
-A little bird lives on the shelf (`critters.js`). It sits on top of a book,
-looks around, flicks its tail, and every so often hops to the next book. Take
+A little bird lives on the shelf (`critters.js`). It sits on top of a book and
+moves the way small birds do: still most of the time, then a few quick things
+(darting looks, a tail flick, a preen), and every so often a short run of hops
+along the books. Every jump starts with a crouch and ends with a little squash;
+flights bound along in bursts of wingbeats and glides, then flare to land. Take
 its book and it flutters off with one soft chirp (only once the visitor has
 clicked, so never on load) to another book or the edge of the desk. Now and
 then, lifting a book uncovers a mouse behind it that startles and scurries off

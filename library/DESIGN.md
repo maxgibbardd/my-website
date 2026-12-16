@@ -27,8 +27,9 @@ a while a mouse hiding behind one.
 Where it recurs:
 1. Taking a book: the book lifts out and flies to the desk; if the bird was on it, the bird
    flutters off with a soft chirp; sometimes a mouse behind it startles and runs.
-2. Sitting still: the bird looks around, flicks its tail, blinks; every 16 to 30 seconds it hops
-   to the next book.
+2. Sitting still: the bird is still most of the time, then does a few quick things in a row
+   (darting head turns, tail flick, blink, preen, fluff, a tiny hop to turn round); every 16 to
+   30 seconds it hops along one to three books.
 3. Putting a book back: the bird may wander home from the desk to the shelf.
 
 ## Focus
@@ -49,14 +50,20 @@ Fraunces throughout (house). Notes a touch larger for reading: 17.5px at 1.7 lin
 | Name | Used for | Duration | Easing |
 |---|---|---|---|
 | fly | book shelf to desk | as before | as before |
-| hop | bird to the next book | 300ms + distance | ease in-out |
-| flight | bird across the stage | 650 to 1500ms by distance, wings at 130ms | ease in-out arc |
-| fidget | head, tail, blink | 90 to 360ms, every 2.6 to 6.5s | ease |
+| crouch | before every hop or flight | 50 to 90ms | ease out |
+| hop | bird to a nearby book | 150 to 300ms by distance | straight across, ballistic up and down |
+| land | after every hop or flight | squash, then 80 to 170ms rebound, tail up | ease out |
+| flight | bird across the stage | 560 to 1250ms by distance, wings at 105ms | quick launch slowing to land; bursts of wingbeats and tucked glides; flare at the end |
+| head dart | looking around | 70ms snap, held 260 to 900ms | ease out |
+| fidget | tail, blink, preen, fluff, turn | 50 to 1200ms, every 2.4 to 7s, sometimes two in a row | ease out |
+| breathe | sitting | 1.7s, under 3% | ease in-out |
 | scurry | mouse to the shelf's end | about 2.6ms per px | quick start, steady run |
 
 ## Detail language
 - The bird stands exactly on its perch (feet at the edge), with a soft shadow under it that fades
   in the air; it faces the way it moves
+- The bird moves like a real small bird: quick, then still. Head turns snap and hold; the body
+  tips with the flight path; wings flare up and legs drop to brake before landing
 - Thin spines get a wider invisible hit area either side
 
 ## Decisions log
@@ -64,3 +71,6 @@ Fraunces throughout (house). Notes a touch larger for reading: 17.5px at 1.7 lin
   and calm; keep the flying books and polish. Asked for a little bird that traverses the page and
   chirps quietly when you take a book, and a mouse that's sometimes hiding behind a book. Both
   subtle: attention grabbers, not the focus.
+- 2026-12-16: Max: the bird's motion was good but not great yet, and not a matter of slowing it
+  down. Reworked to move like a real small bird: crouch before every jump, springy hops in short
+  runs, squash and tail lift on landing, bounding flight with a flare, darting head turns.

@@ -670,45 +670,50 @@ body.library {
   transition: opacity 200ms ease;
 }
 
-.bird.flying .shadow,
-.bird.hopping .shadow {
+.bird.air .shadow {
   opacity: 0;
+  transition-duration: 70ms;
 }
 
 .b-head,
 .b-tail,
 .b-wing,
 .b-eye,
-.b-legs {
+.b-legs,
+.b-breathe {
   transform-box: fill-box;
-  transition: transform 280ms ease;
+  transition: transform 200ms ease;
 }
 
-.b-head { transform-origin: 20% 80%; }
+.b-head { transform-origin: 20% 80%; transition: transform 70ms ease-out; }
 .b-tail { transform-origin: 100% 40%; }
-.b-wing { transform-origin: 70% 20%; }
+.b-wing { transform-origin: 78% 18%; }
 .b-eye { transform-origin: center; }
-.b-legs { transform-origin: top; }
+.b-legs { transform-origin: top; transition-duration: 90ms; }
+.b-breathe { transform-origin: 50% 100%; animation: breathe 1700ms ease-in-out infinite alternate; }
 
-.bird.look .b-head { transform: rotate(-12deg); }
-.bird.tail .b-tail { transform: rotate(-16deg); transition-duration: 120ms; }
-.bird.blink .b-eye { transform: scaleY(0.1); transition-duration: 90ms; }
-.bird.hopping .b-legs,
-.bird.flying .b-legs { transform: scaleY(0.55); }
+/* Head darts are set from critters.js; these are the small, quick parts. */
+.bird.tail .b-tail { transform: rotate(-16deg); transition-duration: 70ms; }
+.bird.tailup .b-tail { transform: rotate(20deg); transition-duration: 60ms; }
+.bird.blink .b-eye { transform: scaleY(0.1); transition-duration: 50ms; }
+.bird.tuck .b-legs { transform: scaleY(0.5); }
+.bird.air .b-breathe { animation: none; }
 
-/* In the air the wing beats; landing, it opens once and folds away. */
-.bird.flying .b-wing {
-  animation: flap 130ms ease-in-out infinite alternate;
-}
-
-.bird.landing .b-wing {
-  transform: rotate(-38deg);
-  transition-duration: 120ms;
-}
+/* In the air: bursts of wingbeats, glides with the wing folded tight, and a
+   wide flare to brake before landing. */
+.bird.flap .b-wing { animation: flap 105ms ease-in-out infinite alternate; }
+.bird.glide .b-wing { transform: rotate(6deg) scale(0.92); transition-duration: 80ms; }
+.bird.flare .b-wing { transform: rotate(78deg) scaleY(1.2); transition-duration: 90ms; }
+.bird.flare .b-tail { transform: rotate(-12deg) scaleY(1.2); transition-duration: 90ms; }
 
 @keyframes flap {
-  from { transform: rotate(-70deg) scaleY(1.1); }
-  to { transform: rotate(18deg); }
+  from { transform: rotate(72deg) scaleY(1.15); }
+  to { transform: rotate(-26deg) scaleY(0.95); }
+}
+
+@keyframes breathe {
+  from { transform: scale(1, 1); }
+  to { transform: scale(1.012, 1.025); }
 }
 
 /* The mouse: ears up and a little jump when the book lifts, then it runs. */
@@ -742,7 +747,9 @@ body.library {
   .b-head,
   .b-tail,
   .b-wing,
-  .b-eye {
+  .b-eye,
+  .b-breathe {
     transition: none;
+    animation: none;
   }
 }

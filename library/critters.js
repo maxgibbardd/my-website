@@ -3,8 +3,12 @@
  * sometimes hides behind a book. Both are small and quiet on purpose: things
  * to notice, never the point of the page.
  *
- * The bird perches on top of a book. Now and then it turns its head, flicks
- * its tail or blinks, and every so often it hops to a neighbouring book. When
+ * The bird perches on top of a book. It moves the way small birds do: still
+ * most of the time, then a few quick things in a row (darting head turns, a
+ * tail flick, a blink, a preen, a fluff, a tiny hop to turn round). Every so
+ * often it hops along a book or three. Every jump starts with a crouch and
+ * ends with a squash and a lifted tail; flights bound along in bursts of
+ * wingbeats and short glides, and flare to brake before landing. When
  * you take a book off the shelf it flutters up (with one soft chirp, only if
  * the page is allowed to make sound) and settles somewhere else: another book,
  * or the top edge of the desk to look at what you picked. When the book goes
@@ -51,11 +55,12 @@
   bird.innerHTML =
     '<span class="shadow"></span>' +
     '<svg viewBox="0 0 40 31" width="30" height="23">' +
-      '<g class="b-flip">' +
+      '<g class="b-flip"><g class="b-pose">' +
         '<g class="b-tail"><path d="M10.5 16.5 L1 12.4 L1.6 15 L0.6 17.8 L10.2 20.2 Z" fill="#5e4a3a"/></g>' +
         '<g class="b-legs" stroke="#6b5444" stroke-width="1.1" stroke-linecap="round" fill="none">' +
           '<path d="M17.4 23.5 L16.6 30 M15 30 L18.4 30"/><path d="M21 23.6 L21 30 M19.6 30 L22.8 30"/>' +
         '</g>' +
+        '<g class="b-breathe">' +
         '<ellipse cx="19" cy="18" rx="10" ry="7" fill="#7d6450"/>' +
         '<path d="M11.5 19.5 Q19 27.5 27.8 18.6 Q26 24.2 19.4 24.6 Q14 24.6 11.5 19.5 Z" fill="#dccbb2"/>' +
         '<g class="b-head">' +
@@ -68,14 +73,18 @@
         '<g class="b-wing"><path d="M13 13.6 Q21 11.4 26.2 15.2 Q22.8 21.6 12.2 21.4 Q10.6 17.6 13 13.6 Z" fill="#614c3c"/>' +
           '<path d="M15.6 15.2 Q20 14 23.6 16" stroke="#cdb79a" stroke-width="0.9" fill="none" stroke-linecap="round"/>' +
           '<path d="M14.6 17.8 Q19.4 17 22.8 18.6" stroke="#cdb79a" stroke-width="0.9" fill="none" stroke-linecap="round"/></g>' +
-      '</g>' +
+        '</g>' +
+      '</g></g>' +
     '</svg>';
   layer.appendChild(bird);
+
+  var poseEl = bird.querySelector('.b-pose');
+  var head = bird.querySelector('.b-head');
 
   var at = null;          // the perch the bird is on
   var pos = { x: 0, y: 0 };
   var facing = 1;         // 1 faces right, -1 left
-  var busy = false;       // flying or hopping
+  var busy = false;       // flying, hopping or turning
   var idleTimer = 0, wanderTimer = 0;
 
   function place(x, y) {
@@ -86,6 +95,27 @@
     facing = dir;
     bird.classList.toggle('left', dir < 0);
   }
+
+  // The body's pose: how far it tips nose-up (pitch, degrees) and how much it
+  // squashes or stretches. Squash happens about the feet so it stays planted;
+  // the tip happens about the middle of the body, as it does in the air.
+  var P = { p: 0, sx: 1, sy: 1 };
+  function pose(o) {
+    for (var k in o) P[k] = o[k];
+    poseEl.setAttribute('transform',
+      'rotate(' + (-P.p).toFixed(2) + ' 19 19) translate(20 30) scale(' + P.sx.toFixed(3) + ' ' + P.sy.toFixed(3) + ') translate(-20 -30)');
+  }
+  function easeOut(t) { return 1 - (1 - t) * (1 - t); }
+  function tween(to, ms, ease) {
+    var from = { p: P.p, sx: P.sx, sy: P.sy };
+    ease = ease || easeOut;
+    return frames(ms, function (t) {
+      var e = ease(t), o = {};
+      for (var k in to) o[k] = from[k] + (to[k] - from[k]) * e;
+      pose(o);
+    });
+  }
+  function lookAt(deg) { head.style.transform = deg ? 'rotate(' + deg + 'deg)' : ''; }
 
   // Everywhere the bird can stand: the top of each book on the shelf, a few
   // spots along the top of the desk, and the top of the book on the desk.
@@ -128,28 +158,82 @@
 
   /* Small things while sitting ---------------------------------------------- */
 
-  function fidget() {
+  // Real small birds are still most of the time, then do a few quick things
+  // in a row. Head turns are darts that hold, not slow sweeps.
+  // Head darts give way the moment the bird has somewhere to be.
+  function glance(deg) { if (!busy) lookAt(deg); }
+  var fidgeting = false;
+  var moves = {
+    look: function () {
+      var n = 2 + Math.floor(Math.random() * 3), chain = Promise.resolve();
+      for (var i = 0; i < n; i++) (function () {
+        chain = chain.then(function () { glance(pick([-18, -10, -4, 6, 12])); return wait(rand(260, 900)); });
+      })();
+      return chain.then(function () { glance(0); });
+    },
+    tail: function () {
+      bird.classList.add('tail');
+      return tween({ p: -3 }, 70).then(function () {
+        bird.classList.remove('tail');
+        return tween({ p: 0 }, 160);
+      });
+    },
+    blink: function () {
+      bird.classList.add('blink');
+      return wait(110).then(function () { bird.classList.remove('blink'); });
+    },
+    turn: function () { busy = true; return turn().then(function () { busy = false; }); },
+    preen: function () {
+      // Tuck the beak into the wing for a moment, a couple of little nibbles.
+      glance(42);
+      return wait(rand(260, 420)).then(function () { glance(34); return wait(140); })
+        .then(function () { glance(44); return wait(rand(300, 600)); })
+        .then(function () { glance(0); });
+    },
+    fluff: function () {
+      return tween({ sx: 1.08, sy: 1.07 }, 130).then(function () { return wait(rand(200, 360)); })
+        .then(function () { return tween({ sx: 0.98, sy: 0.99 }, 90); })
+        .then(function () { return tween({ sx: 1, sy: 1 }, 140); });
+    }
+  };
+  var repertoire = ['look', 'look', 'look', 'blink', 'blink', 'tail', 'tail', 'turn', 'preen', 'fluff'];
+
+  function fidget(soon) {
     clearTimeout(idleTimer);
     idleTimer = setTimeout(function () {
-      if (!busy && !document.hidden) {
-        var move = pick(['look', 'look', 'tail', 'blink', 'blink', 'turn']);
-        if (move === 'turn') face(-facing);
-        else { bird.classList.add(move); setTimeout(function () { bird.classList.remove(move); }, move === 'look' ? 1400 : 360); }
-      }
-      fidget();
-    }, rand(2600, 6500));
+      if (busy || document.hidden) return fidget();
+      fidgeting = true;
+      moves[pick(repertoire)]().then(function () {
+        fidgeting = false;
+        // Sometimes one thing leads straight into another.
+        fidget(Math.random() < 0.35);
+      });
+    }, soon ? rand(250, 800) : rand(2400, 7000));
   }
 
-  // Every so often, hop to the next book over.
+  // Every so often, hop along the shelf: one to three books, the way it's
+  // facing more often than not, glancing ahead first.
   function wander() {
     clearTimeout(wanderTimer);
     wanderTimer = setTimeout(function () {
-      if (!busy && !document.hidden && at && at.kind === 'book') {
-        var list = perches().filter(function (p) { return p.kind === 'book' && !same(p, at); });
-        var near = list.filter(function (p) { return Math.abs(p.x - at.x) < 60; });
-        if (near.length) hop(pick(near));
+      if (busy || fidgeting || document.hidden || !at || at.kind !== 'book') return wander();
+      var dir = Math.random() < 0.7 ? facing : -facing;
+      var books = perches().filter(function (p) { return p.kind === 'book' && !same(p, at) && (p.x - at.x) * dir > 0; })
+        .sort(function (a, b) { return Math.abs(a.x - at.x) - Math.abs(b.x - at.x); });
+      var path = [], from = at, n = 1 + Math.floor(Math.random() * 3);
+      for (var i = 0; i < books.length && path.length < n; i++) {
+        if (Math.abs(books[i].x - from.x) > 60) break;
+        path.push(books[i]); from = books[i];
       }
-      wander();
+      if (!path.length) { wander(); return; }
+      busy = true;
+      lookAt(-6);
+      var chain = wait(rand(200, 450)).then(function () { lookAt(0); });
+      path.forEach(function (p, i) {
+        chain = chain.then(function () { return hop(p); })
+          .then(function () { return i < path.length - 1 ? wait(rand(120, 380)) : null; });
+      });
+      chain.then(function () { busy = false; wander(); });
     }, rand(16000, 30000));
   }
 
@@ -159,50 +243,113 @@
     return new Promise(function (done) {
       var t0 = performance.now();
       (function tick(now) {
-        var t = Math.min(1, (now - t0) / ms);
+        var t = Math.min(1, Math.max(0, (now - t0) / ms));
         step(t);
         if (t < 1) requestAnimationFrame(tick); else done();
       })(t0);
     });
   }
+  function clamp(v, a, b) { return Math.max(a, Math.min(b, v)); }
 
-  // A hop: a small arc, legs tucked in the air.
-  function hop(to) {
-    busy = true;
-    face(to.x >= pos.x ? 1 : -1);
-    var a = { x: pos.x, y: pos.y };
-    bird.classList.add('hopping');
-    var lift = 10 + Math.abs(to.y - a.y) * 0.4;
-    return frames(300 + Math.abs(to.x - a.x) * 2, function (t) {
-      var e = t < 0.5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2;
-      var y = a.y + (to.y - a.y) * e - Math.sin(Math.PI * t) * lift;
-      place(a.x + (to.x - a.x) * e, y);
-    }).then(function () {
-      bird.classList.remove('hopping');
-      at = to; busy = false;
+  // Touching down: a squash, the tail lifts for balance, a small rebound.
+  function land(big) {
+    bird.classList.remove('air', 'tuck');
+    bird.classList.add('tailup');
+    pose({ p: big ? 6 : 3, sx: big ? 1.12 : 1.08, sy: big ? 0.8 : 0.86 });
+    return tween({ p: -1, sx: 0.97, sy: 1.04 }, big ? 110 : 80).then(function () {
+      bird.classList.remove('tailup');
+      return tween({ p: 0, sx: 1, sy: 1 }, big ? 170 : 120);
     });
   }
 
-  // A flight: up and over in an arc, wings beating, then a little settle.
-  function fly(to, chirpFirst) {
+  // A crouch before every jump, quicker when startled.
+  function crouch(ms) { return tween({ p: -6, sx: 1.07, sy: 0.85 }, ms); }
+
+  // Turning round is a tiny hop on the spot, flipping at the top.
+  function turn() {
+    lookAt(0);
+    return crouch(70).then(function () {
+      bird.classList.add('air', 'tuck');
+      var y0 = pos.y, x0 = pos.x, flipped = false;
+      pose({ p: 0, sx: 0.97, sy: 1.05 });
+      return frames(150, function (t) {
+        if (!flipped && t > 0.45) { flipped = true; face(-facing); }
+        place(x0, y0 - 16 * t * (1 - t));
+      });
+    }).then(function () { return land(false); });
+  }
+
+  // A hop: quick and springy, a real little jump rather than a glide.
+  function hop(to) {
+    var dir = to.x >= pos.x ? 1 : -1;
+    var ready = dir !== facing ? turn().then(function () { return wait(rand(100, 220)); }) : Promise.resolve();
+    return ready.then(function () { return crouch(80); }).then(function () {
+      var a = { x: pos.x, y: pos.y };
+      var d = Math.abs(to.x - a.x), dy = to.y - a.y;
+      bird.classList.add('air', 'tuck');
+      // A big jump up to a taller book takes a quick flick of the wings.
+      if (dy < -24) bird.classList.add('flap');
+      var H = 6 + d * 0.08 + Math.max(0, -dy) * 0.6;
+      return frames(Math.min(300, 150 + d * 1.5), function (t) {
+        place(a.x + (to.x - a.x) * t, a.y + dy * t - 4 * H * t * (1 - t));
+        var vy = dy - 4 * H * (1 - 2 * t);           // up is negative
+        pose({ p: clamp(-vy * 0.5, -10, 10), sx: 1 - 0.03 * (1 - t), sy: 1 + 0.06 * (1 - t) });
+      });
+    }).then(function () {
+      bird.classList.remove('flap');
+      at = to;
+      return land(false);
+    });
+  }
+
+  // A flight: a jump into a burst of wingbeats, a glide or two with the wings
+  // tucked (small birds bound along like this), the body tipping with the
+  // path, then wings flared and legs down to brake before it touches down.
+  function fly(to, startled, quiet) {
     busy = true;
-    if (chirpFirst) chirp();
-    face(to.x >= pos.x ? 1 : -1);
+    lookAt(0);
+    if (!quiet) chirp();
+    var dir = to.x >= pos.x ? 1 : -1;
+    if (dir !== facing) face(dir);
     var a = { x: pos.x, y: pos.y };
-    var dist = Math.hypot(to.x - a.x, to.y - a.y);
-    var lift = 34 + dist * 0.22;
-    bird.classList.add('flying');
-    return frames(Math.min(1500, 650 + dist * 1.6), function (t) {
-      var e = t < 0.5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2;
-      var y = a.y + (to.y - a.y) * e - Math.sin(Math.PI * e) * lift;
-      place(a.x + (to.x - a.x) * e, y);
+    var dx = to.x - a.x, dist = Math.hypot(dx, to.y - a.y);
+    var c1 = { x: a.x + dx * 0.22, y: Math.min(a.y, to.y) - (26 + dist * 0.2) };
+    var c2 = { x: to.x - dx * 0.18, y: to.y - (20 + dist * 0.1) };
+    var glides = dist > 320 ? [[0.3, 0.44], [0.56, 0.7]] : dist > 170 ? [[0.38, 0.6]] : [];
+    var ms = clamp(460 + dist * 1.05, 560, 1250);
+    var px = a.x, py = a.y, pitch = 0;
+    return crouch(startled ? 50 : 90).then(function () {
+      bird.classList.add('air', 'tuck', 'flap');
+      return frames(ms, function (t) {
+        var s = 1 - Math.pow(1 - t, 1.8);            // quick launch, slowing to land
+        var u = 1 - s;
+        var x = u * u * u * a.x + 3 * u * u * s * c1.x + 3 * u * s * s * c2.x + s * s * s * to.x;
+        var y = u * u * u * a.y + 3 * u * u * s * c1.y + 3 * u * s * s * c2.y + s * s * s * to.y;
+        var gliding = false;
+        glides.forEach(function (g) {
+          if (t > g[0] && t < g[1]) { gliding = true; y += 5 * Math.sin(Math.PI * (t - g[0]) / (g[1] - g[0])); }
+        });
+        var flare = t > 0.82;
+        bird.classList.toggle('flap', !gliding && !flare);
+        bird.classList.toggle('glide', gliding);
+        bird.classList.toggle('flare', flare);
+        bird.classList.toggle('tuck', !flare);
+        var vx = Math.abs(x - px) + 0.001, vy = y - py;
+        var want = clamp(-Math.atan2(vy, vx) * 57.3 * 0.6, -22, 20) + (flare ? 24 * (t - 0.82) / 0.18 : 0);
+        pitch += (want - pitch) * 0.25;
+        pose({ p: pitch, sx: 1, sy: gliding ? 0.96 : 1 });
+        px = x; py = y;
+        place(x, y);
+      });
     }).then(function () {
-      bird.classList.remove('flying');
-      bird.classList.add('landing');
-      return wait(260);
+      bird.classList.remove('flap', 'glide');
+      at = to;
+      return land(true);
     }).then(function () {
-      bird.classList.remove('landing');
-      at = to; busy = false;
+      return wait(90);
+    }).then(function () {
+      bird.classList.remove('flare');
+      busy = false;
     });
   }
 
@@ -292,7 +439,7 @@
         var list = perches().filter(function (p) { return !same(p, at) && p.el !== spine; });
         var desks = list.filter(function (p) { return p.kind !== 'book'; });
         var to = (!onIt || Math.random() < 0.5) && desks.length ? pick(desks) : pick(list.filter(function (p) { return p.kind === 'book'; }) .concat(desks));
-        if (to) fly(to, true);
+        if (to) fly(to, onIt);
       }, onIt ? 60 : 900);
     }
   });
@@ -302,14 +449,14 @@
     // Its book is leaving the desk: hop off right away.
     if (at.kind === 'cover') {
       var books0 = perches().filter(function (p) { return p.kind === 'book'; });
-      if (books0.length) fly(pick(books0), false);
+      if (books0.length) fly(pick(books0), false, true);
       return;
     }
     // From the desk, wander back to the shelf after a moment.
     setTimeout(function () {
       if (busy || !at || at.kind === 'book') return;
       var books = perches().filter(function (p) { return p.kind === 'book'; });
-      if (books.length) fly(pick(books), false);
+      if (books.length) fly(pick(books), false, true);
     }, rand(900, 2200));
   });
 
