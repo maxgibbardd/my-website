@@ -74,9 +74,9 @@ cd kitchen/tools && npm install && cd ..
 node tools/share-cards.mjs
 ```
 
-The card layout is in `tools/share-cards.mjs`: the first photo cropped square on the left, the
-title on the right. Recipes without a photo get their emoji instead. (The cards still use the old
-Bodoni look; they haven't been moved to the notebook style yet.)
+The card layout is in `tools/share-cards.mjs` and matches the page: the first photo taped down
+on the left, the title on a notebook page on the right with a pencil underline in the course color.
+Recipes without a photo get a rosemary sprig on an empty paper square instead.
 
 ## Deploying
 
