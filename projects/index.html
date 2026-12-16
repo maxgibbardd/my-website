@@ -183,13 +183,16 @@
       <div class="body">
         <h2>Petal UI</h2>
         <p>
-          My Claude skill for designing interfaces. It starts from how a page should feel,
-          writes that direction down, builds a few live options to choose from, then
-          screenshots its own work and fixes what it finds before handing anything over. The
-          Kitchen was its first full redesign.
+          I'm getting more into UI/UX, so I made a Claude skill that designs the way I want
+          to. It asks how a page should feel before anything about layout, builds a few live
+          versions for me to pick from, then screenshots its own work and fixes what it finds.
+          The Kitchen was the first page I ran it on.
         </p>
         <p class="stack">Claude skill · Python · Playwright</p>
-        <p class="links"><a href="../kitchen/">the Kitchen <span aria-hidden="true">&#8599;</span></a></p>
+        <p class="links">
+          <a href="https://github.com/maxgibbardd/petal-ui">source <span aria-hidden="true">&#8599;</span></a>
+          <a href="../kitchen/">the Kitchen <span aria-hidden="true">&#8599;</span></a>
+        </p>
       </div>
       <button class="expand" type="button" aria-expanded="false" aria-controls="more-petal" aria-label="More about Petal UI"></button>
       <div class="more" id="more-petal" hidden>
@@ -204,9 +207,8 @@
           </figure>
         </div>
         <p class="demo-note">
-          The Kitchen's first screen. Before, a title and a row of plates filled it and no
-          recipe was readable. After, the whole index fits, with dates and cook times in the
-          margin.
+          The Kitchen's first screen. Before, a big title and a row of plates took up the whole
+          thing. Now the full recipe list fits, with dates and cook times in the margin.
         </p>
         <div class="term">
           <p class="term-bar"><i></i><i></i><i></i><span>kitchen · pencil and rosemary</span></p>
@@ -223,21 +225,20 @@
           </div>
         </div>
         <p class="demo-note">
-          The two marks Petal UI settled on for the Kitchen: a rosemary sprig that grows in the
-          margin when the page opens, and a pencil line, in each course's color, that draws
-          under a dish when you hover it.
+          It built three options for the Kitchen and I picked two: a rosemary sprig that grows
+          in the margin when the page opens, and a pencil line that draws under a dish when you
+          hover it.
         </p>
         <h3>How it works</h3>
         <p>
-          Three questions about feeling, not features. A short design file records the
-          direction (palette, type, motion, and one signature idea) so later pages stay
-          consistent. For the signature it builds three working versions side by side to pick
-          from. Then Playwright screenshots the page on desktop and phone, blurs one copy to
-          check hierarchy, films the first seconds of motion, and flags contrast and tap-size
-          problems to fix.
+          It starts with three quick questions about feeling, not features. The answers go into
+          a short design file (colors, type, motion and one signature idea) so later pages stay
+          consistent. Then it uses Playwright to screenshot the page on desktop and phone, blur
+          a copy to see what stands out first, film the first few seconds of motion, and flag
+          contrast and tap-size problems.
         </p>
         <h3>Next</h3>
-        <p>The rest of this site, one section at a time.</p>
+        <p>Running it on the rest of the site, one section at a time.</p>
       </div>
     </li>
 
