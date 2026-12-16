@@ -120,7 +120,7 @@ body.travel {
 /* The map ---------------------------------------------------------------- */
 
 .atlas {
-  margin-top: 36px;
+  margin-top: 0;
 }
 
 .map-wrap {
@@ -242,39 +242,18 @@ body.travel {
   color: var(--accent);
 }
 
-/* The story: the map, then every trip as a chapter ------------------------ */
+/* The map and the trips, side by side ------------------------------------ */
 
-/* The map stays at the top of the screen while the chapters scroll under it,
-   and follows the chapter being read. */
+/* On a wide screen the map sits on the left and stays put while you scroll;
+   the trips are a short list on the right, one line each, and open in place.
+   On a phone the map sits on top. */
 .story {
-  --map-h: clamp(220px, 44vh, 440px);
-  margin-top: 28px;
-}
-
-.atlas {
-  position: sticky;
-  top: 0;
-  z-index: 4;
-  margin: 0 calc(-1 * var(--gutter));
-  padding: 10px var(--gutter) 14px;
-  background: var(--ground);
-}
-
-/* A soft edge where the chapters slide under the map. */
-.atlas::after {
-  content: "";
-  position: absolute;
-  left: 0;
-  right: 0;
-  top: 100%;
-  height: 28px;
-  background: linear-gradient(var(--ground), transparent);
-  pointer-events: none;
+  margin-top: 32px;
 }
 
 .story .map-wrap {
-  aspect-ratio: auto;
-  height: var(--map-h);
+  /* Shaped to show about 300 degrees of longitude: every place fits at once. */
+  aspect-ratio: 300 / 142;
 }
 
 /* "Whole map" sits inside the map's bottom right corner. */
@@ -285,41 +264,64 @@ body.travel {
   background: color-mix(in srgb, var(--ground) 82%, transparent);
 }
 
-.chapters {
-  max-width: 700px;
+@media (min-width: 980px) {
+  .room {
+    max-width: 1260px;
+  }
+
+  .story {
+    display: grid;
+    grid-template-columns: minmax(0, 1.55fr) minmax(300px, 1fr);
+    gap: 48px;
+    align-items: start;
+  }
+
+  .atlas {
+    position: sticky;
+    top: 24px;
+  }
+}
+
+@media (max-width: 979px) {
+  .atlas {
+    position: sticky;
+    top: 0;
+    z-index: 4;
+    margin: 0 calc(-1 * var(--gutter));
+    padding: 6px 0 8px;
+    background: var(--ground);
+  }
+
+  .story .map-wrap {
+    aspect-ratio: auto;
+    height: clamp(190px, 34vh, 320px);
+  }
+
+  .chapters {
+    margin-top: 18px;
+  }
 }
 
 .chapter {
-  min-height: 34vh;
-  padding: 56px 0 40px;
   border-top: 1px solid var(--rule);
-  scroll-margin-top: calc(var(--map-h) + 60px);
-  transition: opacity 400ms ease;
-}
-
-.chapter:first-child {
-  border-top: 0;
 }
 
 .chapter:last-child {
-  min-height: 70vh;
-}
-
-/* While the map is following one trip, the others step back. */
-.story:has(.chapter.is-on) .chapter:not(.is-on) {
-  opacity: 0.42;
+  border-bottom: 1px solid var(--rule);
 }
 
 .ch-title {
-  margin: 0 0 26px;
+  margin: 0;
   font: inherit;
 }
 
 .ch-head {
   display: flex;
   flex-direction: column;
-  gap: 6px;
-  padding: 0;
+  gap: 3px;
+  width: 100%;
+  min-height: 44px;
+  padding: 14px 0 15px;
   border: 0;
   background: none;
   color: inherit;
@@ -330,12 +332,12 @@ body.travel {
 
 .ch-head:focus-visible {
   outline: 2px solid var(--accent);
-  outline-offset: 6px;
+  outline-offset: 2px;
 }
 
 .ch-when {
   font-family: var(--hand-mono);
-  font-size: 12.5px;
+  font-size: 12px;
   letter-spacing: 0.02em;
   color: var(--ink-mute);
 }
@@ -345,16 +347,30 @@ body.travel {
 }
 
 .ch-name {
-  font-size: clamp(30px, 4.2vw, 42px);
-  font-weight: 520;
-  font-variation-settings: "SOFT" 100, "opsz" 72;
-  line-height: 1.08;
-  letter-spacing: -0.015em;
+  font-size: 23px;
+  font-weight: 540;
+  font-variation-settings: "SOFT" 100, "opsz" 36;
+  line-height: 1.15;
   transition: color 160ms ease;
 }
 
-.ch-head:hover .ch-name {
+.ch-head:hover .ch-name,
+.chapter.is-on .ch-name {
   color: var(--pin);
+}
+
+.ch-stops {
+  font-size: 15px;
+  line-height: 1.5;
+  color: var(--ink-mute);
+}
+
+.chapter.is-on .ch-stops {
+  display: none;
+}
+
+.ch-body {
+  padding: 0 0 18px;
 }
 
 .itinerary {
@@ -507,15 +523,17 @@ body.travel {
 }
 
 
-/* The first time a chapter comes up, its route draws down the rail, a beat
-   after the map starts drawing the same legs. */
-.chapter:not(.was-on) .j-leg::before {
-  transform: scaleY(0);
+/* When a trip opens, its route draws down the rail, a beat after the map
+   starts drawing the same legs. */
+.chapter.is-on .j-leg::before {
+  transform-origin: top;
+  animation: rail 520ms cubic-bezier(0.2, 0.7, 0.2, 1) both;
+  animation-delay: calc(250ms + var(--i, 0) * 120ms);
 }
 
-.j-leg::before {
-  transform-origin: top;
-  transition: transform 520ms cubic-bezier(0.2, 0.7, 0.2, 1) calc(300ms + var(--i, 0) * 140ms);
+@keyframes rail {
+  from { transform: scaleY(0); }
+  to { transform: none; }
 }
 
 /* Photos under a stop, once I add some. */
@@ -570,10 +588,12 @@ body.travel {
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .chapter,
-  .pin-tag,
-  .j-leg::before {
+  .pin-tag {
     transition: none;
+  }
+
+  .chapter.is-on .j-leg::before {
+    animation: none;
   }
 }
 
@@ -584,19 +604,6 @@ body.travel {
 
   .lede {
     font-size: 17px;
-  }
-
-  .story {
-    --map-h: clamp(190px, 34vh, 300px);
-  }
-
-  .atlas {
-    padding: 6px 0 8px;
-  }
-
-  .chapter {
-    min-height: 30vh;
-    padding-top: 40px;
   }
 
   .whole,

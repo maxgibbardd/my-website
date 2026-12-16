@@ -10,13 +10,13 @@ homes (Philadelphia, the Canada home) are small rings. Arriving at the top of
 the page, the map starts close in on home and opens out to the whole world,
 each place lighting up as the view reaches it.
 
-Every trip is a chapter under the map: its stops, the legs between them (train,
-bus, flight...), and my stories and photos once I add them. The map stays
-pinned at the top while the chapters scroll under it; as a chapter comes up to
-the reading line, the map glides to that trip, draws its route and dims the
-rest, and the chapter's rail draws in to match. Trains are solid lines, buses
-and drives dashed, flights dotted arcs. Click a dot to bring its trip's chapter
-up, a stop to zoom to it, or a leg to frame that stretch. Zoomed out, places
+The trips are listed beside the map, newest first, one line each (on a phone
+the map sits on top). Opening one unfolds its stops, the legs between them
+(train, bus, flight...) and my stories and photos once I add them, while the
+map glides there, draws its route, and the rail beside the stops draws in to
+match. Hovering a trip previews its route. Trains are solid lines, buses and
+drives dashed, flights dotted arcs. Click a dot to open its trip, a stop to
+zoom to it, or a leg to frame that stretch. Zoomed out, places
 close together in one country share a ringed dot (Greece: Santorini, Paros &
 Athens); click it and the map zooms in until they come apart.
 

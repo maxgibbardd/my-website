@@ -9,13 +9,12 @@
  * view widens to reach it.
  *
  * Trips are worked out from places.js: places listed together, a month or less
- * apart, make one trip. Every trip is a chapter under the map, newest first:
- * each stop, each leg between them (train, bus, flight...), and my stories
- * and photos once I add them. The map stays pinned at the top while the
- * chapters scroll; as a chapter reaches the reading line the map glides to
- * that trip, draws its route and dims the rest, and the chapter's rail draws
- * in to match. Clicking a dot brings its trip's chapter up. Trains are solid
- * lines, buses and drives dashed, flights dotted arcs.
+ * apart, make one trip. The trips are listed beside the map, newest first,
+ * one line each. Opening one unfolds its stops, the legs between them
+ * (train, bus, flight...) and my stories and photos once I add them, while
+ * the map glides there and draws its route and the rail beside the stops
+ * draws in to match. Clicking a dot opens its trip. Trains are solid lines,
+ * buses and drives dashed, flights dotted arcs.
  *
  * Zoomed out, places close together in one country share a ringed dot; click
  * it to zoom in. Zooming: the + and - buttons, a double-click (or double-tap),
@@ -486,31 +485,29 @@
 
   /* Choosing a trip ------------------------------------------------------- */
 
-  // The page reads as a story: every trip is a chapter below the map, newest
-  // first, and as a chapter scrolls up to the reading line the map glides to
-  // that trip and draws its route.
-  var follow = true;
+  // The trips sit beside the map, newest first, one line each. Opening one
+  // unfolds its stops and stories and sends the map there to draw its route;
+  // opening another closes the first. Nothing moves on its own while you scroll.
   var chapters = [];
 
-  function choose(t, fromScroll) {
-    if (!t) { showAll(); return; }
-    if (chosen === t) { if (!fromScroll && !follow) showAll(); return; }
+  function choose(t) {
+    if (!t || chosen === t) { showAll(); return; }
     chosen = t;
     litLeg = null;
+    lit = null;
     chapters.forEach(function (c) {
       var on = c.t === t;
       c.el.classList.toggle('is-on', on);
-      if (on) c.el.classList.add('was-on');
-      c.head.setAttribute('aria-current', on ? 'true' : 'false');
+      c.body.hidden = !on;
+      c.head.setAttribute('aria-expanded', String(on));
     });
     glide(fitTrip(t), true);
   }
 
   function showAll() {
-    if (!chosen && atHome()) return;
     chosen = null;
     litLeg = null;
-    chapters.forEach(function (c) { c.el.classList.remove('is-on'); c.head.setAttribute('aria-current', 'false'); });
+    chapters.forEach(function (c) { c.el.classList.remove('is-on'); c.body.hidden = true; c.head.setAttribute('aria-expanded', 'false'); });
     route = 0;
     glide(homeView, false);
   }
@@ -598,57 +595,37 @@
   // Newest first (an upcoming trip, if any, at the very top).
   trips.slice().reverse().forEach(function (t) {
     var sec = el('section', 'chapter' + (t.ahead ? ' is-ahead' : ''));
-    sec.id = 'trip-' + (t.start + '-' + t.name).toLowerCase().replace(/[^a-z0-9]+/g, '-');
     var head = el('button', 'ch-head');
     head.type = 'button';
-    head.setAttribute('aria-current', 'false');
+    head.setAttribute('aria-expanded', 'false');
     head.appendChild(el('span', 'ch-when', t.when + (t.ahead ? ' · Up next' : '')));
     head.appendChild(el('span', 'ch-name', t.name));
-    head.addEventListener('click', function () {
-      if (follow) toChapter(t); else choose(t);
-    });
+    // The stops in one line, unless the trip was one place with the same name.
+    var stopLine = t.stops.map(function (p) { return p.name; })
+      .filter(function (n, i, a) { return i === 0 || n !== a[i - 1]; }).join(' · ');
+    if (stopLine !== t.name) head.appendChild(el('span', 'ch-stops', stopLine));
+    head.addEventListener('click', function () { choose(t); });
     head.addEventListener('mouseenter', function () { if (!chosen) { lit = t; draw(); } });
     head.addEventListener('mouseleave', function () { if (lit === t) { lit = null; draw(); } });
     var h = el('h2', 'ch-title'); h.appendChild(head);
+    var body = el('div', 'ch-body');
+    body.hidden = true;
+    body.appendChild(itinerary(t));
+    head.setAttribute('aria-controls', body.id = 'trip-' + t.n);
     sec.appendChild(h);
-    sec.appendChild(itinerary(t));
+    sec.appendChild(body);
     t.chapter = sec;
-    chapters.push({ t: t, el: sec, head: head });
+    chapters.push({ t: t, el: sec, head: head, body: body });
     list.appendChild(sec);
   });
 
-  // Bring a trip's chapter up to the reading line (the map follows).
+  // Picking a dot on the map opens its trip and brings it into view beside the map.
   function toChapter(t) {
-    t.chapter.scrollIntoView({ behavior: reduced ? 'auto' : 'smooth', block: 'start' });
-    if (!follow) choose(t);
+    if (chosen !== t) choose(t);
+    t.chapter.scrollIntoView({ behavior: reduced ? 'auto' : 'smooth', block: 'nearest' });
   }
 
-  // Which chapter is being read: the last one whose top has passed the
-  // reading line, a little below the map. Above the first chapter, the
-  // whole map.
-  var ticking = false;
-  function readingLine() {
-    var r = document.querySelector('.atlas').getBoundingClientRect();
-    var below = Math.max(0, r.bottom);
-    return below + (window.innerHeight - below) * 0.33;
-  }
-  function onScroll() {
-    ticking = false;
-    if (!follow || gesture) return;
-    var line = readingLine(), cur = null;
-    chapters.forEach(function (c) { if (c.el.getBoundingClientRect().top <= line) cur = c.t; });
-    // Past the end of the last chapter, stay on it.
-    if (cur) choose(cur, true);
-    else if (chosen) showAll();
-  }
-  window.addEventListener('scroll', function () {
-    if (!ticking) { ticking = true; requestAnimationFrame(onScroll); }
-  }, { passive: true });
-
-  whole.addEventListener('click', function () {
-    if (follow) window.scrollTo({ top: 0, behavior: reduced ? 'auto' : 'smooth' });
-    showAll();
-  });
+  whole.addEventListener('click', showAll);
   document.addEventListener('keydown', function (ev) {
     if (ev.key === 'Escape' && !atHome()) showAll();
   });
@@ -822,7 +799,7 @@
     }
     var p = pinAt(m.x, m.y);
     if (p && p.cluster) openCluster(p);
-    else if (p && !p.home) { if (follow) toChapter(p.t); else choose(p.t === chosen ? null : p.t); }
+    else if (p && !p.home) { if (p.t === chosen) showAll(); else toChapter(p.t); }
     else if (ev.pointerType !== 'mouse' && p) setHover(p);
   });
 
