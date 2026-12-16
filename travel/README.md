@@ -17,7 +17,7 @@ it, draws the route between its stops in order and dims everything else;
 Picking a trip also opens its journal under the map: every stop, and between
 them every leg with how I traveled it (train, bus, flight...), each with my
 story for it once I've written one. On the map, trains are solid lines, buses
-dashed and flights dotted. Click a stop in the journal to zoom to it, or a leg
+dashed and flights dotted, arcing like a flight path. Click a stop in the journal to zoom to it, or a leg
 to frame that stretch; hovering a leg highlights it on the map.
 
 Zoom with the + and - buttons, a double-click or double-tap, a pinch (trackpad

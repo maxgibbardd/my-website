@@ -267,11 +267,22 @@
 
   // A straight leg between two stops. (Kept as a curve with its control point
   // in the middle, so the draw-in below works the same for any shape.)
-  function leg(a, b) {
+  // Flights bow toward the nearer pole, the way flight paths look on a flat
+  // map; everything on the ground stays straight.
+  function leg(a, b, arc) {
     var ax = x(a.lon), ay = y(a.lat), bx = x(b.lon), by = y(b.lat);
-    var dx = bx - ax, dy = by - ay;
-    return { ax: ax, ay: ay, bx: bx, by: by, cx: (ax + bx) / 2, cy: (ay + by) / 2,
-      len: Math.sqrt(dx * dx + dy * dy) || 1 };
+    var dx = bx - ax, dy = by - ay, d = Math.sqrt(dx * dx + dy * dy) || 1;
+    var cx = (ax + bx) / 2, cy = (ay + by) / 2;
+    if (arc) {
+      var nx = -dy / d, ny = dx / d;                    // perpendicular
+      var north = (a.lat + b.lat) / 2 >= 0 ? -1 : 1;     // screen up is north
+      if (ny * north < 0) { nx = -nx; ny = -ny; }
+      var bow = d * 0.18;
+      cx += nx * bow; cy += ny * bow;
+    }
+    // Length along the curve (close enough for timing the draw-in).
+    var l1 = Math.hypot(cx - ax, cy - ay), l2 = Math.hypot(bx - cx, by - cy);
+    return { ax: ax, ay: ay, bx: bx, by: by, cx: cx, cy: cy, len: arc ? (l1 + l2 + d) / 2 : d };
   }
 
   // Each leg drawn in the style of how I traveled it; the route draws itself
@@ -288,7 +299,7 @@
         return [[lg.from, { lon: lg.to.lon + s, lat: lg.to.lat }], [{ lon: lg.from.lon - s, lat: lg.from.lat }, lg.to]];
       })();
       parts.forEach(function (pr) {
-        var l = leg(pr[0], pr[1]);
+        var l = leg(pr[0], pr[1], lg.by === 'plane');
         l.lg = lg;
         arcs.push(l);
         total += l.len;
