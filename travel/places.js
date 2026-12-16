@@ -37,7 +37,7 @@ window.PLACES = [
   },
   {
     name: 'Dzaleka', area: 'Dzaleka refugee camp', country: 'Malawi', lat: -13.6656, lon: 33.8693, when: '2022-06',
-    gettingHere: '',
+    by: 'bus', gettingHere: '',
     story: ''
   },
 
@@ -47,7 +47,7 @@ window.PLACES = [
   },
   {
     name: 'Dzaleka', area: 'Dzaleka refugee camp', country: 'Malawi', lat: -13.6656, lon: 33.8693, when: '2023-06',
-    gettingHere: '',
+    by: 'bus', gettingHere: '',
     story: ''
   },
 
