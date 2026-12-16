@@ -151,6 +151,7 @@
 
   var open = -1;     // which book is on the desk
   var flying = 0;    // books in the air right now
+  var queued = null; // a tap made while a book was in the air, done when it lands
 
   function putCover(i) {
     var b = books[i], d = dims[i];
@@ -314,7 +315,7 @@
 
     fly(box, i, from, to, false).then(function () {
       box.remove();
-      flying--;
+      landed();
       if (open !== i) return;
       cover.classList.remove('is-hidden');
       putInfo(i);
@@ -344,12 +345,22 @@
     return fly(box, i, from, to, true).then(function () {
       s.classList.remove('is-out');
       box.remove();
-      flying--;
+      landed();
     });
   }
 
+  // Taps don't get lost while a book is flying: the latest one waits for the
+  // books to land, then happens.
+  function landed() {
+    flying--;
+    if (flying || !queued) return;
+    var q = queued;
+    queued = null;
+    requestAnimationFrame(q);
+  }
+
   function choose(i) {
-    if (flying) return;
+    if (flying) { queued = function () { choose(i); }; return; }
     if (open === i) { putBack(); return; }
     if (open >= 0) {
       // Handoff: the open book goes home while the new one comes out.
@@ -363,7 +374,8 @@
   }
 
   function putBack() {
-    if (open < 0 || flying) return;
+    if (flying) { queued = putBack; return; }
+    if (open < 0) return;
     var i = open;
     open = -1;
     clearInfo(function () { if (open < 0) info.innerHTML = ''; });

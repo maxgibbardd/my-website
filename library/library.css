@@ -159,8 +159,14 @@ body.library {
   max-height: calc(100% - 24px);
 }
 
-/* Hover: the book slides up a little in its slot, nothing more. */
-.spine:hover,
+/* Hover: the book slides up a little in its slot, nothing more. Only with a
+   mouse: on a phone a tap would leave the book stuck half-lifted. */
+@media (hover: hover) {
+  .spine:hover {
+    transform: translateY(-8px);
+  }
+}
+
 .spine:focus-visible {
   transform: translateY(-8px);
 }

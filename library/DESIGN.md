@@ -77,3 +77,6 @@ Fraunces throughout (house). Notes a touch larger for reading: 17.5px at 1.7 lin
 - 2026-12-16: Max found the bird floating in mid-air after switching books quickly (its landing
   spot was taken while it flew). The bird now checks its perch whenever it lands and every so
   often while sitting; if the book is gone it carries straight on to another spot.
+- 2026-12-16: Taps on a book while another book was still flying were being dropped (on a phone
+  the tapped book also stayed hover-lifted, so it looked frozen). Taps now wait for the books in
+  the air to land, then happen; the hover lift is mouse-only.

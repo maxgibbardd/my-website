@@ -10,7 +10,8 @@ slides straight up out of its slot, then glides to the desk while turning, so
 its spine rotates round to its cover like a real book in your hand. The flying
 book is a small 3D box (cover, spine, page edges) moved with transforms only.
 Choosing another book while one is out sends the first home and the second out
-at the same time. "Put it back" (or Esc) returns it. The desk never changes size,
+at the same time. A tap made while a book is still in the air waits for it to
+land, then happens. "Put it back" (or Esc) returns it. The desk never changes size,
 so the page doesn't jump. The book I'm reading now starts out open on the desk,
 so the page opens on my words. With reduced motion, books open without flying.
 
