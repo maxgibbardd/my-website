@@ -166,6 +166,12 @@ body.library {
 }
 
 /* While a book is out, its slot is empty. */
+/* Thin books get a little extra room to click either side. */
+.spine > .hit {
+  position: absolute;
+  inset: 0 -7px;
+}
+
 .spine.is-out {
   visibility: hidden;
   transform: none;
@@ -275,8 +281,9 @@ body.library {
   outline-offset: 6px;
 }
 
+/* An empty desk is just an empty desk: no outline waiting for a book. */
 .desk.is-empty .slot {
-  outline-color: var(--divider);
+  outline-color: transparent;
 }
 
 /* The words and the empty-desk line share the space beside the slot. */
@@ -290,7 +297,7 @@ body.library {
   margin: 0;
   font-size: 17px;
   font-style: italic;
-  color: var(--ink-faint);
+  color: var(--ink-mute);
   opacity: 0;
   pointer-events: none;
   transition: opacity 300ms ease;
@@ -402,9 +409,9 @@ body.library {
 /* My note, when there is one, stands in for the about line, in the same type:
    in quotes, signed "– Me". */
 .book-info .note {
-  margin: 14px 0 0;
-  font-size: 16px;
-  line-height: 1.6;
+  margin: 16px 0 0;
+  font-size: 17.5px;
+  line-height: 1.7;
   color: var(--ink-soft);
 }
 
@@ -419,7 +426,10 @@ body.library {
 }
 
 .close {
-  margin-top: 16px;
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  margin-top: 4px;
   padding: 0;
   border: 0;
   background: transparent;
@@ -595,5 +605,144 @@ body.library {
 @media (max-width: 640px) {
   .room {
     padding-top: 48px;
+  }
+}
+
+/* The bird and the mouse ---------------------------------------------------- */
+
+/* Both are small and stay out of the way: no pointer events, drawn over the
+   shelf, and only ever moving now and then. See critters.js. */
+.stage {
+  position: relative;
+}
+
+.critters {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 3;
+}
+
+.bird,
+.mouse {
+  position: absolute;
+  left: 0;
+  top: 0;
+  will-change: transform;
+}
+
+.bird {
+  opacity: 0;
+  transition: opacity 600ms ease;
+}
+
+.bird.shown {
+  opacity: 1;
+}
+
+.bird svg,
+.mouse svg {
+  display: block;
+  overflow: visible;
+}
+
+/* Facing left is the drawing mirrored around its feet. */
+.bird.left .b-flip,
+.mouse.left svg {
+  transform: scaleX(-1);
+  transform-origin: 20px 0;
+}
+
+.mouse.left svg {
+  transform-origin: 50% 0;
+}
+
+/* A soft shadow under its feet while it stands; it fades out in the air. */
+.bird .shadow {
+  position: absolute;
+  left: 8px;
+  top: 21px;
+  width: 15px;
+  height: 3px;
+  border-radius: 50%;
+  background: rgba(0, 0, 0, 0.28);
+  filter: blur(1px);
+  transition: opacity 200ms ease;
+}
+
+.bird.flying .shadow,
+.bird.hopping .shadow {
+  opacity: 0;
+}
+
+.b-head,
+.b-tail,
+.b-wing,
+.b-eye,
+.b-legs {
+  transform-box: fill-box;
+  transition: transform 280ms ease;
+}
+
+.b-head { transform-origin: 20% 80%; }
+.b-tail { transform-origin: 100% 40%; }
+.b-wing { transform-origin: 70% 20%; }
+.b-eye { transform-origin: center; }
+.b-legs { transform-origin: top; }
+
+.bird.look .b-head { transform: rotate(-12deg); }
+.bird.tail .b-tail { transform: rotate(-16deg); transition-duration: 120ms; }
+.bird.blink .b-eye { transform: scaleY(0.1); transition-duration: 90ms; }
+.bird.hopping .b-legs,
+.bird.flying .b-legs { transform: scaleY(0.55); }
+
+/* In the air the wing beats; landing, it opens once and folds away. */
+.bird.flying .b-wing {
+  animation: flap 130ms ease-in-out infinite alternate;
+}
+
+.bird.landing .b-wing {
+  transform: rotate(-38deg);
+  transition-duration: 120ms;
+}
+
+@keyframes flap {
+  from { transform: rotate(-70deg) scaleY(1.1); }
+  to { transform: rotate(18deg); }
+}
+
+/* The mouse: ears up and a little jump when the book lifts, then it runs. */
+.m-ear,
+.m-tail {
+  transform-box: fill-box;
+  transition: transform 160ms ease;
+}
+
+.m-ear { transform-origin: bottom center; }
+.m-tail { transform-origin: 100% 100%; }
+
+.mouse.startle .m-ear { transform: scale(1.25) translateY(-0.6px); }
+.mouse.startle svg { animation: jump 300ms ease-out; }
+.mouse.running .m-tail { transform: rotate(-18deg); }
+.mouse.running .m-f1 { animation: patter 90ms steps(2) infinite; }
+.mouse.running .m-f2 { animation: patter 90ms steps(2) infinite reverse; }
+
+@keyframes jump {
+  40% { translate: 0 -6px; }
+  100% { translate: 0 0; }
+}
+
+@keyframes patter {
+  from { translate: -1.4px 0; }
+  to { translate: 1.4px 0; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .bird,
+  .b-head,
+  .b-tail,
+  .b-wing,
+  .b-eye {
+    transition: none;
   }
 }

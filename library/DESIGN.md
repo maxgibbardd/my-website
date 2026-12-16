@@ -1,0 +1,66 @@
+# Design direction: Library
+
+<!-- Written with the petal-ui skill. Read this before changing how the Library looks. It sits
+inside the house rules in shared/README.md: same masthead, name font and path back to the tree;
+the room keeps its own wooden shelf, colorful spines and desk. -->
+
+## Feeling
+A quiet reading room: peaceful and calm, a shelf of books in the order I read them, my own words
+about each one, and a small bird keeping the shelf company.
+
+## Who and when
+Someone curious what I'm reading, browsing slowly; my own takes are what they came for.
+
+## Restraint: what we leave out
+- No empty desk on arrival: the book I'm reading now starts out open, so the page opens on my words.
+- No outline waiting on an empty desk; just the one italic line.
+- The bird and the mouse are small and occasional. They never block anything, take clicks, or move
+  more than now and then. One soft chirp at most, never before the visitor has clicked.
+
+## Signature
+**Books you can take off the shelf.** A book slides up out of its slot and turns in your hand as it
+glides to the desk (kept as it was, polished).
+
+**The shelf's quiet company** (added, Max's idea): a little bird perched on the books, and once in
+a while a mouse hiding behind one.
+
+Where it recurs:
+1. Taking a book: the book lifts out and flies to the desk; if the bird was on it, the bird
+   flutters off with a soft chirp; sometimes a mouse behind it startles and runs.
+2. Sitting still: the bird looks around, flicks its tail, blinks; every 16 to 30 seconds it hops
+   to the next book.
+3. Putting a book back: the bird may wander home from the desk to the shelf.
+
+## Focus
+| Screen | The person's main thing | How it survives |
+|---|---|---|
+| Library | Reading my take on a book | The desk never changes size; the open book stays open until another is picked or it's put back |
+
+## Palette
+Unchanged (travel.css-style room tokens in library.css). Two spines darkened for AA contrast on
+their titles: The Dark Side of Innocence #b44a32, The Transparency Society #26766f.
+Bird: brown back #7d6450, darker cap and wing, pale breast #dccbb2, ochre beak. Mouse: warm grey
+#8f857c with pink ears and nose. Both natural colors that read on either theme.
+
+## Type
+Fraunces throughout (house). Notes a touch larger for reading: 17.5px at 1.7 line height.
+
+## Motion vocabulary
+| Name | Used for | Duration | Easing |
+|---|---|---|---|
+| fly | book shelf to desk | as before | as before |
+| hop | bird to the next book | 300ms + distance | ease in-out |
+| flight | bird across the stage | 650 to 1500ms by distance, wings at 130ms | ease in-out arc |
+| fidget | head, tail, blink | 90 to 360ms, every 2.6 to 6.5s | ease |
+| scurry | mouse to the shelf's end | about 2.6ms per px | quick start, steady run |
+
+## Detail language
+- The bird stands exactly on its perch (feet at the edge), with a soft shadow under it that fades
+  in the air; it faces the way it moves
+- Thin spines get a wider invisible hit area either side
+
+## Decisions log
+- 2026-12-16: Max: the Library is mostly fine; it should feel like a quiet reading room, peaceful
+  and calm; keep the flying books and polish. Asked for a little bird that traverses the page and
+  chirps quietly when you take a book, and a mouse that's sometimes hiding behind a book. Both
+  subtle: attention grabbers, not the focus.

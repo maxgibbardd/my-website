@@ -14,6 +14,8 @@
  * page jumps when a book is taken or put back. Choosing another book while one
  * is out sends the first one home and the new one out at the same time.
  *
+ * The book I'm reading now starts out open on the desk. Taking or returning a
+ * book sends 'book:take' / 'book:back' events (critters.js listens).
  * With reduced motion, books open and close without flying.
  */
 (function () {
@@ -113,6 +115,7 @@
       s.style.width = d.T + 'px';
       s.setAttribute('aria-label', b.title + ' by ' + b.author + ', ' + STATE[b.status].toLowerCase());
       s.setAttribute('aria-pressed', 'false');
+      s.appendChild(el('span', 'hit'));
       var t = el('span', 'spine-title', b.title);
       t.style.fontSize = titleSize(d.T) + 'px';
       s.appendChild(t);
@@ -281,14 +284,15 @@
 
   /* Taking and putting back ------------------------------------------------- */
 
-  function take(i) {
+  function take(i, instant) {
     var s = spines[i];
     open = i;
+    if (!instant) document.dispatchEvent(new CustomEvent('book:take', { detail: { spine: s, index: i } }));
     s.setAttribute('aria-pressed', 'true');
     desk.classList.remove('is-empty');
     var cover = putCover(i);
 
-    if (reduced || !document.body.animate) {
+    if (instant || reduced || !document.body.animate) {
       s.classList.add('is-out');
       putInfo(i);
       info.classList.add('shown');
@@ -323,6 +327,7 @@
   function sendHome(i) {
     var s = spines[i];
     s.setAttribute('aria-pressed', 'false');
+    document.dispatchEvent(new CustomEvent('book:back', { detail: { spine: s, index: i } }));
     var cover = slot.querySelector('.cover');
 
     if (reduced || !document.body.animate || !cover) {
@@ -371,4 +376,9 @@
   document.addEventListener('keydown', function (ev) {
     if (ev.key === 'Escape' && open >= 0) putBack();
   });
+
+  // The book I'm reading right now starts out on the desk, open, so the page
+  // opens on my words rather than an empty desk.
+  var current = books.map(function (b, i) { return b.status === 'reading' ? i : -1; }).filter(function (i) { return i >= 0; })[0];
+  if (current != null) take(current, true);
 })();

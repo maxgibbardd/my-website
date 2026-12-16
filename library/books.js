@@ -26,7 +26,7 @@ window.BOOKS = [
     note: "This was the first book I'd read in a very long time. I picked it off the shelf at random at my local library. I found her writing very compelling and her story very moving, and I'd recommend it to anybody.",
     height: 9.25,
     pages: 260,
-    color: '#c4533a',
+    color: '#b44a32',
     ink: '#fbefe6'
   },
   {
@@ -51,8 +51,8 @@ window.BOOKS = [
     note: "David Friedberg inspired me to read this one. So far it's making me look at positivity and transparency differently.",
     height: 7,
     pages: 60,
-    color: '#2f8a82',
-    ink: '#e9f5f2'
+    color: '#26766f',
+    ink: '#eef8f6'
   },
   {
     title: 'Originals',

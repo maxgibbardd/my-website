@@ -11,12 +11,24 @@ its spine rotates round to its cover like a real book in your hand. The flying
 book is a small 3D box (cover, spine, page edges) moved with transforms only.
 Choosing another book while one is out sends the first home and the second out
 at the same time. "Put it back" (or Esc) returns it. The desk never changes size,
-so the page doesn't jump. With reduced motion, books open without flying.
+so the page doesn't jump. The book I'm reading now starts out open on the desk,
+so the page opens on my words. With reduced motion, books open without flying.
+
+A little bird lives on the shelf (`critters.js`). It sits on top of a book,
+looks around, flicks its tail, and every so often hops to the next book. Take
+its book and it flutters off with one soft chirp (only once the visitor has
+clicked, so never on load) to another book or the edge of the desk. Now and
+then, lifting a book uncovers a mouse behind it that startles and scurries off
+the end of the shelf, at most twice a visit. Both stay small and quiet, and sit
+still (or stay hidden) with reduced motion. `?mouse=always` shows the mouse
+every time, for checking it.
 
     index.html    the page
     books.js      the books: edit this to add one or write a note
     library.css   this room's look: colorful spines, a wooden shelf, the desk
     library.js    builds the shelf and timeline from books.js, opens a book
+    critters.js   the bird on the shelf and the mouse behind the books
+    DESIGN.md     the direction for this room's look
 
 ## Adding a book or a note
 
