@@ -6,3 +6,6 @@ node_modules/
 .env.*
 !.env.example
 .data/
+
+# Petal UI working files (screenshots, playgrounds, local font copies); not part of the site
+.petal-ui/
