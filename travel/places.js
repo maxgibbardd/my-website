@@ -125,6 +125,21 @@ window.PLACES = [
   },
 
   {
+    name: 'Zurich', country: 'Switzerland', lat: 47.3769, lon: 8.5417, when: '2025-03',
+    story: ''
+  },
+  {
+    name: 'Innsbruck', country: 'Austria', lat: 47.2692, lon: 11.4041, when: '2025-03',
+    gettingHere: '',
+    story: ''
+  },
+  {
+    name: 'Hintertux', area: 'Zillertal', country: 'Austria', lat: 47.1094, lon: 11.6814, when: '2025-03',
+    gettingHere: '',
+    story: ''
+  },
+
+  {
     name: 'Warsaw', country: 'Poland', lat: 52.2297, lon: 21.0122, when: '2026-06',
     story: ''
   },
