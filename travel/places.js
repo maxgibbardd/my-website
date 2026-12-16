@@ -34,23 +34,37 @@ window.HOMES = [
 
 window.PLACES = [
   {
-    name: 'Brussels', country: 'Belgium', lat: 50.8503, lon: 4.3517, when: '2017-07', until: '2017-08', trip: 'Summer 2017', unordered: true,
-    story: ''
-  },
-  {
-    name: 'Berlin', country: 'Germany', lat: 52.52, lon: 13.405, when: '2017-07', until: '2017-08', trip: 'Summer 2017',
-    story: ''
-  },
-  {
-    name: 'Quedlinburg', country: 'Germany', lat: 51.7892, lon: 11.147, when: '2017-07', until: '2017-08', trip: 'Summer 2017',
-    story: ''
-  },
-  {
     name: 'Paris', country: 'France', lat: 48.8566, lon: 2.3522, when: '2017-07', until: '2017-08', trip: 'Summer 2017',
     story: ''
   },
   {
+    name: 'Berlin', country: 'Germany', lat: 52.52, lon: 13.405, when: '2017-07', until: '2017-08', trip: 'Summer 2017',
+    by: 'train', gettingHere: '',
+    story: ''
+  },
+  {
+    name: 'Quedlinburg', country: 'Germany', lat: 51.7892, lon: 11.147, when: '2017-07', until: '2017-08', trip: 'Summer 2017',
+    by: 'car', gettingHere: '',
+    story: ''
+  },
+  {
+    name: 'Brussels', country: 'Belgium', lat: 50.8503, lon: 4.3517, when: '2017-07', until: '2017-08', trip: 'Summer 2017',
+    by: 'car', gettingHere: '',
+    story: ''
+  },
+  {
     name: 'Amsterdam', country: 'Netherlands', lat: 52.3676, lon: 4.9041, when: '2017-07', until: '2017-08', trip: 'Summer 2017',
+    by: 'car', gettingHere: '',
+    story: ''
+  },
+  {
+    name: 'Berlin', country: 'Germany', lat: 52.52, lon: 13.405, when: '2017-07', until: '2017-08', trip: 'Summer 2017',
+    by: 'car', gettingHere: '',
+    story: ''
+  },
+  {
+    name: 'Paris', country: 'France', lat: 48.8566, lon: 2.3522, when: '2017-07', until: '2017-08', trip: 'Summer 2017',
+    by: 'train', gettingHere: '',
     story: ''
   },
 
@@ -130,12 +144,12 @@ window.PLACES = [
   },
   {
     name: 'Innsbruck', country: 'Austria', lat: 47.2692, lon: 11.4041, when: '2025-03',
-    gettingHere: '',
+    by: 'train', gettingHere: '',
     story: ''
   },
   {
     name: 'Hintertux', area: 'Zillertal', country: 'Austria', lat: 47.1094, lon: 11.6814, when: '2025-03',
-    gettingHere: '',
+    by: 'train', gettingHere: '',
     story: ''
   },
 
