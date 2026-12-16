@@ -139,15 +139,37 @@
     return list;
   }
 
-  function same(a, b) { return a && b && (a.el ? a.el === b.el : (a.kind === b.kind && Math.abs(a.x - b.x) < 2)); }
-
-  function refresh() {
-    // Keep the bird standing on its perch when the layout moves.
-    if (busy || !at) return;
-    var p = perches().filter(function (q) { return same(q, at); })[0];
-    if (p) { at = p; place(p.x, p.y); }
-    else settleSomewhere();
+  function same(a, b) {
+    if (!a || !b) return false;
+    if (a.el || b.el) return a.el === b.el;
+    if (a.kind === 'cover') return b.kind === 'cover';    // whichever book is on the desk
+    return a.kind === b.kind && Math.abs(a.x - b.x) < 2;
   }
+  // The current version of a perch, or nothing if it's gone (its book was
+  // taken, or the book on the desk was put back).
+  function current(p) { return perches().filter(function (q) { return same(q, p); })[0]; }
+
+  // Somewhere else to go when the perch it's on or heading for disappears.
+  function elsewhere(from) {
+    var list = perches().filter(function (p) { return !same(p, from); });
+    var books = list.filter(function (p) { return p.kind === 'book'; });
+    return pick(books.length ? books : list);
+  }
+
+  // Called whenever the bird finishes moving, and every so often while it
+  // sits: books get taken and put back quickly, so make sure there's still
+  // something under its feet.
+  function check() {
+    if (busy || !at) return;
+    var p = current(at);
+    if (p) { at = p; if (Math.abs(p.x - pos.x) > 0.5 || Math.abs(p.y - pos.y) > 0.5) place(p.x, p.y); return; }
+    var to = elsewhere(at);
+    if (!to) return;
+    if (reduced) { at = to; place(to.x, to.y); return; }
+    fly(to, false, true);
+  }
+
+  function refresh() { check(); }
 
   function settleSomewhere() {
     var list = perches().filter(function (p) { return p.kind === 'book'; });
@@ -230,10 +252,14 @@
       lookAt(-6);
       var chain = wait(rand(200, 450)).then(function () { lookAt(0); });
       path.forEach(function (p, i) {
-        chain = chain.then(function () { return hop(p); })
+        chain = chain.then(function () {
+          // If a book was taken mid-walk and it flew off instead, the walk is over.
+          if (i > 0 && !same(at, path[i - 1])) return;
+          return hop(p);
+        })
           .then(function () { return i < path.length - 1 ? wait(rand(120, 380)) : null; });
       });
-      chain.then(function () { busy = false; wander(); });
+      chain.then(function () { busy = false; check(); wander(); });
     }, rand(16000, 30000));
   }
 
@@ -297,15 +323,27 @@
       });
     }).then(function () {
       bird.classList.remove('flap');
-      at = to;
+      var now = current(to);
+      if (!now) return onward(to);
+      at = now; place(now.x, now.y);
       return land(false);
     });
+  }
+
+  // The spot it was landing on is gone: keep going, straight into a flight
+  // somewhere else, without touching down on thin air.
+  function onward(gone) {
+    bird.classList.remove('air', 'tuck', 'flap', 'glide', 'flare');
+    var to = elsewhere(gone);
+    busy = false;
+    if (!to) { at = gone; return Promise.resolve(); }
+    return fly(to, false, true, true);
   }
 
   // A flight: a jump into a burst of wingbeats, a glide or two with the wings
   // tucked (small birds bound along like this), the body tipping with the
   // path, then wings flared and legs down to brake before it touches down.
-  function fly(to, startled, quiet) {
+  function fly(to, startled, quiet, airborne) {
     busy = true;
     lookAt(0);
     if (!quiet) chirp();
@@ -318,7 +356,7 @@
     var glides = dist > 320 ? [[0.3, 0.44], [0.56, 0.7]] : dist > 170 ? [[0.38, 0.6]] : [];
     var ms = clamp(460 + dist * 1.05, 560, 1250);
     var px = a.x, py = a.y, pitch = 0;
-    return crouch(startled ? 50 : 90).then(function () {
+    return (airborne ? Promise.resolve() : crouch(startled ? 50 : 90)).then(function () {
       bird.classList.add('air', 'tuck', 'flap');
       return frames(ms, function (t) {
         var s = 1 - Math.pow(1 - t, 1.8);            // quick launch, slowing to land
@@ -343,13 +381,17 @@
       });
     }).then(function () {
       bird.classList.remove('flap', 'glide');
-      at = to;
+      var now = current(to);
+      if (!now) return onward(to).then(function () { return 'gone'; });
+      at = now; place(now.x, now.y);
       return land(true);
-    }).then(function () {
-      return wait(90);
-    }).then(function () {
-      bird.classList.remove('flare');
-      busy = false;
+    }).then(function (r) {
+      if (r === 'gone') return r;
+      return wait(90).then(function () {
+        bird.classList.remove('flare');
+        busy = false;
+        check();
+      });
     });
   }
 
@@ -466,6 +508,7 @@
     settleSomewhere();
     face(-1);
     bird.classList.add('shown');
+    setInterval(function () { if (!document.hidden) check(); }, 700);
     if (reduced) return;
     fidget();
     wander();

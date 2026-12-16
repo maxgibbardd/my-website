@@ -74,3 +74,6 @@ Fraunces throughout (house). Notes a touch larger for reading: 17.5px at 1.7 lin
 - 2026-12-16: Max: the bird's motion was good but not great yet, and not a matter of slowing it
   down. Reworked to move like a real small bird: crouch before every jump, springy hops in short
   runs, squash and tail lift on landing, bounding flight with a flare, darting head turns.
+- 2026-12-16: Max found the bird floating in mid-air after switching books quickly (its landing
+  spot was taken while it flew). The bird now checks its perch whenever it lands and every so
+  often while sitting; if the book is gone it carries straight on to another spot.
