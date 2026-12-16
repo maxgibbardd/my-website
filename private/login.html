@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex, nofollow">
-<title>Private — Max Gibbard</title>
+<title>Max Gibbard</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@400..900&family=IBM+Plex+Mono:wght@400;500&display=swap">
@@ -14,25 +14,20 @@
 <body>
 
 <header class="topbar">
-  <a href="/index.html">&larr; Index</a>
-  <span>Private &nbsp;·&nbsp; one key</span>
+  <a href="/index.html">&larr; Back</a>
 </header>
 
 <main class="gate wrap">
   <div class="gate-inner">
-    <p class="eyebrow">Behind the door</p>
-    <h1>This part<br>is mine.</h1>
-
     <form id="login" autocomplete="on">
       <!-- Lets a password manager file this under one account. -->
       <input type="text" name="username" value="max" autocomplete="username" hidden>
-      <div class="field">
-        <label for="password">Password</label>
+      <label class="gate-label" for="password">Enter the password</label>
+      <div class="gate-row">
         <input id="password" name="password" type="password" autocomplete="current-password" required autocapitalize="off" spellcheck="false">
+        <button id="submit" type="submit">Enter</button>
       </div>
-      <button class="btn" id="submit" type="submit">Open</button>
       <p class="gate-msg" id="msg" role="alert"></p>
-      <p class="gate-small">Stays signed in on this device for 30 days. Eight wrong tries locks the door for fifteen minutes.</p>
     </form>
 
     <section class="setup" id="setup" hidden>

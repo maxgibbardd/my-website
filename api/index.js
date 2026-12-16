@@ -82,11 +82,11 @@ route(
   async function (c) {
     const ip = clientIp(c.req);
     const gate = await auth.loginAllowed(c.store, ip);
-    if (!gate.ok) throw new HttpError(429, 'Too many attempts. Wait fifteen minutes and try again.');
+    if (!gate.ok) throw new HttpError(429, 'Too many tries. Try again in fifteen minutes.');
     const body = await readJSON(c.req);
     if (!auth.verifyPassword(String(body.password || ''), c.env.PRIVATE_PASSWORD_HASH)) {
       await auth.recordLoginFailure(c.store, ip);
-      throw new HttpError(401, 'That password is not right.');
+      throw new HttpError(401, 'Incorrect password.');
     }
     await auth.clearLoginFailures(c.store, ip);
     c.res.setHeader('set-cookie', auth.sessionCookie(auth.issueSession(c.env.SESSION_SECRET), isSecure(c.req, c.env)));
