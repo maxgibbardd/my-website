@@ -7,17 +7,31 @@
 <title>Max Gibbard</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@400..900&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght,SOFT@0,9..144,300..700,0..100;1,9..144,300..700,0..100&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<meta name="theme-color" content="#1b140f">
 <link rel="stylesheet" href="/shared/base.css">
+<link rel="stylesheet" href="/shared/house.css">
 <link rel="stylesheet" href="/private/assets/private.css">
+<script src="/shared/theme.js"></script>
 </head>
-<body>
+<body class="house signin">
 
-<header class="topbar">
-  <a href="/index.html">&larr; Back</a>
+<header class="masthead">
+  <div class="sign">
+    <a class="name" href="/">Max Gibbard</a>
+    <p>Software engineer &middot; Philadelphia</p>
+  </div>
+  <nav class="elsewhere" aria-label="Elsewhere">
+    <a href="https://github.com/maxgibbardd">GitHub</a>
+    <a href="mailto:maxwellgibbard@gmail.com">Email</a>
+    <a class="quiet" href="/private/" aria-current="page">Private</a>
+  </nav>
 </header>
 
-<main class="gate wrap">
+<main class="signin-room">
+  <nav class="path" aria-label="Breadcrumb"><a href="/">tree</a><span aria-hidden="true">/</span>private</nav>
+
+  <div class="gate">
   <div class="gate-inner">
     <form id="login" autocomplete="on">
       <!-- Lets a password manager file this under one account. -->
@@ -35,6 +49,7 @@
       <p>The server is missing settings it will not run without. Add these in Vercel under Project Settings, Environment Variables, then redeploy. The README walks through each one.</p>
       <ul></ul>
     </section>
+  </div>
   </div>
 </main>
 
