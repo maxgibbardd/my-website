@@ -242,37 +242,119 @@ body.travel {
   color: var(--accent);
 }
 
-/* The journal: the chosen trip, stop by stop ----------------------------- */
+/* The story: the map, then every trip as a chapter ------------------------ */
 
-/* A rail down the left: a dot for each stop, and between them a stretch of
-   line drawn like the leg on the map (solid for trains, dashed for buses). */
-.journal {
-  max-width: 680px;
-  margin: 56px 0 0;
-  opacity: 0;
-  transform: translateY(8px);
-  transition: opacity 360ms ease, transform 420ms cubic-bezier(0.2, 0.7, 0.2, 1);
+/* The map stays at the top of the screen while the chapters scroll under it,
+   and follows the chapter being read. */
+.story {
+  --map-h: clamp(220px, 44vh, 440px);
+  margin-top: 28px;
 }
 
-.journal.shown {
-  opacity: 1;
-  transform: none;
+.atlas {
+  position: sticky;
+  top: 0;
+  z-index: 4;
+  margin: 0 calc(-1 * var(--gutter));
+  padding: 10px var(--gutter) 14px;
+  background: var(--ground);
 }
 
-.j-when {
-  margin: 0;
+/* A soft edge where the chapters slide under the map. */
+.atlas::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 100%;
+  height: 28px;
+  background: linear-gradient(var(--ground), transparent);
+  pointer-events: none;
+}
+
+.story .map-wrap {
+  aspect-ratio: auto;
+  height: var(--map-h);
+}
+
+/* "Whole map" sits inside the map's bottom right corner. */
+.story .whole {
+  bottom: 6px;
+  padding: 6px 10px;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--ground) 82%, transparent);
+}
+
+.chapters {
+  max-width: 700px;
+}
+
+.chapter {
+  min-height: 34vh;
+  padding: 56px 0 40px;
+  border-top: 1px solid var(--rule);
+  scroll-margin-top: calc(var(--map-h) + 60px);
+  transition: opacity 400ms ease;
+}
+
+.chapter:first-child {
+  border-top: 0;
+}
+
+.chapter:last-child {
+  min-height: 70vh;
+}
+
+/* While the map is following one trip, the others step back. */
+.story:has(.chapter.is-on) .chapter:not(.is-on) {
+  opacity: 0.42;
+}
+
+.ch-title {
+  margin: 0 0 26px;
+  font: inherit;
+}
+
+.ch-head {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.ch-head:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 6px;
+}
+
+.ch-when {
   font-family: var(--hand-mono);
-  font-size: 12px;
+  font-size: 12.5px;
   letter-spacing: 0.02em;
   color: var(--ink-mute);
 }
 
-.j-name {
-  margin: 4px 0 22px;
-  font-size: clamp(26px, 3.4vw, 34px);
-  font-weight: 540;
-  font-variation-settings: "SOFT" 100, "opsz" 48;
-  line-height: 1.1;
+.chapter.is-ahead .ch-when {
+  color: var(--pin);
+}
+
+.ch-name {
+  font-size: clamp(30px, 4.2vw, 42px);
+  font-weight: 520;
+  font-variation-settings: "SOFT" 100, "opsz" 72;
+  line-height: 1.08;
+  letter-spacing: -0.015em;
+  transition: color 160ms ease;
+}
+
+.ch-head:hover .ch-name {
+  color: var(--pin);
 }
 
 .itinerary {
@@ -359,8 +441,14 @@ body.travel {
 
 /* A leg: a stretch of rail between two stops, and how I got there. */
 .j-leg {
-  padding-top: 14px;
-  padding-bottom: 14px;
+  padding-top: 2px;
+  padding-bottom: 2px;
+}
+
+/* The whole stretch of rail is the button, so it's easy to hit. */
+.j-ride {
+  min-height: 44px;
+  align-items: center !important;
 }
 
 .j-leg::before {
@@ -418,100 +506,47 @@ body.travel {
   margin-bottom: 0;
 }
 
-/* Trips ------------------------------------------------------------------ */
 
-.trips {
+/* The first time a chapter comes up, its route draws down the rail, a beat
+   after the map starts drawing the same legs. */
+.chapter:not(.was-on) .j-leg::before {
+  transform: scaleY(0);
+}
+
+.j-leg::before {
+  transform-origin: top;
+  transition: transform 520ms cubic-bezier(0.2, 0.7, 0.2, 1) calc(300ms + var(--i, 0) * 140ms);
+}
+
+/* Photos under a stop, once I add some. */
+.j-photos {
   display: grid;
-  position: relative;
-  grid-template-columns: repeat(auto-fill, minmax(min(100%, 300px), 1fr));
-  gap: 14px;
-  margin: 48px 0 0;
-  padding: 0;
-  list-style: none;
+  gap: 10px;
+  margin: 14px 0 18px;
 }
 
-.trip {
-  display: flex;
-  flex-direction: column;
-  gap: 6px;
+.j-photos.is-many {
+  grid-template-columns: 1fr 1fr;
+}
+
+.j-photo {
+  margin: 0;
+}
+
+.j-photo img {
+  display: block;
   width: 100%;
-  height: 100%;
-  padding: 16px 18px 18px;
-  border: 1px solid var(--rule);
-  border-radius: 10px;
-  background: var(--card);
-  color: inherit;
-  font: inherit;
-  text-align: left;
-  cursor: pointer;
-  transition: border-color 200ms ease, background-color 200ms ease, transform 200ms ease;
+  aspect-ratio: 3 / 2;
+  object-fit: cover;
+  border-radius: 4px;
+  background: var(--rule);
 }
 
-.trip:hover {
-  border-color: color-mix(in srgb, var(--pin) 45%, var(--rule));
-}
-
-.trip[aria-pressed="true"] {
-  border-color: var(--pin);
-  background: var(--card-on);
-}
-
-.trip:focus-visible {
-  outline: 2px solid var(--accent);
-  outline-offset: 2px;
-}
-
-.trip-when {
+.j-photo figcaption {
+  margin-top: 6px;
   font-family: var(--hand-mono);
   font-size: 12px;
-  letter-spacing: 0.02em;
   color: var(--ink-mute);
-}
-
-.trip-name {
-  font-size: 22px;
-  font-weight: 540;
-  font-variation-settings: "SOFT" 100, "opsz" 36;
-  line-height: 1.15;
-}
-
-.trip-stops {
-  font-size: 15px;
-  line-height: 1.55;
-  color: var(--ink-soft);
-}
-
-
-.trip-stops .stop {
-  white-space: nowrap;
-  transition: color 140ms ease;
-}
-
-.trip-stops .stop:hover,
-.trip-stops .stop.lit {
-  color: var(--pin);
-}
-
-.trip-stops .sep {
-  margin: 0 2px;
-  color: var(--ink-faint);
-}
-
-/* A trip I haven't taken yet: outlined, like a pin not yet filled in. */
-.trip.is-ahead {
-  border-style: dashed;
-  background: transparent;
-}
-
-.trip-flag {
-  align-self: flex-start;
-  margin-top: 4px;
-  padding: 2px 9px;
-  border: 1px dashed var(--pin);
-  border-radius: 999px;
-  font-family: var(--hand-mono);
-  font-size: 11px;
-  color: var(--pin);
 }
 
 .end {
@@ -535,9 +570,9 @@ body.travel {
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .trip,
-  .journal,
-  .pin-tag {
+  .chapter,
+  .pin-tag,
+  .j-leg::before {
     transition: none;
   }
 }
@@ -551,14 +586,17 @@ body.travel {
     font-size: 17px;
   }
 
-  .atlas {
-    margin: 28px calc(-1 * var(--gutter)) 0;
+  .story {
+    --map-h: clamp(190px, 34vh, 300px);
   }
 
-  .map-wrap {
-    min-height: 220px;
-    aspect-ratio: auto;
-    height: 62vw;
+  .atlas {
+    padding: 6px 0 8px;
+  }
+
+  .chapter {
+    min-height: 30vh;
+    padding-top: 40px;
   }
 
   .whole,

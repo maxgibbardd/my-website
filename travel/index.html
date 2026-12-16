@@ -33,32 +33,29 @@
   <nav class="path" aria-label="Breadcrumb"><a href="../">tree</a><span aria-hidden="true">/</span>travel</nav>
 
   <h1>Travel</h1>
-  <p class="lede">Where I've been. Pick a trip to see it on the map.</p>
+  <p class="lede">Where I've been, newest first.</p>
   <p class="tally" id="tally"></p>
 
-  <section class="atlas" aria-label="Map">
-    <div class="map-wrap" id="map-wrap">
-      <canvas id="map" role="img" aria-label="A map of the places I've been"></canvas>
-      <div class="pin-tag" id="pin-tag" aria-hidden="true">
-        <span class="pin-name"></span>
-        <span class="pin-meta"></span>
+  <div class="story">
+    <section class="atlas" aria-label="Map">
+      <div class="map-wrap" id="map-wrap">
+        <canvas id="map" role="img" aria-label="A map of the places I've been"></canvas>
+        <div class="pin-tag" id="pin-tag" aria-hidden="true">
+          <span class="pin-name"></span>
+          <span class="pin-meta"></span>
+        </div>
+        <div class="zoom" role="group" aria-label="Zoom">
+          <button id="zoom-in" type="button" aria-label="Zoom in">+</button>
+          <button id="zoom-out" type="button" aria-label="Zoom out">&minus;</button>
+        </div>
+        <button class="whole" id="whole" type="button" hidden>Whole map</button>
       </div>
-      <div class="zoom" role="group" aria-label="Zoom">
-        <button id="zoom-in" type="button" aria-label="Zoom in">+</button>
-        <button id="zoom-out" type="button" aria-label="Zoom out">&minus;</button>
-      </div>
-      <button class="whole" id="whole" type="button" hidden>Whole map</button>
-    </div>
-  </section>
+    </section>
 
-  <!-- The chosen trip, stop by stop, with my stories. Filled in by travel.js. -->
-  <section class="journal" id="journal" aria-live="polite" hidden>
-    <p class="j-when"></p>
-    <h2 class="j-name"></h2>
-    <ol class="itinerary"></ol>
-  </section>
-
-  <ol class="trips" id="trips" aria-label="Trips"></ol>
+    <!-- Every trip as a chapter, stop by stop, with my stories and photos.
+         Filled in by travel.js; the map follows the chapter being read. -->
+    <div class="chapters" id="chapters"></div>
+  </div>
 
   <footer class="end">
     <span>Updated December 2026</span>

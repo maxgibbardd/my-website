@@ -1,22 +1,26 @@
 /*
- * travel.js: the map and the trips.
+ * travel.js: the map and the story of the trips.
  *
  * The map is drawn on a canvas with no background of its own: the land is one
  * smooth, softly filled shape with a fine coastline (from land.js), and the
  * water is just the page. The only dots are places I've been (from places.js);
- * Philadelphia, home, is a small ring. Hover a dot for its name.
+ * homes are small rings. Arriving at the top of the page, the map starts close
+ * in on home and opens out to the whole world, each place lighting up as the
+ * view widens to reach it.
  *
  * Trips are worked out from places.js: places listed together, a month or less
- * apart, make one trip. Picking a trip (its card, or one of its dots) glides
- * the map over to it, draws the route between its stops in order, dims
- * everything else, and opens the trip's journal under the map: each stop and
- * each leg between them (train, bus...), with my story for it when I've
- * written one. Trains are solid lines on the map, buses dashed, flights
- * dotted. "Whole map", Esc, or picking the trip again goes back.
+ * apart, make one trip. Every trip is a chapter under the map, newest first:
+ * each stop, each leg between them (train, bus, flight...), and my stories
+ * and photos once I add them. The map stays pinned at the top while the
+ * chapters scroll; as a chapter reaches the reading line the map glides to
+ * that trip, draws its route and dims the rest, and the chapter's rail draws
+ * in to match. Clicking a dot brings its trip's chapter up. Trains are solid
+ * lines, buses and drives dashed, flights dotted arcs.
  *
- * Zooming: the + and - buttons, a double-click (or double-tap), pinching on a
- * trackpad or a phone, or Ctrl/Cmd with the scroll wheel. Once zoomed in, drag
- * to move around. A plain scroll still scrolls the page.
+ * Zoomed out, places close together in one country share a ringed dot; click
+ * it to zoom in. Zooming: the + and - buttons, a double-click (or double-tap),
+ * pinching on a trackpad or a phone, or Ctrl/Cmd with the scroll wheel. Once
+ * zoomed in, drag to move around. A plain scroll still scrolls the page.
  *
  * The map is plain equirectangular (longitude across, latitude up), cropped to
  * 84°N-58°S.
@@ -35,7 +39,7 @@
   var ctx = canvas.getContext('2d');
   var tag = $('pin-tag');
   var whole = $('whole');
-  var list = $('trips');
+  var list = $('chapters');
 
   var reduced = false;
   try { reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches; } catch (e) {}
@@ -112,7 +116,7 @@
     boat: { label: 'Boat', dash: [12, 4, 2, 4] },
     walk: { label: 'On foot', dash: [1, 4] }
   };
-  function mode(by) { return MODES[by] || { label: by ? by.charAt(0).toUpperCase() + by.slice(1) : 'Then', dash: [] }; }
+  function mode(by) { return MODES[by] || { label: by ? by.charAt(0).toUpperCase() + by.slice(1) : '', dash: [] }; }
 
   trips.forEach(function (t, n) {
     // The legs between stops, each with how I traveled it and its story.
@@ -329,11 +333,23 @@
     ctx.restore();
   }
 
+  // On arrival the map opens out from home, and places light up as the
+  // world widens to reach them (see the start of the page, below).
+  var intro = 1;
+  var HOME0 = HOMES[0] || { lon: 0, lat: 0 };
+  function reveal(p) {
+    if (intro >= 1) return 1;
+    var d = Math.hypot(p.lon - HOME0.lon, p.lat - HOME0.lat);
+    return Math.max(0, Math.min(1, (intro * 210 - d) / 25));
+  }
+
   function drawPin(p, dim) {
     var px = x(p.lon), py = y(p.lat);
     var big = p === hovered;
     var r = big ? 5.5 : 4;
-    ctx.globalAlpha = dim ? 0.3 : 1;
+    var seen = reveal(p);
+    if (!seen) return;
+    ctx.globalAlpha = (dim ? 0.3 : 1) * seen;
     if (!dim) {
       var g = ctx.createRadialGradient(px, py, 0, px, py, r * 4);
       g.addColorStop(0, colors['pin-glow']);
@@ -389,7 +405,7 @@
     ctx.arc(x(c.lon), y(c.lat), hovered === c ? 10.5 : 9, 0, Math.PI * 2);
     ctx.lineWidth = 1.2;
     ctx.strokeStyle = colors.pin;
-    ctx.globalAlpha = 0.7;
+    ctx.globalAlpha = 0.7 * reveal(c);
     ctx.stroke();
     ctx.globalAlpha = 1;
   }
@@ -470,22 +486,31 @@
 
   /* Choosing a trip ------------------------------------------------------- */
 
-  var cards = [];
+  // The page reads as a story: every trip is a chapter below the map, newest
+  // first, and as a chapter scrolls up to the reading line the map glides to
+  // that trip and draws its route.
+  var follow = true;
+  var chapters = [];
 
-  function choose(t) {
-    if (chosen === t || !t) { showAll(); return; }
+  function choose(t, fromScroll) {
+    if (!t) { showAll(); return; }
+    if (chosen === t) { if (!fromScroll && !follow) showAll(); return; }
     chosen = t;
     litLeg = null;
-    cards.forEach(function (b, n) { b.setAttribute('aria-pressed', String(n === t.n)); });
-    openJournal(t);
+    chapters.forEach(function (c) {
+      var on = c.t === t;
+      c.el.classList.toggle('is-on', on);
+      if (on) c.el.classList.add('was-on');
+      c.head.setAttribute('aria-current', on ? 'true' : 'false');
+    });
     glide(fitTrip(t), true);
   }
 
   function showAll() {
+    if (!chosen && atHome()) return;
     chosen = null;
     litLeg = null;
-    cards.forEach(function (b) { b.setAttribute('aria-pressed', 'false'); });
-    closeJournal();
+    chapters.forEach(function (c) { c.el.classList.remove('is-on'); c.head.setAttribute('aria-current', 'false'); });
     route = 0;
     glide(homeView, false);
   }
@@ -502,12 +527,7 @@
     glide(clampView({ lon: (lon0 + lon1) / 2, lat: (lat0 + lat1) / 2, k: k }), false, 700);
   }
 
-  /* The journal: a trip, stop by stop ------------------------------------- */
-
-  var journal = $('journal');
-  var jWhen = journal.querySelector('.j-when');
-  var jName = journal.querySelector('.j-name');
-  var jList = journal.querySelector('.itinerary');
+  /* Chapters: each trip, stop by stop ------------------------------------- */
 
   function el(tag, cls, text) {
     var n = document.createElement(tag);
@@ -524,27 +544,39 @@
     return box;
   }
 
-  function openJournal(t) {
-    jWhen.textContent = t.when + (t.ahead ? ' · Up next' : '');
-    jName.textContent = t.name;
-    jList.innerHTML = '';
+  // Photos for a stop, when there are some: { src, alt, caption }.
+  function photos(list) {
+    var box = el('div', 'j-photos' + (list.length > 1 ? ' is-many' : ''));
+    list.forEach(function (ph) {
+      var f = el('figure', 'j-photo');
+      var img = el('img');
+      img.src = ph.src; img.alt = ph.alt || ''; img.loading = 'lazy'; img.decoding = 'async';
+      f.appendChild(img);
+      if (ph.caption) f.appendChild(el('figcaption', null, ph.caption));
+      box.appendChild(f);
+    });
+    return box;
+  }
+
+  function itinerary(t) {
+    var list = el('ol', 'itinerary');
     t.stops.forEach(function (p, i) {
       if (i > 0 && t.legs.length) {
         var lg = t.legs[i - 1], m = mode(lg.by);
         var li = el('li', 'j-leg by-' + (lg.by || 'other'));
+        li.style.setProperty('--i', i - 1);
         var b = el('button', 'j-ride');
         b.type = 'button';
-        b.appendChild(el('span', 'j-mode', m.label));
+        if (m.label) b.appendChild(el('span', 'j-mode', m.label));
         b.appendChild(el('span', 'j-span', lg.from.name + ' to ' + lg.to.name));
-        b.addEventListener('mouseenter', function () { litLeg = lg; draw(); });
+        b.addEventListener('mouseenter', function () { if (chosen === t) { litLeg = lg; draw(); } });
         b.addEventListener('mouseleave', function () { if (litLeg === lg) { litLeg = null; draw(); } });
-        b.addEventListener('focus', function () { litLeg = lg; draw(); });
+        b.addEventListener('focus', function () { if (chosen === t) { litLeg = lg; draw(); } });
         b.addEventListener('blur', function () { if (litLeg === lg) { litLeg = null; draw(); } });
-        b.addEventListener('click', function () { focusLeg(lg); });
+        b.addEventListener('click', function () { if (chosen !== t) choose(t); focusLeg(lg); });
         li.appendChild(b);
         if (lg.story && lg.story.trim()) li.appendChild(story(lg.story));
-        lg.el = li;
-        jList.appendChild(li);
+        list.appendChild(li);
       }
       var si = el('li', 'j-stop' + (i === 0 || i === t.stops.length - 1 ? ' is-end' : ''));
       var sb = el('button', 'j-place');
@@ -553,25 +585,70 @@
       if (p.area) sb.appendChild(el('span', 'j-area', p.area));
       sb.addEventListener('mouseenter', function () { setHover(p); });
       sb.addEventListener('mouseleave', function () { if (hovered === p) setHover(null); });
-      sb.addEventListener('click', function () { focusPlace(p); });
+      sb.addEventListener('click', function () { if (chosen !== t) choose(t); focusPlace(p); });
       si.appendChild(sb);
       if (p.story && p.story.trim()) si.appendChild(story(p.story));
+      if (p.photos && p.photos.length) si.appendChild(photos(p.photos));
       p.jel = si;
-      jList.appendChild(si);
+      list.appendChild(si);
     });
-    journal.hidden = false;
-    journal.classList.remove('shown');
-    // Next frame, so it fades in.
-    requestAnimationFrame(function () { journal.classList.add('shown'); });
+    return list;
   }
 
-  function closeJournal() {
-    journal.classList.remove('shown');
-    journal.hidden = true;
-    PLACES.forEach(function (p) { p.jel = null; });
+  // Newest first (an upcoming trip, if any, at the very top).
+  trips.slice().reverse().forEach(function (t) {
+    var sec = el('section', 'chapter' + (t.ahead ? ' is-ahead' : ''));
+    sec.id = 'trip-' + (t.start + '-' + t.name).toLowerCase().replace(/[^a-z0-9]+/g, '-');
+    var head = el('button', 'ch-head');
+    head.type = 'button';
+    head.setAttribute('aria-current', 'false');
+    head.appendChild(el('span', 'ch-when', t.when + (t.ahead ? ' · Up next' : '')));
+    head.appendChild(el('span', 'ch-name', t.name));
+    head.addEventListener('click', function () {
+      if (follow) toChapter(t); else choose(t);
+    });
+    head.addEventListener('mouseenter', function () { if (!chosen) { lit = t; draw(); } });
+    head.addEventListener('mouseleave', function () { if (lit === t) { lit = null; draw(); } });
+    var h = el('h2', 'ch-title'); h.appendChild(head);
+    sec.appendChild(h);
+    sec.appendChild(itinerary(t));
+    t.chapter = sec;
+    chapters.push({ t: t, el: sec, head: head });
+    list.appendChild(sec);
+  });
+
+  // Bring a trip's chapter up to the reading line (the map follows).
+  function toChapter(t) {
+    t.chapter.scrollIntoView({ behavior: reduced ? 'auto' : 'smooth', block: 'start' });
+    if (!follow) choose(t);
   }
 
-  whole.addEventListener('click', showAll);
+  // Which chapter is being read: the last one whose top has passed the
+  // reading line, a little below the map. Above the first chapter, the
+  // whole map.
+  var ticking = false;
+  function readingLine() {
+    var r = document.querySelector('.atlas').getBoundingClientRect();
+    var below = Math.max(0, r.bottom);
+    return below + (window.innerHeight - below) * 0.33;
+  }
+  function onScroll() {
+    ticking = false;
+    if (!follow || gesture) return;
+    var line = readingLine(), cur = null;
+    chapters.forEach(function (c) { if (c.el.getBoundingClientRect().top <= line) cur = c.t; });
+    // Past the end of the last chapter, stay on it.
+    if (cur) choose(cur, true);
+    else if (chosen) showAll();
+  }
+  window.addEventListener('scroll', function () {
+    if (!ticking) { ticking = true; requestAnimationFrame(onScroll); }
+  }, { passive: true });
+
+  whole.addEventListener('click', function () {
+    if (follow) window.scrollTo({ top: 0, behavior: reduced ? 'auto' : 'smooth' });
+    showAll();
+  });
   document.addEventListener('keydown', function (ev) {
     if (ev.key === 'Escape' && !atHome()) showAll();
   });
@@ -596,61 +673,6 @@
 
   zoomIn.addEventListener('click', function () { zoomAt(2, null, null, true); });
   zoomOut.addEventListener('click', function () { zoomAt(0.5, null, null, true); });
-
-  /* Trip cards ------------------------------------------------------------- */
-
-  // Newest first (an upcoming trip, if any, at the very top).
-  trips.slice().reverse().forEach(function (t) {
-    var li = document.createElement('li');
-    var b = document.createElement('button');
-    b.type = 'button';
-    b.className = 'trip' + (t.ahead ? ' is-ahead' : '');
-    b.setAttribute('aria-pressed', 'false');
-
-    var when = document.createElement('span');
-    when.className = 'trip-when';
-    when.textContent = t.when;
-    var name = document.createElement('span');
-    name.className = 'trip-name';
-    name.textContent = t.name;
-    var stops = document.createElement('span');
-    stops.className = 'trip-stops';
-    t.stops.forEach(function (p, n) {
-      if (n) {
-        var sep = document.createElement('span');
-        sep.className = 'sep';
-        sep.setAttribute('aria-hidden', 'true');
-        sep.textContent = '·';
-        stops.appendChild(document.createTextNode(' '));
-        stops.appendChild(sep);
-        stops.appendChild(document.createTextNode(' '));
-      }
-      var s = document.createElement('span');
-      s.className = 'stop';
-      s.textContent = p.name;
-      s.addEventListener('mouseenter', function () { setHover(p); });
-      s.addEventListener('mouseleave', function () { if (hovered === p) setHover(null); });
-      p.el = s;
-      stops.appendChild(s);
-    });
-
-    b.appendChild(when);
-    b.appendChild(name);
-    b.appendChild(stops);
-    if (t.ahead) {
-      var flag = document.createElement('span');
-      flag.className = 'trip-flag';
-      flag.textContent = 'Up next';
-      b.appendChild(flag);
-    }
-
-    b.addEventListener('click', function () { choose(t); });
-    b.addEventListener('mouseenter', function () { if (!chosen) { lit = t; draw(); } });
-    b.addEventListener('mouseleave', function () { if (lit === t) { lit = null; draw(); } });
-    cards[t.n] = b;
-    li.appendChild(b);
-    list.appendChild(li);
-  });
 
   /* The pin label ---------------------------------------------------------- */
 
@@ -800,7 +822,7 @@
     }
     var p = pinAt(m.x, m.y);
     if (p && p.cluster) openCluster(p);
-    else if (p && !p.home) choose(p.t === chosen ? null : p.t);
+    else if (p && !p.home) { if (follow) toChapter(p.t); else choose(p.t === chosen ? null : p.t); }
     else if (ev.pointerType !== 'mouse' && p) setHover(p);
   });
 
@@ -841,6 +863,26 @@
   readColors();
   size();
   settle();
+
+  // Arriving at the top of the page: start close in on home and open out to
+  // the whole world, places lighting up as it reaches them.
+  if (!reduced && window.scrollY < 40 && !location.hash) {
+    var t0 = performance.now(), DUR = 2200;
+    intro = 0;
+    draw();
+    setTimeout(function () {
+      // Set here, after the first layout pass, so a resize can't undo it.
+      view = clampView({ lon: HOME0.lon, lat: HOME0.lat, k: Math.min(kMax, kMin * 7) });
+      t0 = performance.now();
+      glide(homeView, false, DUR);
+      (function tick(now) {
+        intro = Math.min(1, (now - t0) / (DUR * 0.95));
+        if (intro < 0) intro = 0;
+        if (!anim) draw();
+        if (intro < 1) requestAnimationFrame(tick);
+      })(performance.now());
+    }, 250);
+  }
   if (window.ResizeObserver) new ResizeObserver(size).observe(wrap);
   else window.addEventListener('resize', size);
   document.addEventListener('themechange', function () { readColors(); draw(); });

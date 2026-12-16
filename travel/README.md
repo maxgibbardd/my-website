@@ -1,24 +1,24 @@
 # Travel
 
-Where I've been, at `/travel/`: a map of the world with a dot for each place,
-and a card for each trip underneath, newest first.
+Where I've been, at `/travel/`: a map of the world, and under it the story of
+every trip, newest first. The decisions behind the look are in `DESIGN.md`.
 
 The map is drawn on a canvas with no background, borders or labels, so it sits
 on the page instead of in a box. Land is one soft, smooth shape with a fine
 coastline, and the water is the page. The only dots are places I've been;
-Homes (Philadelphia, the Canada home) are small rings. Hover a dot (or a stop's name on a card) for the
-place, the month and its coordinates. Zoomed all the way out, places close
-together in one country share a single dot with a ring around it (Greece:
-Santorini, Paros & Athens); click it and the map zooms in until they come
-apart. Pick a trip and the map glides over to
-it, draws the route between its stops in order and dims everything else;
-"Whole map", Esc or picking the trip again goes back.
+homes (Philadelphia, the Canada home) are small rings. Arriving at the top of
+the page, the map starts close in on home and opens out to the whole world,
+each place lighting up as the view reaches it.
 
-Picking a trip also opens its journal under the map: every stop, and between
-them every leg with how I traveled it (train, bus, flight...), each with my
-story for it once I've written one. On the map, trains are solid lines, buses
-dashed and flights dotted, arcing like a flight path. Click a stop in the journal to zoom to it, or a leg
-to frame that stretch; hovering a leg highlights it on the map.
+Every trip is a chapter under the map: its stops, the legs between them (train,
+bus, flight...), and my stories and photos once I add them. The map stays
+pinned at the top while the chapters scroll under it; as a chapter comes up to
+the reading line, the map glides to that trip, draws its route and dims the
+rest, and the chapter's rail draws in to match. Trains are solid lines, buses
+and drives dashed, flights dotted arcs. Click a dot to bring its trip's chapter
+up, a stop to zoom to it, or a leg to frame that stretch. Zoomed out, places
+close together in one country share a ringed dot (Greece: Santorini, Paros &
+Athens); click it and the map zooms in until they come apart.
 
 Zoom with the + and - buttons, a double-click or double-tap, a pinch (trackpad
 or phone), or Ctrl/Cmd with the scroll wheel, then drag to move around. A plain
@@ -49,8 +49,12 @@ came back to gets a second entry.
   there. Both stay hidden until they have something in them. A blank line
   starts a new paragraph.
 - `area` (optional) says where a place is, like "Tatra Mountains".
+- `photos` (optional) go under a stop in its chapter:
+  `photos: [{ src: 'photos/zakopane-1.jpg', alt: 'what it shows', caption: 'optional' }]`.
+  Keep them in `travel/photos/`; two or more sit side by side.
 - `unordered: true` on any stop of a trip means I don't remember the order:
   the trip shows its places but draws no route and lists no legs.
+- A leg with no `by` shows just "Paris to Berlin", without a mode.
 - `until` (optional) is the last month of a long stay, like a summer
   internship: `when: '2024-05', until: '2024-08'` shows as May – August 2024.
 - Trips put themselves together: stops next to each other in the list, a
