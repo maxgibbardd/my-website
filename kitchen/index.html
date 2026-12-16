@@ -307,11 +307,16 @@ h1.title{position:relative;margin:0;font-family:var(--display);font-variation-se
 
 /* Timer tray: slips torn from the notebook */
 .tray{position:fixed;right:0;bottom:0;padding:16px;padding-right:max(16px,env(safe-area-inset-right,0px));padding-bottom:calc(16px + env(safe-area-inset-bottom,0px));display:flex;flex-direction:column;gap:10px;z-index:20;max-width:100%;filter:drop-shadow(0 10px 16px rgba(20,14,8,.35))}
-.ticket{all:unset;box-sizing:border-box;cursor:pointer;position:relative;display:grid;grid-template-columns:auto auto;align-items:baseline;gap:2px 16px;width:236px;background:#fdfaf4;color:#2b2119;padding:12px 16px 16px;transform:rotate(-1.2deg);transition:transform 200ms var(--ease);
+.ticket{position:relative;display:flex;align-items:flex-start;width:256px;background:#fdfaf4;color:#2b2119;transform:rotate(-1.2deg);transition:transform 200ms var(--ease);
   -webkit-mask:conic-gradient(from -45deg at bottom,#0000,#000 1deg 89deg,#0000 90deg) 50% / 12px 100%;mask:conic-gradient(from -45deg at bottom,#0000,#000 1deg 89deg,#0000 90deg) 50% / 12px 100%}
 .ticket:nth-child(even){transform:rotate(1deg)}
 .ticket:hover{transform:rotate(0) translateY(-2px)}
-.ticket:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
+.ticket-open{all:unset;box-sizing:border-box;cursor:pointer;flex:1;min-width:0;display:grid;grid-template-columns:auto auto;align-items:baseline;gap:2px 12px;padding:12px 4px 16px 16px}
+.ticket-open:focus-visible,.ticket-x:focus-visible{outline:2px solid #4e7d2e;outline-offset:-3px}
+.ticket-x{all:unset;box-sizing:border-box;cursor:pointer;flex:none;width:40px;height:44px;display:grid;place-items:center;color:#8a7b6a;transition:color var(--quick)}
+.ticket-x:hover{color:#a3392a}
+.ticket-x svg{width:18px;height:18px}
+.ticket-x path{fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round}
 .ticket-k{font-family:var(--display);font-style:italic;font-size:15px;color:#6e6152}
 .ticket b{justify-self:end;font-family:var(--mono);font-variant-numeric:tabular-nums;font-size:18px;font-weight:500;color:#2b2119}
 .ticket-l{grid-column:1 / -1;font-size:13.5px;line-height:1.35;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;padding-top:6px;border-top:1px dashed #d8ccb8;margin-top:6px}
@@ -567,6 +572,7 @@ function grow(s, still){
   requestAnimationFrame(() => requestAnimationFrame(() => s.classList.add("grow")));
   return s;
 }
+const xMark = () => { const s = svg("x-mark", "0 0 20 20"); s.innerHTML = '<path d="M5 5.4 C 8 8.6, 11.6 12, 15 14.8 M14.6 5 C 11.4 8.2, 8.4 11.6, 5.2 15.2"/>'; return s; };
 const tickSvg = () => { const s = svg("tick", "0 0 40 40"); s.innerHTML = '<path pathLength="1" d="M7 21 C 10 23.5, 13 27, 15.5 31 C 20 21, 26 12, 34 6"/>'; return s; };
 // The tab icon is a small sprig too.
 (() => {
@@ -1101,19 +1107,35 @@ function tickTimers(){
       const m = step?.steps?.[idx]?.minutes; if (m) lab.textContent = fmtMin(m);
     }
   });
-  const tray = $("#tray"); const items = [];
+  // Slips are built once per timer and updated in place, so a click or keyboard focus on one
+  // isn't lost when the clock ticks.
+  const tray = $("#tray"); S.slips = S.slips || {}; const items = [];
   for (const [key, t] of Object.entries(S.timers)){
     const left = Math.max(0, Math.round((t.end - now) / 1000));
     if (left === 0 && !t.done){ t.done = true; beep(); }
     const el = document.querySelector('[data-timer="' + key + '"]');
     if (el){ el.classList.toggle("running", !t.done); el.classList.toggle("done", t.done); el.querySelector(".tl-label").textContent = t.done ? "Time's up" : fmtClock(left) + " left"; }
-    items.push(h("button", { class: "ticket" + (t.done ? " done" : ""), type: "button", title: t.done ? "Clear this timer" : "Open recipe",
-      onclick: () => { if (t.done) { delete S.timers[key]; tickTimers(); } if (S.view !== "recipe" || S.id !== t.recipeId) go("recipe", t.recipeId); } },
-      h("span", { class: "ticket-k" }, t.done ? "Order up" : "On the stove"),
-      h("b", null, t.done ? "Time's up" : fmtClock(left)),
-      h("span", { class: "ticket-l" }, t.label)));
+    let slip = S.slips[key];
+    if (!slip){
+      const clear = () => { delete S.timers[key]; tickTimers(); };
+      const x = h("button", { class: "ticket-x", type: "button", onclick: clear }); x.append(xMark());
+      slip = h("div", { class: "ticket" },
+        h("button", { class: "ticket-open", type: "button", title: "Open recipe",
+          onclick: () => { if (t.done) clear(); if (S.view !== "recipe" || S.id !== t.recipeId) go("recipe", t.recipeId); } },
+          h("span", { class: "ticket-k" }), h("b"), h("span", { class: "ticket-l" }, t.label)),
+        x);
+      S.slips[key] = slip; tray.append(slip);
+    }
+    slip.classList.toggle("done", t.done);
+    slip.querySelector(".ticket-k").textContent = t.done ? "Order up" : "On the stove";
+    slip.querySelector("b").textContent = t.done ? "Time's up" : fmtClock(left);
+    const x = slip.querySelector(".ticket-x");
+    x.title = t.done ? "Clear timer" : "Stop timer";
+    x.setAttribute("aria-label", (t.done ? "Clear timer: " : "Stop timer: ") + t.label);
+    items.push(slip);
   }
-  tray.replaceChildren(...items); tray.hidden = !items.length;
+  for (const key of Object.keys(S.slips)) if (!S.timers[key]){ S.slips[key].remove(); delete S.slips[key]; }
+  tray.hidden = !items.length;
   if (!items.length && S.tick){ clearInterval(S.tick); S.tick = null; }
 }
 
