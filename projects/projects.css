@@ -225,7 +225,27 @@ body.pro ::selection {
   color: var(--ink-soft);
 }
 
-.also li span:last-child {
+.also li > span:first-child {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 2px 14px;
+}
+
+.also li a {
+  font-family: var(--code);
+  font-size: 14px;
+  color: var(--accent);
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+.also li a:hover {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.also li > span:last-child {
   font-family: var(--code);
   font-size: 13px;
   color: var(--ink-faint);
@@ -342,10 +362,15 @@ body.pro ::selection {
 }
 
 .more > p.demo-note {
+  max-width: none; /* run the full width of the demo above it */
   margin-top: 12px;
   font-size: 14.5px;
   line-height: 1.55;
   color: var(--ink-mute);
+}
+
+.more > .demo-note + .term {
+  margin-top: 24px;
 }
 
 /* A small terminal window. */

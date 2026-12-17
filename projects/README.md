@@ -29,4 +29,5 @@ button out for a project with nothing more yet. The demos live in
 - Petal UI: one before/after pair of the Kitchen's first screen, then a small live
   piece of the Kitchen in its own colors. The rosemary sprig grows and the pencil
   line draws under the title and each dish whenever the section opens (Replay runs
-  it again; hovering a dish redraws its line).
+  it again; hovering a dish redraws its line). Below it, a few words on bringing
+  a page to life, with the Library as the example.
