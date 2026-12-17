@@ -405,24 +405,40 @@
 <script>
   // Expand buttons: open and close each project. The writing opens in the
   // column; the stage (demo and decisions) starts at the column's width and
-  // widens out to the screen.
+  // widens out to the screen, and narrows back into it on close (P1, P8).
   var reducedMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   document.querySelectorAll('.expand').forEach(function (b) {
     b.addEventListener('click', function () {
       var open = b.getAttribute('aria-expanded') !== 'true';
       b.setAttribute('aria-expanded', open ? 'true' : 'false');
       var more = document.getElementById(b.getAttribute('aria-controls'));
-      more.hidden = !open;
-      if (!open) return;
+      var stage = more.querySelector('.stage');
+      var animate = stage && !reducedMotion && stage.animate;
+      // Reopened while still closing: stop closing and stay open.
+      if (more._closing) { more._closing.cancel(); more._closing = null; more.classList.remove('is-closing'); }
+      var side = function () { return Math.max(0, (stage.offsetWidth - more.offsetWidth) / 2); };
+      var folded = function () { return { clipPath: 'inset(0 ' + side() + 'px 55% ' + side() + 'px round 8px)', opacity: 0.2 }; };
+      var full = { clipPath: 'inset(0 0 0 0 round 0)', opacity: 1 };
+      if (!open) {
+        // Closing plays the opening backwards: the stage narrows into the
+        // column, then the project folds away.
+        if (!animate) { more.hidden = true; return; }
+        more.classList.add('is-closing');
+        var anim = stage.animate([full, folded()], { duration: 420, easing: 'cubic-bezier(0.5, 0, 0.75, 0.3)', fill: 'forwards' });
+        more._closing = anim;
+        anim.onfinish = function () {
+          more.hidden = true;
+          more.classList.remove('is-closing');
+          more._closing = null;
+          anim.cancel();
+        };
+        return;
+      }
+      more.hidden = false;
       // The tree canvas measures itself; let it know it's visible now.
       window.dispatchEvent(new Event('resize'));
-      var stage = more.querySelector('.stage');
-      if (!stage || reducedMotion || !stage.animate) return;
-      var side = Math.max(0, (stage.offsetWidth - more.offsetWidth) / 2);
-      stage.animate([
-        { clipPath: 'inset(0 ' + side + 'px 55% ' + side + 'px round 8px)', opacity: 0.2 },
-        { clipPath: 'inset(0 0 0 0 round 0)', opacity: 1 }
-      ], { duration: 560, easing: 'cubic-bezier(0.2, 0.7, 0.2, 1)' });
+      if (!animate) return;
+      stage.animate([folded(), full], { duration: 560, easing: 'cubic-bezier(0.2, 0.7, 0.2, 1)' });
     });
   });
 </script>

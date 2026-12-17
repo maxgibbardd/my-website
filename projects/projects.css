@@ -1728,3 +1728,9 @@ body.pro {
   padding: 12px 6px;
   margin: -12px -6px;
 }
+
+/* Closing (P8): the writing fades while the stage narrows back into the column. */
+.more.is-closing > :not(.stage) {
+  opacity: 0;
+  transition: opacity 200ms ease;
+}
