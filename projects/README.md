@@ -6,7 +6,7 @@ The Technical projects page, at `/projects/`.
     projects.css   this room's look: Terminal's Pro colors, readable type, the expand column
     projects.js    the demos inside the expanded projects
     folio-demo.js  the working miniature of Folio
-    DESIGN.md      the direction (experimental-ui branch)
+    DESIGN.md      the direction
     img/           images for the expanded projects (the Kitchen before and after)
 
 `index.html` ("Technical projects", technical work only) is one 780px column:
@@ -34,7 +34,7 @@ button out for a project with nothing more yet. The demos live in
   it again; hovering a dish redraws its line). Below it, a few words on bringing
   a page to life, with the Library as the example.
 
-## The stage (experimental-ui)
+## The stage
 
 Inside each `.more`, a `.stage` holds the visual part: a `.showcase` (demo or
 images, then a `.caption`) and an `ol.decisions`. The stage is as wide as the

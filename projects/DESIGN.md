@@ -1,6 +1,6 @@
 # Design direction: Projects
 
-<!-- Written with the petal-ui skill on the experimental-ui branch. -->
+<!-- Written with the petal-ui skill. Tried on the experimental-ui branch first (see EXPERIMENTS.md there, P1 to P15). -->
 
 ## Feeling
 A short technical presentation by someone who cares about the details: easy to follow, never a

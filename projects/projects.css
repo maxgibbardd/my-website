@@ -529,63 +529,6 @@ body.pro ::selection {
   font-variant-numeric: tabular-nums;
 }
 
-/* Folio: a quiet page to type on. */
-.pad {
-  position: relative;
-  border: 1px solid #2a2622;
-  border-radius: 8px;
-  background: #f6f2ea;
-  color: #2b2620;
-}
-
-.pad textarea {
-  display: block;
-  width: 100%;
-  min-height: 180px;
-  padding: 26px 30px 12px;
-  border: 0;
-  background: transparent;
-  color: inherit;
-  font-family: Lora, "Source Serif 4", Georgia, serif;
-  font-size: 17px;
-  line-height: 1.7;
-  resize: vertical;
-}
-
-.pad textarea:focus {
-  outline: none;
-}
-
-.pad textarea::placeholder {
-  color: #a39b8f;
-}
-
-.pad-bar {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  margin: 0;
-  padding: 8px 14px 10px 30px;
-  border-top: 1px solid #e6dfd2;
-  font-size: 11px;
-  color: #8a8174;
-}
-
-.pad-bar button {
-  padding: 4px 10px;
-  border: 1px solid #d9d1c3;
-  border-radius: 5px;
-  background: transparent;
-  color: #5c5449;
-  font: inherit;
-  cursor: pointer;
-}
-
-.pad-bar button:hover {
-  border-color: #b9ae9c;
-  color: #2b2620;
-}
-
 /* Focus mode: everything but the page fades away. */
 body.is-focus::before {
   content: "";
@@ -596,9 +539,6 @@ body.is-focus::before {
   animation: open 240ms ease both;
 }
 
-.pad.is-focused {
-  z-index: 41;
-}
 
 /* The original tree. */
 .term .tree-hit {
@@ -699,9 +639,6 @@ body.is-focus::before {
   background: #ececec;
 }
 
-:root[data-theme="light"] .pad {
-  border-color: #e3dccf;
-}
 
 /* The bike computer's screen is a device, so it stays dark in either mode. */
 :root[data-theme="light"] .screen {
@@ -716,9 +653,6 @@ body.is-focus::before {
   background: rgba(255, 255, 255, 0.94);
 }
 
-:root[data-theme="light"] .pad.is-focused {
-  box-shadow: 0 18px 50px rgba(0, 0, 0, 0.12);
-}
 
 /* Petal UI: one before/after pair, then a small live piece of the Kitchen. */
 .ba {
