@@ -30,6 +30,22 @@
 
   var NAMES = ['travel', 'training', 'projects', 'kitchen', 'library'];
   var PER_SECTION = [16, 14, 20, 16, 15]; // leaf clusters on each section
+  // Each piece can be switched off on its own, here or with ?off=owl,squirrel
+  // in the URL to see the page without them. Keys match EXPERIMENTS.md (H2 to H8).
+  var FEATURES = {
+    leaves: true,      // H2 section-colored leaves
+    falling: true,     // H3 leaves that fall, land, float (needs leaves)
+    pond: true,        // H4 pond with reeds and stones
+    grass: true,       // H4 grass tufts on the ground
+    owl: true,         // H5
+    woodpecker: true,  // H6
+    squirrel: true,    // H7
+    bird: true         // H8 the Library's bird visiting
+  };
+  ((/[?&]off=([\w,]+)/.exec(global.location.search) || [])[1] || '').split(',').forEach(function (k) {
+    if (k in FEATURES) FEATURES[k] = false;
+  });
+  if (!FEATURES.leaves) FEATURES.falling = false;
   // For checking: ?visit=squirrel|bird|fall makes that happen right away and often.
   var FORCE = (/[?&]visit=(\w+)/.exec(global.location.search) || [])[1] || '';
 
@@ -160,7 +176,7 @@
       L = clamp(v.scale * 6, 8, 17);
       leaves = []; fallers = []; ripples = [];
 
-      for (var g = 0; g < v.SECTIONS; g++) {
+      for (var g = 0; g < v.SECTIONS && FEATURES.leaves; g++) {
         var s = startDepth(v, g), d = s + 3;
         while (d < 12 && v.buckets[g][d + 1].n && v.buckets[g][d].len > L * 2.2) d++;
         var n = v.buckets[g][d].n, want = Math.min(PER_SECTION[g], n);
@@ -189,7 +205,7 @@
         cx = rb[0] - 34 - pw / 2;
         if (cx - pw / 2 < 20) cx = null;
       }
-      pond = cx === null || !isFinite(cx) ? null : { cx: cx, w: pw, depth: pw * 0.16, side: cx > v.ox ? 1 : -1 };
+      pond = !FEATURES.pond || cx === null || !isFinite(cx) ? null : { cx: cx, w: pw, depth: pw * 0.16, side: cx > v.ox ? 1 : -1 };
 
       // Reeds at the pond's outer edge and one at the inner, grass along the ground, two stones.
       reeds = []; tufts = []; stones = [];
@@ -201,16 +217,17 @@
         stones.push({ x: inner - pond.side * 9 * K, r: 5.5 * K }, { x: inner - pond.side * 19 * K, r: 3.6 * K });
       }
       [0.12, 0.3, 0.86].forEach(function (f, k) {
+        if (!FEATURES.grass) return;
         var x = W * f;
         if (pond && Math.abs(x - pond.cx) < pond.w * 0.75) return;
         if (Math.abs(x - v.ox) < 30) return;
         tufts.push({ x: x, n: 5 + k, h: (7 + k * 2) * K, phase: k * 2.1 });
       });
 
-      owl = placeOwl(v);
-      pecker = { at: 0.5, side: 1, peckUntil: 0, nextPeck: born + rand(4, 9), hop: 0, hopFrom: 0.5, hopTo: 0.5, hopT: 1 };
-      squirrel = { state: 'away', next: born + (FORCE === 'squirrel' ? 1.5 : rand(14, 24)), up: true };
-      bird = { state: 'away', next: born + (FORCE === 'bird' ? 1 : rand(22, 34)) };
+      owl = FEATURES.owl ? placeOwl(v) : null;
+      pecker = !FEATURES.woodpecker ? null : { at: 0.5, side: 1, peckUntil: 0, nextPeck: born + rand(4, 9), hop: 0, hopFrom: 0.5, hopTo: 0.5, hopT: 1 };
+      squirrel = !FEATURES.squirrel ? null : { state: 'away', next: born + (FORCE === 'squirrel' ? 1.5 : rand(14, 24)), up: true };
+      bird = !FEATURES.bird ? null : { state: 'away', next: born + (FORCE === 'bird' ? 1 : rand(22, 34)) };
       nextFall = born + (FORCE === 'fall' ? 2 : rand(4, 7));
     }
 
@@ -241,7 +258,6 @@
       var t = v.t;
       if (!born) born = t;
       if (need && v.W > 0) { born = born || t; anchor(v); }
-      if (!pond && !leaves.length) return;
       var dt = clamp(t - last, 0, 0.05);
       last = t;
 
@@ -261,7 +277,7 @@
 
       // Now and then a leaf lets go.
       var hidden = document.hidden;
-      if (!hidden && t > nextFall && fallers.length < 4) {
+      if (FEATURES.falling && !hidden && t > nextFall && fallers.length < 4) {
         var pool = leaves.filter(function (lf) { return !lf.gone && lf.grow >= 1 && lf.g !== v.hover; });
         if (pool.length) {
           var lf = pool[Math.floor(Math.random() * pool.length)];
