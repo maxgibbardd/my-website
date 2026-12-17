@@ -217,8 +217,8 @@ Status: trying
 
 What: under each stage, up to four numbered decisions: optional picture or
 small live figure, a short name, one or two sentences on why. Copy is a first
-draft from the READMEs; Folio's "Light and dark" reason is my wording and
-needs Max's check. The cycling computer's decisions were removed in P9.
+draft from the READMEs. The cycling computer's decisions were removed in P9,
+This site's in P14, and Folio's are titles only since P13.
 
 Where:
 - `projects/index.html`: `<ol class="decisions">` inside each `.stage`.
@@ -292,8 +292,8 @@ Status: trying
   in progress).
 - Folio "How it works": autosave, crash recovery and the Word warning moved
   here from the decisions.
-- This site: "How it works" folded into the decisions; "Next" now "Training,
-  and more of Travel."
+- This site: "How it works" folded into the decisions (and both the
+  decisions and "Next" removed in P14).
 - Cookbook "How it works": trimmed to one line (the rest is in decisions).
 - Petal UI: the old "How it works" paragraph folded into the decisions.
 
@@ -340,6 +340,74 @@ panels would stack, which still works).
 
 Commit: 1978fd5
 
+### P10. Folio miniature follows the site's theme
+Status: trying
+
+What: the miniature opens in light if the site is in light mode and dark if
+dark, and flips when the site's switch is used. Its own button still flips it
+independently. Caption now says "switch between light and dark".
+
+Where: `projects/folio-demo.js`, `setTheme()` and the `themechange` listener
+(replaces the old click handler); the caption in `projects/index.html`.
+
+Depends on: P3.
+
+Commits: 05cfb08, 01add1e
+
+### P11. Sun and moon on Folio's theme button
+Status: trying
+
+What: a sun in light mode, a moon in dark (was a plain circle in light).
+
+Where: two inline SVGs (`.fo-sun`, `.fo-moon`) inside the
+`[data-fo-theme]` button in `projects/index.html`; the "Sun in light, moon in
+dark (P11)" rules in `projects/projects.css` (replace the old
+`.fo-mode::before` rules).
+
+Depends on: P3.
+
+Commit: 8de0b56
+
+### P12. Softer shadow on the Folio miniature
+Status: trying
+
+What: `box-shadow` on `.fo` from `0 30px 80px rgba(0,0,0,0.45)` to
+`0 8px 24px rgba(0,0,0,0.28)`, so it no longer spills over the caption.
+
+Where: `.fo` in `projects/projects.css`.
+
+Depends on: P3.
+
+Commit: 5c773ee
+
+### P13. Folio decisions: titles only
+Status: trying
+
+What: the four Folio cards keep their pictures and titles, no paragraph:
+Focus mode, Formatting from the keyboard, Multiple file support (was "Your
+files, not an account"), Light and dark. Folio's "Next" is now "I'll keep
+using it for my own writing, iterating on it and releasing new versions."
+
+Where: the `ol.decisions` and the last `<p>` in `#more-folio`,
+`projects/index.html`.
+
+Depends on: P2, P4.
+
+Commit: f8a972f
+
+### P14. This site: no decisions, no Next
+Status: trying
+
+What: the "This site" project shows just the original tree sketch and its
+caption when opened.
+
+Where: `#more-site` in `projects/index.html` (the `ol.decisions` and the
+`Next` heading and paragraph removed).
+
+Depends on: P1.
+
+Commit: 3358ae3
+
 ### P-docs. Projects design notes
 `projects/DESIGN.md` (new) and "The stage" section of `projects/README.md`.
 
@@ -356,3 +424,6 @@ Commit: 1978fd5
   close (P8). Cycling computer: the left/right caption was wrong; label the
   three panels with text beside each label instead, drop the cards and the
   Next section (P9).
+- 2026-12-17: Folio: start in the site's theme (P10), a real sun icon (P11), a
+  lighter shadow (P12), cards with titles only, third renamed Multiple file
+  support, new Next line (P13). This site: drop its cards and Next (P14).
