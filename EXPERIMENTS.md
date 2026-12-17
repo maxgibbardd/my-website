@@ -180,6 +180,20 @@ Depends on: H0.
 
 Commit: 2f3b210
 
+### H9. Family shows just its name
+Status: trying
+
+What: hovering the trunk shows "Family" with no line under it (was "Where
+all of it grows from"). An empty note no longer leaves a gap.
+
+Where: `index.html` (`data-trunk-note` removed from the canvas);
+`home/home.css` (`.tag-note:empty { display: none; }`); one line in
+`home/README.md`.
+
+Depends on: nothing. Safe to port alone.
+
+Commit: b0f7da7
+
 ### H-docs. Home design notes
 `home/DESIGN.md` (new) and the "Life around the tree" section of
 `home/README.md`. Port along with whatever H features go over, trimmed to
@@ -428,6 +442,35 @@ Commit: 57f2acf
 
 ---
 
+## Shared
+
+### X2. A tab icon for every page
+Status: trying
+
+What: each page gets its own browser tab icon, like the Kitchen's sprig:
+- Home: a small fractal tree, its five limbs tipped with leaves in the
+  section colors (`home/icon.svg`)
+- Projects: a green prompt on a black terminal tile (`projects/icon.svg`)
+- Library: book spines on a shelf, in the Library's spine colors
+  (`library/icon.svg`)
+- Travel: an orange pin over a dashed route (`travel/icon.svg`)
+- Private (login, hub, finance): three bands in the private side's colors
+  (`private/assets/icon.svg`, which the login page can load since
+  `/private/assets/` is open in `middleware.js`)
+
+Where: the five SVGs above, and one `<link rel="icon" type="image/svg+xml">`
+at the top of `<head>` in `index.html`, `projects/index.html`,
+`library/index.html`, `travel/index.html`, `private/login.html`,
+`private/index.html` and `private/finance/index.html`. The Kitchen keeps its
+script-drawn sprig.
+
+Depends on: nothing. Safe to port alone; the home tree icon doesn't need the
+leaves on the page.
+
+Commit: fab0c2e
+
+---
+
 ## Log
 
 - 2026-12-17: Branch created. H0, H1 v1, H2 to H8; P1 to P7.
@@ -446,3 +489,5 @@ Commit: 57f2acf
   under the share cards (P15). Max is close to bringing this to main; not yet.
 - 2026-12-17: Projects page (P1 to P15) pushed to main as 134b623, with the
   old Folio textarea pad removed. Home (H0 to H8) stays here.
+- 2026-12-17: Family's hover note removed (H9). A tab icon for every page,
+  like the Kitchen's (X2).
