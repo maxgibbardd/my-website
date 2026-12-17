@@ -1,0 +1,310 @@
+# Experiments (experimental-ui branch)
+
+Everything on this branch that isn't on `main`, one entry per feature, so any
+of them can be picked and brought over on its own. Preview:
+https://my-website-git-experimental-ui-maxs-projects-d237e724.vercel.app
+
+How this file works:
+
+- Every change gets an ID (H = home, P = projects, X = shared), its own commit
+  starting with that ID, and an entry here saying what it does, where it
+  lives, what it depends on, and how to bring it to `main`.
+- Home features in `home/life.js` can be switched off one by one, either in
+  `FEATURES` at the top of the file or with `?off=` in the URL, e.g.
+  `/?off=owl,squirrel`. Useful for seeing the page without something.
+- To bring features over: say which IDs. Each is applied to a fresh branch off
+  `main` using the steps below, checked, and then merged or pushed to `main`.
+  Its status here changes to "on main".
+
+Status: **trying** (on this branch only), **on main**, or **dropped**.
+
+---
+
+## Home
+
+### H0. Scene layer and feature switches (needed by H2 to H8)
+Status: trying
+
+What: `grove.js` accepts an optional fourth argument, a scene object, and
+calls it each frame to draw under and over the tree. `life.js` is that scene;
+`FEATURES` at its top turns each piece on or off, and `?off=` does the same
+from the URL.
+
+Where:
+- `home/grove.js`: the `life` parameter on `Grove(...)`; the `view` object
+  (block starting "What the scene layer (home/life.js) sees each frame"); calls
+  to `life.reset()` in `fit()`, `life.colors()` on `themechange`,
+  `life.update(view)` in `frame()`, `life.under()` / `life.over()` in `draw()`,
+  and `life.busy()` in the last line of `frame()`.
+- `home/life.js`: the whole file (shell, `FEATURES`, animal drawings).
+- `index.html`: `<script src="home/life.js"></script>` and `new GroveLife()`
+  as the fourth argument to `new Grove(...)`.
+
+To port: copy `home/life.js`; apply the `grove.js` hook lines above; update
+`index.html`. Then set `FEATURES` to only the H2 to H8 features being brought
+over (or delete the code for the others).
+
+Commits: 2f3b210 (hook), b8b0c06 (switches)
+
+### H1. Tree shape: shorter trunk, fuller crown, each section its own habit
+Status: trying (v2)
+
+What: each section grows with its own turn angles, length ratio and "curl"
+(a pull back toward vertical), plus a small fixed wobble in branch lengths.
+The trunk is shorter so the crown gets more of the screen, and the outer limbs
+arc over instead of curling under. v1 (the droopy, lopsided version) was
+replaced by v2 after feedback.
+
+Where: `home/grove.js` only:
+- `SHAPES` and `LEN_JITTER` (new, after `TRUNK_SHOW`)
+- `TRUNK_SHOW` 0.72 to 0.48, `FORK` [-0.66, 0.03, 0.62] to [-0.6, 0.03, 0.56]
+- in `grow()`, the block from `var sh = g < TRUNK_G ? SHAPES[g] : null;` to the
+  two `branch(...)` calls (replaces the old `var next = len * RATIO;` lines)
+
+Depends on: nothing. Works with or without the leaves.
+
+To port: copy those three changes into `main`'s `grove.js`.
+
+Commits: 2f3b210 (v1), 7e77dc1 (v2)
+
+### H2. Section-colored leaves
+Status: trying
+
+What: leaves hang from each section's twigs in that section's color (Travel
+ochre, Training apricot, Projects green, Kitchen paprika, Library plum). They
+bud in one section at a time on load, sway, and shiver when their section is
+hovered. The hover label's name takes the same color.
+
+Where:
+- `home/life.js`: `FEATURES.leaves`; `PER_SECTION`; leaf setup in `anchor()`
+  (the `for (var g = 0; g < v.SECTIONS && FEATURES.leaves ...` loop);
+  `leafAngle()`; `drawLeaf()`; the "Leaves on the tree" block in `over()`;
+  the shiver lines at the top of `update()`.
+- `home/home.css`: `--leaf-travel` to `--leaf-library` in both `:root` blocks;
+  `.tag-name { color: var(--leaf, var(--ink)); }` (replaces the old
+  `.tag.is-link .tag-name` green).
+- `home/grove.js`: one line in `setHover()` that sets `--leaf` on the tag.
+
+Depends on: H0.
+
+To port: H0 with `leaves: true`, plus the CSS and the `setHover()` line.
+
+Commit: 2f3b210
+
+### H3. Falling leaves
+Status: trying
+
+What: every 5 to 11 seconds a leaf lets go, rocks down, and lands on the
+ground (fades after a few seconds) or in the pond (floats, ripples, fades).
+A new leaf buds where it was. A light breeze nudges them toward the pond.
+
+Where: `home/life.js`: `FEATURES.falling`; the "Now and then a leaf lets go"
+block and the `fallers` loop in `update()`; ripples in `under()`; "Falling and
+fallen leaves" in `over()`.
+
+Depends on: H0, H2. Ripples only show with H4.
+
+Commit: 2f3b210
+
+### H4. Pond, reeds, stones and grass
+Status: trying
+
+What: a small pond on the ground beside the roots (whichever side has room;
+left out on narrow phones), cattails and reeds at its edges, two stones on the
+bank, a few tufts of grass along the ground.
+
+Where:
+- `home/life.js`: `FEATURES.pond` and `FEATURES.grass`; pond, reed, stone and
+  tuft setup in `anchor()`; the pond and grass drawing in `under()`.
+- `home/home.css`: `--pond-top`, `--pond-deep`, `--pond-line`, `--reed`,
+  `--stone` in both `:root` blocks.
+
+Depends on: H0.
+
+Commit: 2f3b210
+
+### H5. Owl
+Status: trying
+
+What: an owl on a fairly level low branch on the left or right of the crown.
+It watches the cursor, blinks, and tilts its head now and then.
+
+Where: `home/life.js`: `FEATURES.owl`, `OWL` drawing, `placeOwl()`,
+`updateOwl()`, `drawOwl()`.
+
+Depends on: H0.
+
+Commit: 2f3b210
+
+### H6. Woodpecker
+Status: trying
+
+What: a downy woodpecker clinging to the trunk; pecks in short bursts every
+6 to 14 seconds and sometimes hitches up or down the bark.
+
+Where: `home/life.js`: `FEATURES.woodpecker`, `PECKER` drawing,
+`updatePecker()`, `drawPecker()`, `trunk()`.
+
+Depends on: H0.
+
+Commit: 2f3b210
+
+### H7. Squirrel
+Status: trying
+
+What: every 30 to 55 seconds a squirrel runs in from the side away from the
+pond, sits up by the trunk, and climbs into the crown; next time it comes back
+down and runs off. `?visit=squirrel` brings it right away.
+
+Where: `home/life.js`: `FEATURES.squirrel`, `SQUIRREL` drawing,
+`updateSquirrel()`, `drawSquirrel()`, `trunk()`.
+
+Depends on: H0.
+
+Commit: 2f3b210
+
+### H8. The Library's bird visits
+Status: trying
+
+What: the bird from the Library page (same drawing) flies in every 35 to 70
+seconds, lands on a twig, fidgets, and leaves. `?visit=bird` brings it right
+away.
+
+Where: `home/life.js`: `FEATURES.bird`, `BIRD` drawing, `updateBird()`,
+`drawBird()`.
+
+Depends on: H0.
+
+Commit: 2f3b210
+
+### H-docs. Home design notes
+`home/DESIGN.md` (new) and the "Life around the tree" section of
+`home/README.md`. Port along with whatever H features go over, trimmed to
+match.
+
+---
+
+## Projects
+
+### P1. Projects open into a full-width stage
+Status: trying
+
+What: when a project expands, its writing stays in the column, and a `.stage`
+holding the demo and pictures widens out of the column to nearly the full
+screen (up to 1200px).
+
+Where:
+- `projects/index.html`: in each `.more`, a `<div class="stage">` wrapping a
+  `.showcase` (demo or images, then `<p class="caption">`); the inline expand
+  script at the bottom (replaced: now plays the widening with `stage.animate`).
+- `projects/projects.css`: the block under "The stage: when a project opens"
+  (`body.pro { overflow-x: clip }`, `.stage`, `.caption`), and "Wider demos
+  once they have the room" (`.stage .gps`, `.stage .ba`, `.cards`, and the
+  900px and 640px media queries after it).
+
+Depends on: nothing. P2 and P3 sit inside it.
+
+To port: copy the CSS blocks and expand script; wrap each project's demo in
+`.stage > .showcase`, moving its old `.demo-note` text into `.caption`.
+
+Commit: 78d9b3e
+
+### P2. Numbered decisions
+Status: trying
+
+What: under each stage, up to four numbered decisions: optional picture or
+small live figure, a short name, one or two sentences on why. Copy is a first
+draft from the READMEs; the bike computer's three and Folio's "Light and
+dark" reason are my wording and need Max's check.
+
+Where:
+- `projects/index.html`: `<ol class="decisions">` inside each `.stage`.
+- `projects/projects.css`: `.decisions` block, `.d-shot`, `.d-type` (with
+  `d-raw` / `d-out` keyframes), `.d-files`, and their reduced-motion rules.
+
+Depends on: P1 (layout). Could live in the column without it, narrower.
+
+Commit: 78d9b3e
+
+### P3. Folio working miniature
+Status: trying
+
+What: a hi-fi, working copy of Folio in its own colors and Inter: typing,
+word count (and selection count), Markdown-style shortcuts, toolbar
+formatting, outline sidebar, light and dark, focus mode that fades the whole
+page (Esc to leave). Replaces the old textarea pad.
+
+Where:
+- `projects/folio-demo.js` (new) and its `<script>` tag in `index.html`.
+- `projects/index.html`: the `<div class="fo" data-folio ...>` block in the
+  Folio stage; Inter added to the Google Fonts link in `<head>`.
+- `projects/projects.css`: everything under "Folio, in miniature" (`.fo`
+  tokens, chrome, page, checklist, focus mode, 760px query).
+
+Depends on: P1 for its width (works in the column, cramped). The old pad
+(`folioPad()` in `projects.js` and `.pad` CSS) is unused once this is in;
+remove it when porting.
+
+Commit: 78d9b3e
+
+### P4. Folio screenshots in the decisions
+Status: trying
+
+`projects/img/folio-focus.webp`, `folio-dark.webp`, `folio-light.webp`
+(copied from Folio's website assets), used by two of Folio's decisions.
+Depends on P2.
+
+Commit: 78d9b3e
+
+### P5. Leaf-shaped status light
+Status: trying
+
+What: the green "live" dot is a tiny leaf, tying back to the home tree.
+
+Where: `projects/projects.css`, "The status light is a small leaf" rule.
+
+Depends on: nothing.
+
+Commit: 78d9b3e
+
+### P6. Bigger tap areas
+Status: trying
+
+What: the small mono links (site, source, open), breadcrumb `~`, "Back to the
+tree", and the expand button (44px on phones) get comfortable tap areas
+without moving visually.
+
+Where: `projects/projects.css`: "Bigger tap areas for the small monospace
+links", "Breadcrumb and footer links get a comfortable tap area", and
+`.expand` / `.project` in the 640px query.
+
+Depends on: nothing. Worth porting regardless.
+
+Commit: 78d9b3e
+
+### P7. Copy edits that came with the stages
+Status: trying
+
+- Cycling computer "Next": adds "Photos of the build once it's on the bike."
+- Folio "How it works": autosave, crash recovery and the Word warning moved
+  here from the decisions.
+- This site: "How it works" folded into the decisions; "Next" now "Training,
+  and more of Travel."
+- Cookbook "How it works": trimmed to one line (the rest is in decisions).
+- Petal UI: the old "How it works" paragraph folded into the decisions.
+
+Depends on: P2 (otherwise the trimmed text loses information).
+
+Commit: 78d9b3e
+
+### P-docs. Projects design notes
+`projects/DESIGN.md` (new) and "The stage" section of `projects/README.md`.
+
+---
+
+## Log
+
+- 2026-12-17: Branch created. H0, H1 v1, H2 to H8; P1 to P7.
+- 2026-12-17: Max: the tree looked awkward; wanted a shorter trunk, more room
+  for branches, a crown that doesn't fizzle at the top; likes the leaves. H1 v2.
+  Added feature switches and this file.

@@ -76,5 +76,9 @@ Fraunces, unchanged.
   vegetation; an owl, a woodpecker, a squirrel, the Library's bird. Flavor without overdoing it.
 - 2026-12-17: Each section grows with its own turn angles, length ratio and curl (SHAPES in
   grove.js), plus a small fixed length wobble per branch.
+- 2026-12-17: Max: v1 of the shape looked awkward (droopy, lopsided). v2: trunk shown at 0.48
+  instead of 0.72 so the crown gets the room, higher length ratios so the top doesn't fizzle, and a
+  curl that pulls each limb back toward vertical the further it has turned, so outer limbs arc
+  over instead of curling under. Asymmetry stays small: left and right are near-mirrors.
 - 2026-12-17: Built on the experimental-ui branch; the playground step was skipped because the
   branch preview is where options get tried.
