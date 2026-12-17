@@ -68,12 +68,15 @@ To port: copy those three changes into `main`'s `grove.js`.
 Commits: 2f3b210 (v1), 7e77dc1 (v2)
 
 ### H2. Section-colored leaves
-Status: trying
+Status: trying (v2)
 
 What: leaves hang from each section's twigs in that section's color (Travel
 ochre, Training apricot, Projects green, Kitchen paprika, Library plum). They
 bud in one section at a time on load, sway, and shiver when their section is
-hovered. The hover label's name takes the same color.
+hovered. The hover label's name takes the same color. v2: about 50% more
+leaves (`PER_SECTION` 16/14/20/16/15 to 24/21/30/24/22) and about 25% bigger
+(`L` from `scale * 6`, 8 to 17px, to `scale * 7.4`, 10 to 21px). A separate
+`twig` size keeps them on the same generation of twigs as v1.
 
 Where:
 - `home/life.js`: `FEATURES.leaves`; `PER_SECTION`; leaf setup in `anchor()`
@@ -89,7 +92,7 @@ Depends on: H0.
 
 To port: H0 with `leaves: true`, plus the CSS and the `setHover()` line.
 
-Commit: 2f3b210
+Commits: 2f3b210 (v1), see log for v2
 
 ### H3. Falling leaves
 Status: trying
@@ -308,3 +311,4 @@ Commit: 78d9b3e
 - 2026-12-17: Max: the tree looked awkward; wanted a shorter trunk, more room
   for branches, a crown that doesn't fizzle at the top; likes the leaves. H1 v2.
   Added feature switches and this file.
+- 2026-12-17: Max: more leaves, slightly bigger. H2 v2.

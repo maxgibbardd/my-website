@@ -29,7 +29,7 @@
   'use strict';
 
   var NAMES = ['travel', 'training', 'projects', 'kitchen', 'library'];
-  var PER_SECTION = [16, 14, 20, 16, 15]; // leaf clusters on each section
+  var PER_SECTION = [24, 21, 30, 24, 22]; // twigs carrying leaves, per section (H2 v2)
   // Each piece can be switched off on its own, here or with ?off=owl,squirrel
   // in the URL to see the page without them. Keys match EXPERIMENTS.md (H2 to H8).
   var FEATURES = {
@@ -173,12 +173,13 @@
       need = false;
       reduced = v.reduced;
       K = clamp(v.scale / 1.6, 0.72, 1.6);
-      L = clamp(v.scale * 6, 8, 17);
+      L = clamp(v.scale * 7.4, 10, 21);       // leaf length (H2 v2: was scale * 6, 8 to 17)
+      var twig = clamp(v.scale * 6, 8, 17);  // sets which generation of twig carries them
       leaves = []; fallers = []; ripples = [];
 
       for (var g = 0; g < v.SECTIONS && FEATURES.leaves; g++) {
         var s = startDepth(v, g), d = s + 3;
-        while (d < 12 && v.buckets[g][d + 1].n && v.buckets[g][d].len > L * 2.2) d++;
+        while (d < 12 && v.buckets[g][d + 1].n && v.buckets[g][d].len > twig * 2.2) d++;
         var n = v.buckets[g][d].n, want = Math.min(PER_SECTION[g], n);
         for (var j = 0; j < want; j++) {
           var i = Math.min(n - 1, Math.floor((j + 0.15 + hash(g, j) * 0.7) * n / want));
