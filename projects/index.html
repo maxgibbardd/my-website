@@ -57,48 +57,38 @@
         <div class="stage">
           <div class="showcase">
             <div class="gps" data-gps>
-              <div class="term">
-                <p class="term-bar"><i></i><i></i><i></i><span>serial · GPS FeatherWing</span></p>
-                <div class="feed" aria-label="Simulated GPS sentences"></div>
-              </div>
-              <div class="screen" aria-label="Mock of the planned screen">
-                <p class="screen-label">mph</p>
-                <p class="screen-speed" data-speed>0.0</p>
-                <dl class="screen-row">
-                  <div><dt>dist</dt><dd><span data-dist>0.00</span> mi</dd></div>
-                  <div><dt>time</dt><dd data-time>0:00:00</dd></div>
-                  <div><dt>sats</dt><dd data-sats>0</dd></div>
-                </dl>
-              </div>
-              <div class="decoded" aria-live="polite"></div>
+              <figure class="gps-part">
+                <div class="term">
+                  <p class="term-bar"><i></i><i></i><i></i><span>serial · GPS FeatherWing</span></p>
+                  <div class="feed" aria-label="Simulated GPS sentences"></div>
+                </div>
+                <figcaption><b>Raw GPS feed</b> The NMEA sentences the GPS FeatherWing sends over serial, once a second. Click one to decode it.</figcaption>
+              </figure>
+              <figure class="gps-part">
+                <div class="screen" aria-label="Mock of the planned screen">
+                  <p class="screen-label">mph</p>
+                  <p class="screen-speed" data-speed>0.0</p>
+                  <dl class="screen-row">
+                    <div><dt>dist</dt><dd><span data-dist>0.00</span> mi</dd></div>
+                    <div><dt>time</dt><dd data-time>0:00:00</dd></div>
+                    <div><dt>sats</dt><dd data-sats>0</dd></div>
+                  </dl>
+                </div>
+                <figcaption><b>Planned screen</b> What the Nextion display will show once the firmware parses the feed.</figcaption>
+              </figure>
+              <figure class="gps-part">
+                <div class="decoded" aria-live="polite"></div>
+                <figcaption><b>Decoded sentence</b> The fields inside the sentence you picked, with its checksum checked.</figcaption>
+              </figure>
             </div>
-            <p class="caption">A simulated ride up Kelly Drive. Left: the raw NMEA sentences the GPS sends once a second. Right: what the screen will show. Click a sentence to decode it.</p>
+            <p class="caption">A simulated ride up Kelly Drive, running in the browser.</p>
           </div>
-          <ol class="decisions">
-            <li>
-              <h4>My own parser</h4>
-              <p>I want to understand every line of the firmware, so turning NMEA sentences into speed and distance is code I write, not a library.</p>
-            </li>
-            <li>
-              <h4>The screen is the point</h4>
-              <p>The on-bike interface is the part I'm most excited to design: speed big enough to read at a glance, everything else smaller.</p>
-            </li>
-            <li>
-              <h4>Rides go to my own app</h4>
-              <p>After a ride, the data goes to a small app of mine that lays it out cleanly, instead of someone else's service.</p>
-            </li>
-          </ol>
         </div>
         <h3>How it works</h3>
         <p>
           The GPS streams NMEA sentences over serial. The ESP32 reads them, pulls out time,
           position and speed, and draws them on the Nextion display. All of it runs off one
           LiPo.
-        </p>
-        <h3>Next</h3>
-        <p>
-          Parse the sentences, build the on-screen interface, then send rides to that app.
-          Photos of the build once it's on the bike.
         </p>
       </div>
     </li>

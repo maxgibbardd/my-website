@@ -1734,3 +1734,46 @@ body.pro {
   opacity: 0;
   transition: opacity 200ms ease;
 }
+
+/* Cycling computer (P9): each of the three panels carries its own label and a
+   line on what it is, right under it, instead of a caption saying left and right. */
+.gps-part {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  margin: 0;
+}
+
+.gps-part > .term,
+.gps-part > .screen,
+.gps-part > .decoded {
+  flex: 1;
+}
+
+.gps-part figcaption {
+  margin-top: 12px;
+  font-family: var(--text);
+  font-size: 14px;
+  line-height: 1.5;
+  color: var(--ink-mute);
+}
+
+.gps-part figcaption b {
+  display: block;
+  margin-bottom: 2px;
+  font-family: var(--code);
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--accent);
+}
+
+/* The decoded panel sits beside the others once the stage is wide. */
+.gps-part .decoded {
+  grid-column: auto;
+}
+
+@media (max-width: 900px) {
+  .stage .gps > .gps-part:last-child {
+    grid-column: 1 / -1;
+  }
+}
