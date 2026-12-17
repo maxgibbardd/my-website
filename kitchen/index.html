@@ -714,8 +714,9 @@ function pinnedPhotos(){
   return h("div", { class: "plates", "aria-label": "Dishes with photos" },
     h("ul", null, [0, 1, 2].map(k => set.map((r, i) => plate(r, k !== 1 || i >= ps.length)))));
 }
-// The row used to drift on its own; Max preferred it still. Flip to true to bring the drift back.
-const DRIFT = false;
+// The row drifts on its own, very slowly (Max tried it still, then asked for a very slow drift).
+const DRIFT = true;
+const DRIFT_SPEED = 0.008; // pixels per millisecond: about 8px a second, a plate every 25 seconds or so
 function plateRow(){
   if (S.plateStop) S.plateStop();
   const box = $(".plates"); if (!box) return;
@@ -745,17 +746,24 @@ function plateRow(){
   // A slow drift to the left, paused while someone is using the row, off screen, or with reduced motion.
   const io = "IntersectionObserver" in window ? new IntersectionObserver(es => { vis = es[0].isIntersecting; }) : null;
   if (io) io.observe(box);
+  // Scrolling moves in whole pixels, which at this speed would tick along in visible steps, so the
+  // fraction in between is a tiny shift of the row itself and the motion stays smooth.
+  let shifted = false;
+  const unshift = () => { if (shifted){ ul.style.transform = ""; shifted = false; } };
   const step = t => {
     raf = requestAnimationFrame(step);
     const dt = last ? Math.min(64, t - last) : 0; last = t;
-    if (!DRIFT || reduce || held || focusIn || drag || !vis || document.hidden || t < idleUntil) { x = box.scrollLeft; return; }
-    x += dt * 0.022; box.scrollLeft = x;
+    if (!DRIFT || reduce || held || focusIn || drag || !vis || document.hidden || t < idleUntil) { unshift(); x = box.scrollLeft; return; }
+    x += dt * DRIFT_SPEED;
+    const whole = Math.floor(x);
+    if (box.scrollLeft !== whole) box.scrollLeft = whole;
     const before = box.scrollLeft; wrap(); if (box.scrollLeft !== before) x += box.scrollLeft - before;
+    ul.style.transform = "translateX(" + (-(x - Math.floor(x))).toFixed(3) + "px)"; shifted = true;
   };
   raf = requestAnimationFrame(step);
   const onResize = () => { const p = w ? box.scrollLeft / w : 1; w = setW(); box.scrollLeft = w * p; x = box.scrollLeft; };
   addEventListener("resize", onResize, sig);
-  S.plateStop = () => { cancelAnimationFrame(raf); io?.disconnect(); ac.abort(); S.plateStop = null; };
+  S.plateStop = () => { cancelAnimationFrame(raf); unshift(); io?.disconnect(); ac.abort(); S.plateStop = null; };
 }
 function dishRow(r){
   const ph = r.photos?.[0];

@@ -13,7 +13,7 @@ No build step, no dependencies. Open `index.html` in a browser and it works.
 - Ingredients check off into a basket bar that fills as you shop
 - Step numbers tap to mark done
 - Steps with a time get a countdown timer; the tray at the bottom right tracks running timers
-- The plate row under the title shows every dish with a photo and loops forever; drag, swipe or scroll it
+- The plate row under the title shows every dish with a photo and loops forever. It drifts very slowly on its own and stops while you drag, swipe or scroll it
 - The index filters by course and searches dish names, descriptions and ingredients
 - "Feed me something" opens a random recipe
 - Keeps the screen awake while cooking, where the browser allows it

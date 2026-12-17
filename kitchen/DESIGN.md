@@ -39,8 +39,8 @@ cousin of the fractal tree on the homepage. **Pencil** is the everyday hand: eve
 5. Quietest: the browser tab icon is a tiny sprig.
 
 **The plate row** (added after launch, Max's call): every dish with a photo sits on a round plate
-rimmed in its course color, in an endless row under the title that you scroll, swipe or drag either way. (It drifted on its own
-at first; Max turned that off.) Hovering a plate turns it straight and draws
+rimmed in its course color, in an endless row under the title that you scroll, swipe or drag either way. It drifts very slowly on its
+own (about 8px a second) and stops the moment you touch, hover or scroll it. Hovering a plate turns it straight and draws
 the pencil line under the dish name. This brings back what the old page did best, the food, without
 the big cover.
 
@@ -104,3 +104,4 @@ Exits are about 70% of entrances. Reduced motion shows the final state at once.
 - 2026-12-16: Max missed the old plate photos. Showed taped photos vs the old plate row in the same
   spot; he chose the plates, as an endless row you can scroll either way.
 - 2026-12-16: Turned off the plate row's drift; it only moves when you scroll it.
+- 2026-12-17: Max changed his mind: the plate row drifts again, very slowly (8px a second, down from 22), smoothed below a pixel so it glides rather than ticks.
