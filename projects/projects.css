@@ -529,63 +529,6 @@ body.pro ::selection {
   font-variant-numeric: tabular-nums;
 }
 
-/* Folio: a quiet page to type on. */
-.pad {
-  position: relative;
-  border: 1px solid #2a2622;
-  border-radius: 8px;
-  background: #f6f2ea;
-  color: #2b2620;
-}
-
-.pad textarea {
-  display: block;
-  width: 100%;
-  min-height: 180px;
-  padding: 26px 30px 12px;
-  border: 0;
-  background: transparent;
-  color: inherit;
-  font-family: Lora, "Source Serif 4", Georgia, serif;
-  font-size: 17px;
-  line-height: 1.7;
-  resize: vertical;
-}
-
-.pad textarea:focus {
-  outline: none;
-}
-
-.pad textarea::placeholder {
-  color: #a39b8f;
-}
-
-.pad-bar {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  margin: 0;
-  padding: 8px 14px 10px 30px;
-  border-top: 1px solid #e6dfd2;
-  font-size: 11px;
-  color: #8a8174;
-}
-
-.pad-bar button {
-  padding: 4px 10px;
-  border: 1px solid #d9d1c3;
-  border-radius: 5px;
-  background: transparent;
-  color: #5c5449;
-  font: inherit;
-  cursor: pointer;
-}
-
-.pad-bar button:hover {
-  border-color: #b9ae9c;
-  color: #2b2620;
-}
-
 /* Focus mode: everything but the page fades away. */
 body.is-focus::before {
   content: "";
@@ -596,9 +539,6 @@ body.is-focus::before {
   animation: open 240ms ease both;
 }
 
-.pad.is-focused {
-  z-index: 41;
-}
 
 /* The original tree. */
 .term .tree-hit {
@@ -699,9 +639,6 @@ body.is-focus::before {
   background: #ececec;
 }
 
-:root[data-theme="light"] .pad {
-  border-color: #e3dccf;
-}
 
 /* The bike computer's screen is a device, so it stays dark in either mode. */
 :root[data-theme="light"] .screen {
@@ -716,9 +653,6 @@ body.is-focus::before {
   background: rgba(255, 255, 255, 0.94);
 }
 
-:root[data-theme="light"] .pad.is-focused {
-  box-shadow: 0 18px 50px rgba(0, 0, 0, 0.12);
-}
 
 /* Petal UI: one before/after pair, then a small live piece of the Kitchen. */
 .ba {
@@ -994,4 +928,788 @@ body.is-focus::before {
   overflow: hidden;
   clip: rect(0 0 0 0);
   white-space: nowrap;
+}
+
+/* ===========================================================================
+   The stage: when a project opens, its demo and its decisions break out of
+   the column to nearly the width of the screen, while the writing below stays
+   in the column. Opening plays the widening itself (index.html).
+   =========================================================================== */
+
+body.pro {
+  overflow-x: clip; /* the stage is measured against 100vw */
+}
+
+.stage {
+  --stage: min(1200px, calc(100vw - 2 * var(--gutter)));
+  width: var(--stage);
+  margin-left: calc(50% - var(--stage) / 2);
+  padding: 10px 0 8px;
+}
+
+.caption {
+  max-width: 76ch;
+  margin: 14px 0 0;
+  font-family: var(--text);
+  font-size: 14.5px;
+  line-height: 1.55;
+  color: var(--ink-mute);
+}
+
+/* Decisions: short numbered notes, each a picture (when there is one), a
+   name and a sentence or two on why. */
+.decisions {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+  gap: 30px 32px;
+  margin: 40px 0 8px;
+  padding: 0;
+  list-style: none;
+  counter-reset: decision;
+}
+
+.decisions > li {
+  counter-increment: decision;
+  padding-top: 14px;
+  border-top: 1px solid var(--rule);
+}
+
+.decisions > li::before {
+  content: counter(decision, decimal-leading-zero);
+  display: block;
+  margin-bottom: 12px;
+  font-family: var(--code);
+  font-size: 12px;
+  color: var(--accent);
+}
+
+.decisions figure {
+  position: relative;
+  overflow: hidden;
+  aspect-ratio: 16 / 10;
+  margin: 0 0 16px;
+  border: 1px solid var(--rule);
+  border-radius: 6px;
+}
+
+.decisions h4 {
+  margin: 0;
+  font-family: var(--text);
+  font-size: 16.5px;
+  font-weight: 600;
+  line-height: 1.35;
+  color: var(--ink);
+}
+
+.decisions p {
+  margin: 6px 0 0;
+  font-family: var(--text);
+  font-size: 15px;
+  line-height: 1.55;
+  color: var(--ink-mute);
+}
+
+.d-shot img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: 30% 18%;
+  transform: scale(1.5);
+  transform-origin: 30% 18%;
+}
+
+/* A line typed as "# Chapter one" turns into a heading, over and over. */
+.d-type {
+  display: grid;
+  place-items: center start;
+  padding: 0 22px;
+  background: #ffffff;
+  color: #1d1d1f;
+}
+
+.d-type > span {
+  grid-area: 1 / 1;
+}
+
+.d-type-raw {
+  font-family: var(--code);
+  font-size: 15px;
+  animation: d-raw 4s ease-in-out infinite;
+}
+
+.d-type-out {
+  font-family: Inter, system-ui, sans-serif;
+  font-size: 26px;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+  animation: d-out 4s ease-in-out infinite;
+}
+
+@keyframes d-raw {
+  0%, 40% { opacity: 1; transform: none; }
+  44%, 94% { opacity: 0; transform: translateY(-4px); }
+  100% { opacity: 1; transform: none; }
+}
+
+@keyframes d-out {
+  0%, 44% { opacity: 0; transform: translateY(4px); }
+  50%, 90% { opacity: 1; transform: none; }
+  94%, 100% { opacity: 0; transform: translateY(4px); }
+}
+
+.d-files {
+  display: flex;
+  flex-wrap: wrap;
+  align-content: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 18px;
+  background: #efeee9;
+}
+
+.d-files span {
+  padding: 6px 10px;
+  border: 1px solid #e1dfd8;
+  border-radius: 6px;
+  background: #ffffff;
+  font-family: var(--code);
+  font-size: 13px;
+  color: #3c3c40;
+}
+
+.d-files .d-pdf {
+  border-style: dashed;
+  color: #74746f;
+}
+
+/* Wider demos once they have the room. */
+.stage .gps {
+  grid-template-columns: minmax(0, 1.25fr) 250px minmax(0, 1fr);
+}
+
+.stage .decoded {
+  grid-column: auto;
+}
+
+.stage .screen-speed {
+  font-size: 64px;
+}
+
+.stage .term-tree .tree-hit canvas {
+  aspect-ratio: 16 / 6;
+}
+
+.stage .ba {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  align-items: start;
+}
+
+.cards {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 14px;
+}
+
+.cards a {
+  display: block;
+  overflow: hidden;
+  border: 1px solid var(--rule);
+  border-radius: 8px;
+  transition: transform 200ms ease, border-color 200ms ease;
+}
+
+.cards a:hover {
+  transform: translateY(-2px);
+  border-color: #3a3a3a;
+}
+
+.cards img {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+@media (max-width: 900px) {
+  .stage .gps {
+    grid-template-columns: minmax(0, 1fr) 210px;
+  }
+
+  .stage .decoded {
+    grid-column: 1 / -1;
+  }
+
+  .stage .ba {
+    grid-template-columns: 1fr 1fr;
+  }
+
+  .stage .ba .term {
+    grid-column: 1 / -1;
+  }
+}
+
+@media (max-width: 640px) {
+  .stage .gps,
+  .stage .ba,
+  .cards {
+    grid-template-columns: 1fr;
+  }
+
+  .stage .screen-speed {
+    font-size: 52px;
+  }
+
+  .expand {
+    width: 44px;
+    height: 44px;
+  }
+
+  .project {
+    grid-template-columns: minmax(0, 1fr) 44px;
+  }
+}
+
+/* Bigger tap areas for the small monospace links, without moving them. */
+.project .body > p.links a,
+.also li a {
+  display: inline-block;
+  padding: 10px 0;
+  margin: -10px 0;
+}
+
+/* The status light is a small leaf, like the ones on the homepage tree. */
+.status.is-active::before {
+  width: 7px;
+  height: 7px;
+  border-radius: 0 100% 0 100%;
+  transform: rotate(-45deg) translateY(1px);
+}
+
+/* ===========================================================================
+   Folio, in miniature. Folio's own tokens (src/styles.css in its repo), so it
+   looks like the app and not like this page.
+   =========================================================================== */
+
+.fo {
+  --bg: #efeee9;
+  --chrome: #f7f6f2;
+  --page: #ffffff;
+  --ink: #1d1d1f;
+  --ink-soft: #3c3c40;
+  --muted: #74746f;
+  --line: #e1dfd8;
+  --hover: rgba(20, 20, 10, 0.06);
+  --press: rgba(20, 20, 10, 0.1);
+  --accent: #2f5bd3;
+  --accent-soft: #e4eafb;
+  --selection: #c9d7fb;
+  --find: #ffe49a;
+  --shadow: 0 1px 2px rgba(0, 0, 0, 0.05), 0 4px 18px rgba(0, 0, 0, 0.06);
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  height: clamp(480px, 66vh, 640px);
+  overflow: hidden;
+  border: 1px solid #2b2b2b;
+  border-radius: 10px;
+  background: var(--bg);
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.28);
+  color: var(--ink);
+  font-family: Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  font-size: 13px;
+  -webkit-font-smoothing: antialiased;
+  transition: background-color 300ms ease, color 300ms ease;
+}
+
+.fo[data-theme="dark"] {
+  --bg: #17181a;
+  --chrome: #1e1f22;
+  --page: #232428;
+  --ink: #e7e7e4;
+  --ink-soft: #cfcfcc;
+  --muted: #96968f;
+  --line: #34353a;
+  --hover: rgba(255, 255, 255, 0.07);
+  --press: rgba(255, 255, 255, 0.12);
+  --accent: #86a8ff;
+  --accent-soft: #2a3352;
+  --selection: #34467a;
+  --find: #6b5a1c;
+  --shadow: 0 1px 2px rgba(0, 0, 0, 0.3), 0 6px 20px rgba(0, 0, 0, 0.25);
+}
+
+.fo ::selection {
+  background: var(--selection);
+  color: inherit;
+}
+
+.fo-top {
+  position: relative;
+  display: flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  height: 40px;
+  background: var(--chrome);
+  color: var(--ink-soft);
+  font-weight: 550;
+}
+
+.fo-ext {
+  color: var(--muted);
+  font-weight: 450;
+}
+
+.fo-lights {
+  position: absolute;
+  left: 14px;
+  display: flex;
+  gap: 8px;
+}
+
+.fo-lights i {
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  background: #ff5f57;
+}
+
+.fo-lights i:nth-child(2) { background: #febc2e; }
+.fo-lights i:nth-child(3) { background: #28c840; }
+
+.fo-tools {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: 2px;
+  padding: 5px 12px 7px;
+  border-bottom: 1px solid var(--line);
+  background: var(--chrome);
+}
+
+.fo .grow {
+  flex: 1;
+}
+
+.fo-ico {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 7px;
+  background: transparent;
+  color: var(--ink-soft);
+  font: inherit;
+  font-size: 15px;
+  cursor: pointer;
+  transition: background-color 120ms ease, color 120ms ease;
+}
+
+.fo-ico:hover {
+  background: var(--hover);
+}
+
+.fo-ico:active {
+  background: var(--press);
+}
+
+.fo-ico:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: -2px;
+}
+
+.fo-ico.is-on,
+.fo-ico[aria-pressed="true"] {
+  background: var(--accent-soft);
+  color: var(--accent);
+}
+
+.fo-ico svg {
+  width: 18px;
+  height: 18px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.5;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.fo-ico svg circle {
+  fill: currentColor;
+  stroke: none;
+}
+
+.fo-mode {
+  position: absolute;
+  right: 10px;
+}
+
+/* Sun in light, moon in dark (P11). */
+.fo-mode .fo-sun circle {
+  fill: none;
+  stroke: currentColor;
+}
+
+.fo-mode .fo-moon,
+.fo[data-theme="dark"] .fo-mode .fo-sun {
+  display: none;
+}
+
+.fo[data-theme="dark"] .fo-mode .fo-moon {
+  display: block;
+}
+
+.fo-select {
+  display: inline-flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 18px;
+  min-width: 120px;
+  height: 32px;
+  padding: 0 10px;
+  border-radius: 7px;
+  color: var(--ink-soft);
+  font-size: 13.5px;
+}
+
+.fo-select::after {
+  content: "";
+  width: 6px;
+  height: 6px;
+  margin-top: -3px;
+  border-right: 1.5px solid var(--muted);
+  border-bottom: 1.5px solid var(--muted);
+  transform: rotate(45deg);
+}
+
+.fo-font {
+  min-width: 150px;
+}
+
+.fo-sep {
+  width: 1px;
+  height: 18px;
+  margin: 0 6px;
+  background: var(--line);
+}
+
+.fo-body {
+  display: flex;
+  flex: 1;
+  min-height: 0;
+}
+
+.fo-outline {
+  flex: none;
+  width: 210px;
+  padding: 16px 10px;
+  overflow: auto;
+  border-right: 1px solid var(--line);
+  background: var(--chrome);
+}
+
+.fo-outline[hidden] {
+  display: none;
+}
+
+.fo-outline-head {
+  margin: 0 8px 8px;
+  font-size: 11.5px;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+.fo-outline ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.fo-outline button {
+  display: block;
+  width: 100%;
+  padding: 6px 8px;
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+  color: var(--ink-soft);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.fo-outline button:hover {
+  background: var(--hover);
+}
+
+.fo-outline .fo-lvl-1 { font-weight: 600; }
+.fo-outline .fo-lvl-2 { padding-left: 18px; }
+.fo-outline .fo-lvl-3 { padding-left: 28px; color: var(--muted); }
+
+.fo-scroll {
+  flex: 1;
+  min-width: 0;
+  padding: 30px 28px 56px;
+  overflow: auto;
+  background: var(--bg);
+  scrollbar-width: thin;
+}
+
+.fo-page {
+  max-width: 700px;
+  min-height: 100%;
+  margin: 0 auto;
+  padding: 60px 76px 72px;
+  background: var(--page);
+  box-shadow: var(--shadow);
+  outline: none;
+  color: var(--ink);
+  font-size: 15.5px;
+  line-height: 1.62;
+  caret-color: var(--accent);
+  transition: background-color 300ms ease, box-shadow 300ms ease;
+}
+
+.fo-page .fo-t {
+  margin: 0 0 12px;
+  font-size: 36px;
+  font-weight: 600;
+  line-height: 1.15;
+  letter-spacing: -0.02em;
+}
+
+.fo-page h2 {
+  margin: 28px 0 8px;
+  font-size: 28px;
+  font-weight: 600;
+  line-height: 1.2;
+}
+
+.fo-page h3 {
+  margin: 28px 0 8px;
+  font-size: 23px;
+  font-weight: 600;
+  line-height: 1.25;
+}
+
+.fo-page h4 {
+  margin: 22px 0 6px;
+  font-size: 18px;
+  font-weight: 600;
+}
+
+.fo-page p {
+  margin: 0 0 12px;
+}
+
+.fo-page mark {
+  padding: 0 2px;
+  background: var(--find);
+  color: inherit;
+}
+
+.fo-page blockquote {
+  margin: 16px 0;
+  padding: 2px 0 2px 20px;
+  border-left: 3px solid var(--line);
+  color: var(--ink-soft);
+}
+
+.fo-page ul,
+.fo-page ol {
+  margin: 0 0 12px;
+  padding-left: 26px;
+}
+
+.fo-page ul.fo-check {
+  padding-left: 0;
+  list-style: none;
+}
+
+.fo-check > li {
+  position: relative;
+  margin: 4px 0;
+  padding-left: 30px;
+}
+
+.fo-check > li::before {
+  content: "";
+  position: absolute;
+  top: 0.28em;
+  left: 0;
+  width: 17px;
+  height: 17px;
+  box-sizing: border-box;
+  border: 1.5px solid var(--muted);
+  border-radius: 4px;
+  cursor: pointer;
+}
+
+.fo-check > li[data-done="true"] {
+  color: var(--muted);
+  text-decoration: line-through;
+}
+
+.fo-check > li[data-done="true"]::before {
+  border-color: var(--accent);
+  background: var(--accent) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M3.5 8.5l3 3 6-7' fill='none' stroke='white' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center / 13px no-repeat;
+}
+
+.fo-status {
+  display: flex;
+  flex: none;
+  align-items: center;
+  margin: 0;
+  padding: 7px 16px;
+  border-top: 1px solid var(--line);
+  background: var(--chrome);
+  color: var(--muted);
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+}
+
+.fo-hint {
+  position: absolute;
+  bottom: 14px;
+  left: 50%;
+  margin: 0;
+  padding: 6px 12px;
+  border-radius: 999px;
+  background: var(--chrome);
+  color: var(--muted);
+  font-size: 12px;
+  opacity: 0;
+  pointer-events: none;
+  transform: translateX(-50%);
+}
+
+/* Focus mode: only the page is left, as in the app, and the rest of this
+   site fades behind it. */
+.fo.is-focused {
+  z-index: 41;
+}
+
+.fo.is-focused .fo-top,
+.fo.is-focused .fo-tools,
+.fo.is-focused .fo-status,
+.fo.is-focused .fo-outline {
+  display: none;
+}
+
+.fo.is-focused .fo-page {
+  background: transparent;
+  box-shadow: none;
+}
+
+.fo.is-focused .fo-hint {
+  animation: fo-hint 2.6s ease both;
+}
+
+@keyframes fo-hint {
+  0% { opacity: 0; }
+  12%, 70% { opacity: 1; }
+  100% { opacity: 0; }
+}
+
+@media (max-width: 760px) {
+  .fo {
+    height: 520px;
+  }
+
+  .fo-select,
+  .fo-sep {
+    display: none;
+  }
+
+  .fo-scroll {
+    padding: 14px 10px 30px;
+  }
+
+  .fo-page {
+    padding: 32px 24px 40px;
+    font-size: 15px;
+  }
+
+  .fo-page .fo-t {
+    font-size: 28px;
+  }
+
+  .fo-page h3 {
+    font-size: 20px;
+  }
+
+  .fo-outline {
+    width: 150px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .d-type-raw { display: none; }
+  .d-type-raw,
+  .d-type-out { animation: none; opacity: 1; }
+  .cards a,
+  .cards a:hover { transform: none; }
+}
+
+/* Breadcrumb and footer links get a comfortable tap area. */
+.path a,
+.end a {
+  display: inline-block;
+  padding: 12px 6px;
+  margin: -12px -6px;
+}
+
+/* Closing (P8): the writing fades while the stage narrows back into the column. */
+.more.is-closing > :not(.stage) {
+  opacity: 0;
+  transition: opacity 200ms ease;
+}
+
+/* Cycling computer (P9): each of the three panels carries its own label and a
+   line on what it is, right under it, instead of a caption saying left and right. */
+.gps-part {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  margin: 0;
+}
+
+.gps-part > .term,
+.gps-part > .screen,
+.gps-part > .decoded {
+  flex: 1;
+}
+
+.gps-part figcaption {
+  margin-top: 12px;
+  font-family: var(--text);
+  font-size: 14px;
+  line-height: 1.5;
+  color: var(--ink-mute);
+}
+
+.gps-part figcaption b {
+  display: block;
+  margin-bottom: 2px;
+  font-family: var(--code);
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--accent);
+}
+
+/* The decoded panel sits beside the others once the stage is wide. */
+.gps-part .decoded {
+  grid-column: auto;
+}
+
+@media (max-width: 900px) {
+  .stage .gps > .gps-part:last-child {
+    grid-column: 1 / -1;
+  }
 }

@@ -5,10 +5,11 @@
  *            sentences (valid checksums) for a ride up Kelly Drive, decoded in
  *            the browser and shown on a mock of the planned screen. Click any
  *            sentence to decode it.
- *   pad()    a blank page for Folio: type, see the word count, try focus mode
- *            (Esc to leave). Text stays in this browser.
  *   tree()   the original fractal tree sketch (shared/tree.js), running small and
  *            steady: the cursor turns it, but the trunk stays put.
+ *   notebook() the live piece of the Kitchen under Petal UI.
+ *
+ * The Folio miniature has its own file, folio-demo.js.
  *
  * Each piece looks for its own markup and does nothing if it isn't there.
  * No dependencies besides tree.js for the last one.
@@ -219,45 +220,6 @@
     });
   }
 
-  /* Folio pad ------------------------------------------------------------ */
-
-  function folioPad() {
-    var root = document.querySelector('[data-pad]');
-    if (!root) return;
-    var area = root.querySelector('textarea');
-    var count = root.querySelector('[data-count]');
-    var focusBtn = root.querySelector('[data-focus]');
-    var KEY = 'folio-pad';
-
-    try { var saved = localStorage.getItem(KEY); if (saved) area.value = saved; } catch (e) {}
-
-    function words() {
-      var n = (area.value.trim().match(/\S+/g) || []).length;
-      count.textContent = n + (n === 1 ? ' word' : ' words');
-    }
-
-    area.addEventListener('input', function () {
-      words();
-      try { localStorage.setItem(KEY, area.value); } catch (e) {}
-    });
-    words();
-
-    function setFocus(on) {
-      document.body.classList.toggle('is-focus', on);
-      root.classList.toggle('is-focused', on);
-      focusBtn.textContent = on ? 'Exit focus (Esc)' : 'Focus mode';
-      focusBtn.setAttribute('aria-pressed', on ? 'true' : 'false');
-      if (on) area.focus();
-    }
-
-    focusBtn.addEventListener('click', function () {
-      setFocus(!document.body.classList.contains('is-focus'));
-    });
-    document.addEventListener('keydown', function (ev) {
-      if (ev.key === 'Escape' && document.body.classList.contains('is-focus')) setFocus(false);
-    });
-  }
-
   /* The original tree ------------------------------------------------------ */
 
   function tree() {
@@ -369,7 +331,6 @@
   }
 
   gps();
-  folioPad();
   tree();
   notebook();
 })();

@@ -5,6 +5,8 @@ The Technical projects page, at `/projects/`.
     index.html     the page
     projects.css   this room's look: Terminal's Pro colors, readable type, the expand column
     projects.js    the demos inside the expanded projects
+    folio-demo.js  the working miniature of Folio
+    DESIGN.md      the direction
     img/           images for the expanded projects (the Kitchen before and after)
 
 `index.html` ("Technical projects", technical work only) is one 780px column:
@@ -31,3 +33,20 @@ button out for a project with nothing more yet. The demos live in
   line draws under the title and each dish whenever the section opens (Replay runs
   it again; hovering a dish redraws its line). Below it, a few words on bringing
   a page to life, with the Library as the example.
+
+## The stage
+
+Inside each `.more`, a `.stage` holds the visual part: a `.showcase` (demo or
+images, then a `.caption`) and an `ol.decisions`. The stage is as wide as the
+screen allows (up to 1200px); the `h3` and `p` after it stay in the column.
+Opening a project plays the stage widening out of the column.
+
+A decision is an `<li>` with an optional `<figure>` (a picture or small live
+thing), an `<h4>` and a `<p>`. Numbers come from CSS. To add bike photos, add a
+`<figure class="d-shot"><img ...></figure>` to a decision, or put images in the
+showcase.
+
+The Folio miniature (`folio-demo.js`, `.fo` in `projects.css`) uses Folio's own
+colors and Inter. It types, takes the Markdown shortcuts, builds an outline,
+switches light and dark, and has focus mode. The screenshots in `img/folio-*`
+come from Folio's website.
