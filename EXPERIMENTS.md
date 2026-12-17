@@ -217,8 +217,8 @@ Status: trying
 
 What: under each stage, up to four numbered decisions: optional picture or
 small live figure, a short name, one or two sentences on why. Copy is a first
-draft from the READMEs; the bike computer's three and Folio's "Light and
-dark" reason are my wording and need Max's check.
+draft from the READMEs; Folio's "Light and dark" reason is my wording and
+needs Max's check. The cycling computer's decisions were removed in P9.
 
 Where:
 - `projects/index.html`: `<ol class="decisions">` inside each `.stage`.
@@ -288,7 +288,8 @@ Commit: 78d9b3e
 ### P7. Copy edits that came with the stages
 Status: trying
 
-- Cycling computer "Next": adds "Photos of the build once it's on the bike."
+- Cycling computer "Next": removed entirely in P9 (the status already says
+  in progress).
 - Folio "How it works": autosave, crash recovery and the Word warning moved
   here from the decisions.
 - This site: "How it works" folded into the decisions; "Next" now "Training,
@@ -299,6 +300,45 @@ Status: trying
 Depends on: P2 (otherwise the trimmed text loses information).
 
 Commit: 78d9b3e
+
+### P8. Projects close the way they open
+Status: trying
+
+What: collapsing a project plays the opening backwards: the stage narrows
+back into the column and fades (420ms), the writing under it fades, then the
+project folds away. Reopening mid-close just stays open. Applies to every
+project with a stage.
+
+Where:
+- `projects/index.html`: the inline expand script (closing branch with
+  `more._closing`, the `folded()` / `full` keyframes shared with opening).
+- `projects/projects.css`: `.more.is-closing > :not(.stage)` at the end.
+
+Depends on: P1.
+
+Commit: 0e1fdf1
+
+### P9. Cycling computer: labeled panels
+Status: trying
+
+What: each of the three panels has its own label and one line right under
+it: "Raw GPS feed" (click a sentence to decode it), "Planned screen", and
+"Decoded sentence". Replaces the old caption that said left and right (which
+didn't match the layout) and the three decision cards. The "Next" section is
+gone; the caption is now just "A simulated ride up Kelly Drive, running in
+the browser."
+
+Where:
+- `projects/index.html`: the `#more-bike` block; each panel wrapped in
+  `<figure class="gps-part">` with a `<figcaption><b>Label</b> text</figcaption>`.
+  `projects.js` needs no change (it finds `.feed` and `.decoded` inside
+  `[data-gps]`).
+- `projects/projects.css`: the "Cycling computer (P9)" block at the end.
+
+Depends on: P1 for the three-across layout (on main's narrow column the
+panels would stack, which still works).
+
+Commit: 1978fd5
 
 ### P-docs. Projects design notes
 `projects/DESIGN.md` (new) and "The stage" section of `projects/README.md`.
@@ -312,3 +352,7 @@ Commit: 78d9b3e
   for branches, a crown that doesn't fizzle at the top; likes the leaves. H1 v2.
   Added feature switches and this file.
 - 2026-12-17: Max: more leaves, slightly bigger. H2 v2.
+- 2026-12-17: Max likes the full-width expand. Wants it to animate back in on
+  close (P8). Cycling computer: the left/right caption was wrong; label the
+  three panels with text beside each label instead, drop the cards and the
+  Next section (P9).
