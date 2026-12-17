@@ -6,6 +6,7 @@ What more than one page uses.
     house.css   what every public page shares: colors, type, the masthead
     tree.js     the original Processing fractal tree, ported (shown on Projects)
     theme.js    the light/dark switch in every masthead; remembers the choice
+    icons/      the masthead's icons, from Font Awesome Free (CC BY 4.0)
 
 ## Light and dark
 
@@ -23,8 +24,8 @@ listen for the `themechange` event; the homepage tree uses it to recolor.
 Every public page loads `base.css`, then `house.css`, then its own
 stylesheet. `house.css` holds what stays the same everywhere: espresso ground,
 cream ink, green for anything you can follow, Fraunces (a soft, warm serif) for
-the type, and the masthead (name top left linking back to the tree; GitHub,
-Email and Private top right; stacked on a phone). Copy the masthead markup from
+the type, and the masthead (name top left linking back to the tree; icons for
+GitHub, LinkedIn, Email and Private top right; stacked on a phone). Copy the masthead markup from
 `projects/index.html` into each new page.
 
 Each page then gets one or two twists of its own and nothing more. Projects

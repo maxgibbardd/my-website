@@ -93,10 +93,9 @@ body.house {
 
 .elsewhere {
   display: flex;
-  gap: 26px;
-  padding-top: 6px;
-  font-size: 16px;
-  font-weight: 420;
+  align-items: center;
+  gap: 6px;
+  margin-right: -8px; /* the last icon's edge lines up with the page, not its tap area */
 }
 
 .elsewhere a {
@@ -118,14 +117,55 @@ body.house {
   color: var(--ink-mute);
 }
 
+/* The links are icons (shared/icons). Each is a mask, so it takes the link's color
+   in either theme; the name is in the link's aria-label and title. */
+.ico {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 36px;
+  height: 36px;
+}
+
+.ico::before {
+  content: "";
+  width: 19px;
+  height: 19px;
+  background: currentColor;
+  -webkit-mask: center / contain no-repeat;
+  mask: center / contain no-repeat;
+}
+
+.ico-github::before {
+  -webkit-mask-image: url("icons/github.svg");
+  mask-image: url("icons/github.svg");
+}
+
+.ico-linkedin::before {
+  -webkit-mask-image: url("icons/linkedin.svg");
+  mask-image: url("icons/linkedin.svg");
+}
+
+.ico-email::before {
+  -webkit-mask-image: url("icons/envelope.svg");
+  mask-image: url("icons/envelope.svg");
+}
+
+.ico-private::before {
+  width: 17px;
+  height: 17px;
+  -webkit-mask-image: url("icons/lock.svg");
+  mask-image: url("icons/lock.svg");
+}
+
 /* The sun/moon switch at the end of the masthead's links. */
 .theme-toggle {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  width: 30px;
-  height: 30px;
-  margin: -6px -6px 0 -4px;
+  width: 36px;
+  height: 36px;
+  margin: 0;
   padding: 0;
   border: 0;
   border-radius: 50%;
@@ -151,8 +191,13 @@ body.house {
   }
 
   .elsewhere {
-    gap: 22px;
-    padding-top: 0;
-    font-size: 15px;
+    gap: 2px;
+    margin: -4px 0 0 -12px; /* the first icon lines up under the name */
+  }
+
+  .ico,
+  .theme-toggle {
+    width: 44px;
+    height: 44px;
   }
 }
