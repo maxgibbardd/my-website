@@ -92,7 +92,7 @@ Depends on: H0.
 
 To port: H0 with `leaves: true`, plus the CSS and the `setHover()` line.
 
-Commits: 2f3b210 (v1), see log for v2
+Commits: 2f3b210 (v1), e6117a2 (v2)
 
 ### H3. Falling leaves
 Status: trying
