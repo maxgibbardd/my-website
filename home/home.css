@@ -6,6 +6,19 @@
   --tree-rest: #d6c8b1;
   --ground-line: #3a2e24;
   --halo: rgba(27, 20, 15, 0.94);
+
+  /* Each section's leaves (home/life.js), also the color of its name on hover. */
+  --leaf-travel: #d9a64c;
+  --leaf-training: #e08a5c;
+  --leaf-projects: #9cc27a;
+  --leaf-kitchen: #e0675a;
+  --leaf-library: #b994cf;
+
+  --pond-top: #1f2d2c;
+  --pond-deep: #111a1a;
+  --pond-line: #5f817b;
+  --reed: #7f7b52;
+  --stone: #43372c;
 }
 
 /* Light mode: an espresso tree on cream. */
@@ -14,6 +27,18 @@
   --tree-rest: #6b5847;
   --ground-line: #d9cdb9;
   --halo: rgba(245, 239, 228, 0.94);
+
+  --leaf-travel: #a5711c;
+  --leaf-training: #b45a2e;
+  --leaf-projects: #4e7d2e;
+  --leaf-kitchen: #b23d2f;
+  --leaf-library: #7d5698;
+
+  --pond-top: #a9c4c0;
+  --pond-deep: #86a9a4;
+  --pond-line: #6d928c;
+  --reed: #6e7044;
+  --stone: #cdbfac;
 }
 
 html,
@@ -128,8 +153,8 @@ body.home {
   letter-spacing: -0.01em;
 }
 
-.tag.is-link .tag-name {
-  color: var(--accent);
+.tag-name {
+  color: var(--leaf, var(--ink));
 }
 
 .tag.is-link .tag-name::after {

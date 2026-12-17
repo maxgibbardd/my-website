@@ -74,6 +74,20 @@
   ];
   var TRUNK_SHOW = 0.72; // drawn trunk height relative to the length the crown grows from
 
+  // Each section grows with its own habit, so the crown reads as five limbs of
+  // one tree rather than one fractal stamped five times. l / r are the two
+  // turn angles at every fork, ratio the length kept per generation, and curl
+  // bends each generation toward straight up (positive) or lets it droop
+  // (negative). Order matches SECTIONS.
+  var SHAPES = [
+    { l: 0.50, r: 0.34, ratio: 0.675, curl: -0.05 },  // Travel: wide and wandering
+    { l: 0.36, r: 0.33, ratio: 0.665, curl: 0.10 },   // Training: tight, upright, springy
+    { l: 0.42, r: 0.40, ratio: 0.67, curl: 0.06 },    // Projects: orderly, near-symmetric
+    { l: 0.47, r: 0.45, ratio: 0.655, curl: 0.03 },   // Kitchen: round and bushy
+    { l: 0.40, r: 0.46, ratio: 0.68, curl: -0.12 }    // Library: tall then weeping
+  ];
+  var LEN_JITTER = 0.07; // per-branch length wobble, fixed by seed
+
   var TRUNK_G = SECTIONS.length;   // group index for Family
   var ROOTS_G = TRUNK_G + 1;       // roots draw separately but behave as Family
   var STEM_G = ROOTS_G + 1;        // the first stem's group; the second follows
@@ -147,7 +161,7 @@
     return 'rgb(' + Math.round(c[0]) + ',' + Math.round(c[1]) + ',' + Math.round(c[2]) + ')';
   }
 
-  function Grove(canvas, nav, tag) {
+  function Grove(canvas, nav, tag, life) {
     var ctx = canvas.getContext('2d');
     var reduced = reducedMotion();
 
@@ -175,7 +189,7 @@
     }
     readColors();
     // Light/dark switch (shared/theme.js): pick up the new colors and redraw.
-    document.addEventListener('themechange', function () { readColors(); request(); });
+    document.addEventListener('themechange', function () { readColors(); if (life && life.colors) life.colors(); request(); });
 
     // Where each group starts, in generations.
     var start = [];
@@ -260,9 +274,15 @@
             }
             return;
           }
-          var next = len * RATIO;
-          branch(x2, y2, next, ang - TURN_L + jitter(d + 1, p * 2) + bend, d + 1, p * 2, g);
-          branch(x2, y2, next, ang + TURN_R + jitter(d + 1, p * 2 + 1) + bend, d + 1, p * 2 + 1, g);
+          var sh = g < TRUNK_G ? SHAPES[g] : null;
+          var ratio = sh ? sh.ratio : RATIO;
+          var tl = sh ? sh.l : TURN_L, tr = sh ? sh.r : TURN_R;
+          // Curl pulls a branch toward vertical (or lets it hang), more as it gets finer.
+          var c = sh ? -sh.curl * Math.sin(ang) * Math.min(1, (d - 1) / 4) : 0;
+          var nl = len * ratio * (1 + jitter(d + 40, p * 2) * LEN_JITTER / JITTER);
+          var nr = len * ratio * (1 + jitter(d + 40, p * 2 + 1) * LEN_JITTER / JITTER);
+          branch(x2, y2, nl, ang - tl + c + jitter(d + 1, p * 2) + bend, d + 1, p * 2, g);
+          branch(x2, y2, nr, ang + tr + c + jitter(d + 1, p * 2 + 1) + bend, d + 1, p * 2 + 1, g);
         }
       })(x0, y0, TRUNK * s * TRUNK_SHOW, trunkAng, 0, 0, TRUNK_G);
 
@@ -283,6 +303,7 @@
 
     /* Scale and place the tree so it fills the viewport, ground near the bottom. */
     function fit() {
+      if (life && life.reset) life.reset();
       var dpr = global.devicePixelRatio || 1;
       W = canvas.clientWidth;
       H = canvas.clientHeight;
@@ -379,6 +400,8 @@
       ctx.lineTo(W, Math.round(oy) + 0.5);
       ctx.stroke();
 
+      if (life) life.under(ctx, view);
+
       for (var g = 0; g < GROUPS; g++) {
         var key = g === ROOTS_G ? TRUNK_G : g;
         var near, h, v;
@@ -416,7 +439,19 @@
         }
       }
       ctx.globalAlpha = 1;
+      if (life) life.over(ctx, view);
+      ctx.globalAlpha = 1;
     }
+
+    /* What the scene layer (home/life.js) sees each frame: where the tree is,
+       its segments, and how lit each part is. Read-only by convention. */
+    var view = {
+      W: 0, H: 0, scale: 1, ox: 0, oy: 0, t: 0, reduced: reduced,
+      buckets: buckets, box: box, hl: hl, vis: vis, prox: prox,
+      hover: -1, ptr: ptr, items: items,
+      SECTIONS: SECTIONS.length, TRUNK_G: TRUNK_G, ROOTS_G: ROOTS_G, STEM_G: STEM_G,
+      widthFor: function (len, g) { return widthFor(len, g); }
+    };
 
     /* Label -------------------------------------------------------------- */
 
@@ -439,6 +474,7 @@
       tagNote.textContent = (g === TRUNK_G || it.href) ? it.note
         : (it.note ? it.note + ' · ' : '') + 'coming soon';
       tag.classList.toggle('is-link', !!it.href);
+      tag.style.setProperty('--leaf', g < TRUNK_G ? 'var(--leaf-' + it.name.toLowerCase() + ', var(--accent))' : 'var(--ink)');
       tag.classList.toggle('is-anchored', how === 'anchor');
       if (it.href) tag.setAttribute('href', it.href);
       else tag.removeAttribute('href');
@@ -535,6 +571,9 @@
             Math.abs(tVis - vis[g]) > 0.003) settling = true;
       }
 
+      view.W = W; view.H = H; view.scale = scale; view.ox = ox; view.oy = oy;
+      view.t = now / 1000; view.hover = hover;
+      if (life) life.update(view);
       draw();
       placeTag();
 
@@ -545,7 +584,7 @@
         else if (ms < 6 && stop > baseStop) stop = Math.max(baseStop, stop - 0.25);
       }
 
-      if (!reduced || settling) request();
+      if (!reduced || settling || (life && life.busy())) request();
     }
 
     /* Input -------------------------------------------------------------- */

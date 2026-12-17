@@ -45,11 +45,13 @@
 <a class="tag" id="tag" hidden><span class="tag-inner"><span class="tag-name"></span><span class="tag-note"></span></span></a>
 
 <script src="home/grove.js"></script>
+<script src="home/life.js"></script>
 <script>
   new Grove(
     document.getElementById('grove'),
     document.querySelector('.limbs'),
-    document.getElementById('tag')
+    document.getElementById('tag'),
+    new GroveLife()
   );
 </script>
 
