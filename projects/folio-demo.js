@@ -195,10 +195,16 @@
 
   /* Appearance and focus ------------------------------------------------------ */
 
-  themeBtn.addEventListener('click', function () {
-    var dark = root.getAttribute('data-theme') !== 'dark';
+  // Folio opens in whatever theme the site is in, and follows the site's
+  // switch (P10). Its own button still flips it on its own.
+  function setTheme(dark) {
     root.setAttribute('data-theme', dark ? 'dark' : 'light');
     themeBtn.setAttribute('aria-label', dark ? 'Switch Folio to light appearance' : 'Switch Folio to dark appearance');
+  }
+  setTheme(document.documentElement.getAttribute('data-theme') !== 'light');
+  document.addEventListener('themechange', function (ev) { setTheme(ev.detail !== 'light'); });
+  themeBtn.addEventListener('click', function () {
+    setTheme(root.getAttribute('data-theme') !== 'dark');
   });
 
   function setFocus(on) {
