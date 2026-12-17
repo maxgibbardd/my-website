@@ -218,7 +218,7 @@ Status: trying
 What: under each stage, up to four numbered decisions: optional picture or
 small live figure, a short name, one or two sentences on why. Copy is a first
 draft from the READMEs. The cycling computer's decisions were removed in P9,
-This site's in P14, and Folio's are titles only since P13.
+This site's in P14, the Cookbook's in P15, and Folio's are titles only since P13.
 
 Where:
 - `projects/index.html`: `<ol class="decisions">` inside each `.stage`.
@@ -294,7 +294,8 @@ Status: trying
   here from the decisions.
 - This site: "How it works" folded into the decisions (and both the
   decisions and "Next" removed in P14).
-- Cookbook "How it works": trimmed to one line (the rest is in decisions).
+- Cookbook "How it works": trimmed to one line (then removed in P15, with
+  its decisions and "Next").
 - Petal UI: the old "How it works" paragraph folded into the decisions.
 
 Depends on: P2 (otherwise the trimmed text loses information).
@@ -408,6 +409,20 @@ Depends on: P1.
 
 Commit: 3358ae3
 
+### P15. Cookbook: share cards only
+Status: trying
+
+What: opening the Cookbook shows the three share cards and one caption:
+"Every recipe has its own look when you share it: the dish, the details that
+matter, in the style of the cookbook." Its decisions, "How it works" and
+"Next" are gone.
+
+Where: `#more-cook` in `projects/index.html`.
+
+Depends on: P1 (the cards and `.cards` CSS live in the stage).
+
+Commit: 57f2acf
+
 ### P-docs. Projects design notes
 `projects/DESIGN.md` (new) and "The stage" section of `projects/README.md`.
 
@@ -427,3 +442,5 @@ Commit: 3358ae3
 - 2026-12-17: Folio: start in the site's theme (P10), a real sun icon (P11), a
   lighter shadow (P12), cards with titles only, third renamed Multiple file
   support, new Next line (P13). This site: drop its cards and Next (P14).
+- 2026-12-17: Cookbook: drop its cards, How it works and Next; new caption
+  under the share cards (P15). Max is close to bringing this to main; not yet.
