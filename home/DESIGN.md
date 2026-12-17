@@ -1,0 +1,80 @@
+# Design direction: Home
+
+<!-- Written with the petal-ui skill on the experimental-ui branch. Read this before changing the
+homepage. It sits inside the house rules in shared/README.md. -->
+
+## Feeling
+An old tree by a pond at dusk: at first glance just a tree, then you notice things living in it,
+and you want to look closer and click around.
+
+## Who and when
+A recruiter, engineer or friend landing for the first time. They should come away thinking
+"creative, and technically sound", and want to explore further. Each page past this one shows more
+of the technical side and its own kind of creativity.
+
+## Restraint: what we leave out
+- No words on the tree. Sections show through leaf color; names appear on hover, as before.
+- No tagline, no intro paragraph. The name, the line under it, the tree.
+- The animals are small, natural colors, and mostly still. One squirrel run every 30 to 55
+  seconds, one bird visit every 35 to 70. They never take clicks or cover a label.
+- Nothing loops loudly; the busiest thing is a leaf falling every 5 to 11 seconds.
+
+## Signature
+**The living tree.** The fractal tree stays the heart of the page; it now grows each section with
+its own habit and carries leaves in each section's color.
+
+Where it recurs:
+1. Home: leaves bud in, one section at a time, then sway; a touched section's leaves shiver;
+   leaves let go, rock down, land on the ground or float in the pond with a ripple.
+2. Home: a section's name on hover is in its leaf color.
+3. Projects: the "live" status light is a small green leaf (Projects' color).
+
+## Focus
+| Screen | The person's main thing | How it survives |
+|---|---|---|
+| Home | Finding a section and going there | Hover, tap-twice and keyboard all work as before; nothing alive ever covers a branch's label or steals the pointer |
+
+## Palette
+House colors unchanged. Leaves, chosen to sit on espresso and on cream, warm and slightly muted
+like autumn, each distinct from its neighbors:
+
+| Section | Dark | Light |
+|---|---|---|
+| Travel | ochre #d9a64c | #a5711c |
+| Training | apricot #e08a5c | #b45a2e |
+| Projects | house green #9cc27a | #4e7d2e |
+| Kitchen | paprika #e0675a | #b23d2f |
+| Library | plum #b994cf | #7d5698 |
+
+Pond: #1f2d2c to #111a1a with a #5f817b surface line (light: #a9c4c0 to #86a9a4). Reeds #7f7b52.
+
+## Type
+Fraunces, unchanged.
+
+## Motion vocabulary
+| Name | Used for | Duration | Easing |
+|---|---|---|---|
+| bud | leaves appearing on load, section by section | 0.9s each, staggered 0.18s per section | smoothstep |
+| sway | hanging leaves | about 4s period, two layered sines, gusting | sine |
+| shiver | leaves of a section just hovered | decays over about 1s | damped sine |
+| fall | a leaf letting go | 6 to 12s to the ground, rocking about horizontal | pendulum |
+| ripple | a leaf landing in the pond | 1.8s, two rings | linear fade |
+| peck | woodpecker bursts | 95ms per peck, 4 to 7 pecks, every 6 to 14s | sine |
+| run / climb | squirrel | 190px/s on the ground, 120px/s on the bark | bounding |
+| bound | the Library bird flying in and out | 1.1 to 2s | ease out in, ease in out |
+
+## Detail language
+- Animals stand exactly on what they're on: the owl's feet on its branch, the woodpecker's on the
+  bark with its tail braced, the squirrel belly-in on the trunk
+- Everything that lives on the tree moves with the tree's sway
+- With reduced motion: leaves hang still, nothing falls, no visitors
+
+## Decisions log
+- 2026-12-17: Max: keep the tree as the heart; it can be more creatively shaped than exact copies
+  of one fractal; a slight indication of where sections are, e.g. leaves dangling off in slightly
+  different colors per section; leaves that swing and sometimes fall; a little pond; a bit of
+  vegetation; an owl, a woodpecker, a squirrel, the Library's bird. Flavor without overdoing it.
+- 2026-12-17: Each section grows with its own turn angles, length ratio and curl (SHAPES in
+  grove.js), plus a small fixed length wobble per branch.
+- 2026-12-17: Built on the experimental-ui branch; the playground step was skipped because the
+  branch preview is where options get tried.

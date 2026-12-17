@@ -7,7 +7,7 @@
 <meta name="description" content="Technical projects by Max Gibbard: what each one runs on and where it stands.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght,SOFT@0,9..144,300..700,0..100;1,9..144,300..700,0..100&family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:wght@400;500;600&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght,SOFT@0,9..144,300..700,0..100;1,9..144,300..700,0..100&family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:wght@400;500;600&family=Inter:ital,wght@0,400..700;1,400..700&display=swap">
 <meta name="theme-color" content="#1b140f">
 <link rel="stylesheet" href="../shared/base.css">
 <link rel="stylesheet" href="../shared/house.css">
@@ -54,27 +54,41 @@
       </div>
       <button class="expand" type="button" aria-expanded="false" aria-controls="more-bike" aria-label="More about the cycling computer"></button>
       <div class="more" id="more-bike" hidden>
-        <div class="gps" data-gps>
-          <div class="term">
-            <p class="term-bar"><i></i><i></i><i></i><span>serial · GPS FeatherWing</span></p>
-            <div class="feed" aria-label="Simulated GPS sentences"></div>
+        <div class="stage">
+          <div class="showcase">
+            <div class="gps" data-gps>
+              <div class="term">
+                <p class="term-bar"><i></i><i></i><i></i><span>serial · GPS FeatherWing</span></p>
+                <div class="feed" aria-label="Simulated GPS sentences"></div>
+              </div>
+              <div class="screen" aria-label="Mock of the planned screen">
+                <p class="screen-label">mph</p>
+                <p class="screen-speed" data-speed>0.0</p>
+                <dl class="screen-row">
+                  <div><dt>dist</dt><dd><span data-dist>0.00</span> mi</dd></div>
+                  <div><dt>time</dt><dd data-time>0:00:00</dd></div>
+                  <div><dt>sats</dt><dd data-sats>0</dd></div>
+                </dl>
+              </div>
+              <div class="decoded" aria-live="polite"></div>
+            </div>
+            <p class="caption">A simulated ride up Kelly Drive. Left: the raw NMEA sentences the GPS sends once a second. Right: what the screen will show. Click a sentence to decode it.</p>
           </div>
-          <div class="screen" aria-label="Mock of the planned screen">
-            <p class="screen-label">mph</p>
-            <p class="screen-speed" data-speed>0.0</p>
-            <dl class="screen-row">
-              <div><dt>dist</dt><dd><span data-dist>0.00</span> mi</dd></div>
-              <div><dt>time</dt><dd data-time>0:00:00</dd></div>
-              <div><dt>sats</dt><dd data-sats>0</dd></div>
-            </dl>
-          </div>
-          <div class="decoded" aria-live="polite"></div>
+          <ol class="decisions">
+            <li>
+              <h4>My own parser</h4>
+              <p>I want to understand every line of the firmware, so turning NMEA sentences into speed and distance is code I write, not a library.</p>
+            </li>
+            <li>
+              <h4>The screen is the point</h4>
+              <p>The on-bike interface is the part I'm most excited to design: speed big enough to read at a glance, everything else smaller.</p>
+            </li>
+            <li>
+              <h4>Rides go to my own app</h4>
+              <p>After a ride, the data goes to a small app of mine that lays it out cleanly, instead of someone else's service.</p>
+            </li>
+          </ol>
         </div>
-        <p class="demo-note">
-          A simulated ride up Kelly Drive. Left: the raw NMEA sentences a GPS module sends,
-          once a second. Right: what the screen will show once the firmware parses them.
-          Click any sentence to decode it.
-        </p>
         <h3>How it works</h3>
         <p>
           The GPS streams NMEA sentences over serial. The ESP32 reads them, pulls out time,
@@ -83,8 +97,8 @@
         </p>
         <h3>Next</h3>
         <p>
-          Parse the sentences, build the on-screen interface, then send rides to a small app
-          of my own that shows them cleanly.
+          Parse the sentences, build the on-screen interface, then send rides to that app.
+          Photos of the build once it's on the bike.
         </p>
       </div>
     </li>
@@ -106,16 +120,86 @@
       </div>
       <button class="expand" type="button" aria-expanded="false" aria-controls="more-folio" aria-label="More about Folio"></button>
       <div class="more" id="more-folio" hidden>
-        <div class="pad" data-pad>
-          <textarea aria-label="A blank page to try" placeholder="Start writing. What you type stays in this browser."></textarea>
-          <p class="pad-bar"><span data-count>0 words</span><button type="button" data-focus aria-pressed="false">Focus mode</button></p>
+        <div class="stage">
+          <div class="showcase">
+            <div class="fo" data-folio data-theme="light">
+              <div class="fo-top">
+                <span class="fo-lights" aria-hidden="true"><i></i><i></i><i></i></span>
+                <span class="fo-title">The quiet draft<span class="fo-ext">.folio</span></span>
+                <button class="fo-ico fo-mode" type="button" data-fo-theme aria-label="Switch Folio to dark appearance"></button>
+              </div>
+              <div class="fo-tools" role="toolbar" aria-label="Formatting">
+                <span class="fo-select" aria-hidden="true">Normal text</span>
+                <span class="fo-select fo-font" aria-hidden="true">Inter</span>
+                <span class="fo-sep" aria-hidden="true"></span>
+                <button class="fo-ico" type="button" data-cmd="bold" aria-label="Bold"><b>B</b></button>
+                <button class="fo-ico" type="button" data-cmd="italic" aria-label="Italic"><i>I</i></button>
+                <button class="fo-ico" type="button" data-cmd="underline" aria-label="Underline"><u>U</u></button>
+                <button class="fo-ico" type="button" data-cmd="strikeThrough" aria-label="Strikethrough"><s>S</s></button>
+                <span class="fo-sep" aria-hidden="true"></span>
+                <button class="fo-ico" type="button" data-cmd="insertUnorderedList" aria-label="Bulleted list"><svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="4" cy="5" r="1.3"/><circle cx="4" cy="10" r="1.3"/><circle cx="4" cy="15" r="1.3"/><path d="M8 5h9M8 10h9M8 15h9"/></svg></button>
+                <button class="fo-ico" type="button" data-cmd="insertOrderedList" aria-label="Numbered list"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M3 3.5h1.5v4M3 7.5h3M3 12.5c0-1 3-1 3 .3 0 1-3 1.7-3 2.7h3M9 5h8M9 10h8M9 15h8"/></svg></button>
+                <span class="grow"></span>
+                <button class="fo-ico" type="button" data-fo-outline aria-pressed="false" aria-label="Outline"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M3 5h14M6 10h11M6 15h11"/></svg></button>
+                <button class="fo-ico" type="button" data-fo-focus aria-label="Focus mode"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M3 7V3h4M13 3h4v4M17 13v4h-4M7 17H3v-4"/></svg></button>
+              </div>
+              <div class="fo-body">
+                <nav class="fo-outline" aria-label="Document outline" hidden>
+                  <p class="fo-outline-head">Outline</p>
+                  <ul></ul>
+                </nav>
+                <div class="fo-scroll">
+                  <div class="fo-page" contenteditable="true" spellcheck="false" role="textbox" aria-multiline="true" aria-label="A Folio document you can edit">
+                    <p class="fo-t">The quiet draft</p>
+                    <p><em>Notes on writing with nothing in the way</em></p>
+                    <p>Every good piece of writing starts the same way: a blank page and a little patience. The tools we use should protect that, not compete with it.</p>
+                    <h3>What matters</h3>
+                    <ul class="fo-check">
+                      <li data-done="true">Open instantly, even on a plane</li>
+                      <li data-done="true">Keep every file on my own computer</li>
+                      <li>Finish the first draft by Friday</li>
+                    </ul>
+                    <p>The best feature is the one you <strong>never notice</strong>. Headings, lists and tables are all here, but they stay out of the way until you reach for them. <mark>Writing comes first.</mark></p>
+                    <blockquote>Try it: start a new line with # and a space for a heading, - for a bullet, or &gt; for a quote.</blockquote>
+                    <h3>Next</h3>
+                    <p>Tighten the second section, then export a PDF for review.</p>
+                  </div>
+                </div>
+              </div>
+              <p class="fo-status"><span data-fo-saved>Saved</span><span class="grow"></span><span data-fo-words>0 words</span></p>
+              <p class="fo-hint" aria-live="polite">Esc to leave focus mode</p>
+            </div>
+            <p class="caption">A working miniature of Folio, in its own colors and type. Type in it, try the shortcuts, open the outline, switch to dark, or go into focus mode.</p>
+          </div>
+          <ol class="decisions">
+            <li>
+              <figure class="d-shot"><img src="img/folio-focus.webp" width="1984" height="1312" loading="lazy" alt="Folio in focus mode: only the page and its text, with no toolbar or status bar"></figure>
+              <h4>Focus mode</h4>
+              <p>Hides the toolbar, outline and status bar so only the page is left. Esc brings them back.</p>
+            </li>
+            <li>
+              <figure class="d-type" aria-hidden="true"><span class="d-type-raw"># Chapter one</span><span class="d-type-out">Chapter one</span></figure>
+              <h4>Formatting from the keyboard</h4>
+              <p>Typing # makes a heading, - a bullet, [ ] a checklist, &gt; a quote. The toolbar is there, but you rarely need to reach for it.</p>
+            </li>
+            <li>
+              <figure class="d-files" aria-hidden="true"><span>.folio</span><span>.docx</span><span>.md</span><span>.txt</span><span>.html</span><span class="d-pdf">PDF</span></figure>
+              <h4>Your files, not an account</h4>
+              <p>No network connections and no sign-in. Documents are ordinary files saved wherever you choose, and .folio is plain HTML inside, so nothing is locked in.</p>
+            </li>
+            <li>
+              <figure class="d-shot"><img src="img/folio-dark.webp" width="1984" height="1312" loading="lazy" alt="Folio in dark appearance: a charcoal page with light text and the same toolbar"></figure>
+              <h4>Light and dark</h4>
+              <p>Writing at night shouldn't mean a white glare. The dark appearance keeps the same layout, in charcoal instead of paper.</p>
+            </li>
+          </ol>
         </div>
-        <p class="demo-note">A blank page in the spirit of Folio. Focus mode hides everything else; Esc brings it back.</p>
         <h3>How it works</h3>
         <p>
-          An Electron app around a Tiptap editor. It makes no network connections, and
-          documents are ordinary files. It opens and saves .folio, .docx, .md, .txt and
-          .html, exports PDF, and has an outline, find and replace, and focus mode.
+          An Electron app around a Tiptap editor. It opens and saves .folio, .docx, .md, .txt
+          and .html, exports PDF, and has an outline, find and replace, and focus mode.
+          Autosave and crash recovery run in the background, and it warns once before saving
+          over a Word file, since Word features Folio doesn't have would be dropped.
         </p>
         <h3>Next</h3>
         <p>Using it for my own writing and fixing what comes up.</p>
@@ -136,25 +220,37 @@
       </div>
       <button class="expand" type="button" aria-expanded="false" aria-controls="more-site" aria-label="More about this site"></button>
       <div class="more" id="more-site" hidden>
-        <div class="term">
-          <p class="term-bar"><i></i><i></i><i></i><span>tree.js</span></p>
-          <button class="tree-hit" id="mini-tree-hit" type="button" aria-label="Re-roll the tree's angles">
-            <canvas id="mini-tree" aria-hidden="true"></canvas>
-          </button>
+        <div class="stage">
+          <div class="showcase">
+            <div class="term term-tree">
+              <p class="term-bar"><i></i><i></i><i></i><span>tree.js</span></p>
+              <button class="tree-hit" id="mini-tree-hit" type="button" aria-label="Re-roll the tree's angles">
+                <canvas id="mini-tree" aria-hidden="true"></canvas>
+              </button>
+            </div>
+            <p class="caption">One of the first things I ever built was a fractal tree in Processing. This is that sketch, ported. Move your cursor to turn it; click to re-roll the angles.</p>
+          </div>
+          <ol class="decisions">
+            <li>
+              <h4>The tree is the menu</h4>
+              <p>Family is the trunk and each section is a branch. Hovering finds the nearest branch and lights everything that grows from it.</p>
+            </li>
+            <li>
+              <h4>Same recursion as the first sketch</h4>
+              <p>Every branch splits in two at 0.67 of its parent's length, with two unequal angles, so the tree is never symmetric.</p>
+            </li>
+            <li>
+              <h4>One house, different rooms</h4>
+              <p>Every page shares the masthead, colors and type. Each section then gets one twist of its own: this page is a terminal.</p>
+            </li>
+            <li>
+              <h4>No framework</h4>
+              <p>Plain HTML, CSS and JavaScript with no build step. Push to main and Vercel redeploys.</p>
+            </li>
+          </ol>
         </div>
-        <p class="demo-note">
-          One of the first things I ever built was a fractal tree in Processing. This is that
-          sketch, ported. Move your cursor to turn it; click to re-roll the angles.
-        </p>
-        <h3>How it works</h3>
-        <p>
-          The homepage grows one tree from the same recursion: every branch splits in two at
-          0.67 of its parent's length. Each section is the part of the crown above one
-          branch, so hovering finds the nearest branch and lights everything that grows from
-          it.
-        </p>
         <h3>Next</h3>
-        <p>Training and Travel.</p>
+        <p>Training, and more of Travel.</p>
       </div>
     </li>
 
@@ -168,12 +264,32 @@
       </div>
       <button class="expand" type="button" aria-expanded="false" aria-controls="more-cook" aria-label="More about the cookbook"></button>
       <div class="more" id="more-cook" hidden>
+        <div class="stage">
+          <div class="showcase">
+            <div class="cards">
+              <a href="../kitchen/#marry-me-meatball-soup"><img src="../kitchen/share/marry-me-meatball-soup.jpg" width="1200" height="630" loading="lazy" alt="Share card for Marry Me Meatball Soup"></a>
+              <a href="../kitchen/#pierogi-bacon-onion"><img src="../kitchen/share/pierogi-bacon-onion.jpg" width="1200" height="630" loading="lazy" alt="Share card for pierogi with bacon and onion"></a>
+              <a href="../kitchen/#spinach-tomato-pepper-quiche"><img src="../kitchen/share/spinach-tomato-pepper-quiche.jpg" width="1200" height="630" loading="lazy" alt="Share card for spinach, tomato and red pepper quiche"></a>
+            </div>
+            <p class="caption">Each recipe's share card, the preview that shows up when a link is sent.</p>
+          </div>
+          <ol class="decisions">
+            <li>
+              <h4>Amounts scale</h4>
+              <p>Change the serving count and every amount in the recipe changes with it.</p>
+            </li>
+            <li>
+              <h4>Timers on timed steps</h4>
+              <p>Any step with a time in it gets its own timer, so there's no switching to a phone clock with messy hands.</p>
+            </li>
+            <li>
+              <h4>A page per recipe</h4>
+              <p>Each recipe has its own share page with a preview card, so sending one to someone looks like the dish.</p>
+            </li>
+          </ol>
+        </div>
         <h3>How it works</h3>
-        <p>
-          One static page with the recipes held in a list in the code. Amounts scale with the
-          serving count, steps with a time get a timer, and each recipe has its own share page
-          with a preview card.
-        </p>
+        <p>One static page with the recipes held in a list in the code.</p>
         <h3>Next</h3>
         <p>More recipes, with my own photos of each dish.</p>
       </div>
@@ -196,53 +312,59 @@
       </div>
       <button class="expand" type="button" aria-expanded="false" aria-controls="more-petal" aria-label="More about Petal UI"></button>
       <div class="more" id="more-petal" hidden>
-        <div class="ba">
-          <figure>
-            <a href="img/kitchen-before.jpg"><img src="img/kitchen-before.jpg" width="960" height="600" loading="lazy" alt="The Kitchen before: a huge Max's Cookbook title, a tagline and a row of round plate photos fill the first screen, with no recipe names visible"></a>
-            <figcaption>Before</figcaption>
-          </figure>
-          <figure>
-            <a href="img/kitchen-after.jpg"><img src="img/kitchen-after.jpg" width="960" height="600" loading="lazy" alt="The Kitchen after: a notebook page with a red margin rule, a rosemary sprig, and the full recipe index with dates and cook times"></a>
-            <figcaption>After</figcaption>
-          </figure>
-        </div>
-        <p class="demo-note">
-          I wanted the cookbook to feel simple and calm, an easy browse rather than something
-          super extravagant.
-        </p>
-        <div class="term">
-          <p class="term-bar"><i></i><i></i><i></i><span>kitchen · pencil and rosemary</span></p>
-          <div class="nb" data-nb>
-            <div class="nb-sheet">
-              <p class="nb-title">Max's Cookbook</p>
-              <ul class="nb-dishes">
-                <li><span class="nb-date">Dec 13</span><a href="../kitchen/#marry-me-meatball-soup" style="--c:#C0492E"><span class="nb-name">Marry Me Meatball Soup</span><span class="nb-time">1 hr</span></a></li>
-                <li><span class="nb-date">Oct 12</span><a href="../kitchen/#longevity-bean-bowls" style="--c:#E3A72F"><span class="nb-name">Longevity Bowls</span><span class="nb-time">45 min</span></a></li>
-                <li><span class="nb-date">Oct 26</span><a href="../kitchen/#spinach-tomato-pepper-quiche" style="--c:#6B3361"><span class="nb-name">Spinach, Tomato and Red Pepper Quiche</span><span class="nb-time">1 hr 20</span></a></li>
-              </ul>
+        <div class="stage">
+          <div class="showcase">
+            <div class="ba">
+              <figure>
+                <a href="img/kitchen-before.jpg"><img src="img/kitchen-before.jpg" width="960" height="600" loading="lazy" alt="The Kitchen before: a huge Max's Cookbook title, a tagline and a row of round plate photos fill the first screen, with no recipe names visible"></a>
+                <figcaption>Before</figcaption>
+              </figure>
+              <figure>
+                <a href="img/kitchen-after.jpg"><img src="img/kitchen-after.jpg" width="960" height="600" loading="lazy" alt="The Kitchen after: a notebook page with a red margin rule, a rosemary sprig, and the full recipe index with dates and cook times"></a>
+                <figcaption>After</figcaption>
+              </figure>
+              <div class="term">
+                <p class="term-bar"><i></i><i></i><i></i><span>kitchen · pencil and rosemary</span></p>
+                <div class="nb" data-nb>
+                  <div class="nb-sheet">
+                    <p class="nb-title">Max's Cookbook</p>
+                    <ul class="nb-dishes">
+                      <li><span class="nb-date">Dec 13</span><a href="../kitchen/#marry-me-meatball-soup" style="--c:#C0492E"><span class="nb-name">Marry Me Meatball Soup</span><span class="nb-time">1 hr</span></a></li>
+                      <li><span class="nb-date">Oct 12</span><a href="../kitchen/#longevity-bean-bowls" style="--c:#E3A72F"><span class="nb-name">Longevity Bowls</span><span class="nb-time">45 min</span></a></li>
+                      <li><span class="nb-date">Oct 26</span><a href="../kitchen/#spinach-tomato-pepper-quiche" style="--c:#6B3361"><span class="nb-name">Spinach, Tomato and Red Pepper Quiche</span><span class="nb-time">1 hr 20</span></a></li>
+                    </ul>
+                  </div>
+                  <button class="nb-replay" type="button" data-replay>Replay</button>
+                </div>
+              </div>
             </div>
-            <button class="nb-replay" type="button" data-replay>Replay</button>
+            <p class="caption">The Kitchen before and after, then a live piece of it: the rosemary sprig grows in the margin, and a pencil line draws under a dish when you hover it.</p>
           </div>
+          <ol class="decisions">
+            <li>
+              <h4>Feeling first</h4>
+              <p>It starts with three quick questions about how the page should feel, not which features it needs.</p>
+            </li>
+            <li>
+              <h4>Options you can touch</h4>
+              <p>For the big choices it builds three live options to pick from. For the Kitchen I picked two of them.</p>
+            </li>
+            <li>
+              <h4>A design file</h4>
+              <p>Colors, type, motion and one signature idea go into a short file, so later pages stay consistent.</p>
+            </li>
+            <li>
+              <h4>It checks its own work</h4>
+              <p>Playwright screenshots the page on desktop and phone, blurs a copy to see what stands out, films the first few seconds of motion, and flags contrast and tap-size problems.</p>
+            </li>
+          </ol>
         </div>
-        <p class="demo-note">
-          It built three options for the Kitchen and I picked two: a rosemary sprig that grows
-          in the margin when the page opens, and a pencil line that draws under a dish when you
-          hover it.
-        </p>
         <h3>Bringing a page to life</h3>
         <p>
           I wanted the <a href="../library/">Library</a> to feel like a quiet reading room you
           could sit in for a while. You can take a book off the shelf and open it on the desk,
           and there's a little bird that hangs out on top of the books. They're small touches,
           and they're not the focus, but they make the page feel alive.
-        </p>
-        <h3>How it works</h3>
-        <p>
-          It starts with three quick questions about feeling, not features. The answers go into
-          a short design file (colors, type, motion and one signature idea) so later pages stay
-          consistent. Then it uses Playwright to screenshot the page on desktop and phone, blur
-          a copy to see what stands out first, film the first few seconds of motion, and flag
-          contrast and tap-size problems.
         </p>
         <h3>Next</h3>
         <p>Running it on the rest of the site, one section at a time.</p>
@@ -279,16 +401,28 @@
 
 <script src="../shared/tree.js"></script>
 <script src="projects.js"></script>
+<script src="folio-demo.js"></script>
 <script>
-  // Expand buttons: open and close each project's extra column.
+  // Expand buttons: open and close each project. The writing opens in the
+  // column; the stage (demo and decisions) starts at the column's width and
+  // widens out to the screen.
+  var reducedMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   document.querySelectorAll('.expand').forEach(function (b) {
     b.addEventListener('click', function () {
       var open = b.getAttribute('aria-expanded') !== 'true';
       b.setAttribute('aria-expanded', open ? 'true' : 'false');
       var more = document.getElementById(b.getAttribute('aria-controls'));
       more.hidden = !open;
+      if (!open) return;
       // The tree canvas measures itself; let it know it's visible now.
-      if (open) window.dispatchEvent(new Event('resize'));
+      window.dispatchEvent(new Event('resize'));
+      var stage = more.querySelector('.stage');
+      if (!stage || reducedMotion || !stage.animate) return;
+      var side = Math.max(0, (stage.offsetWidth - more.offsetWidth) / 2);
+      stage.animate([
+        { clipPath: 'inset(0 ' + side + 'px 55% ' + side + 'px round 8px)', opacity: 0.2 },
+        { clipPath: 'inset(0 0 0 0 round 0)', opacity: 1 }
+      ], { duration: 560, easing: 'cubic-bezier(0.2, 0.7, 0.2, 1)' });
     });
   });
 </script>

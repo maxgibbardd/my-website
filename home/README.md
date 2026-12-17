@@ -2,8 +2,11 @@
 
 The front page: one fractal tree that is also the navigation. The page itself is `index.html` at the top of the repo (Vercel serves it at `/`); this folder holds its stylesheet and the tree.
 
-    home.css    the tree's colors, the warm glow, the hover label
+    home.css    the tree's colors, the leaf and pond colors, the warm glow, the hover label
     grove.js    draws the tree, handles the lean, hover, taps and keyboard
+    life.js     what lives in and around it: section leaves, falling leaves, the pond,
+                reeds and grass, the owl, woodpecker, squirrel and the Library's bird
+    DESIGN.md   the direction (experimental-ui branch)
 
 The tree's own colors (`--tree`, `--tree-rest`, `--ground-line`) are at the
 top of `home.css`; `grove.js` reads those plus `--accent` from CSS, so
@@ -67,3 +70,17 @@ In `grove.js`:
 
 Every frame is drawn as one batched path per section per generation. If a frame
 takes over 18ms the finest twigs drop out until there is headroom.
+
+## Life around the tree (experimental-ui)
+
+`life.js` draws on the same canvas, under and over the tree, through a small
+hook in `grove.js` (`new Grove(canvas, nav, tag, new GroveLife())`). It reads
+the tree's segments each frame, so everything on the tree sways with it.
+
+- Leaf colors are `--leaf-travel` and friends in `home.css`; the hover label's
+  name uses the same color. `PER_SECTION` in `life.js` sets how many twigs carry
+  leaves.
+- For checking: `?visit=squirrel`, `?visit=bird` or `?visit=fall` makes that
+  happen right away and often.
+- The pond goes on whichever side of the roots has room, and is left out on a
+  narrow phone.
