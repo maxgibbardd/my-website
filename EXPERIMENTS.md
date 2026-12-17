@@ -190,7 +190,7 @@ match.
 ## Projects
 
 ### P1. Projects open into a full-width stage
-Status: trying
+Status: on main (134b623)
 
 What: when a project expands, its writing stays in the column, and a `.stage`
 holding the demo and pictures widens out of the column to nearly the full
@@ -213,7 +213,7 @@ To port: copy the CSS blocks and expand script; wrap each project's demo in
 Commit: 78d9b3e
 
 ### P2. Numbered decisions
-Status: trying
+Status: on main (134b623)
 
 What: under each stage, up to four numbered decisions: optional picture or
 small live figure, a short name, one or two sentences on why. Copy is a first
@@ -230,7 +230,7 @@ Depends on: P1 (layout). Could live in the column without it, narrower.
 Commit: 78d9b3e
 
 ### P3. Folio working miniature
-Status: trying
+Status: on main (134b623)
 
 What: a hi-fi, working copy of Folio in its own colors and Inter: typing,
 word count (and selection count), Markdown-style shortcuts, toolbar
@@ -251,7 +251,7 @@ remove it when porting.
 Commit: 78d9b3e
 
 ### P4. Folio screenshots in the decisions
-Status: trying
+Status: on main (134b623)
 
 `projects/img/folio-focus.webp`, `folio-dark.webp`, `folio-light.webp`
 (copied from Folio's website assets), used by two of Folio's decisions.
@@ -260,7 +260,7 @@ Depends on P2.
 Commit: 78d9b3e
 
 ### P5. Leaf-shaped status light
-Status: trying
+Status: on main (134b623)
 
 What: the green "live" dot is a tiny leaf, tying back to the home tree.
 
@@ -271,7 +271,7 @@ Depends on: nothing.
 Commit: 78d9b3e
 
 ### P6. Bigger tap areas
-Status: trying
+Status: on main (134b623)
 
 What: the small mono links (site, source, open), breadcrumb `~`, "Back to the
 tree", and the expand button (44px on phones) get comfortable tap areas
@@ -286,7 +286,7 @@ Depends on: nothing. Worth porting regardless.
 Commit: 78d9b3e
 
 ### P7. Copy edits that came with the stages
-Status: trying
+Status: on main (134b623)
 
 - Cycling computer "Next": removed entirely in P9 (the status already says
   in progress).
@@ -303,7 +303,7 @@ Depends on: P2 (otherwise the trimmed text loses information).
 Commit: 78d9b3e
 
 ### P8. Projects close the way they open
-Status: trying
+Status: on main (134b623)
 
 What: collapsing a project plays the opening backwards: the stage narrows
 back into the column and fades (420ms), the writing under it fades, then the
@@ -320,7 +320,7 @@ Depends on: P1.
 Commit: 0e1fdf1
 
 ### P9. Cycling computer: labeled panels
-Status: trying
+Status: on main (134b623)
 
 What: each of the three panels has its own label and one line right under
 it: "Raw GPS feed" (click a sentence to decode it), "Planned screen", and
@@ -342,7 +342,7 @@ panels would stack, which still works).
 Commit: 1978fd5
 
 ### P10. Folio miniature follows the site's theme
-Status: trying
+Status: on main (134b623)
 
 What: the miniature opens in light if the site is in light mode and dark if
 dark, and flips when the site's switch is used. Its own button still flips it
@@ -356,7 +356,7 @@ Depends on: P3.
 Commits: 05cfb08, 01add1e
 
 ### P11. Sun and moon on Folio's theme button
-Status: trying
+Status: on main (134b623)
 
 What: a sun in light mode, a moon in dark (was a plain circle in light).
 
@@ -370,7 +370,7 @@ Depends on: P3.
 Commit: 8de0b56
 
 ### P12. Softer shadow on the Folio miniature
-Status: trying
+Status: on main (134b623)
 
 What: `box-shadow` on `.fo` from `0 30px 80px rgba(0,0,0,0.45)` to
 `0 8px 24px rgba(0,0,0,0.28)`, so it no longer spills over the caption.
@@ -382,7 +382,7 @@ Depends on: P3.
 Commit: 5c773ee
 
 ### P13. Folio decisions: titles only
-Status: trying
+Status: on main (134b623)
 
 What: the four Folio cards keep their pictures and titles, no paragraph:
 Focus mode, Formatting from the keyboard, Multiple file support (was "Your
@@ -397,7 +397,7 @@ Depends on: P2, P4.
 Commit: f8a972f
 
 ### P14. This site: no decisions, no Next
-Status: trying
+Status: on main (134b623)
 
 What: the "This site" project shows just the original tree sketch and its
 caption when opened.
@@ -410,7 +410,7 @@ Depends on: P1.
 Commit: 3358ae3
 
 ### P15. Cookbook: share cards only
-Status: trying
+Status: on main (134b623)
 
 What: opening the Cookbook shows the three share cards and one caption:
 "Every recipe has its own look when you share it: the dish, the details that
@@ -444,3 +444,5 @@ Commit: 57f2acf
   support, new Next line (P13). This site: drop its cards and Next (P14).
 - 2026-12-17: Cookbook: drop its cards, How it works and Next; new caption
   under the share cards (P15). Max is close to bringing this to main; not yet.
+- 2026-12-17: Projects page (P1 to P15) pushed to main as 134b623, with the
+  old Folio textarea pad removed. Home (H0 to H8) stays here.
