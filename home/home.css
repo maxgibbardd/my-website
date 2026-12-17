@@ -163,6 +163,10 @@ body.home {
   font-size: 0.8em;
 }
 
+.tag-note:empty {
+  display: none;
+}
+
 .tag-note {
   font-size: 14px;
   font-weight: 380;

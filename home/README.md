@@ -47,7 +47,7 @@ A link with no `href` shows "coming soon" and doesn't navigate. When
 To swap which section gets which part of the tree, reorder the links (left to
 right: Travel, Training, Projects, Kitchen, Library).
 
-The trunk's label comes from `data-trunk` and `data-trunk-note` on the canvas.
+The trunk's label comes from `data-trunk` on the canvas (add `data-trunk-note` for a line under it).
 
 ## Tuning the shape
 
