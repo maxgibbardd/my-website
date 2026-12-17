@@ -181,7 +181,7 @@ Depends on: H0.
 Commit: 2f3b210
 
 ### H9. Family shows just its name
-Status: trying
+Status: on main (6bb1a8d)
 
 What: hovering the trunk shows "Family" with no line under it (was "Where
 all of it grows from"). An empty note no longer leaves a gap.
@@ -445,7 +445,7 @@ Commit: 57f2acf
 ## Shared
 
 ### X2. A tab icon for every page
-Status: trying
+Status: on main (066afcf)
 
 What: each page gets its own browser tab icon, like the Kitchen's sprig:
 - Home: a small fractal tree, its five limbs tipped with leaves in the
@@ -491,3 +491,4 @@ Commit: fab0c2e
   old Folio textarea pad removed. Home (H0 to H8) stays here.
 - 2026-12-17: Family's hover note removed (H9). A tab icon for every page,
   like the Kitchen's (X2).
+- 2026-12-17: Max approved the icons. X2 and H9 cherry-picked to main (066afcf, 6bb1a8d).
