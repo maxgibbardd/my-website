@@ -44,7 +44,7 @@
   // The trunk's three-way split: the angle of each first branch (radians from
   // straight up, positive is clockwise) and its length relative to the usual
   // 0.67. Uneven on purpose, like the rest of the tree.
-  var FORK = [-0.66, 0.03, 0.62];
+  var FORK = [-0.6, 0.03, 0.56];
   var FORK_LEN = [1.08, 1, 1.1];
 
   // Each section is the part of the tree above one branch. A branch is named by
@@ -72,7 +72,7 @@
     { path: 0, owners: [0, 1] },
     { path: 2, owners: [3, 4] }
   ];
-  var TRUNK_SHOW = 0.72; // drawn trunk height relative to the length the crown grows from
+  var TRUNK_SHOW = 0.48; // drawn trunk height relative to the length the crown grows from
 
   // Each section grows with its own habit, so the crown reads as five limbs of
   // one tree rather than one fractal stamped five times. l / r are the two
@@ -80,11 +80,11 @@
   // bends each generation toward straight up (positive) or lets it droop
   // (negative). Order matches SECTIONS.
   var SHAPES = [
-    { l: 0.50, r: 0.34, ratio: 0.675, curl: -0.05 },  // Travel: wide and wandering
-    { l: 0.36, r: 0.33, ratio: 0.665, curl: 0.10 },   // Training: tight, upright, springy
-    { l: 0.42, r: 0.40, ratio: 0.67, curl: 0.06 },    // Projects: orderly, near-symmetric
-    { l: 0.47, r: 0.45, ratio: 0.655, curl: 0.03 },   // Kitchen: round and bushy
-    { l: 0.40, r: 0.46, ratio: 0.68, curl: -0.12 }    // Library: tall then weeping
+    { l: 0.45, r: 0.37, ratio: 0.685, curl: 0.28 },  // Travel: reaches out a little wider
+    { l: 0.40, r: 0.35, ratio: 0.68, curl: 0.22 },   // Training: tighter and more upright
+    { l: 0.41, r: 0.39, ratio: 0.69, curl: 0.12 },   // Projects: tallest, near-even
+    { l: 0.36, r: 0.42, ratio: 0.68, curl: 0.22 },   // Kitchen: Training's mirror, not its copy
+    { l: 0.37, r: 0.46, ratio: 0.685, curl: 0.27 }   // Library: Travel's mirror, a touch looser
   ];
   var LEN_JITTER = 0.07; // per-branch length wobble, fixed by seed
 
@@ -277,8 +277,10 @@
           var sh = g < TRUNK_G ? SHAPES[g] : null;
           var ratio = sh ? sh.ratio : RATIO;
           var tl = sh ? sh.l : TURN_L, tr = sh ? sh.r : TURN_R;
-          // Curl pulls a branch toward vertical (or lets it hang), more as it gets finer.
-          var c = sh ? -sh.curl * Math.sin(ang) * Math.min(1, (d - 1) / 4) : 0;
+          // Curl pulls a branch back toward vertical, harder the further it has
+          // turned, so the outer limbs arc over instead of curling under.
+          var wrapped = Math.atan2(Math.sin(ang), Math.cos(ang));
+          var c = sh ? -sh.curl * wrapped * Math.min(1, (d - 1) / 4) : 0;
           var nl = len * ratio * (1 + jitter(d + 40, p * 2) * LEN_JITTER / JITTER);
           var nr = len * ratio * (1 + jitter(d + 40, p * 2 + 1) * LEN_JITTER / JITTER);
           branch(x2, y2, nl, ang - tl + c + jitter(d + 1, p * 2) + bend, d + 1, p * 2, g);
