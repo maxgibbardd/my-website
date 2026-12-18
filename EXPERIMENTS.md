@@ -438,10 +438,10 @@ Depends on: P1 (the cards and `.cards` CSS live in the stage).
 Commit: 57f2acf
 
 ### P16. Folio miniature starts blank
-Status: trying
+Status: on main (f54141d)
 
 What: the sample document ("The quiet draft") is gone. The page starts empty
-with the placeholder "Start writing. What you type stays in this browser."
+with the placeholder "Start writing. What you type stays local."
 and the title reads Untitled.folio. Whatever is typed is saved to
 localStorage (`folio-demo`) and comes back next visit; clearing the page
 clears it. Shortcuts still work from the first line.
@@ -514,3 +514,4 @@ Commit: fab0c2e
   like the Kitchen's (X2).
 - 2026-12-17: Max approved the icons. X2 and H9 cherry-picked to main (066afcf, 6bb1a8d).
 - 2026-12-18: Folio miniature: sample text out, placeholder in, like the old pad (P16).
+- 2026-12-18: Placeholder now "What you type stays local." P16 on main (f54141d).
