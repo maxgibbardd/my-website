@@ -520,8 +520,8 @@
       else global.location.href = items[g].href;
     }
 
-    /* Labels on the tree (H10): a.limb-label[data-limb="Projects"] sits beside
-       the first branch of that section and moves with it. Hidden while any
+    /* Labels on the tree (H10): a.limb-label[data-limb="Projects"] sits above
+       that section's part of the crown and moves with it. Hidden while any
        part is hovered, since the hover label takes over. */
     var limbLabels = Array.prototype.map.call(document.querySelectorAll('.limb-label'), function (el) {
       var name = el.getAttribute('data-limb');
@@ -530,21 +530,12 @@
     }).filter(Boolean);
 
     function placeLabels() {
-      var crown = document.documentElement.getAttribute('data-nav') === 'crown';
       limbLabels.forEach(function (l) {
-        var b = buckets[l.g][start[l.g]];
-        if (!b || !b.n) return;
-        var xy = b.xy, w = l.el.offsetWidth, h = l.el.offsetHeight, x, y;
-        if (crown) {
-          // Centered over the top of the section, arrow pointing down into it.
-          var bx = box[l.g];
-          x = (bx[0] + bx[2]) / 2 - w / 2;
-          y = bx[1] - h + 6;
-        } else {
-          // In the open fork just above where the section's first branch splits.
-          x = xy[2] - w / 2;
-          y = xy[3] - b.len * RATIO * 0.62 - h / 2;
-        }
+        var bx = box[l.g];
+        if (!isFinite(bx[0])) return;
+        // Centered over the top of the section, its arrow pointing down into it.
+        var w = l.el.offsetWidth, h = l.el.offsetHeight;
+        var x = (bx[0] + bx[2]) / 2 - w / 2, y = bx[1] - h + 6;
         l.el.style.transform = 'translate(' + Math.round(x) + 'px,' + Math.round(y) + 'px)';
         l.el.classList.toggle('is-away', hover >= 0);
         l.el.classList.add('is-placed');

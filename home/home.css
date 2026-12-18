@@ -179,7 +179,8 @@ body.home {
   }
 }
 
-/* The Projects label on the tree (H10). --------------------------------- */
+/* The Projects label on the tree (H10): above the crown, with a small drawn
+   arrow down into it. ----------------------------------------------------- */
 
 .limb-label {
   display: flex;
@@ -189,7 +190,7 @@ body.home {
   top: 0;
   left: 0;
   z-index: 1;
-  padding: 8px 4px;
+  padding: 8px 4px 0;
   color: var(--leaf-projects, var(--accent));
   font-size: 19px;
   font-style: italic;
@@ -214,25 +215,16 @@ body.home {
 .limb-label:hover,
 .limb-label:focus-visible {
   opacity: 1;
+}
+
+.limb-label:hover span,
+.limb-label:focus-visible span {
   text-decoration: underline;
   text-underline-offset: 4px;
   text-decoration-thickness: 1px;
 }
 
-/* The masthead version: one more item on the line under the name. */
-.sign-projects a {
-  color: var(--accent);
-  text-decoration: none;
-  pointer-events: auto;
-}
-
-.sign-projects a:hover {
-  text-decoration: underline;
-  text-underline-offset: 3px;
-}
-
 .limb-arrow {
-  display: none;
   width: 22px;
   height: 26px;
   margin-top: -2px;
@@ -241,21 +233,4 @@ body.home {
   stroke-width: 2;
   stroke-linecap: round;
   stroke-linejoin: round;
-}
-
-:root[data-nav="crown"] .limb-arrow {
-  display: block;
-}
-
-:root[data-nav="label"] .limb-label,
-:root[data-nav="crown"] .limb-label {
-  pointer-events: auto;
-}
-
-:root[data-nav="link"] .limb-label,
-:root[data-nav="none"] .limb-label,
-:root[data-nav="label"] .sign-projects,
-:root[data-nav="crown"] .sign-projects,
-:root[data-nav="none"] .sign-projects {
-  display: none;
 }
