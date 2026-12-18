@@ -195,33 +195,25 @@ Depends on: nothing. Safe to port alone.
 Commit: b0f7da7
 
 ### H10. A visible way into Projects
-Status: trying (pick one of three)
+Status: on main (a875d83)
 
-What: the tree only names a section on hover, so someone in a hurry might
-not find Projects. Three versions, switchable from the URL:
-- `?nav=crown` (default): "Projects" in green italic above the top of the
-  crown with a small hand-drawn arrow down into it; follows the sway.
-- `?nav=label`: "Projects" in the open fork just above where the middle
-  branch splits; moves with it.
-- `?nav=link`: one more item on the masthead line, "Software engineer ·
-  Philadelphia · Projects".
-Both tree versions are real links (tappable on a phone) and fade out while
-any part of the tree is hovered, since the hover label takes over.
+What: "Projects" in green italic above the top of the crown, with a small
+hand-drawn arrow down into it. It follows the sway, is a real link (tappable
+on a phone), and fades out while any part of the tree is hovered, since the
+hover label takes over. Tried against two other versions (the name in the
+middle branch's fork, and a masthead link); Max picked this one.
 
 Where:
-- `index.html`: the `data-nav` script in `<head>`; `<a class="limb-label">`
-  with the arrow SVG after `nav.limbs`; `<span class="sign-projects">` in the
-  masthead line.
+- `index.html`: `<a class="limb-label" data-limb="Projects">` with the arrow
+  SVG, after `nav.limbs`.
 - `home/grove.js`: `limbLabels` and `placeLabels()` (before the frame loop),
   and the `placeLabels()` call after `placeTag()` in `frame()`.
 - `home/home.css`: "The Projects label on the tree (H10)" block at the end.
 
-To port: keep only the chosen version (drop the `data-nav` script and the
-other's markup and CSS).
-
 Depends on: nothing; uses `--leaf-projects` if H2 is in, else the house green.
 
-Commit: 953e1b1
+Commits: 8af4fd3 area (three versions), then the arrow-only version; on main
+as a875d83.
 
 ### H-docs. Home design notes
 `home/DESIGN.md` (new) and the "Life around the tree" section of
@@ -545,3 +537,4 @@ Commit: fab0c2e
 - 2026-12-18: Folio miniature: sample text out, placeholder in, like the old pad (P16).
 - 2026-12-18: Placeholder now "What you type stays local." P16 on main (f54141d).
 - 2026-12-18: Max worried the home page might hide Projects. Three versions of a visible Projects link to compare (H10).
+- 2026-12-18: Max picked the arrow version of H10. Others removed; on main (a875d83).
