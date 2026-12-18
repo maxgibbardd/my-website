@@ -529,6 +529,19 @@ Depends on: P3, P17 (style shortcuts).
 
 Commit: b6f3cd6 (with P17)
 
+### P19. When the first tree was built
+Status: trying
+
+What: the This site caption now reads "One of the first things I ever built,
+in 2021, was a fractal tree in Processing." A year instead of "six years ago"
+so it doesn't go out of date.
+
+Where: the `.caption` in `#more-site`, `projects/index.html`.
+
+Depends on: nothing.
+
+Commit: f9c81b0
+
 ### P-docs. Projects design notes
 `projects/DESIGN.md` (new) and "The stage" section of `projects/README.md`.
 
@@ -619,3 +632,4 @@ Commit: c7a124f
 - 2026-12-18: H10 label moved a little higher; on main (8548651).
 - 2026-12-18: Web Analytics on, script on the public pages (X3), straight to main.
 - 2026-12-18: Share links on maxgibbard.com, straight to main (X4). Folio menus working (P17) and hover labels with shortcuts (P18), on the branch for a look first.
+- 2026-12-18: First tree sketch dated 2021 in the This site caption (P19).
