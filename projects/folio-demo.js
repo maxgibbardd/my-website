@@ -15,7 +15,8 @@
  *     go, and Esc brings everything back
  *   - checklist items tick when you click their box
  *
- * Nothing is saved or sent anywhere.
+ * It starts blank, with a placeholder. What you type is kept in this browser
+ * (localStorage) so it's still there next visit, and is never sent anywhere.
  */
 (function () {
   'use strict';
@@ -33,6 +34,17 @@
   var savedEl = root.querySelector('[data-fo-saved]');
   var scroller = root.querySelector('.fo-scroll');
 
+  var KEY = 'folio-demo';
+  try { var saved = localStorage.getItem(KEY); if (saved) page.innerHTML = saved; } catch (e) {}
+
+  // Placeholder: shown while the page has no text (a stray <br> counts as empty).
+  function checkEmpty() {
+    var empty = !page.textContent.trim() && !page.querySelector('li, img, hr');
+    page.classList.toggle('is-empty', empty);
+    if (empty && page.innerHTML && document.activeElement !== page) page.innerHTML = '';
+    return empty;
+  }
+
   function countWords(text) { return (String(text).trim().match(/\S+/g) || []).length; }
   function plural(n, w) { return n.toLocaleString() + ' ' + w + (n === 1 ? '' : 's'); }
 
@@ -46,6 +58,8 @@
 
   var saveTimer = null;
   function touched() {
+    var empty = checkEmpty();
+    try { if (empty) localStorage.removeItem(KEY); else localStorage.setItem(KEY, page.innerHTML); } catch (e) {}
     savedEl.textContent = 'Edited';
     clearTimeout(saveTimer);
     saveTimer = setTimeout(function () { savedEl.textContent = 'Saved'; }, 900);
@@ -219,5 +233,14 @@
     if (ev.key === 'Escape' && root.classList.contains('is-focused')) setFocus(false);
   });
 
+  // A blank page gets one empty paragraph on focus, so the shortcuts have a
+  // line to work on.
+  page.addEventListener('focus', function () {
+    if (page.innerHTML.trim()) return;
+    page.innerHTML = '<p><br></p>';
+    placeCaret(page.firstChild);
+  });
+  page.addEventListener('blur', checkEmpty);
+  checkEmpty();
   updateCount();
 })();
