@@ -437,6 +437,27 @@ Depends on: P1 (the cards and `.cards` CSS live in the stage).
 
 Commit: 57f2acf
 
+### P16. Folio miniature starts blank
+Status: trying
+
+What: the sample document ("The quiet draft") is gone. The page starts empty
+with the placeholder "Start writing. What you type stays in this browser."
+and the title reads Untitled.folio. Whatever is typed is saved to
+localStorage (`folio-demo`) and comes back next visit; clearing the page
+clears it. Shortcuts still work from the first line.
+
+Where:
+- `projects/index.html`: the empty `.fo-page` with `data-placeholder`, and
+  the title in `.fo-top`.
+- `projects/folio-demo.js`: `KEY` and the restore line, `checkEmpty()`, the
+  save in `touched()`, the `focus` handler that adds a first paragraph.
+- `projects/projects.css`: `.fo-page { position: relative; }` and
+  `.fo-page.is-empty::before`.
+
+Depends on: P3.
+
+Commit: fe49a42
+
 ### P-docs. Projects design notes
 `projects/DESIGN.md` (new) and "The stage" section of `projects/README.md`.
 
@@ -492,3 +513,4 @@ Commit: fab0c2e
 - 2026-12-17: Family's hover note removed (H9). A tab icon for every page,
   like the Kitchen's (X2).
 - 2026-12-17: Max approved the icons. X2 and H9 cherry-picked to main (066afcf, 6bb1a8d).
+- 2026-12-18: Folio miniature: sample text out, placeholder in, like the old pad (P16).
