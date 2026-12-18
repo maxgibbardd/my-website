@@ -194,6 +194,35 @@ Depends on: nothing. Safe to port alone.
 
 Commit: b0f7da7
 
+### H10. A visible way into Projects
+Status: trying (pick one of three)
+
+What: the tree only names a section on hover, so someone in a hurry might
+not find Projects. Three versions, switchable from the URL:
+- `?nav=crown` (default): "Projects" in green italic above the top of the
+  crown with a small hand-drawn arrow down into it; follows the sway.
+- `?nav=label`: "Projects" in the open fork just above where the middle
+  branch splits; moves with it.
+- `?nav=link`: one more item on the masthead line, "Software engineer ·
+  Philadelphia · Projects".
+Both tree versions are real links (tappable on a phone) and fade out while
+any part of the tree is hovered, since the hover label takes over.
+
+Where:
+- `index.html`: the `data-nav` script in `<head>`; `<a class="limb-label">`
+  with the arrow SVG after `nav.limbs`; `<span class="sign-projects">` in the
+  masthead line.
+- `home/grove.js`: `limbLabels` and `placeLabels()` (before the frame loop),
+  and the `placeLabels()` call after `placeTag()` in `frame()`.
+- `home/home.css`: "The Projects label on the tree (H10)" block at the end.
+
+To port: keep only the chosen version (drop the `data-nav` script and the
+other's markup and CSS).
+
+Depends on: nothing; uses `--leaf-projects` if H2 is in, else the house green.
+
+Commit: 953e1b1
+
 ### H-docs. Home design notes
 `home/DESIGN.md` (new) and the "Life around the tree" section of
 `home/README.md`. Port along with whatever H features go over, trimmed to
@@ -515,3 +544,4 @@ Commit: fab0c2e
 - 2026-12-17: Max approved the icons. X2 and H9 cherry-picked to main (066afcf, 6bb1a8d).
 - 2026-12-18: Folio miniature: sample text out, placeholder in, like the old pad (P16).
 - 2026-12-18: Placeholder now "What you type stays local." P16 on main (f54141d).
+- 2026-12-18: Max worried the home page might hide Projects. Three versions of a visible Projects link to compare (H10).
