@@ -14,6 +14,12 @@
 <link rel="stylesheet" href="shared/house.css">
 <link rel="stylesheet" href="home/home.css">
 <script src="shared/theme.js"></script>
+<script>
+  (function () {
+    var m = /[?&]nav=(label|crown|link|none)\b/.exec(location.search);
+    document.documentElement.setAttribute('data-nav', m ? m[1] : 'crown');
+  })();
+</script>
 </head>
 <body class="house home">
 
@@ -22,7 +28,7 @@
 <header class="masthead">
   <div class="sign">
     <h1><a href="index.html">Max Gibbard</a></h1>
-    <p>Software engineer &middot; Philadelphia</p>
+    <p>Software engineer &middot; Philadelphia<span class="sign-projects"> &middot; <a href="projects/">Projects</a></span></p>
   </div>
   <nav class="elsewhere" aria-label="Elsewhere">
     <a class="ico ico-github" href="https://github.com/maxgibbardd" aria-label="GitHub" title="GitHub"></a>
@@ -42,6 +48,13 @@
   <a href="kitchen/" data-note="The cookbook. Simple food, full plates">Kitchen</a>
   <a href="library/" data-note="What I'm reading, in order">Library</a>
 </nav>
+
+<!-- A quiet, always-visible way into Projects (H10). Three versions to try:
+     ?nav=crown  the name above the crown, with a small drawn arrow down into it (default)
+     ?nav=label  the name in the fork of the middle branch, moving with it
+     ?nav=link   one more item on the masthead line instead
+     ?nav=none   none of them. grove.js places the label each frame. -->
+<a class="limb-label" href="projects/" data-limb="Projects"><span>Projects</span><svg class="limb-arrow" viewBox="0 0 40 46" aria-hidden="true"><path d="M8 3 C 26 8, 32 22, 24 40 M 17 34 L 24 41 L 30 33"/></svg></a>
 
 <a class="tag" id="tag" hidden><span class="tag-inner"><span class="tag-name"></span><span class="tag-note"></span></span></a>
 
