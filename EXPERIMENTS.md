@@ -514,6 +514,21 @@ leaves on the page.
 
 Commit: fab0c2e
 
+### X3. Vercel Web Analytics
+Status: on main (c2ec9bb)
+
+What: Web Analytics switched on for the project, and its script added to the
+public pages, so visits, page views, referrers, countries and devices show up
+in the Vercel dashboard (and can be asked about here). No cookies. Not added
+to the private pages (login, hub, finance, workouts) or to the Kitchen's
+`/kitchen/r/...` share pages, which redirect straight to the Kitchen.
+
+Where: three lines before `</head>` in `index.html`, `kitchen/index.html`,
+`library/index.html`, `projects/index.html` and `travel/index.html`. A new
+public page needs the same three lines.
+
+Commit: c2ec9bb
+
 ---
 
 ## Log
@@ -542,3 +557,4 @@ Commit: fab0c2e
 - 2026-12-18: Max worried the home page might hide Projects. Three versions of a visible Projects link to compare (H10).
 - 2026-12-18: Max picked the arrow version of H10. Others removed; on main (a875d83).
 - 2026-12-18: H10 label moved a little higher; on main (8548651).
+- 2026-12-18: Web Analytics on, script on the public pages (X3), straight to main.
