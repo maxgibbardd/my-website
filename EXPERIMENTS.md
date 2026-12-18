@@ -210,6 +210,9 @@ Where:
   and the `placeLabels()` call after `placeTag()` in `frame()`.
 - `home/home.css`: "The Projects label on the tree (H10)" block at the end.
 
+v2: sits 16px higher (`bx[1] - h - 10`), and never higher than just under the
+name and its line when they overlap horizontally (narrow screens). On main as 8548651.
+
 Depends on: nothing; uses `--leaf-projects` if H2 is in, else the house green.
 
 Commits: 8af4fd3 area (three versions), then the arrow-only version; on main
@@ -538,3 +541,4 @@ Commit: fab0c2e
 - 2026-12-18: Placeholder now "What you type stays local." P16 on main (f54141d).
 - 2026-12-18: Max worried the home page might hide Projects. Three versions of a visible Projects link to compare (H10).
 - 2026-12-18: Max picked the arrow version of H10. Others removed; on main (a875d83).
+- 2026-12-18: H10 label moved a little higher; on main (8548651).
