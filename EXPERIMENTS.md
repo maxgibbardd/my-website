@@ -483,7 +483,7 @@ Depends on: P3.
 Commit: fe49a42
 
 ### P17. Folio miniature: Paragraph style and Font menus work
-Status: trying
+Status: on main (13db544)
 
 What: the two dropdowns were labels only. Now they open menus like the
 app's: Paragraph style (Normal text, Title, Heading 1 to 4, each shown at its
@@ -508,7 +508,7 @@ Depends on: P3.
 Commit: b6f3cd6 (with P18)
 
 ### P18. Folio miniature: hover labels and shortcuts
-Status: trying
+Status: on main (13db544)
 
 What: hovering (or tabbing to) any toolbar button shows a small label with
 its name and shortcut, written for the visitor's computer (⌘B on a Mac,
@@ -530,7 +530,7 @@ Depends on: P3, P17 (style shortcuts).
 Commit: b6f3cd6 (with P17)
 
 ### P19. When the first tree was built
-Status: trying
+Status: on main (13db544)
 
 What: the This site caption now reads "One of the first things I ever built,
 in 2021, was a fractal tree in Processing." A year instead of "six years ago"
@@ -633,3 +633,4 @@ Commit: c7a124f
 - 2026-12-18: Web Analytics on, script on the public pages (X3), straight to main.
 - 2026-12-18: Share links on maxgibbard.com, straight to main (X4). Folio menus working (P17) and hover labels with shortcuts (P18), on the branch for a look first.
 - 2026-12-18: First tree sketch dated 2021 in the This site caption (P19).
+- 2026-12-18: P17, P18 and P19 on main (13db544).
