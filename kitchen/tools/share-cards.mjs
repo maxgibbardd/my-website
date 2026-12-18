@@ -7,7 +7,7 @@ import { dirname, join, resolve } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import { createRequire } from "node:module";
 
-const SITE = "https://my-website-kappa-ashen.vercel.app/kitchen"; // the Kitchen section of the main site
+const SITE = "https://www.maxgibbard.com/kitchen"; // the Kitchen section of the main site
 const here = dirname(fileURLToPath(import.meta.url));
 const root = resolve(here, "..");
 const require = createRequire(join(here, "package.json"));
