@@ -482,6 +482,53 @@ Depends on: P3.
 
 Commit: fe49a42
 
+### P17. Folio miniature: Paragraph style and Font menus work
+Status: trying
+
+What: the two dropdowns were labels only. Now they open menus like the
+app's: Paragraph style (Normal text, Title, Heading 1 to 4, each shown at its
+size, with its shortcut) changes the current paragraph; Font (Folio's ten:
+Inter, Arial, Georgia, Lora, Source Serif, Times New Roman, Verdana, Trebuchet
+MS, Courier New, JetBrains Mono, each in its own face) changes the selection.
+Both show the current style and font as you move around. Headings in the page
+now use Folio's Inter instead of picking up this site's heading font.
+
+Where:
+- `projects/index.html`: the two `button.fo-select[data-fo-menu]`, the
+  `.fo-menu` element, and Lora, Source Serif 4 and JetBrains Mono added to the
+  Google Fonts link.
+- `projects/folio-demo.js`: "Paragraph style and Font menus (P17)" section,
+  `savedRange` / `restoreSelection()`, `refreshMenus()` called from
+  `refreshState()`.
+- `projects/projects.css`: `button.fo-select`, `.fo-menu`, `.fo-page h2-h5`
+  font reset, `.fo-page h5`.
+
+Depends on: P3.
+
+Commit: b6f3cd6 (with P18)
+
+### P18. Folio miniature: hover labels and shortcuts
+Status: trying
+
+What: hovering (or tabbing to) any toolbar button shows a small label with
+its name and shortcut, written for the visitor's computer (⌘B on a Mac,
+Ctrl+B elsewhere). The shortcuts match Folio's menus and all work in the
+demo: Bold ⌘B, Italic ⌘I, Underline ⌘U, Strikethrough ⇧⌘X, Bulleted list
+⇧⌘8, Numbered list ⇧⌘7, Checklist ⇧⌘9, Normal text ⌥⌘0, Heading 1 to 4
+⌥⌘1 to ⌥⌘4, Document outline ⌥⌘A, Focus mode ⇧⌘F.
+
+Where:
+- `projects/index.html`: `data-tip` / `data-kbd` on each toolbar button, the
+  `.fo-tip` element.
+- `projects/folio-demo.js`: "Hover labels and keyboard shortcuts (P18)"
+  section (`kbdText()`, `showTip()`, the shortcut `keydown` handler);
+  `setTheme()` updates the theme button's label.
+- `projects/projects.css`: `.fo-tip`.
+
+Depends on: P3, P17 (style shortcuts).
+
+Commit: b6f3cd6 (with P17)
+
 ### P-docs. Projects design notes
 `projects/DESIGN.md` (new) and "The stage" section of `projects/README.md`.
 
@@ -529,6 +576,19 @@ public page needs the same three lines.
 
 Commit: c2ec9bb
 
+### X4. Share links on maxgibbard.com
+Status: on main (c7a124f)
+
+What: every shared link preview (each recipe's share page and the home page)
+and the share-card tool now use https://www.maxgibbard.com instead of the old
+vercel.app address. README too.
+
+Where: `kitchen/r/*/index.html` (canonical, og:url, og:image, twitter:image),
+`index.html` (og:url, og:image, twitter:image), `kitchen/tools/share-cards.mjs`
+(`SITE`), `README.md`.
+
+Commit: c7a124f
+
 ---
 
 ## Log
@@ -558,3 +618,4 @@ Commit: c2ec9bb
 - 2026-12-18: Max picked the arrow version of H10. Others removed; on main (a875d83).
 - 2026-12-18: H10 label moved a little higher; on main (8548651).
 - 2026-12-18: Web Analytics on, script on the public pages (X3), straight to main.
+- 2026-12-18: Share links on maxgibbard.com, straight to main (X4). Folio menus working (P17) and hover labels with shortcuts (P18), on the branch for a look first.
