@@ -1,6 +1,6 @@
 # maxgibbard-site
 
-My personal site: [my-website-kappa-ashen.vercel.app](https://my-website-kappa-ashen.vercel.app).
+My personal site: [www.maxgibbard.com](https://www.maxgibbard.com).
 The front page is a fractal tree. Family is the trunk, and each branch is a
 section of the site. The public pages are plain HTML, CSS and JavaScript with no
 build step and no dependencies. Push to `main` and Vercel redeploys.
