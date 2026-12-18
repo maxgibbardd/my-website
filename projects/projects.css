@@ -1476,6 +1476,18 @@ body.pro {
   transition: background-color 300ms ease, box-shadow 300ms ease;
 }
 
+.fo-page {
+  position: relative;
+}
+
+/* Out of the flow, so the caret sits at the start of the line, not after it. */
+.fo-page.is-empty::before {
+  content: attr(data-placeholder);
+  position: absolute;
+  color: var(--muted);
+  pointer-events: none;
+}
+
 .fo-page .fo-t {
   margin: 0 0 12px;
   font-size: 36px;
