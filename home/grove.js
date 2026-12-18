@@ -482,6 +482,28 @@
       else global.location.href = items[g].href;
     }
 
+    /* Labels on the tree (H10): a.limb-label[data-limb="Projects"] sits above
+       that section's part of the crown and moves with it. Hidden while any
+       part is hovered, since the hover label takes over. */
+    var limbLabels = Array.prototype.map.call(document.querySelectorAll('.limb-label'), function (el) {
+      var name = el.getAttribute('data-limb');
+      for (var i = 0; i < SECTIONS.length; i++) if (items[i].name === name) return { el: el, g: i };
+      return null;
+    }).filter(Boolean);
+
+    function placeLabels() {
+      limbLabels.forEach(function (l) {
+        var bx = box[l.g];
+        if (!isFinite(bx[0])) return;
+        // Centered over the top of the section, its arrow pointing down into it.
+        var w = l.el.offsetWidth, h = l.el.offsetHeight;
+        var x = (bx[0] + bx[2]) / 2 - w / 2, y = bx[1] - h + 6;
+        l.el.style.transform = 'translate(' + Math.round(x) + 'px,' + Math.round(y) + 'px)';
+        l.el.classList.toggle('is-away', hover >= 0);
+        l.el.classList.add('is-placed');
+      });
+    }
+
     /* Frame loop --------------------------------------------------------- */
 
     function request() {
@@ -537,6 +559,7 @@
 
       draw();
       placeTag();
+      placeLabels();
 
       // If this device can't keep up, drop the finest twigs until it can.
       if (started) {

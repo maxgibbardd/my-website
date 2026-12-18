@@ -153,3 +153,59 @@ body.home {
     animation: none;
   }
 }
+
+/* The Projects label on the tree (H10): above the crown, with a small drawn
+   arrow down into it. ----------------------------------------------------- */
+
+.limb-label {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  position: fixed;
+  top: 0;
+  left: 0;
+  z-index: 1;
+  padding: 8px 4px 0;
+  color: var(--leaf-projects, var(--accent));
+  font-size: 19px;
+  font-style: italic;
+  font-weight: 500;
+  font-variation-settings: "SOFT" 100, "opsz" 36;
+  text-decoration: none;
+  text-shadow: 0 0 10px var(--ground), 0 0 3px var(--ground);
+  opacity: 0;
+  transition: opacity 400ms ease, color 160ms ease;
+  will-change: transform;
+}
+
+.limb-label.is-placed {
+  opacity: 0.9;
+}
+
+.limb-label.is-placed.is-away {
+  opacity: 0;
+  pointer-events: none;
+}
+
+.limb-label:hover,
+.limb-label:focus-visible {
+  opacity: 1;
+}
+
+.limb-label:hover span,
+.limb-label:focus-visible span {
+  text-decoration: underline;
+  text-underline-offset: 4px;
+  text-decoration-thickness: 1px;
+}
+
+.limb-arrow {
+  width: 22px;
+  height: 26px;
+  margin-top: -2px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
