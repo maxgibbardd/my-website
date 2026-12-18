@@ -23,7 +23,7 @@ Status: **trying** (on this branch only), **on main**, or **dropped**.
 ## Home
 
 ### H0. Scene layer and feature switches (needed by H2 to H8)
-Status: trying
+Status: on main (77c6265), with only `leaves` and `falling` switched on
 
 What: `grove.js` accepts an optional fourth argument, a scene object, and
 calls it each frame to draw under and over the tree. `life.js` is that scene;
@@ -68,7 +68,7 @@ To port: copy those three changes into `main`'s `grove.js`.
 Commits: 2f3b210 (v1), 7e77dc1 (v2)
 
 ### H2. Section-colored leaves
-Status: trying (v2)
+Status: on main (77c6265)
 
 What: leaves hang from each section's twigs in that section's color (Travel
 ochre, Training apricot, Projects green, Kitchen paprika, Library plum). They
@@ -95,7 +95,7 @@ To port: H0 with `leaves: true`, plus the CSS and the `setHover()` line.
 Commits: 2f3b210 (v1), e6117a2 (v2)
 
 ### H3. Falling leaves
-Status: trying
+Status: on main (77c6265); lands on the ground only, since the pond (H4) is off
 
 What: every 5 to 11 seconds a leaf lets go, rocks down, and lands on the
 ground (fades after a few seconds) or in the pond (floats, ripples, fades).
@@ -634,3 +634,4 @@ Commit: c7a124f
 - 2026-12-18: Share links on maxgibbard.com, straight to main (X4). Folio menus working (P17) and hover labels with shortcuts (P18), on the branch for a look first.
 - 2026-12-18: First tree sketch dated 2021 in the This site caption (P19).
 - 2026-12-18: P17, P18 and P19 on main (13db544).
+- 2026-12-18: Leaves and falling leaves on main (77c6265) on the original tree shape; pond, grass and animals stay off (switched off in FEATURES on main). Max: leaves are functional, no bells and whistles.
