@@ -535,7 +535,13 @@
         if (!isFinite(bx[0])) return;
         // Centered over the top of the section, its arrow pointing down into it.
         var w = l.el.offsetWidth, h = l.el.offsetHeight;
-        var x = (bx[0] + bx[2]) / 2 - w / 2, y = bx[1] - h + 6;
+        var x = (bx[0] + bx[2]) / 2 - w / 2, y = bx[1] - h - 10;
+        // Never up into the name and the line under it.
+        var sign = document.querySelector('.masthead .sign');
+        if (sign) {
+          var r = sign.getBoundingClientRect();
+          if (x < r.right + 12 && y < r.bottom + 6) y = r.bottom + 6;
+        }
         l.el.style.transform = 'translate(' + Math.round(x) + 'px,' + Math.round(y) + 'px)';
         l.el.classList.toggle('is-away', hover >= 0);
         l.el.classList.add('is-placed');
