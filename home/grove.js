@@ -499,9 +499,10 @@
       else global.location.href = items[g].href;
     }
 
-    /* Labels on the tree (H10): a.limb-label[data-limb="Projects"] sits above
-       that section's part of the crown and moves with it. Hidden while any
-       part is hovered, since the hover label takes over. */
+    /* The hint on the tree: .limb-label[data-limb="Projects"] sits above that
+       section's part of the crown and moves with it. Hidden while any part is
+       hovered, since the hover label takes over, and for good once someone
+       has explored (html.has-explored, in home.css). */
     var limbLabels = Array.prototype.map.call(document.querySelectorAll('.limb-label'), function (el) {
       var name = el.getAttribute('data-limb');
       for (var i = 0; i < SECTIONS.length; i++) if (items[i].name === name) return { el: el, g: i };

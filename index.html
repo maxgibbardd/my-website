@@ -59,9 +59,11 @@
   <a href="library/" data-note="What I'm reading, in order">Library</a>
 </nav>
 
-<!-- A quiet, always-visible way into Projects (H10): the name above the
-     crown with a small drawn arrow down into it. grove.js places it. -->
-<a class="limb-label" href="projects/" data-limb="Projects"><span>Projects</span><svg class="limb-arrow" viewBox="0 0 40 46" aria-hidden="true"><path d="M8 3 C 26 8, 32 22, 24 40 M 17 34 L 24 41 L 30 33"/></svg></a>
+<!-- A first-visit hint above the crown, with a small drawn arrow down into
+     it: tells people the branches are the menu. grove.js places it; it fades
+     for good once someone hovers or taps a part of the tree. The section
+     links themselves live in nav.limbs. -->
+<div class="limb-label limb-hint" data-limb="Projects" aria-hidden="true"><span><span class="hint-hover">hover a branch to explore</span><span class="hint-tap">tap a branch to explore</span></span><svg class="limb-arrow" viewBox="0 0 40 46"><path d="M8 3 C 26 8, 32 22, 24 40 M 17 34 L 24 41 L 30 33"/></svg></div>
 
 <a class="tag" id="tag" hidden><span class="tag-inner"><span class="tag-name"></span><span class="tag-note"></span></span></a>
 

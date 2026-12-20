@@ -167,8 +167,9 @@ body.home {
   }
 }
 
-/* The Projects label on the tree (H10): above the crown, with a small drawn
-   arrow down into it. ----------------------------------------------------- */
+/* The first-visit hint above the crown, with a small drawn arrow down into
+   it. Quiet: small italic, muted ink, like a note in the margin. It fades
+   for good once someone has explored (html.has-explored, set by grove.js). */
 
 .limb-label {
   display: flex;
@@ -179,46 +180,49 @@ body.home {
   left: 0;
   z-index: 1;
   padding: 8px 4px 0;
-  color: var(--leaf-projects, var(--accent));
-  font-size: 19px;
+  color: var(--ink-mute);
+  font-size: 16px;
   font-style: italic;
-  font-weight: 500;
-  font-variation-settings: "SOFT" 100, "opsz" 36;
-  text-decoration: none;
+  font-weight: 400;
+  font-variation-settings: "SOFT" 100, "opsz" 24;
+  white-space: nowrap;
   text-shadow: 0 0 10px var(--ground), 0 0 3px var(--ground);
+  pointer-events: none;
   opacity: 0;
-  transition: opacity 400ms ease, color 160ms ease;
+  transition: opacity 600ms ease;
   will-change: transform;
 }
 
 .limb-label.is-placed {
-  opacity: 0.9;
+  opacity: 0.85;
 }
 
-.limb-label.is-placed.is-away {
+.limb-label.is-placed.is-away,
+.has-explored .limb-label {
   opacity: 0;
-  pointer-events: none;
 }
 
-.limb-label:hover,
-.limb-label:focus-visible {
-  opacity: 1;
+/* Hover on a mouse or trackpad, tap on touch. */
+.hint-tap {
+  display: none;
 }
 
-.limb-label:hover span,
-.limb-label:focus-visible span {
-  text-decoration: underline;
-  text-underline-offset: 4px;
-  text-decoration-thickness: 1px;
+@media (hover: none), (pointer: coarse) {
+  .hint-hover {
+    display: none;
+  }
+  .hint-tap {
+    display: inline;
+  }
 }
 
 .limb-arrow {
-  width: 22px;
-  height: 26px;
+  width: 18px;
+  height: 22px;
   margin-top: -2px;
   fill: none;
   stroke: currentColor;
-  stroke-width: 2;
+  stroke-width: 1.6;
   stroke-linecap: round;
   stroke-linejoin: round;
 }
