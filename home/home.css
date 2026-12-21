@@ -60,6 +60,16 @@ body.home {
   pointer-events: none;
 }
 
+/* A few lines about me under the name, for people and for search. */
+.home .sign .bio {
+  max-width: 34ch;
+  margin-top: 14px;
+  font-size: 14.5px;
+  font-style: normal;
+  line-height: 1.5;
+  color: var(--ink-soft);
+}
+
 .home .masthead a,
 .home .masthead button {
   pointer-events: auto;

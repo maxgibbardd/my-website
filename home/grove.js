@@ -293,18 +293,35 @@
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
 
       var minX = Infinity, maxX = -Infinity, minY = Infinity, maxY = -Infinity;
+      var tips = [];
       grow(0, 1, 0, 0, 0.8, null, null, function (g, d, x1, y1, x2, y2) {
         minX = Math.min(minX, x1, x2); maxX = Math.max(maxX, x1, x2);
         minY = Math.min(minY, y1, y2); maxY = Math.max(maxY, y1, y2);
+        tips.push(x2, y2);
       });
       var bw = maxX - minX, bh = maxY - minY;
-      var topPad = Math.max(116, H * 0.15);
       var bottomPad = Math.max(18, H * 0.035);
       var padX = Math.max(12, W * 0.04);
-      // A little sideways overflow is fine on narrow screens; a tiny tree is not.
-      scale = Math.min((H - topPad - bottomPad) / bh, ((W - padX * 2) / bw) * 1.1);
-      ox = W / 2 - ((minX + maxX) / 2) * scale;
-      oy = H - bottomPad - maxY * scale;
+      function place(topPad) {
+        // A little sideways overflow is fine on narrow screens; a tiny tree is not.
+        scale = Math.min((H - topPad - bottomPad) / bh, ((W - padX * 2) / bw) * 1.1);
+        ox = W / 2 - ((minX + maxX) / 2) * scale;
+        oy = H - bottomPad - maxY * scale;
+      }
+      place(Math.max(116, H * 0.15));
+      // If the crown would grow into the name and the few lines under it,
+      // drop the tree below them instead.
+      var sign = document.querySelector('.masthead .sign');
+      if (sign) {
+        var r = sign.getBoundingClientRect(), m = 18;
+        for (var i = 0; i < tips.length; i += 2) {
+          var px = ox + tips[i] * scale, py = oy + tips[i + 1] * scale;
+          if (px < r.right + m && py < r.bottom + m) {
+            place(Math.max(116, H * 0.15, r.bottom + m));
+            break;
+          }
+        }
+      }
       request();
     }
 
