@@ -19,7 +19,8 @@ travels. Later, Max adding photos and stories to each stop.
 - No mode label on a leg I don't know ("Then" is gone).
 - No empty photo frames or "story coming soon". Photos and stories appear only once they exist.
 - One lede line, no instructions. The page shows how it works by doing it.
-- The map keeps its look: no borders, labels or background.
+- The map keeps its look: no borders, labels or background. No east or west edge either: it
+  wraps round like a globe.
 
 ## Signature
 **The line, drawn as you go.** The route of the trip you open draws itself on the map, and the
@@ -68,3 +69,6 @@ places; light: sun-bleached paper, teal land, terracotta).
 - 2026-12-16: After living with A, Max found the map on top and the long scroll odd, and the
   scroll-following a bit much. Moved the map beside a short list of trips, one line each, that
   open in place; the map only moves when he picks a trip or a dot. Kept the opening-out arrival.
+- 2026-12-20: Max wanted the map to be a continuous wheel, never stopping when he scrolls or
+  drags sideways. The map now wraps east-west (drawn once per copy of the world in view), a
+  sideways trackpad swipe or phone swipe spins it, and Pacific legs draw as one line.

@@ -22,7 +22,8 @@
  * zoomed in, drag to move around. A plain scroll still scrolls the page.
  *
  * The map is plain equirectangular (longitude across, latitude up), cropped to
- * 84°N-58°S.
+ * 84°N-58°S. East and west it has no edge: it wraps round like a globe, so
+ * dragging (or swiping sideways on a trackpad) keeps going forever.
  */
 (function () {
   'use strict';
@@ -198,12 +199,17 @@
     });
   }
 
+  // The same longitude, brought into -180..180.
+  function wrapLon(lon) { return ((lon + 180) % 360 + 360) % 360 - 180; }
+  // The copy of lon nearest to near (the world repeats every 360 degrees).
+  function nearLon(lon, near) { return lon + 360 * Math.round((near - lon) / 360); }
+
+  // North and south the map stops at its edges; east and west it wraps.
   function clampView(v) {
     var k = Math.min(kMax, Math.max(kMin, v.k));
-    var halfW = W / 2 / k, halfH = H / 2 / k;
-    var lon = Math.min(180 - halfW, Math.max(-180 + halfW, v.lon));
+    var halfH = H / 2 / k;
     var lat = Math.min(NORTH - halfH, Math.max(SOUTH + halfH, v.lat));
-    return { lon: lon, lat: lat, k: k };
+    return { lon: wrapLon(v.lon), lat: lat, k: k };
   }
 
   // Zoomed all the way out: fill the canvas edge to edge (on a phone that
@@ -218,11 +224,22 @@
     homeView = clampView({ lon: mid, lat: (NORTH + SOUTH) / 2, k: kMin });
   }
 
+  // The narrowest stretch of longitude holding all of lons, going whichever
+  // way round the world is shorter: [west, east], east possibly past 180.
+  function lonSpan(lons) {
+    var s = lons.map(wrapLon).sort(function (a, b) { return a - b; });
+    if (s.length < 2) return [s[0] || 0, s[0] || 0];
+    // Leave out the widest gap between neighbors (counting the one round the back).
+    var gap = s[0] + 360 - s[s.length - 1], cut = 0;
+    for (var i = 1; i < s.length; i++) if (s[i] - s[i - 1] > gap) { gap = s[i] - s[i - 1]; cut = i; }
+    return cut === 0 ? [s[0], s[s.length - 1]] : [s[cut], s[cut - 1] + 360];
+  }
+
   // Frame a trip's stops with room around them.
   function fitTrip(t) {
-    var lons = t.stops.map(function (p) { return p.lon; });
+    var lons = lonSpan(t.stops.map(function (p) { return p.lon; }));
     var lats = t.stops.map(function (p) { return p.lat; });
-    var lon0 = Math.min.apply(null, lons), lon1 = Math.max.apply(null, lons);
+    var lon0 = lons[0], lon1 = lons[1];
     var lat0 = Math.min.apply(null, lats), lat1 = Math.max.apply(null, lats);
     var k = Math.min(W * 0.5 / Math.max(lon1 - lon0, 0.5), H * 0.5 / Math.max(lat1 - lat0, 0.5));
     // Never closer than about 24 degrees across, so you can still tell where
@@ -231,7 +248,22 @@
     return clampView({ lon: (lon0 + lon1) / 2, lat: (lat0 + lat1) / 2, k: k });
   }
 
-  function x(lon) { return W / 2 + (lon - view.lon) * view.k; }
+  // shift: which copy of the world is being drawn (a multiple of 360).
+  var shift = 0;
+  function x(lon) { return W / 2 + (lon + shift - view.lon) * view.k; }
+
+  // The copies of the world that reach the canvas. pad (degrees) widens the
+  // net for things drawn out past a copy's edge, like a leg across the Pacific.
+  function shifts(pad) {
+    var half = W / 2 / view.k + (pad || 0), out = [];
+    var n0 = Math.ceil((view.lon - half - 180) / 360), n1 = Math.floor((view.lon + half + 180) / 360);
+    for (var n = n0; n <= n1; n++) out.push(n * 360);
+    return out;
+  }
+  function eachCopy(pad, fn) {
+    shifts(pad).forEach(function (s) { shift = s; fn(); });
+    shift = 0;
+  }
   function y(lat) { return H / 2 - (lat - view.lat) * view.k; }
 
   function size() {
@@ -258,7 +290,7 @@
   function drawLand() {
     // Map degrees straight onto the canvas: x = longitude, y = -latitude.
     var k = view.k * dpr;
-    ctx.setTransform(k, 0, 0, -k, dpr * (W / 2 - view.lon * view.k), dpr * (H / 2 + view.lat * view.k));
+    ctx.setTransform(k, 0, 0, -k, dpr * (W / 2 + (shift - view.lon) * view.k), dpr * (H / 2 + view.lat * view.k));
     ctx.fillStyle = colors.land;
     ctx.fill(land);
     ctx.strokeStyle = colors.coast;
@@ -294,19 +326,13 @@
     if (t.legs.length < 1 || amount <= 0) return;
     var arcs = [], total = 0;
     t.legs.forEach(function (lg) {
-      // A leg across the Pacific (more than 180 degrees of longitude apart)
-      // goes the short way: off one edge of the map and back in at the other.
-      var d = lg.to.lon - lg.from.lon;
-      var parts = Math.abs(d) <= 180 ? [[lg.from, lg.to]] : (function () {
-        var s = d > 0 ? -360 : 360;
-        return [[lg.from, { lon: lg.to.lon + s, lat: lg.to.lat }], [{ lon: lg.from.lon - s, lat: lg.from.lat }, lg.to]];
-      })();
-      parts.forEach(function (pr) {
-        var l = leg(pr[0], pr[1], lg.by === 'plane');
-        l.lg = lg;
-        arcs.push(l);
-        total += l.len;
-      });
+      // Every leg goes the short way round: one across the Pacific runs on
+      // into the next copy of the world, which wraps round to meet it.
+      var to = { lon: nearLon(lg.to.lon, lg.from.lon), lat: lg.to.lat };
+      var l = leg(lg.from, to, lg.by === 'plane');
+      l.lg = lg;
+      arcs.push(l);
+      total += l.len;
     });
     var left = total * amount;
     ctx.save();
@@ -338,7 +364,7 @@
   var HOME0 = HOMES[0] || { lon: 0, lat: 0 };
   function reveal(p) {
     if (intro >= 1) return 1;
-    var d = Math.hypot(p.lon - HOME0.lon, p.lat - HOME0.lat);
+    var d = Math.hypot(nearLon(p.lon, HOME0.lon) - HOME0.lon, p.lat - HOME0.lat);
     return Math.max(0, Math.min(1, (intro * 210 - d) / 25));
   }
 
@@ -411,8 +437,8 @@
 
   // Zoom in on a country dot far enough that its places come apart.
   function openCluster(c) {
-    var lons = c.places.map(function (p) { return p.lon; }), lats = c.places.map(function (p) { return p.lat; });
-    var lon0 = Math.min.apply(null, lons), lon1 = Math.max.apply(null, lons);
+    var lons = lonSpan(c.places.map(function (p) { return p.lon; })), lats = c.places.map(function (p) { return p.lat; });
+    var lon0 = lons[0], lon1 = lons[1];
     var lat0 = Math.min.apply(null, lats), lat1 = Math.max.apply(null, lats);
     var k = Math.min(W * 0.5 / Math.max(lon1 - lon0, 0.5), H * 0.5 / Math.max(lat1 - lat0, 0.5), W / 10);
     k = Math.max(k, kMin * CLUSTER_UNTIL * 1.2);
@@ -420,20 +446,24 @@
     glide(clampView({ lon: (lon0 + lon1) / 2, lat: (lat0 + lat1) / 2, k: k }), false, 800);
   }
 
+  // Each layer is drawn once for every copy of the world in view, so the map
+  // runs on without a seam however far east or west you go.
   function draw() {
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     ctx.clearRect(0, 0, W, H);
-    drawLand();
-    drawHome();
+    eachCopy(0, drawLand);
+    eachCopy(10, drawHome);
     var focus = chosen || lit;
-    if (chosen) drawRoute(chosen, route);
-    else if (lit) drawRoute(lit, 1);
-    if (clustered()) clusters.forEach(drawCluster);
-    else {
-      // Pins of the trip in focus go on top.
-      PLACES.forEach(function (p) { if (!focus || p.t !== focus) drawPin(p, !!focus); });
-      if (focus) focus.stops.forEach(function (p) { drawPin(p, false); });
-    }
+    if (chosen) eachCopy(180, function () { drawRoute(chosen, route); });
+    else if (lit) eachCopy(180, function () { drawRoute(lit, 1); });
+    eachCopy(10, function () {
+      if (clustered()) clusters.forEach(drawCluster);
+      else {
+        // Pins of the trip in focus go on top.
+        PLACES.forEach(function (p) { if (!focus || p.t !== focus) drawPin(p, !!focus); });
+        if (focus) focus.stops.forEach(function (p) { drawPin(p, false); });
+      }
+    });
     placeTag();
   }
 
@@ -448,6 +478,8 @@
   function glide(to, withRoute, ms) {
     if (anim) cancelAnimationFrame(anim.raf);
     var from = { lon: view.lon, lat: view.lat, k: view.k };
+    // Head for whichever copy of the target is nearer, the short way round.
+    to = { lon: nearLon(to.lon, from.lon), lat: to.lat, k: to.k };
     var dist = Math.abs(Math.log(to.k / from.k)) + Math.hypot(to.lon - from.lon, to.lat - from.lat) / 60;
     var dur = reduced ? 0 : (ms || Math.min(1300, 520 + dist * 260));
     var t0 = performance.now();
@@ -463,20 +495,21 @@
       if (withRoute) route = reduced ? 1 : Math.max(0, Math.min(1, (t - 0.45) / 0.55));
       draw();
       if (t < 1) anim.raf = requestAnimationFrame(frame);
-      else { anim = null; settle(); }
+      else { anim = null; view.lon = wrapLon(view.lon); settle(); }
     }
     anim.raf = requestAnimationFrame(frame);
   }
 
   function atHome() {
     return !chosen && Math.abs(view.k / homeView.k - 1) < 0.01 &&
-      Math.abs(view.lon - homeView.lon) < 0.5 && Math.abs(view.lat - homeView.lat) < 0.5;
+      Math.abs(nearLon(view.lon, homeView.lon) - homeView.lon) < 0.5 && Math.abs(view.lat - homeView.lat) < 0.5;
   }
 
   function settle() {
     whole.hidden = atHome();
     var zoomed = view.k > kMin * 1.02;
-    canvas.classList.toggle('can-drag', zoomed);
+    // With a mouse the map can always be dragged round, even zoomed all the way out.
+    canvas.classList.add('can-drag');
     // Zoomed in, a finger on the map moves the map; zoomed out, it scrolls the page.
     canvas.classList.toggle('zoomed', zoomed);
     zoomIn.disabled = view.k >= kMax * 0.99;
@@ -518,7 +551,8 @@
   }
 
   function focusLeg(lg) {
-    var lon0 = Math.min(lg.from.lon, lg.to.lon), lon1 = Math.max(lg.from.lon, lg.to.lon);
+    var to = nearLon(lg.to.lon, lg.from.lon);
+    var lon0 = Math.min(lg.from.lon, to), lon1 = Math.max(lg.from.lon, to);
     var lat0 = Math.min(lg.from.lat, lg.to.lat), lat1 = Math.max(lg.from.lat, lg.to.lat);
     var k = Math.min(W * 0.45 / Math.max(lon1 - lon0, 0.5), H * 0.45 / Math.max(lat1 - lat0, 0.5), kMax);
     glide(clampView({ lon: (lon0 + lon1) / 2, lat: (lat0 + lat1) / 2, k: k }), false, 700);
@@ -658,6 +692,7 @@
   }
 
   var shownFor = null;
+  var anchorLon = null;  // longitude under the pointer, so the label finds the right copy
 
   function placeTag() {
     var p = hovered;
@@ -674,7 +709,8 @@
       shownFor = p;
       }
     }
-    var px = x(p.lon), py = y(p.lat);
+    // Over the copy of the dot nearest the pointer (or the middle of the map).
+    var px = W / 2 + (nearLon(p.lon, anchorLon == null ? view.lon : anchorLon) - view.lon) * view.k, py = y(p.lat);
     var tw = tag.offsetWidth, th = tag.offsetHeight;
     // Above the pin, kept inside the map.
     var left = Math.min(W - tw, Math.max(0, px - tw / 2));
@@ -688,9 +724,10 @@
 
   function pinAt(mx, my) {
     var best = null, bestD = 14 * 14;
+    var here = view.lon + (mx - W / 2) / view.k;   // the longitude under the pointer
     var all = (clustered() ? clusters.map(function (c) { return c.places.length === 1 ? c.places[0] : c; }) : PLACES).concat(HOMES);
     all.forEach(function (p) {
-      var dx = x(p.lon) - mx, dy = y(p.lat) - my, d = dx * dx + dy * dy;
+      var dx = x(nearLon(p.lon, here)) - mx, dy = y(p.lat) - my, d = dx * dx + dy * dy;
       // Dots of the trip on show win ties with dots behind them.
       if (chosen && p.t === chosen) d *= 0.6;
       if (d < bestD) { bestD = d; best = p; }
@@ -743,6 +780,7 @@
   canvas.addEventListener('pointermove', function (ev) {
     var m = local(ev);
     if (!down[ev.pointerId]) {
+      anchorLon = view.lon + (m.x - W / 2) / view.k;
       if (ev.pointerType === 'mouse') setHover(pinAt(m.x, m.y));
       return;
     }
@@ -752,12 +790,14 @@
     if (g.kind === 'drag') {
       var dx = m.x - g.x, dy = m.y - g.y;
       if (!g.moved && Math.abs(dx) + Math.abs(dy) < 4) return;
-      // Zoomed out on a touch screen, leave swipes to the page.
-      if (ev.pointerType !== 'mouse' && view.k <= kMin * 1.02) return;
+      // Zoomed out on a touch screen, up-and-down swipes scroll the page (the
+      // browser takes those); sideways ones spin the map round.
+      var spinOnly = ev.pointerType !== 'mouse' && view.k <= kMin * 1.02;
+      if (spinOnly && Math.abs(dy) > Math.abs(dx) && !g.moved) return;
       g.moved = true;
       canvas.classList.add('dragging');
       setHover(null);
-      view = clampView({ lon: g.view.lon - dx / g.view.k, lat: g.view.lat + dy / g.view.k, k: g.view.k });
+      view = clampView({ lon: g.view.lon - dx / g.view.k, lat: spinOnly ? g.view.lat : g.view.lat + dy / g.view.k, k: g.view.k });
       draw();
       settle();
     } else {
@@ -806,7 +846,7 @@
   canvas.addEventListener('pointercancel', function (ev) { lift(ev); });
 
   canvas.addEventListener('pointerleave', function (ev) {
-    if (ev.pointerType === 'mouse' && !down[ev.pointerId]) setHover(null);
+    if (ev.pointerType === 'mouse' && !down[ev.pointerId]) { setHover(null); anchorLon = null; }
   });
 
   canvas.addEventListener('dblclick', function (ev) {
@@ -817,8 +857,22 @@
 
   // Pinching on a trackpad arrives as a wheel event with ctrlKey set (and
   // Ctrl/Cmd + scroll wheel looks the same). A plain scroll scrolls the page.
+  // A sideways swipe on a trackpad (or Shift + scroll wheel) spins the map
+  // east or west, round and round; an up-and-down scroll is left to the page.
   canvas.addEventListener('wheel', function (ev) {
-    if (!ev.ctrlKey && !ev.metaKey) return;
+    if (!ev.ctrlKey && !ev.metaKey) {
+      var unit = ev.deltaMode === 1 ? 16 : 1;
+      var sx = ev.deltaX * unit;
+      if (ev.shiftKey && !sx) sx = ev.deltaY * unit;
+      if (!sx || Math.abs(sx) < Math.abs(ev.deltaY * unit) && !ev.shiftKey) return;
+      ev.preventDefault();
+      if (anim) { cancelAnimationFrame(anim.raf); anim = null; }
+      setHover(null);
+      view = clampView({ lon: view.lon + sx / view.k, lat: view.lat, k: view.k });
+      draw();
+      settle();
+      return;
+    }
     ev.preventDefault();
     if (anim) { cancelAnimationFrame(anim.raf); anim = null; }
     var m = local(ev);

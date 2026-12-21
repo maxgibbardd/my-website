@@ -24,6 +24,10 @@ Zoom with the + and - buttons, a double-click or double-tap, a pinch (trackpad
 or phone), or Ctrl/Cmd with the scroll wheel, then drag to move around. A plain
 scroll still scrolls the page.
 
+The map has no east or west edge: it wraps round like a globe. Drag it, swipe
+sideways on a trackpad or phone, or Shift + scroll, and it keeps going. Legs
+across the Pacific (Vancouver to Maui to Bangkok) draw as one unbroken line.
+
 Colors are this room's own: the espresso masthead fades into a deep evergreen,
 the land is sand-tinted and the places are sunset orange. In light mode:
 sun-bleached paper, teal-tinted land, terracotta dots.
