@@ -28,6 +28,13 @@ The map has no east or west edge: it wraps round like a globe. Drag it, swipe
 sideways on a trackpad or phone, or Shift + scroll, and it keeps going. Legs
 across the Pacific (Vancouver to Maui to Bangkok) draw as one unbroken line.
 
+Each trip also shows how I got there from home and back: a quiet "Getting
+there" line above the first stop and "Getting home" below the last, and on the
+map the drive to the airport (or to Toronto) as a thin gray dotted line and the
+flights as fainter dotted arcs. Stopovers (Toronto, JFK, Newark...) live in
+WAYPOINTS in places.js and get a small gray dot; they don't count as places.
+A trip to one place (Seattle, Tokyo) frames the whole way there.
+
 Colors are this room's own: the espresso masthead fades into a deep evergreen,
 the land is sand-tinted and the places are sunset orange. In light mode:
 sun-bleached paper, teal-tinted land, terracotta dots.

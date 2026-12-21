@@ -72,3 +72,7 @@ places; light: sun-bleached paper, teal land, terracotta).
 - 2026-12-20: Max wanted the map to be a continuous wheel, never stopping when he scrolls or
   drags sideways. The map now wraps east-west (drawn once per copy of the world in view), a
   sideways trackpad swipe or phone swipe spins it, and Pacific legs draw as one line.
+- 2026-12-21: Max asked to show where each trip started. Trips now carry the way there and
+  back from home (drives gray and dotted, flights as fainter arcs, a "Getting there" and
+  "Getting home" line in the itinerary). The trip itself stays the loudest thing on the map.
+  Summer 2017 and El Segundo have none, by his call.

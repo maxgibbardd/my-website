@@ -32,6 +32,9 @@
   var HOMES = (window.HOMES || (window.HOME ? [window.HOME] : [])).slice();
   HOMES.forEach(function (h) { h.home = true; });
   var PLACES = (window.PLACES || []).slice();
+  // Stopovers on the way to a trip and back (airports, a city on the drive).
+  // Not places I've been in the sense of the tally: no dots of their own.
+  var WAYPOINTS = window.WAYPOINTS || {};
   function $(id) { return document.getElementById(id); }
 
   var wrap = $('map-wrap');
@@ -134,7 +137,26 @@
     t.name = t.key || joinNames(countries);
     t.when = span(t);
     t.ahead = t.start > thisMonth;
+    // Getting there from home and getting back (see `from` and `back` in places.js).
+    var first = t.stops[0], last = t.stops[t.stops.length - 1];
+    t.out = first.from ? way(first.from, first, first.by) : [];
+    t.back = last.back ? way([{ at: last }].concat(last.back)) : [];
   });
+
+  // A chain of legs through stopovers: home, an airport, a city on the way.
+  // Each step is { at, by }: where it reaches and how. `at` is a name from
+  // window.WAYPOINTS, 'home', or a stop itself. When `end` is given the chain
+  // finishes there, reached `endBy`.
+  function way(steps, end, endBy) {
+    var pts = steps.map(function (s) {
+      var at = s.at === 'home' ? HOMES[0] : typeof s.at === 'string' ? WAYPOINTS[s.at] : s.at;
+      return { p: at, by: s.by };
+    }).filter(function (s) { return s.p; });
+    if (end) pts.push({ p: end, by: endBy });
+    var legs = [];
+    for (var i = 1; i < pts.length; i++) legs.push({ from: pts[i - 1].p, to: pts[i].p, by: pts[i].by });
+    return legs;
+  }
 
   /* Countries from far away ------------------------------------------------ */
 
@@ -237,8 +259,12 @@
 
   // Frame a trip's stops with room around them.
   function fitTrip(t) {
-    var lons = lonSpan(t.stops.map(function (p) { return p.lon; }));
-    var lats = t.stops.map(function (p) { return p.lat; });
+    var pts = t.stops;
+    // A trip to one place frames the way there too, so the line home shows.
+    var one = t.stops.every(function (p) { return p.name === t.stops[0].name; });
+    if (one) t.out.concat(t.back).forEach(function (lg) { pts = pts.concat([lg.from, lg.to]); });
+    var lons = lonSpan(pts.map(function (p) { return p.lon; }));
+    var lats = pts.map(function (p) { return p.lat; });
     var lon0 = lons[0], lon1 = lons[1];
     var lat0 = Math.min.apply(null, lats), lat1 = Math.max.apply(null, lats);
     var k = Math.min(W * 0.5 / Math.max(lon1 - lon0, 0.5), H * 0.5 / Math.max(lat1 - lat0, 0.5));
@@ -323,7 +349,9 @@
   // Each leg drawn in the style of how I traveled it; the route draws itself
   // in from the first stop as amount goes from 0 to 1.
   function drawRoute(t, amount) {
-    if (t.legs.length < 1 || amount <= 0) return;
+    if (amount <= 0) return;
+    drawWay(t, t.out, amount);
+    drawWay(t, t.back, amount);
     var arcs = [], total = 0;
     t.legs.forEach(function (lg) {
       // Every leg goes the short way round: one across the Pacific runs on
@@ -354,6 +382,56 @@
         ctx.lineTo(v * v * l.ax + 2 * v * u * l.cx + u * u * l.bx, v * v * l.ay + 2 * v * u * l.cy + u * u * l.by);
       }
       ctx.stroke();
+    });
+    ctx.restore();
+  }
+
+  // The way there and back, quieter than the trip: flights keep their dotted
+  // arcs but fainter, and the drive to the airport (or to Toronto) is a thin
+  // gray dotted line. Stopovers get a small gray dot. Draws in with the route.
+  function drawWay(t, legs, amount) {
+    if (!legs.length) return;
+    var arcs = [], total = 0;
+    legs.forEach(function (lg) {
+      var l = leg(lg.from, { lon: nearLon(lg.to.lon, lg.from.lon), lat: lg.to.lat }, lg.by === 'plane');
+      l.lg = lg;
+      arcs.push(l);
+      total += l.len;
+    });
+    var left = total * amount;
+    ctx.save();
+    ctx.lineCap = 'round';
+    ctx.lineJoin = 'round';
+    var quiet = (t.ahead ? 0.6 : 1) * (litLeg ? 0.35 : 1);
+    arcs.forEach(function (l) {
+      var fly = l.lg.by === 'plane';
+      if (left > 0) {
+        var f = Math.min(1, left / l.len);
+        ctx.strokeStyle = fly ? colors.route : colors.home;
+        ctx.globalAlpha = quiet * (fly ? 0.7 : 0.6);
+        ctx.lineWidth = fly ? 1.4 : 1.2;
+        ctx.setLineDash(fly ? mode('plane').dash : [2, 4]);
+        ctx.beginPath();
+        ctx.moveTo(l.ax, l.ay);
+        for (var n = 1, N = 16; n <= N * f + 1e-6; n++) {
+          var u = Math.min(f, n / N), v = 1 - u;
+          ctx.lineTo(v * v * l.ax + 2 * v * u * l.cx + u * u * l.bx, v * v * l.ay + 2 * v * u * l.cy + u * u * l.by);
+        }
+        ctx.stroke();
+      }
+      left -= l.len;
+    });
+    // A small dot at each stopover (home has its ring, stops their pins).
+    ctx.setLineDash([]);
+    ctx.fillStyle = colors.home;
+    ctx.globalAlpha = quiet * 0.7;
+    legs.forEach(function (lg) {
+      [lg.from, lg.to].forEach(function (p) {
+        if (p.home || p.t) return;
+        ctx.beginPath();
+        ctx.arc(x(nearLon(p.lon, lg.from.lon)), y(p.lat), 2.2, 0, Math.PI * 2);
+        ctx.fill();
+      });
     });
     ctx.restore();
   }
@@ -589,8 +667,33 @@
     return box;
   }
 
+  // One plain line for the way there or back: "Drove to Kingston and Toronto,
+  // flew to Vancouver." A stopover named 'home' reads as "drove home".
+  var VERBS = { car: 'Drove', plane: 'Flew', train: 'Took the train', bus: 'Took the bus', boat: 'Sailed', walk: 'Walked' };
+  function waySentence(legs) {
+    var parts = [];
+    legs.forEach(function (lg) {
+      var verb = VERBS[lg.by] || 'Went';
+      var prev = parts[parts.length - 1];
+      if (prev && prev.verb === verb && !lg.to.home && !prev.home) prev.where.push(lg.to.name);
+      else parts.push({ verb: verb, where: lg.to.home ? null : [lg.to.name], home: lg.to.home });
+    });
+    return parts.map(function (pt, i) {
+      var v = i ? pt.verb.charAt(0).toLowerCase() + pt.verb.slice(1) : pt.verb;
+      return v + (pt.home ? ' home' : ' to ' + joinNames(pt.where).replace(' & ', ' and '));
+    }).join(', ') + '.';
+  }
+
+  function wayRow(legs, label, cls) {
+    var li = el('li', 'j-way ' + cls);
+    li.appendChild(el('span', 'j-mode', label));
+    li.appendChild(el('span', 'j-span', waySentence(legs)));
+    return li;
+  }
+
   function itinerary(t) {
     var list = el('ol', 'itinerary');
+    if (t.out.length) list.appendChild(wayRow(t.out, 'Getting there', 'is-out'));
     t.stops.forEach(function (p, i) {
       if (i > 0 && t.legs.length) {
         var lg = t.legs[i - 1], m = mode(lg.by);
@@ -623,6 +726,7 @@
       p.jel = si;
       list.appendChild(si);
     });
+    if (t.back.length) list.appendChild(wayRow(t.back, 'Getting home', 'is-home'));
     return list;
   }
 

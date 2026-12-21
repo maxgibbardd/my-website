@@ -505,6 +505,29 @@ body.travel {
   color: var(--ink-mute);
 }
 
+/* The way there and back: one quiet line above the first stop and below the
+   last, on a faint dotted stretch of rail. */
+.j-way {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 2px 12px;
+  min-height: 40px;
+}
+
+.j-way::before {
+  content: "";
+  position: absolute;
+  left: 11.5px;
+  top: 4px;
+  bottom: 4px;
+  border-left: 1px dotted var(--ink-faint);
+}
+
+.j-way .j-mode {
+  color: var(--ink-faint);
+}
+
 /* My story for a stop or a leg, when I've written one. */
 .j-story {
   max-width: 60ch;
