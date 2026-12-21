@@ -18,8 +18,10 @@
  *     go, and Esc brings everything back
  *   - checklist items tick when you click their box
  *
- * It starts blank, with a placeholder. What you type is kept in this browser
- * (localStorage) so it's still there next visit, and is never sent anywhere.
+ * It starts with one line showing off the four marks (italic, underline, bold,
+ * strikethrough), each already applied; clear it and the placeholder shows.
+ * What you type is kept in this browser (localStorage) so it's still there
+ * next visit, and is never sent anywhere.
  */
 (function () {
   'use strict';
@@ -37,8 +39,14 @@
   var savedEl = root.querySelector('[data-fo-saved]');
   var scroller = root.querySelector('.fo-scroll');
 
-  var KEY = 'folio-demo';
-  try { var saved = localStorage.getItem(KEY); if (saved) page.innerHTML = saved; } catch (e) {}
+  // The page a first visit opens on. The same tags the toolbar makes, so the
+  // buttons light up when the caret is in one. (The key moved to -v2 when this
+  // was added, so older blank saves don't hide it.)
+  var START = '<p>Text can be <i>italicized</i>, <u>underlined</u>, <b>bolded</b>, or <s>struck through</s>.</p>';
+  var KEY = 'folio-demo-v2';
+  var saved = null;
+  try { saved = localStorage.getItem(KEY); localStorage.removeItem('folio-demo'); } catch (e) {}
+  page.innerHTML = saved || START;
 
   // Placeholder: shown while the page has no text (a stray <br> counts as empty).
   function checkEmpty() {
