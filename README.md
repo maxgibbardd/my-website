@@ -25,6 +25,8 @@ Still to come, as its own folder: `training/`.
 
 The rest is plumbing:
 
+    robots.txt      keeps /private and /api out of search; points to the sitemap
+    sitemap.xml     public pages for Google. Add a line when a section goes live
     middleware.js   turns away anyone without a session at /private
     vercel.json     redirects, routes /api/* to the function, headers, nightly job
     scripts/        dev server, password hasher
