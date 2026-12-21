@@ -73,7 +73,10 @@
   <div class="sign">
     <h1><a href="index.html">Max Gibbard</a></h1>
     <p>Software engineer &middot; Philadelphia</p>
-    <p class="bio">I&rsquo;m a software engineer in Philadelphia for the H-47 Chinook at Boeing. Outside of work I cook, run/bike/swim, read, and travel. This site is a hub for all of my work and interests.</p>
+    <details class="about">
+      <summary>About me</summary>
+      <p class="bio">I&rsquo;m a software engineer in Philadelphia for the H-47 Chinook at Boeing. Outside of work I cook, run/bike/swim, read, and travel. This site is a hub for all of my work and interests.</p>
+    </details>
   </div>
   <nav class="elsewhere" aria-label="Elsewhere">
     <a class="ico ico-github" href="https://github.com/maxgibbardd" aria-label="GitHub" title="GitHub"></a>
@@ -111,6 +114,24 @@
     document.getElementById('tag'),
     new GroveLife()
   );
+
+  // "About me" closes on a tap elsewhere or Esc.
+  (function () {
+    var about = document.querySelector('.about');
+    // Caught before the tree sees it, so closing doesn't also open a section.
+    document.addEventListener('click', function (e) {
+      if (about.open && !about.contains(e.target)) {
+        about.open = false;
+        if (e.target.id === 'grove') e.stopPropagation();
+      }
+    }, true);
+    document.addEventListener('keydown', function (e) {
+      if (e.key === 'Escape' && about.open) {
+        about.open = false;
+        about.querySelector('summary').focus();
+      }
+    });
+  })();
 </script>
 
 </body>

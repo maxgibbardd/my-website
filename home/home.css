@@ -60,14 +60,82 @@ body.home {
   pointer-events: none;
 }
 
-/* A few lines about me under the name, for people and for search. */
-.home .sign .bio {
-  max-width: 34ch;
-  margin-top: 14px;
+/* "About me" under the name: a quiet toggle that opens a few lines about me.
+   Collapsed by default so the tree stays the page; still read by search. */
+.home .sign {
+  position: relative;
+  z-index: 1;
+}
+
+.home .sign .about {
+  position: relative;
+  margin-top: 12px;
+}
+
+.home .sign .about summary {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  list-style: none;
+  cursor: pointer;
+  pointer-events: auto;
+  font-size: 14px;
+  color: var(--ink-soft);
+  transition: color 160ms ease;
+}
+
+.home .sign .about summary::-webkit-details-marker {
+  display: none;
+}
+
+.home .sign .about summary::after {
+  content: "";
+  width: 5px;
+  height: 5px;
+  margin-top: -3px;
+  border-right: 1.5px solid currentColor;
+  border-bottom: 1.5px solid currentColor;
+  transform: rotate(45deg);
+  transition: transform 200ms ease, margin 200ms ease;
+}
+
+.home .sign .about[open] summary::after {
+  margin-top: 3px;
+  transform: rotate(-135deg);
+}
+
+.home .sign .about summary:hover,
+.home .sign .about summary:focus-visible {
+  color: var(--accent);
+}
+
+.home .sign .about .bio {
+  /* Opens over the page, so nothing else moves. */
+  position: absolute;
+  top: 100%;
+  left: -14px;
+  width: min(34ch, calc(100vw - 2 * var(--gutter) + 14px));
+  margin: 10px 0 0;
+  padding: 12px 14px;
   font-size: 14.5px;
   font-style: normal;
   line-height: 1.5;
   color: var(--ink-soft);
+  /* Reads cleanly even where a branch passes behind it. */
+  background: color-mix(in srgb, var(--ground) 84%, transparent);
+  -webkit-backdrop-filter: blur(6px);
+  backdrop-filter: blur(6px);
+  border-radius: 10px;
+  pointer-events: auto;
+  animation: about-in 220ms ease both;
+}
+
+@keyframes about-in {
+  from { opacity: 0; transform: translateY(-4px); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .home .sign .about .bio { animation: none; }
 }
 
 .home .masthead a,
