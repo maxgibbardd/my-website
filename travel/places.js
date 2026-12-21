@@ -189,6 +189,11 @@ window.PLACES = [
   },
 
   {
+    name: 'Tokyo', country: 'Japan', lat: 35.6762, lon: 139.6503, when: '2027-01',
+    story: ''
+  },
+
+  {
     name: 'Chamonix', country: 'France', lat: 45.9237, lon: 6.8694, when: '2027-03', trip: 'Chamonix',
     story: ''
   }
