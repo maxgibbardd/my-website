@@ -13,6 +13,17 @@
   ],
   "redirects": [
     {
+      "source": "/:path((?!api/).*)",
+      "has": [
+        {
+          "type": "host",
+          "value": "my-website-kappa-ashen.vercel.app"
+        }
+      ],
+      "destination": "https://www.maxgibbard.com/:path",
+      "permanent": true
+    },
+    {
       "source": "/projects.html",
       "destination": "/projects/",
       "permanent": true
