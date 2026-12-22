@@ -42,7 +42,7 @@
   // The page a first visit opens on. The same tags the toolbar makes, so the
   // buttons light up when the caret is in one. (The key moved to -v2 when this
   // was added, so older blank saves don't hide it.)
-  var START = '<p>Text can be <i>italicized</i>, <u>underlined</u>, <b>bolded</b>, or <s>struck through</s>.</p>';
+  var START = '<p>Text can be <i>italicized</i>, <u>underlined</u>, <b>bolded</b>, or <s>strikethrough</s>.</p>';
   var KEY = 'folio-demo-v2';
   var saved = null;
   try { saved = localStorage.getItem(KEY); localStorage.removeItem('folio-demo'); } catch (e) {}
