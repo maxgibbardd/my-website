@@ -16,7 +16,7 @@ section.
 | [`projects/`](projects/) | Technical projects | `/projects/` |
 | [`kitchen/`](kitchen/) | The cookbook | `/kitchen/` |
 | [`library/`](library/) | What I'm reading, on a shelf | `/library/` |
-| [`travel/`](travel/) | Where I've been, on a map, by trip | `/travel/` |
+| [`travel/`](travel/) | Where I've been, on a globe, by trip | `/travel/` |
 | [`shared/`](shared/) | Styles and scripts more than one page uses | |
 | [`private/`](private/) | Training log and finances, behind a login | `/private/` |
 | [`api/`](api/) | The one serverless function the private side talks to | `/api/` |

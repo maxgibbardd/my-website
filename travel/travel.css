@@ -1,9 +1,9 @@
 /* travel.css: the house's masthead and Fraunces, in this room's colors. The
-   espresso of the masthead fades into a deep evergreen night, land is a soft
-   sand-tinted shape with a fine coastline and no borders or labels, and the
-   only dots are the places I've been, in sunset orange. In light mode:
-   sun-bleached paper, teal-tinted land and terracotta. The map has no
-   background of its own, so the water is just the page. */
+   espresso of the masthead fades into a deep evergreen night, and the globe
+   floats on it: a slightly lighter sea, sand-tinted land, places and flights
+   in sunset orange. In light mode: sun-bleached paper, teal land, terracotta.
+   Words are Fraunces; codes, dates and numbers are IBM Plex Mono, like an
+   airport board. */
 
 body.travel {
   --top: #1b140f;
@@ -16,8 +16,12 @@ body.travel {
   --rule: #213230;
   --accent: #ff9a5c;
 
-  --land: rgba(228, 214, 186, 0.09);
-  --coast: rgba(228, 214, 186, 0.32);
+  --sea: #142422;
+  --sea-edge: #0c1716;
+  --grid: rgba(228, 214, 186, 0.055);
+  --rim: rgba(228, 214, 186, 0.22);
+  --land: rgba(228, 214, 186, 0.13);
+  --coast: rgba(228, 214, 186, 0.34);
   --pin: #ff8f4d;
   --pin-glow: rgba(255, 143, 77, 0.34);
   --route: #ffb27a;
@@ -46,8 +50,12 @@ body.travel {
   --rule: #dccfb7;
   --accent: #c2502a;
 
-  --land: rgba(28, 72, 68, 0.09);
-  --coast: rgba(28, 72, 68, 0.34);
+  --sea: #f8f2e5;
+  --sea-edge: #e6dcc6;
+  --grid: rgba(28, 72, 68, 0.07);
+  --rim: rgba(28, 72, 68, 0.26);
+  --land: rgba(28, 72, 68, 0.16);
+  --coast: rgba(28, 72, 68, 0.4);
   --pin: #d4572a;
   --pin-glow: rgba(212, 87, 42, 0.26);
   --route: #d4572a;
@@ -60,7 +68,7 @@ body.travel {
 .room {
   max-width: 1120px;
   margin: 0 auto;
-  padding: 72px var(--gutter) 96px;
+  padding: 40px var(--gutter) 96px;
 }
 
 .path {
@@ -92,32 +100,36 @@ body.travel {
   letter-spacing: -0.02em;
 }
 
-.lede {
-  margin: 14px 0 0;
-  font-size: 19px;
-  line-height: 1.6;
-  color: var(--ink-soft);
+/* The numbers: big mono figures over small labels. */
+.tally {
+  display: grid;
+  grid-template-columns: repeat(4, auto);
+  justify-content: space-between;
+  gap: 12px 20px;
+  margin: 24px 0 0;
 }
 
-/* A plain count, in the mono that the coordinates use. */
-.tally {
-  margin: 10px 0 0;
-  font-family: var(--hand-mono);
-  font-size: 13px;
-  letter-spacing: 0.02em;
+.tally div {
+  display: flex;
+  flex-direction: column-reverse;
+  gap: 4px;
+}
+
+.tally dt {
+  font-size: 14px;
   color: var(--ink-mute);
 }
 
-.tally span {
-  white-space: nowrap;
-}
-
-.tally b {
+.tally dd {
+  margin: 0;
+  font-family: var(--hand-mono);
+  font-size: 24px;
   font-weight: 500;
-  color: var(--accent);
+  line-height: 1.1;
+  letter-spacing: -0.02em;
 }
 
-/* The map ---------------------------------------------------------------- */
+/* The globe -------------------------------------------------------------- */
 
 .atlas {
   margin-top: 0;
@@ -126,8 +138,8 @@ body.travel {
 .map-wrap {
   position: relative;
   width: 100%;
-  aspect-ratio: 360 / 142;
-  min-height: 200px;
+  overflow: hidden;
+  border-radius: 20px;
 }
 
 #map {
@@ -164,8 +176,8 @@ body.travel {
 }
 
 .zoom button {
-  width: 32px;
-  height: 32px;
+  width: 40px;
+  height: 40px;
   padding: 0;
   border: 1px solid var(--rule);
   border-radius: 50%;
@@ -242,64 +254,152 @@ body.travel {
   color: var(--accent);
 }
 
-/* The map and the trips, side by side ------------------------------------ */
+/* The globe and the trips, side by side ---------------------------------- */
 
-/* On a wide screen the map sits on the left and stays put while you scroll;
-   the trips are a short list on the right, one line each, and open in place.
-   On a phone the map sits on top. */
-.story {
-  margin-top: 32px;
-}
-
-.story .map-wrap {
-  /* Shaped to show about 300 degrees of longitude: every place fits at once. */
-  aspect-ratio: 300 / 142;
-}
-
-/* "Whole map" sits inside the map's bottom right corner. */
-.story .whole {
-  bottom: 6px;
-  padding: 6px 10px;
+/* On a wide screen the globe fills the left and stays put; the title, the
+   numbers and the trips share one column on the right. On a phone the globe
+   sits under the title and stays on top while the trips scroll. */
+.whole {
+  right: auto;
+  left: 8px;
+  bottom: 8px;
+  min-height: 40px;
+  padding: 6px 14px;
   border-radius: 999px;
   background: color-mix(in srgb, var(--ground) 82%, transparent);
 }
 
 @media (min-width: 980px) {
   .room {
-    max-width: 1260px;
+    max-width: 1360px;
   }
 
   .story {
     display: grid;
-    grid-template-columns: minmax(0, 1.55fr) minmax(300px, 1fr);
-    gap: 48px;
-    align-items: start;
+    grid-template-columns: minmax(0, 1fr) minmax(360px, 420px);
+    column-gap: 56px;
   }
 
   .atlas {
+    align-self: start;
     position: sticky;
     top: 24px;
   }
+
+  .map-wrap {
+    height: clamp(420px, calc(100vh - 160px), 820px);
+  }
 }
 
+/* Smaller screens held sideways: the globe, then the trips, one plain page. */
 @media (max-width: 979px) {
+  .map-wrap {
+    height: clamp(260px, 80vh, 460px);
+  }
+
+  .pane {
+    margin-top: 28px;
+  }
+}
+
+/* A phone or tablet held upright: two panes that never overlap. The globe
+   keeps the top and takes every touch on it; the trips scroll on their own
+   underneath. The page itself doesn't scroll. */
+@media (max-width: 979px) and (min-height: 540px) {
+  html:has(body.travel),
+  body.travel {
+    height: 100%;
+    min-height: 0;
+    overflow: hidden;
+  }
+
+  body.travel {
+    display: flex;
+    flex-direction: column;
+    height: 100dvh;
+  }
+
+  body.travel .masthead {
+    flex: none;
+    flex-flow: row nowrap;
+    align-items: center;
+    gap: 8px;
+    padding-top: 12px;
+  }
+
+  body.travel .sign .name {
+    font-size: 24px;
+    white-space: nowrap;
+  }
+
+  body.travel .sign p {
+    display: none;
+  }
+
+  body.travel .elsewhere {
+    gap: 0;
+    margin: 0 -10px 0 0;
+  }
+
+  body.travel .ico,
+  body.travel .theme-toggle {
+    width: 38px;
+  }
+
+  .room {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    width: 100%;
+    min-height: 0;
+    padding: 0;
+  }
+
+  .story {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    min-height: 0;
+  }
+
   .atlas {
-    position: sticky;
-    top: 0;
-    z-index: 4;
-    margin: 0 calc(-1 * var(--gutter));
-    padding: 6px 0 8px;
+    flex: none;
+    margin: 6px 0 0;
+  }
+
+  .map-wrap {
+    height: 42vh;
+    height: 42svh;
+    border-radius: 0;
+  }
+
+  #map,
+  #map.zoomed {
+    touch-action: none;
+  }
+
+  .pane {
+    flex: 1;
+    min-height: 0;
+    margin: 0;
+    padding: 20px var(--gutter) 40px;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    border-top: 1px solid var(--rule);
     background: var(--ground);
   }
 
-  .story .map-wrap {
-    aspect-ratio: auto;
-    height: clamp(190px, 34vh, 320px);
+  .room h1 {
+    font-size: 32px;
   }
 
-  .chapters {
-    margin-top: 18px;
+  .end {
+    margin-top: 40px;
   }
+}
+
+.chapters {
+  margin-top: 32px;
 }
 
 .chapter {
@@ -318,10 +418,10 @@ body.travel {
 .ch-head {
   display: flex;
   flex-direction: column;
-  gap: 3px;
+  gap: 6px;
   width: 100%;
   min-height: 44px;
-  padding: 14px 0 15px;
+  padding: 20px 0;
   border: 0;
   background: none;
   color: inherit;
@@ -338,7 +438,6 @@ body.travel {
 .ch-when {
   font-family: var(--hand-mono);
   font-size: 12px;
-  letter-spacing: 0.02em;
   color: var(--ink-mute);
 }
 
@@ -370,9 +469,11 @@ body.travel {
 }
 
 .ch-body {
-  padding: 0 0 18px;
+  padding: 4px 0 28px;
 }
 
+/* A trip, as one line down the page: a dot for each stop, an icon for each
+   way of getting between them, and a board line for each flight. */
 .itinerary {
   margin: 0;
   padding: 0;
@@ -381,14 +482,27 @@ body.travel {
 
 .itinerary li {
   position: relative;
-  padding-left: 34px;
+  padding: 0 0 0 40px;
 }
+
+.itinerary li::before {
+  content: "";
+  position: absolute;
+  left: 11.5px;
+  top: 0;
+  bottom: 0;
+  border-left: 1px solid var(--rule);
+}
+
+.itinerary li:first-child::before { top: 22px; }
+.itinerary li:last-child::before { bottom: auto; height: 22px; }
 
 .itinerary button {
   display: flex;
-  flex-wrap: wrap;
-  align-items: baseline;
-  gap: 2px 12px;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  min-height: 44px;
   padding: 0;
   border: 0;
   background: none;
@@ -400,44 +514,27 @@ body.travel {
 
 .itinerary button:focus-visible {
   outline: 2px solid var(--accent);
-  outline-offset: 4px;
+  outline-offset: 2px;
 }
 
-/* A stop: a dot on the rail and the city's name. */
-.j-stop {
-  padding-top: 2px;
-  padding-bottom: 2px;
-}
-
-.j-stop::before {
+.j-stop::after {
   content: "";
   position: absolute;
-  left: 6px;
-  top: 9px;
+  left: 6.5px;
+  top: 17px;
   width: 11px;
   height: 11px;
   border-radius: 50%;
   background: var(--pin);
+  box-shadow: 0 0 0 4px var(--ground);
+}
+
+.j-stop.lit::after {
   box-shadow: 0 0 0 4px var(--pin-glow);
-  transition: transform 160ms ease;
-}
-
-/* A thin stretch of rail under a stop, so the rail runs on past its story. */
-.j-stop:not(:last-child)::after {
-  content: "";
-  position: absolute;
-  left: 11.5px;
-  top: 24px;
-  bottom: -2px;
-  border-left: 1px solid var(--rule);
-}
-
-.j-stop.lit::before {
-  transform: scale(1.3);
 }
 
 .j-city {
-  font-size: 21px;
+  font-size: 20px;
   font-weight: 540;
   font-variation-settings: "SOFT" 100, "opsz" 36;
   line-height: 1.3;
@@ -455,83 +552,111 @@ body.travel {
   color: var(--ink-mute);
 }
 
-/* A leg: a stretch of rail between two stops, and how I got there. */
-.j-leg {
-  padding-top: 2px;
-  padding-bottom: 2px;
-}
-
-/* The whole stretch of rail is the button, so it's easy to hit. */
-.j-ride {
-  min-height: 44px;
-  align-items: center !important;
-}
-
-.j-leg::before {
-  content: "";
+.j-icon {
   position: absolute;
-  left: 11px;
-  top: 0;
-  bottom: 0;
-  border-left: 2px solid var(--route);
-  opacity: 0.8;
+  left: 0;
+  top: 10px;
+  width: 24px;
+  height: 24px;
+  padding: 4px;
+  background: var(--ground);
+  fill: var(--route);
 }
 
-.j-leg.by-bus::before,
-.j-leg.by-car::before {
-  border-left-style: dashed;
-}
-
-.j-leg.by-plane::before,
-.j-leg.by-walk::before {
-  border-left-style: dotted;
+.is-way .j-icon {
+  fill: var(--home);
 }
 
 .j-mode {
-  font-family: var(--hand-mono);
-  font-size: 12px;
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
-  color: var(--pin);
-}
-
-.j-span {
-  font-size: 14px;
-  color: var(--ink-faint);
+  font-size: 15px;
+  color: var(--ink-mute);
   transition: color 140ms ease;
 }
 
-.j-ride:hover .j-span {
+.j-ride:hover .j-mode {
+  color: var(--ink);
+}
+
+/* A flight: codes at each end, the plane between them. */
+.itinerary .is-flight {
+  padding-top: 6px;
+  padding-bottom: 6px;
+}
+
+.itinerary .is-flight .j-ride {
+  flex-direction: column;
+  align-items: stretch;
+  gap: 6px;
+  padding: 12px 16px;
+  border-radius: 10px;
+  background: var(--card);
+  transition: background 140ms ease;
+}
+
+.itinerary .is-flight .j-ride:hover {
+  background: var(--card-on);
+}
+
+.f-line {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+
+.f-code {
+  font-family: var(--hand-mono);
+  font-size: 20px;
+  font-weight: 500;
+  line-height: 1.2;
+}
+
+.f-code.is-name {
+  font-size: 15px;
+}
+
+.f-track {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.f-track::before,
+.f-track::after {
+  content: "";
+  flex: 1;
+  border-top: 1px solid var(--ink-faint);
+}
+
+.f-plane {
+  width: 22px;
+  height: 22px;
+  fill: var(--route);
+}
+
+.f-facts {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 2px 16px;
+  font-family: var(--hand-mono);
+  font-size: 12px;
   color: var(--ink-mute);
 }
 
-/* The way there and back: one quiet line above the first stop and below the
-   last, on a faint dotted stretch of rail. */
-.j-way {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 2px 12px;
-  min-height: 40px;
+.f-facts span {
+  white-space: nowrap;
 }
 
-.j-way::before {
-  content: "";
-  position: absolute;
-  left: 11.5px;
-  top: 4px;
-  bottom: 4px;
-  border-left: 1px dotted var(--ink-faint);
-}
-
-.j-way .j-mode {
-  color: var(--ink-faint);
+.is-unsure {
+  color: var(--ink-mute);
 }
 
 /* My story for a stop or a leg, when I've written one. */
 .j-story {
   max-width: 60ch;
-  margin: 8px 0 6px;
+  margin: 0;
+  padding: 4px 0 14px;
   font-size: 17px;
   line-height: 1.65;
   color: var(--ink-soft);
@@ -545,33 +670,28 @@ body.travel {
   margin-bottom: 0;
 }
 
-
-/* When a trip opens, its route draws down the rail, a beat after the map
-   starts drawing the same legs. */
-.chapter.is-on .j-leg::before {
-  transform-origin: top;
-  animation: rail 520ms cubic-bezier(0.2, 0.7, 0.2, 1) both;
-  animation-delay: calc(250ms + var(--i, 0) * 120ms);
-}
-
-@keyframes rail {
-  from { transform: scaleY(0); }
-  to { transform: none; }
-}
-
 /* Photos under a stop, once I add some. */
 .j-photos {
   display: grid;
   gap: 10px;
-  margin: 14px 0 18px;
+  padding: 6px 0 18px;
 }
 
 .j-photos.is-many {
   grid-template-columns: 1fr 1fr;
 }
 
-.j-photo {
-  margin: 0;
+.j-photos.is-three .j-photo:first-child {
+  grid-column: 1 / -1;
+}
+
+.itinerary .j-photo {
+  position: relative;
+  display: block;
+  width: 100%;
+  overflow: hidden;
+  border-radius: 4px;
+  background: var(--rule);
 }
 
 .j-photo img {
@@ -579,15 +699,169 @@ body.travel {
   width: 100%;
   aspect-ratio: 3 / 2;
   object-fit: cover;
-  border-radius: 4px;
-  background: var(--rule);
+  transition: opacity 160ms ease;
 }
 
-.j-photo figcaption {
-  margin-top: 6px;
+.j-photo:hover img {
+  opacity: 0.86;
+}
+
+/* A video's still says so. */
+.j-play {
+  position: absolute;
+  left: 8px;
+  bottom: 8px;
+  width: 26px;
+  height: 26px;
+  padding: 5px;
+  border-radius: 50%;
+  background: rgba(10, 16, 15, 0.6);
+  fill: #f1e9da;
+}
+
+/* On the fourth photo: how many more the album has. */
+.j-more {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  background: rgba(10, 16, 15, 0.55);
+  color: #f1e9da;
+  font-family: var(--hand-mono);
+  font-size: 18px;
+}
+
+/* The album ---------------------------------------------------------------- */
+
+html:has(.viewer[open]) {
+  overflow: hidden;
+}
+
+.viewer {
+  width: 100vw;
+  height: 100dvh;
+  max-width: none;
+  max-height: none;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: var(--ground);
+  color: var(--ink);
+}
+
+.viewer[open] {
+  display: flex;
+  flex-direction: column;
+  animation: album 240ms cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+
+@keyframes album {
+  from { opacity: 0; }
+}
+
+.v-bar {
+  display: flex;
+  align-items: center;
+  gap: 4px 16px;
+  padding: 14px var(--gutter);
+}
+
+.v-bar h2 {
+  margin: 0;
+  font-size: 23px;
+  font-weight: 540;
+  font-variation-settings: "SOFT" 100, "opsz" 36;
+  line-height: 1.15;
+}
+
+.v-meta {
+  flex: 1;
   font-family: var(--hand-mono);
   font-size: 12px;
   color: var(--ink-mute);
+}
+
+.v-btn {
+  flex: none;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border: 1px solid var(--rule);
+  border-radius: 50%;
+  background: color-mix(in srgb, var(--ground) 82%, transparent);
+  color: var(--ink);
+  font: 400 19px/1 var(--hand-mono);
+  cursor: pointer;
+}
+
+.v-btn[hidden] {
+  display: none;
+}
+
+.v-btn:hover:not(:disabled) {
+  color: var(--accent);
+  border-color: var(--accent);
+}
+
+.v-btn:focus-visible,
+.j-photo:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+.v-btn:disabled {
+  opacity: 0.35;
+  cursor: default;
+}
+
+.v-prev,
+.v-next {
+  position: absolute;
+  top: 50%;
+  margin-top: -22px;
+}
+
+.v-prev { left: 16px; }
+.v-next { right: 16px; }
+
+.v-strip {
+  display: flex;
+  flex: 1;
+  min-height: 0;
+  overflow-x: auto;
+  scroll-snap-type: x mandatory;
+  scrollbar-width: none;
+  overscroll-behavior: contain;
+}
+
+.v-shot {
+  flex: 0 0 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  min-width: 0;
+  margin: 0;
+  padding: 0 76px 28px;
+  scroll-snap-align: start;
+  scroll-snap-stop: always;
+}
+
+.v-shot img,
+.v-shot video {
+  min-height: 0;
+  max-width: 100%;
+  max-height: 100%;
+  object-fit: contain;
+  border-radius: 4px;
+}
+
+.v-shot figcaption {
+  max-width: 60ch;
+  font-size: 16px;
+  line-height: 1.5;
+  color: var(--ink-soft);
 }
 
 .end {
@@ -615,22 +889,61 @@ body.travel {
     transition: none;
   }
 
-  .chapter.is-on .j-leg::before {
+  .viewer[open] {
     animation: none;
   }
 }
 
 @media (max-width: 640px) {
-  .room {
-    padding-top: 48px;
+  .tally {
+    gap: 12px;
+    margin-top: 18px;
   }
 
-  .lede {
-    font-size: 17px;
+  .tally dt {
+    font-size: 13px;
   }
 
-  .whole,
+  .tally dd {
+    font-size: 20px;
+  }
+
   .zoom {
-    right: var(--gutter);
+    right: 12px;
+  }
+
+  .whole {
+    left: 12px;
+  }
+}
+
+/* On a phone photos run edge to edge and the arrows sit under them, by the thumb. */
+@media (max-width: 640px) {
+  .v-bar {
+    display: grid;
+    grid-template-columns: 1fr auto;
+  }
+
+  .v-bar .v-btn {
+    grid-area: 1 / 2 / 3 / 3;
+  }
+
+  .v-shot {
+    padding: 0 0 84px;
+  }
+
+  .v-shot img,
+  .v-shot video {
+    border-radius: 0;
+  }
+
+  .v-shot figcaption {
+    padding: 0 var(--gutter);
+  }
+
+  .v-prev,
+  .v-next {
+    top: auto;
+    bottom: 20px;
   }
 }

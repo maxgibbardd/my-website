@@ -5,8 +5,8 @@ It sits inside the house rules in shared/README.md: same masthead, name font and
 the tree; the room keeps its own colors (evergreen night, sand land, sunset-orange places). -->
 
 ## Feeling
-Unfolding a map of everywhere you've been: the world opens out from home, then you're carried
-through each trip as it happened, place by place, as if you were along for it.
+Turning a globe in your hands and following where someone went: an airport board's clarity with
+a traveler's warmth.
 
 ## Who and when
 Someone curious about Max, on a laptop or phone, reading top to bottom like an account of his
@@ -18,26 +18,23 @@ travels. Later, Max adding photos and stories to each stop.
 - Nothing moves on its own while you scroll. The map changes when you pick something.
 - No mode label on a leg I don't know ("Then" is gone).
 - No empty photo frames or "story coming soon". Photos and stories appear only once they exist.
-- One lede line, no instructions. The page shows how it works by doing it.
-- The map keeps its look: no borders, labels or background. No east or west edge either: it
+- No instructions. The page shows how it works by doing it.
+- The globe has no country borders, no shine and no idle spin. Only the open trip's stops are named. No east or west edge either: it
   wraps round like a globe.
 
 ## Signature
-**The line, drawn as you go.** The route of the trip you open draws itself on the map, and the
-same legs draw down the rail beside its stops.
+**The globe, and the route drawn on it** in the order it was traveled: the way there, the trip,
+the way home.
 
 **Where it recurs (loud to quiet):**
-1. Arrival: the map starts close on home and opens out to the world; each place lights up as the
-   view reaches it (about two seconds, only when landing at the top, never with reduced motion).
-2. Opening a trip: the map glides there and draws the route, and the trip's rail draws in.
-   Hovering a closed trip previews its route on the map.
-3. Leg styles everywhere: trains solid, buses and drives dashed, flights dotted arcs, on the map
-   and on the rail alike.
+1. The globe itself, with every flight as a faint arc.
+2. An open trip: its arcs, the plane on each flight, icons on trains, buses and drives, stop names.
+3. The trip's line down the page: the same dots and icons, and a board line for each flight.
 
 ## Focus
 | Screen | The person's main thing | How it survives |
 |---|---|---|
-| Travel | Following one trip | The map stays beside the list (on top on a phone); hovering a stop lights its dot; clicking a dot opens its trip |
+| Travel | Following one trip | The globe stays beside the list (its own pane above it on a phone); hovering a stop lights its dot; clicking a dot opens its trip |
 
 ## Palette
 Unchanged from the room's colors in travel.css (dark: espresso into evergreen, sand land, orange
@@ -45,20 +42,24 @@ places; light: sun-bleached paper, teal land, terracotta).
 
 ## Type
 - Display: Fraunces (house), chapter titles 30 to 42px, stops 21px
-- Labels: IBM Plex Mono for dates, modes and the tally
+- Codes, dates, miles and names on the globe: IBM Plex Mono, like an airport board
 
 ## Motion vocabulary
 | Name | Used for | Duration | Easing |
 |---|---|---|---|
-| open | the arrival zoom-out | 2200ms | ease in-out cubic |
 | glide | map to a trip | 520 to 1300ms by distance | same |
-| draw | rail legs | 520ms, staggered 140ms | cubic-bezier(.2,.7,.2,1) |
+| draw | the route, in travel order | last 55% of the glide | same |
+| album | photos fading in | 240ms | cubic-bezier(.2,.7,.2,1) |
+
+**The test for any motion:** what does it tell you? A glide says where you're going; a drawn
+route says which way and in what order. If the answer is "nothing, it's a nice touch", cut it.
 
 ## Detail language
-- The rail: an 11px dot per stop with a soft glow, a 2px line per leg in the leg's style
-- Photos: 4px radius, 3:2, captions in mono
-- Map left (about 60%), trips right; the map is shaped to fit every place at once (300 degrees
-  across); on a phone it sits on top and stays there while the list scrolls
+- Globe left, one 420px column right: title, numbers, trips
+- Icons (house, train, bus, car, boat, photo) are solid, drawn on one 24-unit grid; planes are
+  seen from above and shaped by the aircraft
+- The line down a trip: 11px dot per stop, 24px icon per leg, a 10px-radius card per flight
+- Photos: 4px radius, 3:2
 
 ## Decisions log
 - 2026-12-16: Max asked for a cleaner page that tells the story of each trip and opens up a
@@ -76,3 +77,19 @@ places; light: sun-bleached paper, teal land, terracotta).
   back from home (drives gray and dotted, flights as fainter arcs, a "Getting there" and
   "Getting home" line in the itinerary). The trip itself stays the loudest thing on the map.
   Summer 2017 and El Segundo have none, by his call.
+- 2026-12-25: Max wanted the page more interactive: the plane he flew on each arc, and photos by
+  city. Planes are seen from above, drawn in the route's color, shaped by the aircraft when it's
+  known. They only show with a trip open, so the world view stays clean. A dot with photos opens
+  the city's album; without, it opens the trip as before.
+- 2026-12-25: Max found the plane's flight and the arrival zoom-out tacky: animation for its own
+  sake. Cut both, plus the rail drawing itself. The page now opens on the whole map, still.
+  Planes sit on their arcs. The route draws in the order he traveled it.
+- 2026-12-25: Max pointed to Flighty (the flight tracker) as the guide: technical but easy to
+  read, more on the map, better spacing, without looking like an Apple app. Took from it: the map
+  leads and a narrow column carries the details, airport codes set large, one line per flight,
+  a few big numbers. Kept ours: the room's colors, Fraunces, no status colors or glass.
+- 2026-12-25: Max wanted a globe instead of the flat map. This replaces the wrap-around map.
+- 2026-12-25: Turning the globe was glitchy: at some angles land and sea swapped for a frame, the
+  coast shimmered, names hopped sides, and on a phone it slid over the list. Land is now drawn in
+  small tiles, detail is fixed per zoom level, planes and names hold their place, and a phone gets
+  two separate panes. To check after changing the drawing code: turn it slowly past the poles.

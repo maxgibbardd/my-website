@@ -7,10 +7,21 @@
  *   name        what to call it on the map
  *   area        optional: the region or what it's near ("Tatra Mountains")
  *   country     used to name the trip ("Poland & Austria")
+ *   code        optional: its airport code ("WAW"), shown on flights. Without
+ *               one the flight shows the city's name.
+ *   noAirport   optional: true for a stop with no airport, when a flight here
+ *               leaves from it but I haven't said which airport. Better: add
+ *               the airport to WAYPOINTS and the trip there as a step.
  *   lat, lon    decimal degrees (north and east are positive)
  *   when        "YYYY-MM", the month I was there
  *   by          how I got here from the stop before: "train", "bus", "plane",
  *               "car", "boat" or "walk". Leave it off the first stop.
+ *   flight      for a leg by plane: { airline: 'LOT', aircraft: 'Boeing 787-9' }.
+ *               Either can stay '' until I know it. The aircraft picks the plane
+ *               drawn on the map (a 787 gets a wide-body, an ATR a turboprop).
+ *               `photos` works in here too, for pictures out the window.
+ *   photos      optional: my photos from here, files in travel/photos/:
+ *               ['zakopane-1.jpg', { src: 'zakopane-2.jpg', caption: '...' }]
  *   story       my story from this place, in my words. "" until I write one.
  *   gettingHere my story from the trip here from the stop before. "" until I
  *               write one.
@@ -19,7 +30,7 @@
  *   until       optional: "YYYY-MM", the last month of a long stay
  *   trip        optional: a name for the trip, if the countries don't say it
  *   from        optional, on a trip's first stop: how I got there from home,
- *               as steps { at, by } through WAYPOINTS below. The first step
+ *               as steps { at, by, flight } through WAYPOINTS below. The first step
  *               is where I set off ({ at: 'home' }); the first stop's own `by`
  *               is how I reached it from the last step.
  *   back        optional, on a trip's last stop: how I got home, as steps
@@ -29,7 +40,7 @@
  * month or less apart, are one trip, and the route on the map follows the
  * order here. A trip that starts after this month shows as "Up next".
  */
-window.HOME = { name: 'Philadelphia', country: 'United States', lat: 39.9526, lon: -75.1652 };
+window.HOME = { name: 'Philadelphia', code: 'PHL', country: 'United States', lat: 39.9526, lon: -75.1652 };
 
 // Other homes, drawn as rings like Philadelphia. `private` hides the
 // coordinates on hover; the position is the lake, not the house.
@@ -42,19 +53,33 @@ window.HOMES = [
 // their trip is open, and don't count as places I've been.
 window.WAYPOINTS = {
   kingston: { name: 'Kingston', lat: 44.2312, lon: -76.486 },
-  toronto: { name: 'Toronto', lat: 43.6777, lon: -79.6248 },
-  jfk: { name: 'JFK', lat: 40.6413, lon: -73.7781 },
-  newark: { name: 'Newark', lat: 40.6895, lon: -74.1745 },
-  geneva: { name: 'Geneva', lat: 46.2381, lon: 6.109 }
+  toronto: { name: 'Toronto', code: 'YYZ', lat: 43.6777, lon: -79.6248 },
+  jfk: { name: 'JFK', code: 'JFK', lat: 40.6413, lon: -73.7781 },
+  newark: { name: 'Newark', code: 'EWR', lat: 40.6895, lon: -74.1745 },
+  geneva: { name: 'Geneva', code: 'GVA', lat: 46.2381, lon: 6.109 },
+  nairobi: { name: 'Nairobi', code: 'NBO', lat: -1.3192, lon: 36.9278 },
+  nampula: { name: 'Nampula', code: 'APL', lat: -15.1056, lon: 39.2818 },
+  lilongwe: { name: 'Lilongwe', code: 'LLW', lat: -13.7894, lon: 33.781 },
+  seattle: { name: 'Seattle', code: 'SEA', lat: 47.4502, lon: -122.3088 },
+  zurich: { name: 'Zurich', code: 'ZRH', lat: 47.4582, lon: 8.5555 }
 };
 
-// The usual ways out and home.
+// The usual ways out and home. The way back takes the flight home's details.
 var VIA_TORONTO = [{ at: 'home' }, { at: 'toronto', by: 'car' }];
-var HOME_VIA_TORONTO = [{ at: 'toronto', by: 'plane' }, { at: 'home', by: 'car' }];
 var VIA_JFK = [{ at: 'home' }, { at: 'jfk', by: 'car' }];
-var HOME_VIA_JFK = [{ at: 'jfk', by: 'plane' }, { at: 'home', by: 'car' }];
 var VIA_NEWARK = [{ at: 'home' }, { at: 'newark', by: 'car' }];
-var HOME_VIA_NEWARK = [{ at: 'newark', by: 'plane' }, { at: 'home', by: 'car' }];
+function homeVia(airport, flight) {
+  return [{ at: airport, by: 'plane', flight: flight }, { at: 'home', by: 'car' }];
+}
+
+// To Malawi through Nairobi. The way back stops in Mozambique first: Nairobi,
+// Lilongwe and Nampula are one triangle.
+var TO_MALAWI = VIA_JFK.concat([{ at: 'nairobi', by: 'plane', flight: { airline: 'Kenya Airways', aircraft: 'Boeing 787-8' } }]);
+var FROM_MALAWI = [
+  { at: 'lilongwe', by: 'bus' },
+  { at: 'nampula', by: 'plane', flight: { airline: 'Kenya Airways', aircraft: '' } },
+  { at: 'nairobi', by: 'plane', flight: { airline: 'Kenya Airways', aircraft: '' } }
+].concat(homeVia('jfk', { airline: 'Kenya Airways', aircraft: 'Boeing 787-8' }));
 
 window.PLACES = [
   {
@@ -93,33 +118,39 @@ window.PLACES = [
   },
 
   {
-    name: 'Vancouver', country: 'Canada', lat: 49.2827, lon: -123.1207, when: '2018-07', until: '2018-08', trip: 'Summer 2018',
-    from: [{ at: 'home' }, { at: 'kingston', by: 'car' }, { at: 'toronto', by: 'car' }], by: 'plane',
+    name: 'Vancouver', code: 'YVR', country: 'Canada', lat: 49.2827, lon: -123.1207, when: '2018-07', until: '2018-08', trip: 'Summer 2018',
+    from: [{ at: 'home' }, { at: 'kingston', by: 'car' }, { at: 'toronto', by: 'car' }], by: 'plane', flight: { airline: '', aircraft: '' },
     story: ''
   },
   {
-    name: 'Maui', area: 'Hawaii', country: 'United States', lat: 20.7984, lon: -156.3319, when: '2018-07', until: '2018-08', trip: 'Summer 2018',
-    by: 'plane', gettingHere: '',
+    name: 'Maui', code: 'OGG', area: 'Hawaii', country: 'United States', lat: 20.7984, lon: -156.3319, when: '2018-07', until: '2018-08', trip: 'Summer 2018',
+    by: 'plane', flight: { airline: '', aircraft: '' }, gettingHere: '',
     story: ''
   },
   {
     name: 'Bangkok', country: 'Thailand', lat: 13.7563, lon: 100.5018, when: '2018-07', until: '2018-08', trip: 'Summer 2018',
-    by: 'plane', gettingHere: '',
+    by: 'plane', flight: { airline: '', aircraft: '' }, gettingHere: '',
     story: ''
   },
   {
     name: 'Princess Cave', area: 'Railay, Krabi', country: 'Thailand', lat: 8.0046, lon: 98.8403, when: '2018-07', until: '2018-08', trip: 'Summer 2018',
-    gettingHere: '',
+    by: 'boat',
+    gettingHere: "We took a ferry, drove a little, then took boats the rest of the way. You can't get to Princess Cave by road, only on these really long wooden boats. Kind of a scary ride, to be honest.",
+    story: ''
+  },
+  {
+    name: 'Bangkok', country: 'Thailand', lat: 13.7563, lon: 100.5018, when: '2018-07', until: '2018-08', trip: 'Summer 2018',
+    by: 'boat', gettingHere: '',
     story: ''
   },
   {
     name: 'Istanbul', country: 'Turkey', lat: 41.0082, lon: 28.9784, when: '2018-07', until: '2018-08', trip: 'Summer 2018',
-    by: 'plane', gettingHere: '',
+    by: 'plane', flight: { airline: '', aircraft: '' }, gettingHere: '',
     story: ''
   },
   {
-    name: 'Santorini', country: 'Greece', lat: 36.4166, lon: 25.4316, when: '2018-07', until: '2018-08', trip: 'Summer 2018',
-    by: 'plane', gettingHere: '',
+    name: 'Santorini', code: 'JTR', country: 'Greece', lat: 36.4166, lon: 25.4316, when: '2018-07', until: '2018-08', trip: 'Summer 2018',
+    by: 'plane', flight: { airline: '', aircraft: '' }, gettingHere: '',
     story: ''
   },
   {
@@ -134,29 +165,29 @@ window.PLACES = [
   },
   {
     name: 'Istanbul', country: 'Turkey', lat: 41.0082, lon: 28.9784, when: '2018-07', until: '2018-08', trip: 'Summer 2018',
-    gettingHere: '', back: HOME_VIA_TORONTO,
+    gettingHere: '', back: homeVia('toronto', { airline: '', aircraft: '' }),
     story: ''
   },
 
   {
-    name: 'Lilongwe', country: 'Malawi', lat: -13.9626, lon: 33.7741, when: '2022-06',
-    from: VIA_JFK, by: 'plane',
+    name: 'Lilongwe', code: 'LLW', country: 'Malawi', lat: -13.9626, lon: 33.7741, when: '2022-06',
+    from: TO_MALAWI, by: 'plane', flight: { airline: 'Kenya Airways', aircraft: '' },
     story: ''
   },
   {
     name: 'Dzaleka', area: 'Dzaleka refugee camp', country: 'Malawi', lat: -13.6656, lon: 33.8693, when: '2022-06',
-    by: 'bus', gettingHere: '', back: HOME_VIA_JFK,
+    by: 'bus', gettingHere: '', back: FROM_MALAWI,
     story: ''
   },
 
   {
-    name: 'Lilongwe', country: 'Malawi', lat: -13.9626, lon: 33.7741, when: '2023-06',
-    from: VIA_JFK, by: 'plane',
+    name: 'Lilongwe', code: 'LLW', country: 'Malawi', lat: -13.9626, lon: 33.7741, when: '2023-06',
+    from: TO_MALAWI, by: 'plane', flight: { airline: 'Kenya Airways', aircraft: '' },
     story: ''
   },
   {
     name: 'Dzaleka', area: 'Dzaleka refugee camp', country: 'Malawi', lat: -13.6656, lon: 33.8693, when: '2023-06',
-    by: 'bus', gettingHere: '', back: HOME_VIA_JFK,
+    by: 'bus', gettingHere: '', back: FROM_MALAWI,
     story: ''
   },
 
@@ -166,8 +197,8 @@ window.PLACES = [
   },
 
   {
-    name: 'Zurich', country: 'Switzerland', lat: 47.3769, lon: 8.5417, when: '2025-03',
-    from: VIA_NEWARK, by: 'plane',
+    name: 'Zurich', code: 'ZRH', country: 'Switzerland', lat: 47.3769, lon: 8.5417, when: '2025-03',
+    from: VIA_NEWARK, by: 'plane', flight: { airline: '', aircraft: '' },
     story: ''
   },
   {
@@ -177,13 +208,13 @@ window.PLACES = [
   },
   {
     name: 'Hintertux', area: 'Zillertal', country: 'Austria', lat: 47.1094, lon: 11.6814, when: '2025-03',
-    by: 'train', gettingHere: '', back: HOME_VIA_NEWARK,
+    by: 'train', gettingHere: '', back: [{ at: 'zurich', by: 'train' }].concat(homeVia('newark', { airline: '', aircraft: '' })),
     story: ''
   },
 
   {
-    name: 'Warsaw', country: 'Poland', lat: 52.2297, lon: 21.0122, when: '2026-06',
-    from: VIA_TORONTO, by: 'plane',
+    name: 'Warsaw', code: 'WAW', country: 'Poland', lat: 52.2297, lon: 21.0122, when: '2026-06',
+    from: VIA_TORONTO, by: 'plane', flight: { airline: '', aircraft: '' },
     story: ''
   },
   {
@@ -207,27 +238,61 @@ window.PLACES = [
     story: ''
   },
   {
-    name: 'Warsaw', country: 'Poland', lat: 52.2297, lon: 21.0122, when: '2026-06',
-    by: 'bus', gettingHere: '', back: HOME_VIA_TORONTO,
+    name: 'Warsaw', code: 'WAW', country: 'Poland', lat: 52.2297, lon: 21.0122, when: '2026-06',
+    by: 'bus', gettingHere: '', back: homeVia('toronto', { airline: '', aircraft: '' }),
     story: ''
   },
 
   {
-    name: 'Seattle', country: 'United States', lat: 47.6062, lon: -122.3321, when: '2026-08', trip: 'Seattle',
-    from: [{ at: 'home' }], by: 'plane', back: [{ at: 'home', by: 'plane' }],
+    name: 'Seattle', code: 'SEA', country: 'United States', lat: 47.6062, lon: -122.3321, when: '2026-08', trip: 'Seattle',
+    from: [{ at: 'home' }], by: 'plane',
+    flight: {
+      airline: 'American', aircraft: '',
+      photos: [
+        { src: 'phl-sea-01.jpg', alt: 'Clouds below the plane, their edges pink in the evening sun' },
+        { src: 'phl-sea-02.jpg', alt: 'Tall clouds up close, lit from one side' },
+        { src: 'phl-sea-03.mp4', alt: 'Another plane passing below, over pink clouds' },
+        { src: 'phl-sea-04.jpg', alt: 'A sea of clouds at dusk with a gap in the middle' },
+        { src: 'phl-sea-05.jpg', alt: 'A tower of cloud glowing orange' },
+        { src: 'phl-sea-06.jpg', alt: 'A half moon over pink and orange clouds' },
+        { src: 'phl-sea-07.jpg', alt: 'Soft pink light across the tops of the clouds' },
+        { src: 'phl-sea-08.jpg', alt: 'A storm cloud lit gold by the sunset' },
+        { src: 'phl-sea-09.jpg', alt: 'A half moon in a dark blue sky, the last red light on the clouds' },
+        { src: 'phl-sea-10.mp4', alt: 'Passing a storm cloud lit orange' },
+        { src: 'phl-sea-11.jpg', alt: 'Storm clouds with orange tops running to the horizon' },
+        { src: 'phl-sea-12.mp4', alt: 'Storm clouds against the sunset' }
+      ]
+    },
+    story: ''
+  },
+  {
+    name: 'Mount Rainier', area: 'Washington', country: 'United States', lat: 46.7867, lon: -121.7353, when: '2026-08', trip: 'Seattle',
+    by: 'car', gettingHere: '',
+    photos: [
+      { src: 'rainier-01.jpg', alt: 'The three of us in the parking lot below Mount Rainier' },
+      { src: 'rainier-02.jpg', alt: 'Me with jagged peaks behind, early in the morning' },
+      { src: 'rainier-03.mp4', alt: 'Low clouds in the valley below the peaks' },
+      { src: 'rainier-04.jpg', alt: 'Blue mountains and drifting cloud over a forest of firs' },
+      { src: 'rainier-05.mp4', alt: 'A waterfall under the glacier, then the whole mountain' },
+      { src: 'rainier-06.mp4', alt: 'Fog moving through the firs' },
+      { src: 'rainier-07.jpg', alt: 'A buck standing in the path between wildflowers' },
+      { src: 'rainier-08.jpg', alt: 'An old tree with drooping bare branches and hanging lichen' },
+      { src: 'rainier-09.jpg', alt: 'White wildflowers in front of foggy firs' }
+    ],
+    back: [{ at: 'seattle', by: 'car' }, { at: 'home', by: 'plane', flight: { airline: 'American', aircraft: '' } }],
     story: ''
   },
 
   {
-    name: 'Tokyo', country: 'Japan', lat: 35.6762, lon: 139.6503, when: '2027-01',
-    from: VIA_JFK, by: 'plane', back: HOME_VIA_JFK,
+    name: 'Tokyo', code: 'HND', country: 'Japan', lat: 35.6762, lon: 139.6503, when: '2027-01',
+    from: VIA_JFK, by: 'plane', flight: { airline: '', aircraft: '' }, back: homeVia('jfk', { airline: '', aircraft: '' }),
     story: ''
   },
 
   {
     name: 'Chamonix', country: 'France', lat: 45.9237, lon: 6.8694, when: '2027-03', trip: 'Chamonix',
-    from: VIA_NEWARK.concat([{ at: 'geneva', by: 'plane' }]),
-    back: [{ at: 'geneva' }, { at: 'newark', by: 'plane' }, { at: 'home', by: 'car' }],
+    from: VIA_NEWARK.concat([{ at: 'geneva', by: 'plane', flight: { airline: '', aircraft: '' } }]),
+    back: [{ at: 'geneva' }, { at: 'newark', by: 'plane', flight: { airline: '', aircraft: '' } }, { at: 'home', by: 'car' }],
     story: ''
   }
 ];

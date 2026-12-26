@@ -1,39 +1,32 @@
 # Travel
 
-Where I've been, at `/travel/`: a map of the world, and under it the story of
-every trip, newest first. The decisions behind the look are in `DESIGN.md`.
+Where I've been, at `/travel/`: a globe, and beside it every trip, newest
+first. The decisions behind the look are in `DESIGN.md`.
 
-The map is drawn on a canvas with no background, borders or labels, so it sits
-on the page instead of in a box. Land is one soft, smooth shape with a fine
-coastline, and the water is the page. The only dots are places I've been;
-homes (Philadelphia, the Canada home) are small rings. Arriving at the top of
-the page, the map starts close in on home and opens out to the whole world,
-each place lighting up as the view reaches it.
+The globe is drawn on a canvas in `travel.js`, with no libraries. With no trip
+open it shows every place I've been and every flight as a faint arc; homes are
+little houses. The numbers beside it are worked out from `places.js`. Miles are
+the shortest way between the two ends, so a flight with a connection I haven't
+listed counts a bit short.
 
-The trips are listed beside the map, newest first, one line each (on a phone
-the map sits on top). Opening one unfolds its stops, the legs between them
-(train, bus, flight...) and my stories and photos once I add them, while the
-map glides there, draws its route, and the rail beside the stops draws in to
-match. Hovering a trip previews its route. Trains are solid lines, buses and
-drives dashed, flights dotted arcs. Click a dot to open its trip, a stop to
-zoom to it, or a leg to frame that stretch. Zoomed out, places
-close together in one country share a ringed dot (Greece: Santorini, Paros &
-Athens); click it and the map zooms in until they come apart.
+Opening a trip turns the globe to it, draws the route in the order it was
+traveled, and names the stops. Flights are solid arcs with the plane on them;
+trains, buses and drives are dashed with an icon; the drive to the airport is
+gray and dotted. Hover or tap a plane for the flight, click it (or its line in
+the list) to frame it. Click a dot to open its trip, or its photos when it has
+some. Places close together in one country share a ringed dot until you zoom in.
 
-Zoom with the + and - buttons, a double-click or double-tap, a pinch (trackpad
-or phone), or Ctrl/Cmd with the scroll wheel, then drag to move around. A plain
+On a phone held upright the page is two panes: the globe on top, which takes every
+touch on it, and the trips scrolling on their own below. They never overlap.
+
+Drag to turn the globe, or swipe sideways on a trackpad. Zoom with + and -, a
+double-click or double-tap, a pinch, or Ctrl/Cmd with the scroll wheel. A plain
 scroll still scrolls the page.
 
-The map has no east or west edge: it wraps round like a globe. Drag it, swipe
-sideways on a trackpad or phone, or Shift + scroll, and it keeps going. Legs
-across the Pacific (Vancouver to Maui to Bangkok) draw as one unbroken line.
-
-Each trip also shows how I got there from home and back: a quiet "Getting
-there" line above the first stop and "Getting home" below the last, and on the
-map the drive to the airport (or to Toronto) as a thin gray dotted line and the
-flights as fainter dotted arcs. Stopovers (Toronto, JFK, Newark...) live in
-WAYPOINTS in places.js and get a small gray dot; they don't count as places.
-A trip to one place (Seattle, Tokyo) frames the whole way there.
+In the list, a flight reads like a line on an airport board: codes at each end,
+the plane, the airline and aircraft when I know them, and the miles. How I got
+there from home and back is part of the same line. Stopovers (Toronto, JFK,
+Newark...) live in WAYPOINTS in places.js; they don't count as places.
 
 Colors are this room's own: the espresso masthead fades into a deep evergreen,
 the land is sand-tinted and the places are sunset orange. In light mode:
@@ -42,7 +35,7 @@ sun-bleached paper, teal-tinted land, terracotta dots.
     index.html    the page
     places.js     the places: edit this to add one
     travel.css    this room's look
-    travel.js     draws the map, works out the trips, handles hovering and picking
+    travel.js     draws the globe, works out the trips, handles hovering and picking
     land.js       the world's coastlines (generated, don't edit)
     tools/        the script that makes land.js (not deployed)
 
@@ -60,9 +53,23 @@ came back to gets a second entry.
   there. Both stay hidden until they have something in them. A blank line
   starts a new paragraph.
 - `area` (optional) says where a place is, like "Tatra Mountains".
-- `photos` (optional) go under a stop in its chapter:
-  `photos: [{ src: 'photos/zakopane-1.jpg', alt: 'what it shows', caption: 'optional' }]`.
-  Keep them in `travel/photos/`; two or more sit side by side.
+- `flight` goes with `by: 'plane'`: `flight: { airline: 'LOT', aircraft: 'Boeing 787-9' }`.
+  Leave either one `''` until I know it. The aircraft picks the plane drawn on
+  the map: wide-body, narrow-body, four-engine, regional jet or turboprop; a
+  plain one when it's blank. A flight home goes in `back`:
+  `homeVia('toronto', { airline: '', aircraft: '' })`.
+- `code` (optional) is the city's airport code. Without one, its flights show
+  the city's name. `noAirport: true` marks a stop that has none, so a flight
+  home from it doesn't claim to leave from there.
+- `photos` (optional) belong to a city: `photos: ['zakopane-1.jpg',
+  { src: 'zakopane-2.jpg', alt: 'what it shows', caption: 'optional' }]`.
+  The files go in `travel/photos/`. Use JPEGs about 2000px on the long side,
+  and strip the location data phones put in them (`exiftool -all=` does it).
+  A video is an `.mp4` with a still of the same name next to it (`x.mp4`,
+  `x.jpg`); it plays without sound. Photos can also go inside a `flight`, for
+  pictures out the window.
+  The list shows up to four; clicking one, or the city's dot, opens them full
+  screen. Visits to the same city share one album.
 - `unordered: true` on any stop of a trip means I don't remember the order:
   the trip shows its places but draws no route and lists no legs.
 - A leg with no `by` shows just "Paris to Berlin", without a mode.
@@ -88,5 +95,3 @@ only needs remaking to change the detail:
 
     cd travel/tools && npm install && npm run land
 
-The map is equirectangular (longitude across, latitude up), cropped to
-84°N-58°S.

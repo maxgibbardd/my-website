@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Travel · Max Gibbard</title>
 <link rel="canonical" href="https://www.maxgibbard.com/travel/">
-<meta name="description" content="Where Max Gibbard has traveled, on a map, trip by trip.">
+<meta name="description" content="Where Max Gibbard has traveled, on a globe, trip by trip.">
 <link rel="icon" type="image/svg+xml" href="icon.svg">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -36,16 +36,10 @@
 
 <main class="room">
 
-  <nav class="path" aria-label="Breadcrumb"><a href="../">tree</a><span aria-hidden="true">/</span>travel</nav>
-
-  <h1>Travel</h1>
-  <p class="lede">Where I've been, newest first.</p>
-  <p class="tally" id="tally"></p>
-
   <div class="story">
-    <section class="atlas" aria-label="Map">
+    <section class="atlas" aria-label="Globe">
       <div class="map-wrap" id="map-wrap">
-        <canvas id="map" role="img" aria-label="A map of the places I've been"></canvas>
+        <canvas id="map" role="img" aria-label="A globe with the places I've been"></canvas>
         <div class="pin-tag" id="pin-tag" aria-hidden="true">
           <span class="pin-name"></span>
           <span class="pin-meta"></span>
@@ -54,21 +48,42 @@
           <button id="zoom-in" type="button" aria-label="Zoom in">+</button>
           <button id="zoom-out" type="button" aria-label="Zoom out">&minus;</button>
         </div>
-        <button class="whole" id="whole" type="button" hidden>Whole map</button>
+        <button class="whole" id="whole" type="button" hidden>Whole globe</button>
       </div>
     </section>
 
-    <!-- Every trip as a chapter, stop by stop, with my stories and photos.
-         Filled in by travel.js; the map follows the chapter being read. -->
+    <!-- The title, the numbers and the trips: a column on a wide screen, the
+         lower pane on a phone. -->
+    <div class="pane" id="pane">
+    <header class="intro">
+      <nav class="path" aria-label="Breadcrumb"><a href="../">tree</a><span aria-hidden="true">/</span>travel</nav>
+      <h1>Travel</h1>
+      <dl class="tally" id="tally"></dl>
+    </header>
+
+    <!-- Every trip, stop by stop, with my stories and photos. Filled in by travel.js. -->
     <div class="chapters" id="chapters"></div>
+
+    <footer class="end">
+      <span>Updated December 2026</span>
+      <a href="../">Back to the tree</a>
+    </footer>
+    </div>
   </div>
 
-  <footer class="end">
-    <span>Updated December 2026</span>
-    <a href="../">Back to the tree</a>
-  </footer>
-
 </main>
+
+<!-- A city's photos, full screen. Filled in by travel.js. -->
+<dialog class="viewer" id="viewer" aria-labelledby="v-city">
+  <div class="v-bar">
+    <h2 id="v-city"></h2>
+    <span class="v-meta" id="v-meta" aria-live="polite"></span>
+    <button class="v-btn" id="v-close" type="button" aria-label="Close">&times;</button>
+  </div>
+  <div class="v-strip" id="v-strip"></div>
+  <button class="v-btn v-prev" id="v-prev" type="button" aria-label="Previous photo">&larr;</button>
+  <button class="v-btn v-next" id="v-next" type="button" aria-label="Next photo">&rarr;</button>
+</dialog>
 
 <script src="land.js"></script>
 <script src="places.js"></script>
