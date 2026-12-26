@@ -79,6 +79,9 @@ body.library {
 
 /* The shelf -------------------------------------------------------------- */
 
+/* Every book stands right beside the next, whenever I read it. The timeline
+   below says when. */
+
 .shelf-wrap {
   overflow-x: auto;
   padding: 30px 4px 4px;
@@ -91,8 +94,10 @@ body.library {
   justify-content: center;
   width: max-content;
   min-width: 100%;
+  gap: 3px;
   min-height: 270px;
   padding: 0 12px;
+  box-sizing: border-box;
 }
 
 .group {
@@ -100,12 +105,6 @@ body.library {
   align-items: flex-end;
   justify-content: center;
   gap: 3px;
-  min-width: 112px;
-  padding: 0 16px;
-}
-
-.group + .group {
-  border-left: 1px dashed var(--divider);
 }
 
 .spine {
@@ -212,51 +211,55 @@ body.library {
 .board {
   width: max-content;
   min-width: 100%;
+  box-sizing: border-box;
   height: 14px;
   border-radius: 3px;
   background: linear-gradient(to bottom, var(--wood-edge), var(--wood) 40%, color-mix(in srgb, var(--wood) 70%, #000));
   box-shadow: 0 8px 18px rgba(0, 0, 0, 0.35);
 }
 
-/* The timeline under the shelf. */
+/* The timeline under the shelf: a bracket under each stretch of books, and a
+   line down to its label. library.js places the labels and draws the lines. */
 .timeline {
-  display: flex;
-  justify-content: center;
-  width: max-content;
-  min-width: 100%;
-  margin: 0;
-  padding: 16px 12px 0;
+  position: relative;
+  height: 66px;
+  margin: 7px 0 0;
+  padding: 0;
   list-style: none;
 }
 
 .timeline li {
-  position: relative;
-  flex: none;
-  box-sizing: border-box;
-  padding: 10px 16px 0;
+  position: absolute;
+  top: 40px;
+  left: 0;
   font-size: 15px;
   font-style: italic;
+  line-height: 1.4;
   color: var(--ink-mute);
   white-space: nowrap;
 }
 
-.timeline li::before {
-  content: "";
-  position: absolute;
-  top: 0;
-  left: 16px;
-  width: 7px;
-  height: 7px;
-  border-radius: 50%;
-  background: var(--ink-faint);
-}
-
-.timeline li.is-now::before {
-  background: var(--accent);
-}
-
 .timeline li.is-now {
   color: var(--ink);
+}
+
+.links {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  fill: none;
+  stroke: var(--ink-faint);
+  stroke-width: 1.2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  pointer-events: none;
+}
+
+.links .is-now {
+  stroke: var(--accent);
+  stroke-width: 1.6;
 }
 
 /* The desk ---------------------------------------------------------------- */
@@ -574,18 +577,8 @@ body.library {
     min-height: 220px;
   }
 
-  .group {
-    min-width: 100px;
-    padding: 0 10px;
-  }
-
   .timeline li {
-    padding: 10px 10px 0;
     font-size: 13px;
-  }
-
-  .timeline li::before {
-    left: 10px;
   }
 
   .desk {

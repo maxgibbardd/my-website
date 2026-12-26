@@ -80,3 +80,5 @@ Fraunces throughout (house). Notes a touch larger for reading: 17.5px at 1.7 lin
 - 2026-12-16: Taps on a book while another book was still flying were being dropped (on a phone
   the tapped book also stayed hover-lifted, so it looked frozen). Taps now wait for the books in
   the air to land, then happen; the hover lift is mouse-only.
+- 2026-12-26: Max didn't like gaps between books from different times. Every book now stands beside
+  the next; a bracket and a thin line tie each stretch to its label below, which can spread out.
