@@ -6,7 +6,7 @@ https://my-website-git-experimental-ui-maxs-projects-d237e724.vercel.app
 
 How this file works:
 
-- Every change gets an ID (H = home, P = projects, X = shared), its own commit
+- Every change gets an ID (H = home, P = projects, M = music, X = shared), its own commit
   starting with that ID, and an entry here saying what it does, where it
   lives, what it depends on, and how to bring it to `main`.
 - Home features in `home/life.js` can be switched off one by one, either in
@@ -547,6 +547,34 @@ Commit: f9c81b0
 
 ---
 
+## Music
+
+### M1. Music page: the crate
+Status: trying
+
+What: a new page at `/music/`. A turntable beside a crate of six records. The
+first is the year: a groove a week, once around is a day, and it plays as a
+melody, one note a week. The other five are the top songs, streamed through
+Spotify's embed player; each cover is a fractal tree grown from the song's
+length. Click a record or drag it onto the deck. The line of notes scrubs the
+year. "Down to the needle" swoops to a 3D view from the side.
+
+The 2026 top songs and artists are real. Every other number is sample data
+until the Spotify history arrives (`music/README.md`). Nothing links here from
+the tree yet.
+
+Where:
+- `music/`: the whole folder (new).
+- `vercel.json`: the `/music` to `/music/` redirect.
+- `.vercelignore`: `music/tools`.
+
+Depends on: nothing. Uses `shared/` as it is.
+
+To port: copy the folder and those two lines. Before it goes live: real data,
+a place on the tree, a line in `sitemap.xml`, a row in the README.
+
+---
+
 ## Shared
 
 ### X2. A tab icon for every page
@@ -635,3 +663,4 @@ Commit: c7a124f
 - 2026-12-18: First tree sketch dated 2021 in the This site caption (P19).
 - 2026-12-18: P17, P18 and P19 on main (13db544).
 - 2026-12-18: Leaves and falling leaves on main (77c6265) on the original tree shape; pond, grass and animals stay off (switched off in FEATURES on main). Max: leaves are functional, no bells and whistles.
+- 2026-12-26: Music page (M1), on the branch to try Spotify's player for real.

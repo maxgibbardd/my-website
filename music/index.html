@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Music · Max Gibbard</title>
+<link rel="canonical" href="https://www.maxgibbard.com/music/">
+<meta name="description" content="A year of Max Gibbard's listening on a turntable, with his top songs in a crate beside it.">
+<link rel="icon" type="image/svg+xml" href="icon.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght,SOFT@0,9..144,300..700,0..100;1,9..144,300..700,0..100&family=Noto+Music&display=swap">
+<meta name="theme-color" content="#1b140f">
+<link rel="stylesheet" href="../shared/base.css">
+<link rel="stylesheet" href="../shared/house.css">
+<link rel="stylesheet" href="music.css">
+<script src="../shared/theme.js"></script>
+<!-- Vercel Web Analytics: visits and page views, no cookies. Left off the private pages. -->
+<script>window.va = window.va || function () { (window.vaq = window.vaq || []).push(arguments); };</script>
+<script defer src="/_vercel/insights/script.js"></script>
+</head>
+<body class="house music">
+
+<header class="masthead">
+  <div class="sign">
+    <a class="name" href="../">Max Gibbard</a>
+    <p>Software engineer &middot; Philadelphia</p>
+  </div>
+  <nav class="elsewhere" aria-label="Elsewhere">
+    <a class="ico ico-github" href="https://github.com/maxgibbardd" aria-label="GitHub" title="GitHub"></a>
+    <a class="ico ico-linkedin" href="https://www.linkedin.com/in/maxwellgibbard/" aria-label="LinkedIn" title="LinkedIn"></a>
+    <a class="ico ico-email" href="mailto:maxwellgibbard@gmail.com" aria-label="Email" title="Email"></a>
+    <a class="ico ico-private quiet" href="../private/" aria-label="Private" title="Private"></a>
+  </nav>
+</header>
+
+<main class="room">
+  <nav class="path" aria-label="Breadcrumb"><a href="../">tree</a><span aria-hidden="true">/</span>music</nav>
+  <div class="top">
+    <h1>Music</h1>
+    <div class="years" id="years" role="group" aria-label="Year"></div>
+  </div>
+  <p class="sample" id="sample"></p>
+
+  <section class="stage" aria-label="Record player">
+    <div class="deck" id="deckbox">
+      <canvas id="deck" role="img"></canvas>
+      <canvas id="close" aria-hidden="true"></canvas>
+      <button type="button" id="view" class="view" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path id="view-icon"/></svg><span id="view-text"></span></button>
+    </div>
+
+    <div class="side">
+      <div class="now">
+        <button type="button" id="play" class="play"><svg viewBox="0 0 24 24" aria-hidden="true"><path id="play-icon" d=""/></svg></button>
+        <div>
+          <p class="when" id="when"></p>
+          <h2 id="song"></h2>
+          <p class="artist" id="artist"></p>
+        </div>
+      </div>
+      <div class="player" id="player" hidden></div>
+      <p class="offline" id="offline" hidden>Spotify can't load here. <a id="open-song" href="https://open.spotify.com/" target="_blank" rel="noopener">Open this song on Spotify</a></p>
+      <ul class="crate" id="crate" aria-label="Records"></ul>
+    </div>
+  </section>
+
+  <section class="stave" id="stave">
+    <svg id="staff" aria-hidden="true"></svg>
+    <input type="range" id="week" min="0" max="51" step="1" aria-label="Week of the year">
+  </section>
+
+  <section class="numbers"><dl id="numbers"></dl></section>
+
+  <section class="acts"><h2>Top artists</h2><ol id="artists"></ol></section>
+
+  <section class="extra"><h2>Habits</h2><dl id="facts"></dl></section>
+
+  <footer class="end"><span id="through"></span><a href="../">Back to the tree</a></footer>
+  <p class="sr" id="live" aria-live="polite"></p>
+</main>
+
+<script src="data.js"></script>
+<script src="needle.js"></script>
+<script src="spotify.js"></script>
+<script src="music.js"></script>
+</body>
+</html>

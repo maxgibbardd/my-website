@@ -38,6 +38,11 @@
       "permanent": true
     },
     {
+      "source": "/music",
+      "destination": "/music/",
+      "permanent": true
+    },
+    {
       "source": "/api/_lib/:path*",
       "destination": "/",
       "permanent": false
