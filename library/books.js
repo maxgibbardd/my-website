@@ -35,7 +35,7 @@ window.BOOKS = [
     when: 'Winter 2026',
     status: 'read',
     about: 'An astronaut left behind on Mars has to work out how to survive until someone can reach him.',
-    note: "I've seen the movie a bunch of times, but the book was still hard to put down. It scratched the itch I have for space and technology, and I loved how much detail it goes into about the actual mission. I really enjoyed this one.",
+    note: "After seeing the movie repeatedly, it was time to read the book. It definitely scratched that itch I've always had for space and technology, and it was hard to put down.",
     height: 8,
     pages: 384,
     color: '#e0a23a',
