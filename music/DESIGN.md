@@ -78,3 +78,5 @@ arm turns only on its pivot and its needle always sits in a groove.
 - 2026-12-26: The crate replaces the first draft here, on experimental-ui, to try Spotify for real.
 - 2026-12-26: Max wanted the year picker as a dropdown, on the phone at least. Made one everywhere: the
   browser's own control, so a phone opens its usual picker.
+- 2026-12-26: The needle view skips the parts of the arm a pixel cannot see. Same picture, about 1.4 to 4 times
+  less work. A cleverer walk down the groove walls was tried and dropped: it changed the ridges.

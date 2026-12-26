@@ -666,3 +666,4 @@ Commit: c7a124f
 - 2026-12-26: Music page (M1), on the branch to try Spotify's player for real.
 - 2026-12-26: Music: the year is a dropdown now, on every screen size (M1).
 - 2026-12-26: Music: no orange ring on the year dropdown, just a brighter edge (M1).
+- 2026-12-26: Music: the needle view draws about 1.4 to 4 times faster, same look (M1).

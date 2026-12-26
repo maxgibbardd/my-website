@@ -43,11 +43,29 @@ float taper(vec3 p,vec3 a,vec3 b,float r1,float r2){vec3 d=b-a;float h=clamp(dot
 float box(vec3 p,vec3 b,float r){vec3 d=abs(p)-b+r;return length(max(d,0.))+min(max(d.x,max(d.y,d.z)),0.)-r;}
 float cap(vec3 p,vec3 a,vec3 b,float r){vec3 d=b-a;return length(p-a-d*clamp(dot(p-a,d)/dot(d,d),0.,1.))-r;}
 // The arm. Local axes: x along it toward the pivot, y up, z across; the tip of the needle is the origin.
+// It comes in four parts: the needle, the shell above it, the tube and weight, the pivot. Each has a box
+// around it, and a ray only does the math for the parts whose box it passes through.
+const vec3 NC=vec3(.026,.0142,0.), NB=vec3(.0345,.0165,.0078);  // needle: center, half size
+const vec3 HC=vec3(.075,.0405,0.), HB=vec3(.0765,.0225,.0376);  // holder, cartridge and shell
+const vec3 TC=vec3(.915,.061,0.), TB=vec3(.790,.037,.043);      // tube and weight
+bvec4 use;
+vec3 turn(vec3 d){return vec3(dot(d.xz,ax),d.y,dot(d.xz,vec2(-ax.y,ax.x)));}
+vec2 span(vec3 a,vec3 iv,vec3 b){vec3 m=-a*iv,k=abs(iv)*b,n=m-k,f=m+k;return vec2(max(max(n.x,n.y),n.z),min(min(f.x,f.y),f.z));}
+// Which parts a ray can touch between 0 and far, and where along it.
+vec2 reach(vec3 a,vec3 d,float pad,float far){
+  vec3 iv=1./(d+vec3(1e-7)), o=a-tip, l=turn(o), id=1./(turn(d)+vec3(1e-7)); vec2 all=vec2(1e3,-1e3);
+  vec2 n=span(l-NC,id,NB+pad), h=span(l-HC,id,HB+pad), u=span(l-TC,id,TB+pad), c=span(a-vec3(piv.x,.018,piv.y),iv,vec3(.1,.08,.1)+pad);
+  use=bvec4(n.x<n.y&&n.y>0.&&n.x<far,h.x<h.y&&h.y>0.&&h.x<far,u.x<u.y&&u.y>0.&&u.x<far,c.x<c.y&&c.y>0.&&c.x<far);
+  if(use.x) all=vec2(min(all.x,n.x),max(all.y,n.y)); if(use.y) all=vec2(min(all.x,h.x),max(all.y,h.y)); if(use.z) all=vec2(min(all.x,u.x),max(all.y,u.y)); if(use.w) all=vec2(min(all.x,c.x),max(all.y,c.y));
+  return vec2(max(all.x,0.),min(all.y,far));
+}
 vec2 arm(vec3 w){
-  vec3 d=w-tip; vec3 p=vec3(dot(d.xz,ax),d.y,dot(d.xz,vec2(-ax.y,ax.x)));
-  float e=clamp(1.-p.x/.05,0.,1.); vec3 s=p; vec2 of=vec2(dot(off,ax),dot(off,vec2(-ax.y,ax.x))); s.x-=of.x*e; s.z-=of.y*e;
+  vec3 p=turn(w-tip);
   vec2 m=vec2(1e3,0.);
   #define ADD(D,I) {float D_=D; if(D_<m.x) m=vec2(D_,I);}
+  // Still well clear of a part: the distance to its box will do.
+  if(use.x){ float far=length(max(abs(p-NC)-NB,0.)); if(far>.03) m=vec2(far,0.); else {
+  float e=clamp(1.-p.x/.05,0.,1.); vec3 s=p; vec2 of=vec2(dot(off,ax),dot(off,vec2(-ax.y,ax.x))); s.x-=of.x*e; s.z-=of.y*e;
   // The diamond: a round tip on a slim cone, then a shank set through the end of the cantilever.
   float tipD=rcone(s-vec3(0.,BALL,0.),BALL,.0021,.0056);
   tipD=min(tipD,max(length(s.xz)-.0021,abs(s.y-.0109)-.0041));
@@ -56,19 +74,27 @@ vec2 arm(vec3 w){
   vec3 f=s; f.y=.0122+(f.y-.0122)*mix(1.7,1.,smoothstep(-.002,.018,f.x));
   float can=taper(f,vec3(-.0022,.0122,0.),vec3(.056,.0262,0.),.0029,.0034)*.58;
   ADD(can,2.)
-  // Rubber ring, needle holder with a sloped nose, cartridge body, shell.
+  // The rubber ring it comes out of.
   vec3 c=p-vec3(.0455,.0236,0.); float q0=dot(c,normalize(vec3(.97,.243,0.)));
   ADD(max(length(c-q0*normalize(vec3(.97,.243,0.)))-.0052,abs(q0)-.004)-.0006,8.)
+  } }
+  if(use.y){ float far=length(max(abs(p-HC)-HB,0.)); if(far>.03){ ADD(far,0.) } else {
+  // Needle holder with a sloped nose, cartridge body, shell.
   float slope=dot(p-vec3(.044,.02,0.),normalize(vec3(-.93,-.37,0.)));
   ADD(max(box(p-vec3(.066,.0275,0.),vec3(.026,.0085,mix(.0095,.0135,clamp((p.x-.04)/.05,0.,1.))),.0022),slope)*.93,3.)
   float body=box(p-vec3(.086,.0455,0.),vec3(.05,.0105,.0205),.0032); body=max(body,dot(p-vec3(.036,.047,0.),normalize(vec3(-.9,-.44,0.))));
   ADD(body*.9,4.)
   float w2=mix(.026,.036,clamp(p.x/.12,0.,1.));
   ADD(box(p-vec3(.075,.0585,0.),vec3(.075,.0036,w2),.003)*.9,p.x<.02?3.:5.)
+  } }
+  if(use.z){
   ADD(cap(p,vec3(.14,.061,0.),vec3(ARM+.1,.061,0.),.012),5.)
   ADD(box(p-vec3(ARM+.145,.061,0.),vec3(.055,.036,.042),.006),6.)
+  }
+  if(use.w){
   vec2 h=w.xz-piv; float r=length(h);
   ADD(max(r-.1,abs(w.y+.03)-.03),7.) ADD(max(r-.05,abs(w.y-.04)-.046),5.) ADD(max(r-.02,abs(w.y-.05)-.045),6.)
+  }
   return m;
 }
 // The room: a wide soft light above and behind, a coral strip low on the right.
@@ -89,30 +115,33 @@ vec3 look(vec3 n,vec3 v,vec3 base,float metal,float shine,float sh){
 void main(){
   vec3 rd=normalize(F+q.x*asp*${FOV}*R+q.y*${FOV}*U), col=bg; float al=t, best=1e4;
   // The arm, marched.
-  float s=max(0.,(cam.y-.12)/max(1e-3,-rd.y)); if(rd.y>-.02) s=0.;
+  vec2 lim=reach(cam,rd,.006,6.); bvec4 seen=use; float s=lim.x;
   vec2 m; bool hit=false; float edge=9.,es=0.,cover=1.,last=1e3;
-  for(int i=0;i<120;i++){ m=arm(cam+rd*s); float u=m.x/(s*px);
+  if(any(seen)) for(int i=0;i<120;i++){ m=arm(cam+rd*s); float u=m.x/(s*px);
     if(m.x<1.2e-5){hit=true;break;}
     if(u<edge){edge=u;es=s;}                      // how close the ray came, in pixels
     if(edge<1.&&u>edge+1.2){break;}
-    s+=max(m.x*.94,s*px*.25); if(s>6.) break; }
+    s+=max(m.x*.94,s*px*.25); if(s>lim.y) break; }
   if(!hit&&edge<1.){hit=true;s=es;cover=1.-smoothstep(0.,1.,edge);}
   if(hit&&cover>=1.) best=s;
   // The record: straight to its top face, then a short walk down into the grooves.
   float g=-cam.y/rd.y; vec3 p; bool rec=false,rim=false;
-  if(rd.y<0.&&length((cam+rd*g).xz)<1.){
-    float foot=g*px, k=1.-smoothstep(.0007,.0020,foot), st=.0011/max(.07,-rd.y);
-    if(k>.01){ float a0=g; for(int i=0;i<60;i++){ p=cam+rd*g; if(p.y<land(p.xz,k)) break; a0=g; g+=st*.12; }
+  if(rd.y<0.&&g<best&&length((cam+rd*g).xz)<1.){
+    float foot=g*px, k=1.-smoothstep(.0007,.0020,foot);
+    // Down into the grooves: small steps until under the vinyl, then close in on the edge.
+    if(k>.01){ float st=.0011/max(.07,-rd.y), a0=g;
+      for(int i=0;i<60;i++){ p=cam+rd*g; if(p.y<land(p.xz,k)) break; a0=g; g+=st*.12; }
       float b0=g; for(int i=0;i<6;i++){ float c=(a0+b0)*.5; p=cam+rd*c; if(p.y<land(p.xz,k)) b0=c; else a0=c; } g=b0; }
     p=cam+rd*g; rec=g<best;
     if(rec&&hit&&s>g) hit=false;
     if(rec){
       best=g; float e=max(.00016,foot*.9); vec2 h=vec2(e,0.);
-      vec3 n=normalize(vec3(land(p.xz-h.xy,k)-land(p.xz+h.xy,k),2.*e,land(p.xz-h.yx,k)-land(p.xz+h.yx,k)));
+      vec3 n=vec3(0.,1.,0.); if(k>0.) n=normalize(vec3(land(p.xz-h.xy,k)-land(p.xz+h.xy,k),2.*e,land(p.xz-h.yx,k)-land(p.xz+h.yx,k)));
       vec2 l=loc(p.xz); float r=length(p.xz); vec3 b=texture(face,l/2.02+.5).rgb; b*=b;
       float grv=step(.34,r); b=mix(b,mix(b,vec3(.012,.008,.009),song*t),grv);
       // Shadow of the needle and shell, soft with distance.
-      vec3 L=normalize(vec3(-.55,.75,.28)); float sh=1.,z=.0012; for(int i=0;i<22;i++){ float d=arm(p+L*z).x; sh=min(sh,9.*d/z); if(sh<.02||z>.2) break; z+=clamp(d,.0012,.03);} sh=mix(1.,.2+.8*clamp(sh,0.,1.),.35+.65*t);
+      vec3 L=normalize(vec3(-.55,.75,.28)); float sh=1.; vec2 sl=reach(p,L,.026,.23); float z=max(.0012,sl.x);
+      if(any(use)) for(int i=0;i<22;i++){ float d=arm(p+L*z).x; sh=min(sh,9.*d/z); if(sh<.02||z>min(.2,sl.y)) break; z+=clamp(d,.0012,.03);} sh=mix(1.,.2+.8*clamp(sh,0.,1.),.35+.65*t);
       float ao=mix(1.,smoothstep(-DEEP*1.3,0.,p.y)*.88+.12,k);
       vec3 lit=look(n,-rd,b*mix(.82,1.25,grv)+.005*grv,0.,mix(.1,.5,t)*grv+.1*(1.-grv),sh)*ao;
       vec3 flat_=b*mix(.55,1.,sh); col=mix(flat_,lit+b*.5*ao*grv,t); al=1.;
@@ -123,7 +152,7 @@ void main(){
     if(D>0.){ float h=(-B-sqrt(D))/A; if(h<0.) h=1e5; float y=cam.y+rd.y*h; if(y<0.&&y>-.022&&h<best){ best=h; vec3 e=cam+rd*h; col=look(normalize(vec3(e.x,.0,e.z)),-rd,vec3(.012,.008,.009),0.,.8,1.); al=1.; rec=true; } }
   }
   if(best<1e3) col=mix(col,bg,t*smoothstep(.22,1.1,best)*.95*clamp((1.+F.y)*1.6,0.,1.));
-  if(hit){                                         // the arm goes on last, over whatever is behind it
+  if(hit){ use=seen;                               // the arm goes on last, over whatever is behind it
     p=cam+rd*s; float e=max(.00006,s*px*.6); vec2 h=vec2(1.,-1.); vec3 n=normalize(h.xyy*arm(p+h.xyy*e).x+h.yyx*arm(p+h.yyx*e).x+h.yxy*arm(p+h.yxy*e).x+h.xxx*arm(p+h.xxx*e).x);
     vec3 b=vec3(.69,.6,.54), v=-rd; float me=0.,shn=.8; int i=int(arm(p).y+.5);
     if(i==2){b=vec3(.74,.71,.69);me=1.;shn=1.25;} else if(i==3){b=vec3(1.,.25,.24);shn=.9;} else if(i==4){b=vec3(.022,.016,.018);shn=1.;} else if(i==6) b=vec3(.27,.21,.19); else if(i==7) b=vec3(.105,.07,.065); else if(i==8){b=vec3(.012);shn=.4;}
