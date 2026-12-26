@@ -36,7 +36,17 @@
 
 <main class="room">
 
-  <div class="story">
+  <nav class="path" aria-label="Breadcrumb"><a href="../">tree</a><span aria-hidden="true">/</span>travel</nav>
+
+  <div class="intro">
+    <div>
+      <h1>Travel</h1>
+      <p class="lede">Where I've been, newest first.</p>
+    </div>
+    <dl class="tally" id="tally"></dl>
+  </div>
+
+  <div class="story" id="story">
     <section class="atlas" aria-label="Globe">
       <div class="map-wrap" id="map-wrap">
         <canvas id="map" role="img" aria-label="A globe with the places I've been"></canvas>
@@ -52,15 +62,8 @@
       </div>
     </section>
 
-    <!-- The title, the numbers and the trips: a column on a wide screen, the
-         lower pane on a phone. -->
+    <!-- The trips: a column on a wide screen, the lower pane on a phone. -->
     <div class="pane" id="pane">
-    <header class="intro">
-      <nav class="path" aria-label="Breadcrumb"><a href="../">tree</a><span aria-hidden="true">/</span>travel</nav>
-      <h1>Travel</h1>
-      <dl class="tally" id="tally"></dl>
-    </header>
-
     <!-- Every trip, stop by stop, with my stories and photos. Filled in by travel.js. -->
     <div class="chapters" id="chapters"></div>
 

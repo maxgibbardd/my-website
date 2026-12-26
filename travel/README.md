@@ -16,8 +16,9 @@ gray and dotted. Hover or tap a plane for the flight, click it (or its line in
 the list) to frame it. Click a dot to open its trip, or its photos when it has
 some. Places close together in one country share a ringed dot until you zoom in.
 
-On a phone held upright the page is two panes: the globe on top, which takes every
-touch on it, and the trips scrolling on their own below. They never overlap.
+The heading and the numbers sit across the top, like every other page. On a phone
+held upright they scroll away first, then the globe and the trips fill the screen as
+two panes that never overlap.
 
 Drag to turn the globe, or swipe sideways on a trackpad. Zoom with + and -, a
 double-click or double-tap, a pinch, or Ctrl/Cmd with the scroll wheel. A plain

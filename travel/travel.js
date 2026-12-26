@@ -41,6 +41,7 @@
   var tag = $('pin-tag');
   var whole = $('whole');
   var list = $('chapters');
+  var stage = $('story');
 
   var reduced = false;
   try { reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches; } catch (e) {}
@@ -905,10 +906,13 @@
     });
     // Closing the trip above would pull this one away from under your finger.
     var moved = t.chapter.getBoundingClientRect().top - top, pane = $('pane');
-    if (pane.scrollHeight > pane.clientHeight + 1 && getComputedStyle(pane).overflowY === 'auto') {
+    if (panes()) {
+      // On a phone the picked trip goes to the top of the lower pane, and the
+      // two panes fill the screen, so its stops show under the globe.
+      if (!stage.classList.contains('docked')) stage.classList.add('docked');
       pane.scrollTop += moved;
-      // In the small pane on a phone, bring it to the top so its stops show.
       pane.scrollBy({ top: t.chapter.getBoundingClientRect().top - pane.getBoundingClientRect().top, behavior: reduced ? 'auto' : 'smooth' });
+      window.scrollTo({ top: document.documentElement.scrollHeight, behavior: reduced ? 'auto' : 'smooth' });
     }
     else window.scrollBy(0, moved);
     var to = fitTrip(t);
@@ -1106,6 +1110,18 @@
     if (chosen !== t) choose(t);
     t.chapter.scrollIntoView({ behavior: reduced ? 'auto' : 'smooth', block: 'nearest' });
   }
+
+  // A phone held upright shows the globe and the trips as two panes filling the
+  // screen (see travel.css). Until the heading has scrolled away, a swipe
+  // anywhere moves the page; after that each pane keeps its own touches.
+  function panes() { return getComputedStyle(stage).display === 'flex'; }
+  function dock() {
+    var end = window.scrollY + window.innerHeight >= document.documentElement.scrollHeight - 2;
+    stage.classList.toggle('docked', panes() && end);
+  }
+  window.addEventListener('scroll', dock, { passive: true });
+  window.addEventListener('resize', dock);
+  dock();
 
   whole.addEventListener('click', showAll);
   document.addEventListener('keydown', function (ev) {

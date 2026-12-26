@@ -68,7 +68,7 @@ body.travel {
 .room {
   max-width: 1120px;
   margin: 0 auto;
-  padding: 40px var(--gutter) 96px;
+  padding: 72px var(--gutter) 96px;
 }
 
 .path {
@@ -100,13 +100,28 @@ body.travel {
   letter-spacing: -0.02em;
 }
 
+.lede {
+  margin: 14px 0 0;
+  font-size: 19px;
+  line-height: 1.6;
+  color: var(--ink-soft);
+}
+
+/* The title and, level with it on a wide screen, the numbers. */
+.intro {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 24px 48px;
+}
+
 /* The numbers: big mono figures over small labels. */
 .tally {
   display: grid;
   grid-template-columns: repeat(4, auto);
-  justify-content: space-between;
-  gap: 12px 20px;
-  margin: 24px 0 0;
+  gap: 12px 40px;
+  margin: 0 0 4px;
 }
 
 .tally div {
@@ -256,9 +271,8 @@ body.travel {
 
 /* The globe and the trips, side by side ---------------------------------- */
 
-/* On a wide screen the globe fills the left and stays put; the title, the
-   numbers and the trips share one column on the right. On a phone the globe
-   sits under the title and stays on top while the trips scroll. */
+/* Under the same heading as every other page. On a wide screen the globe is on
+   the left and stays put while the trips scroll beside it. */
 .whole {
   right: auto;
   left: 8px;
@@ -271,13 +285,14 @@ body.travel {
 
 @media (min-width: 980px) {
   .room {
-    max-width: 1360px;
+    max-width: 1260px;
   }
 
   .story {
     display: grid;
     grid-template-columns: minmax(0, 1fr) minmax(360px, 420px);
     column-gap: 56px;
+    margin-top: 40px;
   }
 
   .atlas {
@@ -287,7 +302,13 @@ body.travel {
   }
 
   .map-wrap {
-    height: clamp(420px, calc(100vh - 160px), 820px);
+    height: clamp(420px, calc(100vh - 290px), 760px);
+  }
+}
+
+@media (max-width: 979px) {
+  .story {
+    margin-top: 28px;
   }
 }
 
@@ -302,79 +323,34 @@ body.travel {
   }
 }
 
-/* A phone or tablet held upright: two panes that never overlap. The globe
-   keeps the top and takes every touch on it; the trips scroll on their own
-   underneath. The page itself doesn't scroll. */
+/* A phone or tablet held upright: the usual heading, then one screenful in
+   two panes that never overlap, globe on top and trips below. Scrolling takes
+   the heading away first; once the panes fill the screen (.docked, set in
+   travel.js) the trips scroll in theirs and the globe takes every touch on it. */
 @media (max-width: 979px) and (min-height: 540px) {
-  html:has(body.travel),
-  body.travel {
-    height: 100%;
-    min-height: 0;
-    overflow: hidden;
-  }
-
-  body.travel {
-    display: flex;
-    flex-direction: column;
-    height: 100dvh;
-  }
-
-  body.travel .masthead {
-    flex: none;
-    flex-flow: row nowrap;
-    align-items: center;
-    gap: 8px;
-    padding-top: 12px;
-  }
-
-  body.travel .sign .name {
-    font-size: 24px;
-    white-space: nowrap;
-  }
-
-  body.travel .sign p {
-    display: none;
-  }
-
-  body.travel .elsewhere {
-    gap: 0;
-    margin: 0 -10px 0 0;
-  }
-
-  body.travel .ico,
-  body.travel .theme-toggle {
-    width: 38px;
-  }
-
   .room {
-    display: flex;
-    flex: 1;
-    flex-direction: column;
-    width: 100%;
-    min-height: 0;
-    padding: 0;
+    padding-bottom: 0;
   }
 
   .story {
     display: flex;
-    flex: 1;
     flex-direction: column;
-    min-height: 0;
+    height: 100vh;
+    height: 100dvh;
+    margin: 28px calc(-1 * var(--gutter)) 0;
   }
 
   .atlas {
     flex: none;
-    margin: 6px 0 0;
   }
 
   .map-wrap {
-    height: 42vh;
-    height: 42svh;
+    height: 44vh;
+    height: 44svh;
     border-radius: 0;
   }
 
-  #map,
-  #map.zoomed {
+  .docked #map {
     touch-action: none;
   }
 
@@ -382,24 +358,27 @@ body.travel {
     flex: 1;
     min-height: 0;
     margin: 0;
-    padding: 20px var(--gutter) 40px;
-    overflow-y: auto;
-    overscroll-behavior: contain;
+    padding: 0 var(--gutter) 40px;
+    overflow: hidden;
     border-top: 1px solid var(--rule);
     background: var(--ground);
   }
 
-  .room h1 {
-    font-size: 32px;
+  .docked .pane {
+    overflow-y: auto;
+  }
+
+  .pane .chapters {
+    margin-top: 0;
+  }
+
+  .pane .chapter:first-child {
+    border-top: 0;
   }
 
   .end {
     margin-top: 40px;
   }
-}
-
-.chapters {
-  margin-top: 32px;
 }
 
 .chapter {
@@ -895,9 +874,18 @@ html:has(.viewer[open]) {
 }
 
 @media (max-width: 640px) {
+  .room {
+    padding-top: 48px;
+  }
+
+  .lede {
+    font-size: 17px;
+  }
+
   .tally {
+    flex: 1 0 100%;
+    justify-content: space-between;
     gap: 12px;
-    margin-top: 18px;
   }
 
   .tally dt {

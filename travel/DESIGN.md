@@ -55,7 +55,8 @@ places; light: sun-bleached paper, teal land, terracotta).
 route says which way and in what order. If the answer is "nothing, it's a nice touch", cut it.
 
 ## Detail language
-- Globe left, one 420px column right: title, numbers, trips
+- The house heading across the top with the numbers level with it; under it, globe left and one
+  420px column of trips right
 - Icons (house, train, bus, car, boat, photo) are solid, drawn on one 24-unit grid; planes are
   seen from above and shaped by the aircraft
 - The line down a trip: 11px dot per stop, 24px icon per leg, a 10px-radius card per flight
@@ -93,3 +94,5 @@ route says which way and in what order. If the answer is "nothing, it's a nice t
   coast shimmered, names hopped sides, and on a phone it slid over the list. Land is now drawn in
   small tiles, detail is fixed per zoom level, planes and names hold their place, and a phone gets
   two separate panes. To check after changing the drawing code: turn it slowly past the poles.
+- 2026-12-26: Max wanted the title and numbers on top like the rest of the site, with the globe
+  below. They had been at the head of the trips column.
