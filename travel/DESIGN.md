@@ -47,9 +47,12 @@ places; light: sun-bleached paper, teal land, terracotta).
 ## Motion vocabulary
 | Name | Used for | Duration | Easing |
 |---|---|---|---|
-| glide | map to a trip | 520 to 1300ms by distance | same |
+| glide | map to a trip | 650 to 1250ms by distance | same |
 | draw | the route, in travel order | last 55% of the glide | same |
-| album | photos fading in | 240ms | cubic-bezier(.2,.7,.2,1) |
+| hand-over | the trip being left fades as the globe starts to turn | 280ms | linear |
+| step aside | on a phone, the list fades out and back in on the new trip | 110ms, then 240ms | ease |
+| rise | on a phone, the page moving to a trip or stop | 380 to 420ms | ease out |
+| album | photos fading in and out | 240ms, 160ms | cubic-bezier(.2,.7,.2,1), ease in |
 
 **The test for any motion:** what does it tell you? A glide says where you're going; a drawn
 route says which way and in what order. If the answer is "nothing, it's a nice touch", cut it.
@@ -99,3 +102,8 @@ route says which way and in what order. If the answer is "nothing, it's a nice t
 - 2026-12-26: On a phone, one finger on the globe scrolled the page. Now the globe takes every
   touch on it, and the page is one plain scroll: no scrolling panes inside the page, which
   iPhones hand off badly.
+- 2026-12-26: On his phone, tapping Seattle went straight to its photos, and tapping Vancouver
+  after closing one was messy. Max wants the globe and the trip on screen together, photos only
+  when he picks one, and smooth between taps. A dot now always opens its trip. The nearest dot to
+  a finger wins (the open trip's used to take taps meant for its neighbors). One thing moves the
+  page at a time. On a phone every photo sits in one row to swipe, so a trip stays short.
