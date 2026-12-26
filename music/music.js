@@ -7,8 +7,11 @@
  * onto the deck) and the records trade places.
  *
  * Songs stream through Spotify's embed player (spotify.js), and the needle
- * follows its position. Where that can't load, the record still turns, with only
- * the needle's crackle, and there is a link to the song.
+ * follows its position. Where that can't load, there is a link to the song.
+ *
+ * The player is always in exactly one state (see "The player" below, and the
+ * table in README.md); every button, record and message from Spotify goes
+ * through it.
  */
 (function () {
   'use strict';
@@ -24,8 +27,9 @@
   var songs = function () { return D.years[year].topSongs.slice(0, 5); };
   function secs(s) { var p = (s.length || '').split(':'); return p[1] ? p[0] * 60 + +p[1] : 120 + [].reduce.call(s.song, function (t, c) { return (t * 31 + c.charCodeAt(0)) % 240; }, 7); }
 
-  /* State: on = the record on the deck (YEAR or a song), or null mid-swap ------ */
-  var on = YEAR, want = YEAR, week = 0, pos = 0, playing = false, starting = false;
+  /* on = the record on the deck (YEAR or a song), or null mid-swap; want = the one asked for last.
+     pos = how far into the song, or into the week's beat ------------------------- */
+  var on = YEAR, want = YEAR, week = 0, pos = 0, fresh = true;
   var needle = 1, lift = 0, spin = 0, speed = 0, job = 0, looping = false, lastT = 0, hot = false;
 
   /* Geometry: the record's radius is 1 ------------------------------------------ */
@@ -114,6 +118,7 @@
     circle(g, 0, 0, 0.955, '#241a1b'); circle(g, 0, 0, R_LABEL, '#2d2122'); circle(g, 0, 0, 0.018, '#d9cbc2');   // the platter, under the record
     if (on !== null) {
       g.save(); if (on !== YEAR) g.rotate(spin); g.drawImage(faces[on], -1.01, -1.01, 2.02, 2.02); g.restore();
+      if (on !== YEAR && pos > 0 && needle < R_OUT) { g.beginPath(); g.arc(0, 0, R_OUT, 0, 7); g.arc(0, 0, Math.max(R_IN, needle), 7, 0, true); g.fillStyle = 'rgba(255,138,134,.2)'; g.fill('evenodd'); }   // played so far
       if (on === YEAR) groove(g, Math.round((R_OUT - Math.min(R_OUT, Math.max(R_IN, needle))) / STEP), true);
       else if (g.createConicGradient) {        // light stays put while the record turns
         var s = g.createConicGradient(-0.5, 0, 0);
@@ -138,6 +143,7 @@
   /* Movement --------------------------------------------------------------------------- */
   function tween(id, ms, f) {          // a newer job simply abandons the older one
     return new Promise(function (done) {
+      if (document.hidden) { if (id === job) { f(1); done(); } return; }     // no frames in a background tab
       if (still.matches) ms = 0; var t0 = performance.now();
       (function step(now) {
         if (id !== job) return; var k = ms ? Math.min(1, Math.max(0, (now - t0) / ms)) : 1;
@@ -152,101 +158,140 @@
   function deckBox() { var b = cv.getBoundingClientRect(), k = b.width / VW; return { x: b.left - X0 * k - 1.01 * k, y: b.top - Y0 * k - 1.01 * k, w: 2.02 * k }; }
   function slotBox(n) { var b = cell(n).querySelector('.lp').getBoundingClientRect(); return { x: b.left, y: b.top, w: b.width }; }
   function copy(n) { var c = document.createElement('canvas'), f = faces[n]; c.width = c.height = f.width; c.getContext('2d').drawImage(f, 0, 0); c.className = 'flying'; var w = deckBox().w; c.style.width = c.style.height = w + 'px'; c.base = w; return c; }
-  function put(c, b) { c.style.transform = 'translate(' + b.x + 'px,' + b.y + 'px) scale(' + b.w / c.base + ')'; }
-  function fly(n, from, to, ms, held) {
-    var c = held || copy(n), T = function (b) { return 'translate(' + b.x + 'px,' + b.y + 'px) scale(' + b.w / c.base + ')'; };
+  function place(c, b, turn) { var h = c.base / 2; return 'translate(' + b.x + 'px,' + b.y + 'px) scale(' + b.w / c.base + ') translate(' + h + 'px,' + h + 'px) rotate(' + (turn || 0) + 'rad) translate(' + -h + 'px,' + -h + 'px)'; }
+  function put(c, b) { c.style.transform = place(c, b); }
+  function fly(n, from, to, ms, held, turn) {
+    var c = held || copy(n);
+    if (document.hidden) { c.remove(); return Promise.resolve(); }
     if (!held) document.body.append(c);
-    var an = c.animate([{ transform: T(from) }, { transform: T(to) }], { duration: still.matches ? 0 : ms, easing: 'cubic-bezier(.45,0,.2,1)', fill: 'forwards' });
+    var an = c.animate([{ transform: place(c, from, turn) }, { transform: place(c, to) }], { duration: still.matches ? 0 : ms, easing: 'cubic-bezier(.45,0,.2,1)', fill: 'forwards' });
     return an.finished.then(function () { c.remove(); }, function () { c.remove(); });
   }
   function slots() { [].forEach.call($('crate').children, function (li, i) { li.classList.toggle('out', on === i - 1 || (on === null && want === i - 1)); li.firstChild.setAttribute('aria-pressed', want === i - 1); }); }
 
-  // Swap records: arm up and away, the old one home to its cover, the new one down.
+  /* The player --------------------------------------------------------------------------
+     One state at a time, and the only ways out of each. "go" is what the button says:
+     whether it should be playing once it can. */
+  var MOVES = {
+    paused: ['changing', 'waiting', 'playing'],
+    changing: ['paused', 'waiting', 'playing', 'stuck'],
+    waiting: ['changing', 'playing', 'paused', 'stuck'],
+    playing: ['changing', 'waiting', 'paused'],
+    stuck: ['changing', 'waiting', 'playing', 'paused']
+  };
+  var state = 'paused', go = false, patience = 0, stall = 0;
+  function to(next) {
+    if (next === state) { icon(); return; }
+    if (MOVES[state].indexOf(next) < 0) return;
+    state = next; clearTimeout(patience); clearTimeout(stall);
+    if (next !== 'changing') go = next === 'playing' || next === 'waiting';
+    if (next === 'waiting') { crackleOn(); patience = setTimeout(function () { to('stuck'); }, 12000); } else quiet();
+    icon(); loop();
+  }
+  // A record, or the one that's on: the button, the crate and the end of a song all come here.
+  function play(n, held, from) {
+    wake();
+    if (n !== want) { hush(); want = n; pos = 0; fresh = true; if (n === YEAR) week = 0; go = true; to('changing'); words(); swap(held, from); return; }
+    if (held) held.remove();
+    go = true; icon();
+    if (state === 'changing' || state === 'playing' || state === 'waiting') return;
+    if (on === YEAR ? week >= WEEKS - 1 : pos >= 1) { week = on === YEAR ? 0 : week; pos = 0; fresh = true; to('changing'); settle(++job); } else start();
+  }
+  function pause() { go = false; hush(); if (state === 'changing') icon(); else to('paused'); }
+  function start() {
+    var s = on === YEAR ? null : songs()[on], first = fresh; fresh = false;
+    if (!s) { to('playing'); note(week, 1); words(); }
+    else if (!s.spotify || !sp) to('playing');
+    else { to('waiting'); if (!sp.play(s.spotify, first)) to('stuck'); offline(); }
+  }
+  async function settle(id) {         // the arm comes down where the music will start
+    if (near) needle = target(); else { await raise(id, 1); await armTo(id, target); await raise(id, 0); }
+    if (go) start(); else to('paused');
+  }
+
+  // Trade records until the one on the deck is the one asked for last: arm up and
+  // away, the old one home to its cover, the new one down.
   var swapping = null;
-  function setOn(n, held, from) {
-    if (near && n !== want) leave(true);
-    want = n; words();
-    if (swapping) { if (held) held.remove(); return swapping; }
-    var id = ++job; speed = 0;
+  function swap(held, from) {
+    if (swapping) { if (held) held.remove(); return; }
+    var id = ++job;
     swapping = (async function () {
-      await raise(id, 1); await armTo(id, REST);
-      while (on !== want) {
-        var old = on, next = want, start = held ? from : slotBox(next), carried = held; held = null;
-        on = null; slots(); draw();
-        var back = old === null ? null : fly(old, deckBox(), slotBox(old), 420);
-        cell(next).classList.add('out');
-        await Promise.all([back, new Promise(function (r) { setTimeout(r, old === null || still.matches ? 0 : 120); }).then(function () { return fly(next, start, deckBox(), carried ? 220 : 480, carried); })]);
-        on = next; spin = 0; pos = 0; slots(); draw();
-      }
+      if (near) await leave(false, 700);
+      do {
+        await raise(id, 1); await armTo(id, REST);
+        while (on !== want) {
+          var old = on, next = want, start = held ? from : slotBox(next), carried = held, turn = Math.atan2(Math.sin(spin), Math.cos(spin)); held = null;
+          on = null; slots(); draw();
+          var back = old === null ? null : fly(old, deckBox(), slotBox(old), 420, null, old === YEAR ? 0 : turn);
+          cell(next).classList.add('out');
+          await Promise.all([back, new Promise(function (r) { setTimeout(r, old === null || still.matches ? 0 : 120); }).then(function () { return fly(next, start, deckBox(), carried ? 220 : 480, carried); })]);
+          on = next; spin = speed = 0; slots(); draw();
+        }
+        await armTo(id, target);
+      } while (on !== want);
       if (held) held.remove();
-      await armTo(id, target); await raise(id, 0);
+      await raise(id, 0);
     })();
-    return swapping.then(function () { swapping = null; });
+    swapping.then(function () { swapping = null; if (on !== want) swap(); else if (go) start(); else to('paused'); });
   }
 
   function run(now) {
     if (!looping) return;
-    var dt = Math.min(0.1, (now - lastT) / 1000); lastT = now;
+    var dt = Math.min(0.1, (now - lastT) / 1000), turning = state === 'playing' || state === 'waiting'; lastT = now;
     // Down by the needle the record turns in slow motion. The year only turns there.
-    var top = playing && on !== YEAR ? 200 * Math.PI / 180 : 0, low = playing ? 0.075 : 0;
+    var top = turning && on !== YEAR ? 200 * Math.PI / 180 : 0, low = turning ? 0.075 : 0;
     speed += (top + (low - top) * Math.min(1, zoom * 1.7) - speed) * Math.min(1, dt * 5);
     if (!still.matches) spin = (spin + speed * dt) % (Math.PI * 2);
-    if (playing) {
+    if (state === 'playing') {
       if (on === YEAR) {
         pos += dt / BEAT;
-        if (pos >= 1) { pos = 0; if (week < WEEKS - 1) { week++; note(week, 1); words(); } else if (near) { week = 0; note(0, 1); words(); } else pause(); }
-        needle = radius(Math.min(WEEKS - 1, week + (playing ? pos : 0)));
+        if (pos >= 1) { pos = 0; if (week < WEEKS - 1) { week++; note(week, 1); words(); } else pause(); }
+        needle = radius(Math.min(WEEKS - 1, week + pos));
       } else {
         // Spotify says where the song is; between its updates, keep moving at the song's own pace.
-        if (live) { if (sp.length) pos = Math.min(0.999, pos + dt * 1000 / sp.length); } else if (!near) pos += dt / SONG_SECONDS;
-        if (pos >= 1) { pos = 1; if (on < songs().length - 1) play(on + 1); else pause(); } needle = target(); }
+        var s = songs()[on], real = s.spotify && sp;
+        pos = Math.min(real ? 0.999 : 1, pos + dt / (real ? (sp.length || 180000) / 1000 : SONG_SECONDS));
+        if (pos >= 1) next();
+      }
     }
+    var gap = on === null || state === 'changing' || on === YEAR ? 0 : target() - needle; needle += gap * Math.min(1, dt * 9);
+    var far = near && follow(dt);
     if (!near) draw(); else if (!moving) drawNear(now);
-    if (playing || speed > (near ? 0.002 : 0.02)) requestAnimationFrame(run); else { looping = false; speed = 0; }
+    if (turning || far || Math.abs(gap) > 0.0005 || speed > (near ? 0.002 : 0.02)) requestAnimationFrame(run); else { looping = false; speed = 0; }
   }
   function loop() { if (!looping) { looping = true; lastT = performance.now(); requestAnimationFrame(run); } }
-
-  async function play(n, held, from) {
-    wake(); hush(); playing = false; starting = true;
-    if (n === YEAR && on === YEAR && want === YEAR && !swapping) {
-      if (week >= WEEKS - 1) { week = 0; await armTo(++job, radius(0)); }
-      if (!starting) return;
-      starting = false; playing = true; pos = 0; note(week, 1); icon(); words(); loop(); return;
-    }
-    if (n !== want || on !== n) { icon(); await setOn(n, held, from); } else if (pos >= 1) pos = 0;
-    if (!starting || on !== n || want !== n) return;
-    starting = false; playing = true;
-    if (n === YEAR) { week = 0; pos = 0; needle = radius(0); note(0, 1); words(); } else songOn(songs()[n]);
-    icon(); loop();
-  }
-  function pause() { playing = starting = false; hush(); icon(); loop(); }
+  function next() { if (on < songs().length - 1) play(on + 1); else { pos = 1; pause(); } }
 
   function goWeek(w, sound) {
     w = Math.max(0, Math.min(WEEKS - 1, Math.round(w)));
-    if (near) leave(true);
-    if (w === week && on === YEAR && want === YEAR) return;
+    if (w === week && want === YEAR) return;
+    if (go) pause();
     week = w; pos = 0;
-    if (want !== YEAR) { pause(); setOn(YEAR); } else words();
+    if (want !== YEAR) { want = YEAR; to('changing'); words(); swap(); } else words();
     if (sound) { wake(); note(w, 0.9); }
-    if (on === YEAR && !swapping) { if (!playing) { job++; lift = 0; needle = radius(w); draw(); } }
+    if (on === YEAR && !swapping) { job++; to('paused'); lift = 0; needle = radius(w); if (near) loop(); else draw(); }
   }
 
   /* The view from the side ------------------------------------------------------------- */
-  var view = window.NeedleView && NeedleView($('close')), near = false, moving = false, zoom = 0, groove0 = 0, trip = 0, sharp = 1, slow = 0, lastNear = 0;
+  var view = window.NeedleView && NeedleView($('close')), near = false, moving = false, zoom = 0, shown = 0, seen = true, trip = 0, sharp = 1, slow = 0, lastNear = 0;
+  // Which groove the needle is in. A song's grooves run inward with the arm, like a real record's
+  // spiral. The year's are its weeks, so there the needle hops from one to the next.
+  function follow(dt) { var d = on === YEAR ? week - shown : 0; shown = on === YEAR ? (Math.abs(d) < 0.004 ? week : shown + d * Math.min(1, dt * 16)) : 0; return shown !== (on === YEAR ? week : 0); }
   function drawNear(now) {
+    if (!moving && (!seen || now - lastNear < 12)) return;       // off the screen, or a screen faster than 60 a second
     var b = $('close'), q = Math.min(2, Math.max(2, window.devicePixelRatio || 1)) * sharp;
     // If this machine can't keep up, draw fewer pixels.
     var ms = now - lastNear; lastNear = now; slow = ms > 34 && ms < 400 ? slow + 1 : Math.max(0, slow - 0.5); if (slow > 8 && sharp > 0.4) { sharp *= 0.78; slow = 0; }
     view.size(Math.round(b.clientWidth * q), Math.round(b.clientHeight * q));
-    view.draw({ t: zoom, spin: spin, groove: groove0, needle: needle });
+    view.draw({ t: zoom, spin: spin, needle: needle, week: on === YEAR ? shown : null, hop: Math.min(1, Math.abs(week - shown) * 2.5) });
   }
   function viewButton() {
     $('view-text').textContent = near ? 'Back up' : 'Down to the needle';
     $('view-icon').setAttribute('d', near ? 'M12 19V5M6 11l6-6 6 6' : 'M4 5h9l2 4h-9zM12 9l-1 7M3 19l3-3 3 3 2-3 2 3 3-3 3 3');
     $('deckbox').classList.toggle('near', near);
   }
-  function travel(to) {
-    var id = ++trip, from = zoom, t0 = performance.now(), ms = still.matches ? 0 : 1900 * Math.abs(to - from); moving = true;
+  function travel(to, all) {
+    var id = ++trip, from = zoom, t0 = performance.now(), ms = still.matches || document.hidden ? 0 : (all || 1900) * Math.abs(to - from); moving = true;
     return new Promise(function (done) {
       (function step(now) {
         if (id !== trip) return; var k = ms ? Math.min(1, Math.max(0, (now - t0) / ms)) : 1;
@@ -255,25 +300,24 @@
       })(t0);
     });
   }
-  async function approach() {
-    if (swapping) await swapping;
-    if (!playing) await play(want);
-    if (on !== want || near || swapping) return;
-    near = true; groove0 = on === YEAR ? week : Math.round((R_OUT - needle) / STEP); lastNear = performance.now();
-    view.face(press(on, 2048 / 2.02), on !== YEAR); drawNear(lastNear); viewButton(); loop(); travel(1);
+  function approach() {
+    if (state === 'changing' || near) return;
+    near = true; shown = on === YEAR ? week : 0; sharp = 1; slow = 0; lastNear = performance.now();
+    view.face(press(on, 2048 / 2.02), on !== YEAR); moving = true; drawNear(lastNear); viewButton(); loop(); travel(1);
   }
-  function leave(now) {
+  function leave(now, ms) {
     if (!near) return Promise.resolve();
     function end() { near = moving = false; zoom = 0; if (on === YEAR) { spin = 0; speed = 0; } viewButton(); draw(); }
     if (now) { trip++; end(); return Promise.resolve(); }
     // The year has to come back the way it's read, midnight at the top.
     var s0 = spin, z0 = zoom; if (on === YEAR) { var turnBack = function () { if (near && moving) { spin = s0 * Math.min(1, zoom / z0); speed = 0; requestAnimationFrame(turnBack); } }; requestAnimationFrame(turnBack); }
-    return travel(0).then(end);
+    return travel(0, ms).then(end);
   }
   if (view) {
     $('view').hidden = false; viewButton();
     $('view').addEventListener('click', function () { if (near) leave(); else approach(); });
     document.addEventListener('keydown', function (ev) { if (ev.key === 'Escape' && near) leave(); });
+    if (window.IntersectionObserver) new IntersectionObserver(function (e) { seen = e[e.length - 1].isIntersecting; }).observe($('deckbox'));
     $('close').addEventListener('webglcontextlost', function () { leave(true); $('view').hidden = true; });
   }
 
@@ -308,31 +352,27 @@
   function note(w, vol) {            // pentatonic, so any year sounds like a tune; a low note opens each month
     if (!ac) return;
     var i = Math.round(level(w) * 10); tone(57 + Math.floor(i / 5) * 12 + SCALE[i % 5], 0.16 * vol, 1.1);
-    if (playing && (w === 0 || monthOf(w) !== monthOf(w - 1))) tone([33, 40, 38, 31][monthOf(w) % 4] + 12, 0.17, 2);
+    if (state === 'playing' && (w === 0 || monthOf(w) !== monthOf(w - 1))) tone([33, 40, 38, 31][monthOf(w) % 4] + 12, 0.17, 2);
   }
   function crackleOn() { if (ac) crackle.gain.setTargetAtTime(0.09, ac.currentTime, 0.08); }
 
-  // The needle's crackle covers the wait, then gives way to the song.
-  var live = false, nudge = 0, sp = window.SpotifyPlayer && SpotifyPlayer($('player'), function (e) {
-    if (e.type === 'state') { offline(); if (e.state === 'blocked') live = false; return; }
-    if (on === YEAR || want !== on || swapping) return;
-    if (e.type === 'ended') { if (on < songs().length - 1) play(on + 1); else { pos = 1; pause(); } return; }
-    if (!e.paused && !e.waiting) { clearTimeout(nudge); quiet(); live = true; if (!playing) { playing = true; starting = false; icon(); loop(); } }
-    else if (e.paused && live && playing) { playing = live = false; icon(); }     // paused in Spotify's own player
-    if (e.at > 0 || live) { pos = Math.min(0.999, e.at); if (!playing) { needle = target(); if (!near) draw(); } }
+  // What Spotify reports, for the song that's on. The crackle is only ever for the wait.
+  var sp = window.SpotifyPlayer && SpotifyPlayer($('player'), function (e) {
+    if (e.type === 'state') { offline(); if (e.state === 'blocked' && state === 'waiting') to('stuck'); return; }
+    if (state === 'changing' || on === YEAR || e.id !== songs()[on].spotify) return;
+    if (e.type === 'ended') { pos = 1; next(); return; }
+    if (e.type === 'refused') { to('stuck'); return; }
+    if (e.type === 'waiting') { if (state === 'playing') { clearTimeout(stall); stall = setTimeout(function () { to('waiting'); }, 700); } return; }
+    clearTimeout(stall);
+    var off = e.at - pos; pos = Math.min(0.999, Math.abs(off) * sp.length > 1500 || state !== 'playing' ? e.at : pos + off * 0.2);
+    to(e.type); loop();
   });
   function offline() {
     var s = want === YEAR ? null : songs()[want], off = !!(s && s.spotify && sp && sp.state === 'blocked');
     $('offline').hidden = !off; if (off) $('open-song').href = 'https://open.spotify.com/track/' + s.spotify;
     if (s && s.spotify && !off) $('player').hidden = false; else if (off) $('player').hidden = true;
   }
-  function songOn(s) {
-    crackleOn(); if (!s.spotify || !sp) return;
-    live = sp.play(s.spotify); if (!live) return;
-    // Some browsers won't let a page start another site's player: then its own button does it.
-    nudge = setTimeout(function () { if (live && !sp.length && playing) { playing = live = false; quiet(); icon(); } }, 9000);
-  }
-  function hush() { if (sp) sp.pause(); live = false; clearTimeout(nudge); quiet(); }
+  function hush() { if (sp) sp.pause(); quiet(); }
   function quiet() { if (ac) crackle.gain.setTargetAtTime(0, ac.currentTime, 0.05); }
 
   /* Words ------------------------------------------------------------------------------- */
@@ -341,7 +381,7 @@
     return fmtDate(a) + ' to ' + (new Date(a).getUTCMonth() === new Date(b).getUTCMonth() ? new Date(b).getUTCDate() : fmtDate(b));
   }
   function icon() {
-    var p = playing || starting; $('play-icon').setAttribute('d', p ? 'M6 5h4.500v14H6zM13.500 5H18v14h-4.500z' : 'M8 4.500v15L20.500 12z');
+    var p = go; $('play-icon').setAttribute('d', p ? 'M6 5h4.500v14H6zM13.500 5H18v14h-4.500z' : 'M8 4.500v15L20.500 12z');
     $('play').setAttribute('aria-label', p ? 'Pause' : want === YEAR ? 'Play the year' : 'Play ' + songs()[want].song);
   }
   var marks = [], cursor;
@@ -445,23 +485,23 @@
   function hitAt(ev) { var b = cv.getBoundingClientRect(), k = VW / b.width, r = Math.hypot((ev.clientX - b.left) * k + X0, (ev.clientY - b.top) * k + Y0); return r > 1.02 || r < R_LABEL ? null : r; }
   function scrub(node, weekAt, touch) {
     var live = false;
-    node.addEventListener('pointerdown', function (ev) { var w = weekAt(ev); if (w === null || (ev.pointerType === 'touch' && !touch)) return; live = true; node.setPointerCapture(ev.pointerId); if (playing || starting) pause(); goWeek(w, true); });
+    node.addEventListener('pointerdown', function (ev) { var w = weekAt(ev); if (w === null || (ev.pointerType === 'touch' && !touch)) return; live = true; node.setPointerCapture(ev.pointerId); if (go) pause(); goWeek(w, true); });
     node.addEventListener('pointermove', function (ev) { var w = weekAt(ev); if (node === cv) cv.style.cursor = w === null ? 'default' : 'pointer'; if (live && w !== null) goWeek(w, true); });
     ['pointerup', 'pointercancel'].forEach(function (n) { node.addEventListener(n, function () { live = false; }); });
   }
   scrub(cv, function (ev) { var r = hitAt(ev); return r === null || want !== YEAR ? null : (R_OUT - r) / STEP; });
   scrub($('stave'), function (ev) { return (ev.clientX - $('stave').getBoundingClientRect().left - x0) / step - 0.5; }, true);
-  cv.addEventListener('click', function (ev) { var r = hitAt(ev); if (r === null) return; if (want === YEAR) goWeek((R_OUT - r) / STEP, true); else if (on === want && !swapping) { pos = Math.min(0.99, Math.max(0, (R_OUT - r) / (R_OUT - R_IN))); needle = target(); if (live) sp.seek(pos); draw(); } });
+  cv.addEventListener('click', function (ev) { var r = hitAt(ev); if (r === null) return; if (want === YEAR) goWeek((R_OUT - r) / STEP, true); else if (state === 'playing' || state === 'paused') { var k = Math.min(0.99, Math.max(0, (R_OUT - r) / (R_OUT - R_IN))); if (!songs()[on].spotify || (!fresh && sp.seek(k))) { pos = k; loop(); } } });
   ['pointerover', 'focusin'].forEach(function (n) { $('crate').addEventListener(n, function (ev) { var b = ev.target.closest('li'); if (b && b !== $('crate').firstChild && sp && songs()[0].spotify) sp.warm(); }); });
-  $('week').addEventListener('input', function () { if (playing || starting) pause(); goWeek(+this.value, true); });
-  $('play').addEventListener('click', function () { if (playing || starting) pause(); else play(want); });
+  $('week').addEventListener('input', function () { if (go) pause(); goWeek(+this.value, true); });
+  $('play').addEventListener('click', function () { if (go) pause(); else play(want); });
 
   yearKeys.forEach(function (y) { $('years').append(el('option', y)); });
   $('years').addEventListener('change', async function () {
-    if (playing || starting) pause();
+    if (go) pause();
     while (swapping) await swapping;     // let a record land before every face changes
     var y = this.value; if (y === year) return;
-    pos = 0; show(y); needle = target(); draw(); $('live').textContent = y + ', ' + num(D.years[y].minutes) + ' minutes';
+    pos = 0; fresh = true; show(y); needle = target(); draw(); $('live').textContent = y + ', ' + num(D.years[y].minutes) + ' minutes';
   });
   show(year); needle = radius(week = 0); words();
   new ResizeObserver(function () { size(); }).observe(cv);

@@ -667,3 +667,4 @@ Commit: c7a124f
 - 2026-12-26: Music: the year is a dropdown now, on every screen size (M1).
 - 2026-12-26: Music: no orange ring on the year dropdown, just a brighter edge (M1).
 - 2026-12-26: Music: the needle view draws about 1.4 to 4 times faster, same look (M1).
+- 2026-12-26: Music: player rebuilt as clear states (no skipped songs, no static while paused); the needle view follows the arm and lights the grooves already played (M1).

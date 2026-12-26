@@ -80,3 +80,8 @@ arm turns only on its pivot and its needle always sits in a groove.
   browser's own control, so a phone opens its usual picker.
 - 2026-12-26: The needle view skips the parts of the arm a pixel cannot see. Same picture, about 1.4 to 4 times
   less work. A cleverer walk down the groove walls was tried and dropped: it changed the ridges.
+- 2026-12-26: Max hit skipped songs and static while paused when switching near the end of a song. The player is
+  now one state at a time (table in README.md), confirmed with him first. Crackle only while waiting for Spotify.
+- 2026-12-26: The needle view follows the arm (Max asked for it to match), and grooves already played are lit, in
+  both views: that's its job, showing how far into the song you are. In the year the needle hops a groove a week.
+  Going down to the needle no longer starts the music by itself.

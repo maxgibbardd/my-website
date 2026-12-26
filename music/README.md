@@ -13,6 +13,22 @@ and reasons: `DESIGN.md`.
     tools/top-artists.json     the same for my top artists
     tools/make-sample.mjs      a made-up export, for trying the page
 
+## The player's states
+
+`music.js` is always in exactly one of these (`MOVES` lists the ways out of each). Everything, from the
+play button to a message from Spotify, goes through `to(state)`.
+
+| State | Sound | Arm | Leaves when |
+| --- | --- | --- | --- |
+| `paused` | silent | stays put | play, or another record |
+| `changing` | silent | up, away, and down on the new one | the record lands: `waiting`, or `paused` if pause was pressed on the way |
+| `waiting` | crackle, only here | down, record turning | the song starts, pause, or 12 seconds go by (`stuck`) |
+| `playing` | the song | follows it | pause, the song ends (next record, or `paused` after the last), or a stall over 0.7 s (`waiting`) |
+| `stuck` | silent | down | play again, Spotify's own play button, or another record |
+
+- Picking several records quickly: the last one wins. A record you switch to starts from the beginning.
+- `spotify.js` drops Spotify's late answers: ones about another song, and ones from before a jump. See its header.
+
 ## Putting in the real data
 
 1. Request "Extended streaming history" at spotify.com/account/privacy and unzip it when it comes.

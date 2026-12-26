@@ -8,7 +8,8 @@
  *
  *   var view = NeedleView(canvas);          null without WebGL 2
  *   view.face(canvas, isSong);              the record's top, as a picture
- *   view.draw({ t, spin, groove, needle }); needle = radius from the flat view
+ *   view.draw({ t, spin, needle, week, hop });  needle = radius from the flat view;
+ *                                           week = the year's groove, null for a song; hop = 1 clear of the vinyl
  */
 window.NeedleView = function (canvas) {
   'use strict';
@@ -22,16 +23,16 @@ window.NeedleView = function (canvas) {
   var FS = `#version 300 es
 precision highp float;
 in vec2 q; out vec4 o;
-uniform vec3 cam, R, U, F, tip, bg; uniform vec2 ax, off, piv; uniform float asp, t, spin, px, song; uniform sampler2D face;
+uniform vec3 cam, R, U, F, tip, bg; uniform vec2 ax, off, piv; uniform float asp, t, spin, px, song, run, done; uniform sampler2D face;
 const float STEP=${STEP.toFixed(8)}, ROUT=.955, ARM=1.5, WID=.0043, DEEP=.0046, BALL=.0012;
 
 float wig(float n,float a){return .0012*(.62*sin(61.*a+n*1.7)+.3*sin(113.*a+n*4.1)+.08*sin(197.*a+n*2.3));}
 float deep(float n,float a){return DEEP*(.86+.14*sin(97.*a+n*3.1));}
 vec2 loc(vec2 p){float c=cos(spin),s=sin(spin);return vec2(c*p.x+s*p.y,-s*p.x+c*p.y);}
-// Height of the vinyl. k fades the grooves out where they are finer than a pixel.
+// Height of the vinyl. A song's grooves have run inward by "run", so the needle is always in one. k fades the grooves out where they are finer than a pixel.
 float land(vec2 p,float k){
   float r=length(p); if(r<.41||r>.962) return 0.;
-  vec2 l=loc(p); float a=atan(l.y,l.x), x=(ROUT-r)/STEP, n=clamp(floor(x+.5),0.,51.);
+  vec2 l=loc(p); float a=atan(l.y,l.x), x=(ROUT-r)/STEP-run, n=clamp(floor(x+.5),ceil(-run),floor(51.-run));
   float D=deep(n,a), d=abs((x-n)*STEP+wig(n,a)); d=sqrt(d*d+6e-8);
   float h=1.-d/WID, e=.07; h=.5*(h+sqrt(h*h+e*e))-.5*e*exp(-abs(h)*6.);   // a clean V with a softened shoulder
   return -D*k*max(h,0.);
@@ -137,8 +138,9 @@ void main(){
     if(rec){
       best=g; float e=max(.00016,foot*.9); vec2 h=vec2(e,0.);
       vec3 n=vec3(0.,1.,0.); if(k>0.) n=normalize(vec3(land(p.xz-h.xy,k)-land(p.xz+h.xy,k),2.*e,land(p.xz-h.yx,k)-land(p.xz+h.yx,k)));
-      vec2 l=loc(p.xz); float r=length(p.xz); vec3 b=texture(face,l/2.02+.5).rgb; b*=b;
-      float grv=step(.34,r); b=mix(b,mix(b,vec3(.012,.008,.009),song*t),grv);
+      vec2 l=loc(p.xz); float r=length(p.xz); vec3 b=texture(face,l/2.02+.5).rgb; float lit_=song*smoothstep(done-STEP*.3,done+STEP*.3,r)*step(r,ROUT)*step(done,ROUT-1e-4);
+      b=mix(b,vec3(1.,.541,.525),.2*lit_); b*=b;                  // played so far
+      float grv=step(.34,r); b=mix(b,mix(b,vec3(.012,.008,.009)+lit_*vec3(.075,.014,.013),song*t),grv);
       // Shadow of the needle and shell, soft with distance.
       vec3 L=normalize(vec3(-.55,.75,.28)); float sh=1.; vec2 sl=reach(p,L,.026,.23); float z=max(.0012,sl.x);
       if(any(use)) for(int i=0;i<22;i++){ float d=arm(p+L*z).x; sh=min(sh,9.*d/z); if(sh<.02||z>min(.2,sl.y)) break; z+=clamp(d,.0012,.03);} sh=mix(1.,.2+.8*clamp(sh,0.,1.),.35+.65*t);
@@ -174,7 +176,7 @@ void main(){
   gl.useProgram(pr);
   gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer()); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW); gl.enableVertexAttribArray(0); gl.bindAttribLocation(pr, 0, 'a'); gl.vertexAttribPointer(gl.getAttribLocation(pr, 'a'), 2, gl.FLOAT, false, 0, 0);
   gl.bindTexture(gl.TEXTURE_2D, gl.createTexture());
-  var at = {}; ['cam', 'R', 'U', 'F', 'tip', 'bg', 'ax', 'off', 'piv', 'asp', 't', 'spin', 'px', 'song'].forEach(function (n) { at[n] = gl.getUniformLocation(pr, n); });
+  var at = {}; ['cam', 'R', 'U', 'F', 'tip', 'bg', 'ax', 'off', 'piv', 'asp', 't', 'spin', 'px', 'song', 'run', 'done'].forEach(function (n) { at[n] = gl.getUniformLocation(pr, n); });
 
   // The same two waves as in the shader, so the needle sits in the groove it's drawn in.
   function wig(n, a) { return 0.0012 * (0.62 * Math.sin(61 * a + n * 1.7) + 0.3 * Math.sin(113 * a + n * 4.1) + 0.08 * Math.sin(197 * a + n * 2.3)); }
@@ -188,9 +190,9 @@ void main(){
     face: function (c, isSong) { song = isSong ? 1 : 0; gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, c); gl.generateMipmap(gl.TEXTURE_2D); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE); },
     size: function (w, h) { if (canvas.width !== w || canvas.height !== h) { canvas.width = w; canvas.height = h; } },
     draw: function (u) {
-      var W = canvas.width, H = canvas.height, k = u.t, near = ease(k * 1.05), r = mix(u.needle, R_OUT - u.groove * STEP, ease(k * 3)), a = armAngle(r);
+      var W = canvas.width, H = canvas.height, k = u.t, near = ease(k * 1.05), year = u.week !== null, GR = year ? u.week : 18, r = mix(u.needle, year ? R_OUT - GR * STEP : u.needle, ease(k * 3)), a = armAngle(r);
       var tx = P.x + ARM * Math.cos(a), tz = P.z + ARM * Math.sin(a), th = Math.atan2(tz, tx) - u.spin;
-      var w = wig(u.groove, th) * ease(k * 3), rr = Math.hypot(tx, tz);
+      var w = wig(Math.round(GR), th) * ease(k * 3), rr = Math.hypot(tx, tz);
       // Down the zoom, then over: distance leads, the tilt follows.
       var dist = Math.exp(mix(Math.log(TOP), Math.log(0.155), near)), el = mix(Math.PI / 2, 0.25, ease((k - 0.12) / 0.88)), yaw = (Math.atan2(Math.cos(a), Math.sin(a)) - 0.42) * ease((k - 0.1) / 0.9);
       var pan = 1 - (dist - 0.155) / (TOP - 0.155), hold = ease(k * 1.9);
@@ -200,8 +202,8 @@ void main(){
       gl.viewport(0, 0, W, H); gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT);
       gl.uniform3f(at.cam, gx - F[0] * dist, gy - F[1] * dist, gz - F[2] * dist); gl.uniform3fv(at.R, R); gl.uniform3fv(at.U, U); gl.uniform3fv(at.F, F);
       // Down in the V: the round tip touches both walls, so it rides just clear of the bottom.
-      gl.uniform3f(at.tip, tx, (-deep(u.groove, th) + 0.0006) * ease(k * 3), tz); gl.uniform2f(at.ax, -Math.cos(a), -Math.sin(a)); gl.uniform2f(at.off, tx / rr * w, tz / rr * w); gl.uniform2f(at.piv, P.x, P.z);
-      gl.uniform3f(at.bg, 0.0105, 0.0042, 0.0058); gl.uniform1f(at.asp, W / H); gl.uniform1f(at.t, ease(k * 1.6)); gl.uniform1f(at.spin, u.spin); gl.uniform1f(at.px, 2 * FOV / H); gl.uniform1f(at.song, song);
+      gl.uniform3f(at.tip, tx, (mix(-deep(Math.round(GR), th) + 0.0006, 0.002, year ? u.hop : 0)) * ease(k * 3), tz); gl.uniform2f(at.ax, -Math.cos(a), -Math.sin(a)); gl.uniform2f(at.off, tx / rr * w, tz / rr * w); gl.uniform2f(at.piv, P.x, P.z);
+      gl.uniform3f(at.bg, 0.0105, 0.0042, 0.0058); gl.uniform1f(at.asp, W / H); gl.uniform1f(at.t, ease(k * 1.6)); gl.uniform1f(at.spin, u.spin); gl.uniform1f(at.px, 2 * FOV / H); gl.uniform1f(at.song, song); gl.uniform1f(at.run, year ? 0 : (R_OUT - r) / STEP - GR); gl.uniform1f(at.done, u.needle);
       gl.drawArrays(gl.TRIANGLES, 0, 3);
     }
   };
