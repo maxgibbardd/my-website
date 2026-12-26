@@ -427,7 +427,7 @@
 
   function show(y) {
     leave(true); year = y; var d = D.years[y], by = function (o) { return o.song + ', ' + o.artist; };
-    [].forEach.call($('years').children, function (b) { b.setAttribute('aria-pressed', b.textContent === y); });
+    $('years').value = y;
     $('sample').textContent = d.real ? 'The top songs and artists are real. Everything else is sample data until my Spotify history arrives.' : 'Sample data until my Spotify history arrives.';
     rows($('numbers'), [['minutes', num(d.minutes)], ['songs', num(d.songs)], ['artists', num(d.artists)]]);
     $('artists').replaceChildren.apply($('artists'), d.topArtists.slice(0, 5).map(function (a) { var made = d.topSongs.filter(function (s) { return s.artist === a.artist; }).map(function (s) { return s.song; }), li = el('li', a.artist); li.append(el('small', made.join(' / '))); return li; }));
@@ -456,10 +456,12 @@
   $('week').addEventListener('input', function () { if (playing || starting) pause(); goWeek(+this.value, true); });
   $('play').addEventListener('click', function () { if (playing || starting) pause(); else play(want); });
 
-  yearKeys.forEach(function (y) {
-    var b = el('button', y); b.type = 'button';
-    b.addEventListener('click', function () { if (y === year || swapping) return; if (playing || starting) pause(); pos = 0; show(y); needle = target(); draw(); $('live').textContent = y + ', ' + num(D.years[y].minutes) + ' minutes'; });
-    $('years').append(b);
+  yearKeys.forEach(function (y) { $('years').append(el('option', y)); });
+  $('years').addEventListener('change', async function () {
+    if (playing || starting) pause();
+    while (swapping) await swapping;     // let a record land before every face changes
+    var y = this.value; if (y === year) return;
+    pos = 0; show(y); needle = target(); draw(); $('live').textContent = y + ', ' + num(D.years[y].minutes) + ' minutes';
   });
   show(year); needle = radius(week = 0); words();
   new ResizeObserver(function () { size(); }).observe(cv);

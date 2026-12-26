@@ -76,3 +76,5 @@ arm turns only on its pivot and its needle always sits in a groove.
 - 2026-12-26: Max likes the trees as covers, so they stay; songs stream from Spotify's own embed
   player, never from files on the site.
 - 2026-12-26: The crate replaces the first draft here, on experimental-ui, to try Spotify for real.
+- 2026-12-26: Max wanted the year picker as a dropdown, on the phone at least. Made one everywhere: the
+  browser's own control, so a phone opens its usual picker.
