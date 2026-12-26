@@ -240,6 +240,24 @@ window.PLACES = [
   {
     name: 'Katowice', country: 'Poland', lat: 50.2649, lon: 19.0238, when: '2026-06',
     by: 'train', gettingHere: '',
+    photos: [
+      { src: 'katowice-01.jpg', alt: 'Me at an outdoor table with dumplings, red cabbage and a beer' },
+      { src: 'katowice-02.jpg', alt: 'Me and a friend riding a chairlift past a stadium' },
+      { src: 'katowice-03.jpg', alt: 'A red brick arcade looking out on a street hung with ribbons' },
+      { src: 'katowice-04.jpg', alt: 'Cafe tables under brick arches, ribbons strung across the street outside' },
+      { src: 'katowice-05.jpg', alt: 'A bowl of soup with dark bread' },
+      { src: 'katowice-06.jpg', alt: 'Me pointing at an old silver BMW' },
+      { src: 'katowice-07.jpg', alt: 'Iron bed frames and small white figures in a bare concrete hall' },
+      { src: 'katowice-08.jpg', alt: 'A white room covered floor to ceiling in black letters' },
+      { src: 'katowice-09.jpg', alt: 'A painting in a gold frame of a man with a woman pouring from a jug' },
+      { src: 'katowice-10.jpg', alt: 'A dark, detailed painting of a face among towers and pipes' },
+      { src: 'katowice-11.jpg', alt: 'A museum room of carved altarpieces and church silver' },
+      { src: 'katowice-12.jpg', alt: 'A case of gold and silver chalices and a monstrance' },
+      { src: 'katowice-13.jpg', alt: 'An old film camera in a worn leather case' },
+      { src: 'katowice-14.jpg', alt: 'A church spire over old tenement houses on a gray day' },
+      { src: 'katowice-15.jpg', alt: 'Pink and purple petunias in a window box' },
+      { src: 'katowice-16.jpg', alt: 'A rainy square in the evening, a glass mall lit pink and purple' }
+    ],
     story: ''
   },
   {
