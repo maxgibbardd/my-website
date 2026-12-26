@@ -253,6 +253,11 @@ window.PLACES = [
     story: ''
   },
   {
+    name: 'Katowice', country: 'Poland', lat: 50.2649, lon: 19.0238, when: '2026-06',
+    by: 'bus', gettingHere: '',
+    story: ''
+  },
+  {
     name: 'Zakopane', area: 'Tatra Mountains', country: 'Poland', lat: 49.2992, lon: 19.9496, when: '2026-06',
     by: 'bus', gettingHere: '',
     story: ''
