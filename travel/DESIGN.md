@@ -34,7 +34,7 @@ the way home.
 ## Focus
 | Screen | The person's main thing | How it survives |
 |---|---|---|
-| Travel | Following one trip | The globe stays beside the list (its own pane above it on a phone); hovering a stop lights its dot; clicking a dot opens its trip |
+| Travel | Following one trip | The globe stays beside the list (held at the top of the screen on a phone); hovering a stop lights its dot; clicking a dot opens its trip |
 
 ## Palette
 Unchanged from the room's colors in travel.css (dark: espresso into evergreen, sand land, orange
@@ -96,3 +96,6 @@ route says which way and in what order. If the answer is "nothing, it's a nice t
   two separate panes. To check after changing the drawing code: turn it slowly past the poles.
 - 2026-12-26: Max wanted the title and numbers on top like the rest of the site, with the globe
   below. They had been at the head of the trips column.
+- 2026-12-26: On a phone, one finger on the globe scrolled the page. Now the globe takes every
+  touch on it, and the page is one plain scroll: no scrolling panes inside the page, which
+  iPhones hand off badly.

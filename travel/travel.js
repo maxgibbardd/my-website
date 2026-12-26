@@ -878,8 +878,6 @@
   function settle() {
     whole.hidden = atHome();
     canvas.classList.add('can-drag');
-    // Zoomed in, a finger moves the globe; zoomed out, up and down scrolls the page.
-    canvas.classList.toggle('zoomed', view.r > rMin * 1.02);
     zoomIn.disabled = view.r >= rMax * 0.99;
     zoomOut.disabled = view.r <= rMin * 1.01;
   }
@@ -905,14 +903,11 @@
       c.head.setAttribute('aria-expanded', String(on));
     });
     // Closing the trip above would pull this one away from under your finger.
-    var moved = t.chapter.getBoundingClientRect().top - top, pane = $('pane');
-    if (panes()) {
-      // On a phone the picked trip goes to the top of the lower pane, and the
-      // two panes fill the screen, so its stops show under the globe.
-      if (!stage.classList.contains('docked')) stage.classList.add('docked');
-      pane.scrollTop += moved;
-      pane.scrollBy({ top: t.chapter.getBoundingClientRect().top - pane.getBoundingClientRect().top, behavior: reduced ? 'auto' : 'smooth' });
-      window.scrollTo({ top: document.documentElement.scrollHeight, behavior: reduced ? 'auto' : 'smooth' });
+    var moved = t.chapter.getBoundingClientRect().top - top;
+    if (PHONE.matches) {
+      // On a phone the picked trip goes right under the globe, so its stops show.
+      window.scrollBy(0, moved);
+      window.scrollBy({ top: t.chapter.getBoundingClientRect().top - stage.querySelector('.atlas').offsetHeight, behavior: reduced ? 'auto' : 'smooth' });
     }
     else window.scrollBy(0, moved);
     var to = fitTrip(t);
@@ -1111,17 +1106,9 @@
     t.chapter.scrollIntoView({ behavior: reduced ? 'auto' : 'smooth', block: 'nearest' });
   }
 
-  // A phone held upright shows the globe and the trips as two panes filling the
-  // screen (see travel.css). Until the heading has scrolled away, a swipe
-  // anywhere moves the page; after that each pane keeps its own touches.
-  function panes() { return getComputedStyle(stage).display === 'flex'; }
-  function dock() {
-    var end = window.scrollY + window.innerHeight >= document.documentElement.scrollHeight - 2;
-    stage.classList.toggle('docked', panes() && end);
-  }
-  window.addEventListener('scroll', dock, { passive: true });
-  window.addEventListener('resize', dock);
-  dock();
+  // A phone held upright keeps the globe at the top of the screen while the
+  // trips scroll under it (see travel.css).
+  var PHONE = window.matchMedia('(max-width: 979px) and (min-height: 540px)');
 
   whole.addEventListener('click', showAll);
   document.addEventListener('keydown', function (ev) {
@@ -1356,14 +1343,10 @@
     if (g.kind === 'drag') {
       var dx = m.x - g.x, dy = m.y - g.y;
       if (!g.moved && Math.abs(dx) + Math.abs(dy) < 4) return;
-      // Where the page itself scrolls, zoomed out on a touch screen, up-and-down swipes scroll the page (the
-      // browser takes those); sideways ones spin the map round.
-      var spinOnly = ev.pointerType !== 'mouse' && view.r <= rMin * 1.02 && !split();
-      if (spinOnly && Math.abs(dy) > Math.abs(dx) && !g.moved) return;
       g.moved = true;
       canvas.classList.add('dragging');
       if (hovered && !hovered.fly) setHover(null);
-      view = turned(g.view, dx, spinOnly ? 0 : dy, g.view.r);
+      view = turned(g.view, dx, dy, g.view.r);
       redraw();
     } else {
       var ps = pointers();
@@ -1376,10 +1359,6 @@
       redraw();
     }
   });
-
-  // On a phone the globe and the trips are two separate panes (see travel.css),
-  // so a finger on the globe always turns the globe.
-  function split() { return getComputedStyle(canvas).touchAction === 'none'; }
 
   // A view turned by a drag of dx, dy pixels: the ball follows the finger.
   function turned(v, dx, dy, r) {
@@ -1415,6 +1394,10 @@
     else if (ev.pointerType !== 'mouse' && p) setHover(p);
     else if (ev.pointerType !== 'mouse') setHover(null);
   });
+
+  // A finger on the globe belongs to the globe: never let it scroll the page
+  // too (touch-action says so in travel.css; older iPhones need telling here).
+  canvas.addEventListener('touchmove', function (ev) { if (ev.cancelable) ev.preventDefault(); }, { passive: false });
 
   canvas.addEventListener('pointercancel', function (ev) { lift(ev); });
 

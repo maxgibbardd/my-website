@@ -17,8 +17,8 @@ the list) to frame it. Click a dot to open its trip, or its photos when it has
 some. Places close together in one country share a ringed dot until you zoom in.
 
 The heading and the numbers sit across the top, like every other page. On a phone
-held upright they scroll away first, then the globe and the trips fill the screen as
-two panes that never overlap.
+held upright they scroll away, the globe stays at the top of the screen, and the trips
+scroll below it. A finger on the globe always turns the globe, never the page.
 
 Drag to turn the globe, or swipe sideways on a trackpad. Zoom with + and -, a
 double-click or double-tap, a pinch, or Ctrl/Cmd with the scroll wheel. A plain

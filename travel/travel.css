@@ -161,10 +161,6 @@ body.travel {
   display: block;
   width: 100%;
   height: 100%;
-  touch-action: pan-y;
-}
-
-#map.zoomed {
   touch-action: none;
 }
 
@@ -312,64 +308,43 @@ body.travel {
   }
 }
 
-/* Smaller screens held sideways: the globe, then the trips, one plain page. */
-@media (max-width: 979px) {
-  .map-wrap {
-    height: clamp(260px, 80vh, 460px);
-  }
-
-  .pane {
-    margin-top: 28px;
-  }
-}
-
-/* A phone or tablet held upright: the usual heading, then one screenful in
-   two panes that never overlap, globe on top and trips below. Scrolling takes
-   the heading away first; once the panes fill the screen (.docked, set in
-   travel.js) the trips scroll in theirs and the globe takes every touch on it. */
-@media (max-width: 979px) and (min-height: 540px) {
-  .room {
-    padding-bottom: 0;
-  }
-
+/* A phone held sideways: globe and trips side by side, like a wide screen. */
+@media (max-width: 979px) and (max-height: 539px) {
   .story {
-    display: flex;
-    flex-direction: column;
-    height: 100vh;
-    height: 100dvh;
-    margin: 28px calc(-1 * var(--gutter)) 0;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    column-gap: 24px;
   }
 
   .atlas {
-    flex: none;
+    align-self: start;
+    position: sticky;
+    top: 8px;
+  }
+
+  .map-wrap {
+    height: calc(100vh - 16px);
+  }
+}
+
+/* A phone or tablet held upright: the usual heading, then the globe, which
+   stays at the top of the screen while the trips scroll under its edge. One
+   page, one scroll; a finger on the globe always turns the globe. svh keeps
+   its height still while the browser's bars come and go. */
+@media (max-width: 979px) and (min-height: 540px) {
+  .atlas {
+    position: sticky;
+    top: 0;
+    z-index: 4;
+    margin: 0 calc(-1 * var(--gutter));
+    border-bottom: 1px solid var(--rule);
+    background: var(--ground);
   }
 
   .map-wrap {
     height: 44vh;
     height: 44svh;
     border-radius: 0;
-  }
-
-  .docked #map {
-    touch-action: none;
-  }
-
-  .pane {
-    flex: 1;
-    min-height: 0;
-    margin: 0;
-    padding: 0 var(--gutter) 40px;
-    overflow: hidden;
-    border-top: 1px solid var(--rule);
-    background: var(--ground);
-  }
-
-  .docked .pane {
-    overflow-y: auto;
-  }
-
-  .pane .chapters {
-    margin-top: 0;
   }
 
   .pane .chapter:first-child {
