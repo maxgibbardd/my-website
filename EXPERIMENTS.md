@@ -665,3 +665,4 @@ Commit: c7a124f
 - 2026-12-18: Leaves and falling leaves on main (77c6265) on the original tree shape; pond, grass and animals stay off (switched off in FEATURES on main). Max: leaves are functional, no bells and whistles.
 - 2026-12-26: Music page (M1), on the branch to try Spotify's player for real.
 - 2026-12-26: Music: the year is a dropdown now, on every screen size (M1).
+- 2026-12-26: Music: no orange ring on the year dropdown, just a brighter edge (M1).
