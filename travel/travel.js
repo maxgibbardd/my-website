@@ -11,8 +11,9 @@
  * traveled and names its stops. Flights are solid arcs over the shortest way
  * round, each with the plane I flew sitting on it; ground legs are dashed,
  * with a train, bus or car on them; the drive to the airport is gray and
- * dotted. Hover or tap a plane for the flight, click it to frame it, or to
- * open its photos when it has some. A dot opens its trip, or the city's photos when it has some.
+ * dotted. Hover or tap a plane for the flight, click it to frame it. A dot opens
+ * its trip; a dot of the open trip goes to that stop in the list. Photos sit in
+ * the list, and open full screen only from there.
  *
  * Things move only when it says something: the globe turns so you can see where
  * you're being taken, and a route draws in the order it happened. Nothing
@@ -592,8 +593,9 @@
   // The route draws in the order it happened: the way there, the trip, the
   // way home. Planes and icons go on after, on top of every line.
   var spots = [];      // planes on the globe now: { lg, x, y }
-  function drawRoute(t, amount) {
+  function drawRoute(t, amount, ghost) {
     if (amount <= 0) return;
+    var ink = ghost == null ? 1 : ghost;   // a trip being left fades out
     var all = t.out.concat(t.legs, t.back), total = 0, marks = [];
     all.forEach(function (lg) { total += lg.ang; });
     var left = amount >= 1 ? Infinity : total * amount;
@@ -605,7 +607,7 @@
       var f = lg.ang ? Math.min(1, left / lg.ang) : 1, pts = onCanvas(lg), on = litLeg === lg;
       left -= lg.ang;
       var road = lg.way && !lg.fly;    // the drive to the airport, quiet and gray
-      ctx.globalAlpha = (t.ahead ? 0.7 : 1) * (litLeg && !on ? 0.3 : 1);
+      ctx.globalAlpha = ink * (t.ahead ? 0.7 : 1) * (litLeg && !on ? 0.3 : 1);
       ctx.strokeStyle = road ? colors.home : colors.route;
       ctx.lineWidth = on ? 2.6 : lg.fly ? 1.6 : road ? 1.2 : 1.7;
       ctx.setLineDash(lg.fly ? [] : road ? [1.5, 4] : [5, 5]);
@@ -616,12 +618,12 @@
     ctx.setLineDash([]);
     marks.forEach(function (k) {
       ctx.globalAlpha = k.a;
-      if (k.lg.fly) { drawPlane(k.lg, k.m); spots.push({ lg: k.lg, x: k.m.x, y: k.m.y }); }
+      if (k.lg.fly) { drawPlane(k.lg, k.m); if (ghost == null) spots.push({ lg: k.lg, x: k.m.x, y: k.m.y }); }
       else if (taken.some(function (q) { return Math.abs(q[0] + 12 - k.m.x) < 20 && Math.abs(q[1] + 12 - k.m.y) < 20; })) return;
       else drawBadge(k.lg.by, k.m.x, k.m.y, k.lg.way ? colors.home : colors.route);
-      taken.push([k.m.x - 12, k.m.y - 12, 24, 24]);
+      if (ghost == null) taken.push([k.m.x - 12, k.m.y - 12, 24, 24]);
     });
-    ctx.globalAlpha = litLeg ? 0.3 : 0.8;
+    ctx.globalAlpha = ink * (litLeg ? 0.3 : 0.8);
     ctx.fillStyle = colors.home;
     t.out.concat(t.back).forEach(function (lg) {
       [lg.from, lg.to].forEach(function (p) {
@@ -705,19 +707,22 @@
 
   /* Places ----------------------------------------------------------------- */
 
+  // dim runs from 0 (part of what's on show) to 1 (in the background).
   function drawPin(p, dim) {
+    dim = +dim;
     var s = spot(p.v);
     if (s.z < 0.02) return;
-    var big = p === hovered, r = big ? 5.5 : dim ? 3 : 4;
-    ctx.globalAlpha = dim ? 0.4 : 1;
-    if (!dim) {
+    var big = p === hovered, r = big ? 5.5 : 4 - dim;
+    if (dim < 1) {
+      ctx.globalAlpha = 1 - dim;
       var g = ctx.createRadialGradient(s.x, s.y, 0, s.x, s.y, r * 3.4);
       g.addColorStop(0, colors['pin-glow']);
       g.addColorStop(1, 'rgba(0,0,0,0)');
       ctx.fillStyle = g;
       ctx.beginPath(); ctx.arc(s.x, s.y, r * 3.4, 0, Math.PI * 2); ctx.fill();
-      taken.push([s.x - 6, s.y - 6, 12, 12]);
+      if (dim < 0.5) taken.push([s.x - 6, s.y - 6, 12, 12]);
     }
+    ctx.globalAlpha = 1 - 0.6 * dim;
     ctx.beginPath(); ctx.arc(s.x, s.y, r, 0, Math.PI * 2);
     if (p.t.ahead) { ctx.lineWidth = 1.6; ctx.strokeStyle = colors.pin; ctx.stroke(); }
     else { ctx.fillStyle = colors.pin; ctx.fill(); }
@@ -762,7 +767,8 @@
   // Names beside the open trip's stops, wherever there's room. `taken` holds
   // the boxes already used by pins, planes and other names.
   var taken = [];
-  function drawNames(t) {
+  function drawNames(t, ink) {
+    if (ink <= 0) return;
     var done = {}, list = [];
     t.stops.forEach(function (p) { list.push({ p: p, stop: true }); });
     t.out.concat(t.back).forEach(function (lg) { [lg.from, lg.to].forEach(function (p) { if (!p.home && !p.t) list.push({ p: p }); }); });
@@ -786,7 +792,7 @@
       if (!at) return;
       p.side = at.n;
       taken.push([at[0], at[1], w, h]);
-      ctx.globalAlpha = litLeg && litLeg.from !== p && litLeg.to !== p ? 0.35 : 1;
+      ctx.globalAlpha = ink * (litLeg && litLeg.from !== p && litLeg.to !== p ? 0.35 : 1);
       ctx.strokeStyle = colors.ground;
       ctx.lineWidth = 4;
       ctx.strokeText(p.name, at[0], at[1] + 8);
@@ -809,7 +815,14 @@
     cancelAnimationFrame(anim.raf);
     anim = null;
     route = chosen ? 1 : 0;
+    was = null;
   }
+
+  // Going from one trip to another (or to the whole globe), what was on show
+  // fades out while the globe starts to turn, instead of blinking off.
+  var was = null;        // { t: the trip being left, or null for the whole globe, amount, k: 0 to 1, at }
+  var HANDOVER = 280;
+  function leaveFrom(t, amount) { was = reduced ? null : { t: t, amount: amount, k: 0, at: 0 }; }
 
   function draw() {
     aim();
@@ -818,22 +831,26 @@
     spots = [];
     taken = [];
     drawBall();
-    var focus = chosen || lit;
-    if (focus) {
-      PLACES.forEach(function (p) { if (p.t !== focus) drawPin(p, true); });
-      drawRoute(focus, chosen ? route : 1);
-      HOMES.forEach(drawHome);
-      focus.stops.forEach(function (p) { drawPin(p, false); });
-      drawNames(focus);
-    } else {
+    var focus = chosen || lit, k = was ? was.k : 1;
+    if (was && was.t && was.t !== focus) drawRoute(was.t, was.amount, 1 - k);
+    var faint = focus ? (was && !was.t ? 1 - k : 0) : k;
+    if (faint > 0) {
       ctx.strokeStyle = colors.route;
       ctx.lineWidth = 1.1;
-      ctx.globalAlpha = 0.42;
+      ctx.globalAlpha = 0.42 * faint;
       flown.forEach(function (lg) { strokeLeg(onCanvas(lg), 1); });
       ctx.globalAlpha = 1;
+    }
+    if (focus) {
+      PLACES.forEach(function (p) { if (p.t !== focus) drawPin(p, was && (!was.t || was.t === p.t) ? k : 1); });
+      drawRoute(focus, chosen ? route : 1);
+      HOMES.forEach(drawHome);
+      focus.stops.forEach(function (p) { drawPin(p, was && was.t ? 1 - k : 0); });
+      drawNames(focus, chosen ? Math.min(1, route * 2.5) : 1);
+    } else {
       HOMES.forEach(drawHome);
       if (clustered()) clusters.forEach(drawCluster);
-      else PLACES.forEach(function (p) { drawPin(p, false); });
+      else PLACES.forEach(function (p) { drawPin(p, was && was.t && was.t !== p.t ? 1 - k : 0); });
     }
     placeTag();
   }
@@ -851,7 +868,7 @@
     var from = { lon: view.lon, lat: view.lat, r: view.r };
     to = { lon: nearLon(to.lon, from.lon), lat: to.lat, r: to.r };
     var dist = Math.abs(Math.log(to.r / from.r)) + Math.hypot(to.lon - from.lon, to.lat - from.lat) / 60;
-    var dur = reduced ? 0 : (ms || Math.min(1500, 700 + dist * 260));
+    var dur = reduced ? 0 : (ms || Math.min(1250, 650 + dist * 240));
     var t0 = performance.now();
     route = withRoute ? 0 : route;
     anim = { raf: 0 };
@@ -863,6 +880,7 @@
         r: Math.exp(Math.log(from.r) + (Math.log(to.r) - Math.log(from.r)) * e)
       };
       if (withRoute) route = reduced ? 1 : Math.max(0, Math.min(1, (t - 0.45) / 0.55));
+      if (was) { was.at = was.at || now; was.k = Math.max(0, Math.min(1, (now - was.at) / HANDOVER)); if (was.k >= 1 || t >= 1) was = null; }
       draw();
       if (t < 1) anim.raf = requestAnimationFrame(frame);
       else { anim = null; view.lon = wrapLon(view.lon); settle(); }
@@ -889,39 +907,116 @@
   // opening another closes the first. Nothing moves on its own while you scroll.
   var chapters = [];
 
-  function choose(t) {
+  function choose(t, fromMap) {
     if (!t || chosen === t) { showAll(); return; }
+    leaveFrom(chosen, chosen ? route : 1);
     chosen = t;
     litLeg = null;
-    if (hovered && hovered.fly) setHover(null);
     lit = null;
-    var top = t.chapter.getBoundingClientRect().top;
-    chapters.forEach(function (c) {
-      var on = c.t === t;
-      c.el.classList.toggle('is-on', on);
-      c.body.hidden = !on;
-      c.head.setAttribute('aria-expanded', String(on));
-    });
-    // Closing the trip above would pull this one away from under your finger.
-    var moved = t.chapter.getBoundingClientRect().top - top;
-    if (PHONE.matches) {
-      // On a phone the picked trip goes right under the globe, so its stops show.
-      window.scrollBy(0, moved);
-      window.scrollBy({ top: t.chapter.getBoundingClientRect().top - stage.querySelector('.atlas').offsetHeight, behavior: reduced ? 'auto' : 'smooth' });
+    if (hovered && hovered.t !== t) setHover(null);
+    if (PHONE.matches) bringUp(t, fromMap);
+    else {
+      var top = t.chapter.getBoundingClientRect().top;
+      fold();
+      // Closing the trip above would pull this one away from under your finger.
+      window.scrollBy(0, t.chapter.getBoundingClientRect().top - top);
+      if (fromMap) t.chapter.scrollIntoView({ behavior: reduced ? 'auto' : 'smooth', block: 'nearest' });
     }
-    else window.scrollBy(0, moved);
     var to = fitTrip(t);
     park(t, to);
     glide(to, true);
   }
 
   function showAll() {
+    var t = chosen;
+    if (t) leaveFrom(t, route);
     chosen = null;
     litLeg = null;
-    if (hovered && hovered.fly) setHover(null);
-    chapters.forEach(function (c) { c.el.classList.remove('is-on'); c.body.hidden = true; c.head.setAttribute('aria-expanded', 'false'); });
+    setHover(null);
+    if (t) {
+      arrive();
+      // The trip folds away where you left it, or right under the globe if its
+      // heading had scrolled off.
+      var top = t.chapter.getBoundingClientRect().top, edge = PHONE.matches ? underGlobe() : 0;
+      fold();
+      window.scrollBy(0, t.chapter.getBoundingClientRect().top - Math.max(top, edge));
+      if (!reduced && pane.animate) pane.animate([{ opacity: 0.35 }, { opacity: 1 }], { duration: 220, easing: 'ease-out' });
+    }
     route = 0;
     glide(homeView, false);
+  }
+
+  // The list as it should be: the chosen trip open, the others one line each.
+  function fold() {
+    chapters.forEach(function (c) {
+      var on = c.t === chosen;
+      if (on && c.body.hidden && !reduced && c.body.animate) c.body.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 260, easing: 'ease-out' });
+      c.el.classList.toggle('is-on', on);
+      c.body.hidden = !on;
+      c.head.setAttribute('aria-expanded', String(on));
+    });
+  }
+
+  /* On a phone: the globe above, the trip right under it ------------------ */
+
+  // One thing moves the page at a time, and a finger on it always wins.
+  var pane = $('pane'), scrolling = 0, waiting = 0;
+  function underGlobe() { return stage.querySelector('.atlas').offsetHeight; }
+
+  function slideTo(y, ms) {
+    cancelAnimationFrame(scrolling);
+    y = Math.max(0, Math.min(y, document.documentElement.scrollHeight - window.innerHeight));
+    var from = window.scrollY, t0 = performance.now();
+    if (reduced || !ms || Math.abs(y - from) < 2) { window.scrollTo(0, y); return; }
+    (function step(now) {
+      var t = Math.max(0, Math.min(1, (now - t0) / ms));
+      window.scrollTo(0, from + (y - from) * (1 - Math.pow(1 - t, 3)));
+      if (t < 1) scrolling = requestAnimationFrame(step);
+    })(t0);
+  }
+
+  // Finish a hand-over that's still under way.
+  function arrive() {
+    cancelAnimationFrame(scrolling);
+    clearTimeout(waiting);
+    waiting = 0;
+    pane.classList.remove('is-away');
+  }
+  ['touchstart', 'wheel'].forEach(function (n) {
+    window.addEventListener(n, function () { cancelAnimationFrame(scrolling); }, { passive: true });
+  });
+
+  function bringUp(t, fromMap) {
+    arrive();
+    if (!fromMap) {
+      // Picked in the list: its line is under your finger, so it slides up from there.
+      var top = t.chapter.getBoundingClientRect().top;
+      fold();
+      window.scrollBy(0, t.chapter.getBoundingClientRect().top - top);
+      slideTo(window.scrollY + top - underGlobe(), 420);
+      return;
+    }
+    // Picked on the globe: it could be anywhere in the list. Rather than fling
+    // the list past, fade it, bring the globe up if it isn't yet, and fade back
+    // in on the trip.
+    var up = window.scrollY + stage.getBoundingClientRect().top, rise = Math.max(0, up - window.scrollY);
+    if (rise > 2) slideTo(up, 420);
+    pane.classList.add('is-away');
+    waiting = setTimeout(function () {
+      waiting = 0;
+      cancelAnimationFrame(scrolling);
+      fold();
+      window.scrollTo(0, window.scrollY + t.chapter.getBoundingClientRect().top - underGlobe());
+      pane.classList.remove('is-away');
+    }, reduced ? 0 : rise > 2 ? 430 : 130);
+  }
+
+  // Go to a stop or a flight in the open trip's list.
+  function showInList(p) {
+    if (!p.jel) return;
+    if (waiting) return;             // the trip is only just opening: it starts at its top
+    if (PHONE.matches) slideTo(window.scrollY + p.jel.getBoundingClientRect().top - underGlobe() - 14, 380);
+    else p.jel.scrollIntoView({ behavior: reduced ? 'auto' : 'smooth', block: 'nearest' });
   }
 
   // Turn to one place, or frame one leg.
@@ -952,20 +1047,21 @@
     return box;
   }
 
-  // Photos of a stop or a flight: up to four in the list, each opening the album.
+  // Photos of a stop or a flight, each opening the album: up to four in the list
+  // on a wide screen; on a phone all of them, in one row you can swipe.
   var SHOWN = 4;
   function photos(p) {
     var box = el('div', 'j-photos' + (p.photos.length > 1 ? ' is-many' : '') + (p.photos.length === 3 ? ' is-three' : ''));
-    p.photos.slice(0, SHOWN).forEach(function (ph, i) {
-      var b = el('button', 'j-photo');
+    p.photos.forEach(function (ph, i) {
+      var b = el('button', 'j-photo' + (i >= SHOWN ? ' is-extra' : ''));
       b.type = 'button';
       var more = p.photos.length - SHOWN;
       var last = i === SHOWN - 1 && more > 0;
-      b.setAttribute('aria-label', last ? title(p) + ', all ' + p.photos.length : (ph.video ? 'Video: ' : '') + (ph.alt || ph.caption || title(p) + ', ' + (i + 1)));
+      b.setAttribute('aria-label', last ? title(p) + ', 4 and ' + more + ' more' : (ph.video ? 'Video: ' : '') + (ph.alt || ph.caption || title(p) + ', ' + (i + 1)));
       var img = el('img');
       img.src = ph.still; img.alt = ''; img.loading = 'lazy'; img.decoding = 'async';
       b.appendChild(img);
-      if (ph.video && !last) b.appendChild(svgIcon('M8 5v14l11-7Z', '0 0 24 24', 'j-play'));
+      if (ph.video) b.appendChild(svgIcon('M8 5v14l11-7Z', '0 0 24 24', 'j-play'));
       if (last) b.appendChild(el('span', 'j-more', '+' + more));
       b.addEventListener('click', function () { openAlbum(p, ph, b); });
       box.appendChild(b);
@@ -1022,6 +1118,7 @@
     }
     rides(b, t, lg);
     li.appendChild(b);
+    lg.jel = li;
     if (lg.photos.length) li.appendChild(photos(lg));
     if (lg.story && lg.story.trim()) li.appendChild(story(lg.story));
     return li;
@@ -1035,11 +1132,14 @@
   }
 
   // Pointing at a leg in the list lights it on the map; clicking frames it.
+  function pointed(b, on, off) {   // a tap also sends mouseenter, and would leave things lit
+    b.addEventListener('pointerenter', function (ev) { if (ev.pointerType === 'mouse') on(); });
+    b.addEventListener('pointerleave', function (ev) { if (ev.pointerType === 'mouse') off(); });
+  }
   function rides(b, t, lg) {
     function on() { if (chosen !== t) return; if (lg.fly) setHover(lg); else { litLeg = lg; draw(); } }
     function off() { if (hovered === lg) setHover(null); else if (litLeg === lg) { litLeg = null; draw(); } }
-    b.addEventListener('mouseenter', on);
-    b.addEventListener('mouseleave', off);
+    pointed(b, on, off);
     b.addEventListener('focus', on);
     b.addEventListener('blur', off);
     b.addEventListener('click', function () { if (chosen !== t) choose(t); ride(lg); });
@@ -1060,9 +1160,8 @@
       sb.type = 'button';
       sb.appendChild(el('span', 'j-city', p.name));
       if (p.area) sb.appendChild(el('span', 'j-area', p.area));
-      sb.addEventListener('mouseenter', function () { setHover(p); });
-      sb.addEventListener('mouseleave', function () { if (hovered === p) setHover(null); });
-      sb.addEventListener('click', function () { if (chosen !== t) choose(t); focusPlace(p); });
+      pointed(sb, function () { setHover(p); }, function () { if (hovered === p) setHover(null); });
+      sb.addEventListener('click', function () { if (chosen !== t) choose(t); setHover(p); focusPlace(p); });
       si.appendChild(sb);
       if (p.story && p.story.trim()) si.appendChild(story(p.story));
       if (p.photos.length) si.appendChild(photos(p));
@@ -1086,8 +1185,7 @@
       .filter(function (n, i, a) { return i === 0 || n !== a[i - 1]; }).join(' · ');
     if (stopLine !== t.name) head.appendChild(el('span', 'ch-stops', stopLine));
     head.addEventListener('click', function () { choose(t); });
-    head.addEventListener('mouseenter', function () { if (!chosen) { lit = t; draw(); } });
-    head.addEventListener('mouseleave', function () { if (lit === t) { lit = null; draw(); } });
+    pointed(head, function () { if (!chosen) { lit = t; draw(); } }, function () { if (lit === t) { lit = null; draw(); } });
     var h = el('h2', 'ch-title'); h.appendChild(head);
     var body = el('div', 'ch-body');
     body.hidden = true;
@@ -1099,12 +1197,6 @@
     chapters.push({ t: t, el: sec, head: head, body: body });
     list.appendChild(sec);
   });
-
-  // Picking a dot on the map opens its trip and brings it into view beside the map.
-  function toChapter(t) {
-    if (chosen !== t) choose(t);
-    t.chapter.scrollIntoView({ behavior: reduced ? 'auto' : 'smooth', block: 'nearest' });
-  }
 
   // A phone held upright keeps the globe at the top of the screen while the
   // trips scroll under it (see travel.css).
@@ -1174,22 +1266,31 @@
   strip.addEventListener('scroll', nowShowing, { passive: true });
   $('v-prev').addEventListener('click', function () { step(-1); });
   $('v-next').addEventListener('click', function () { step(1); });
-  $('v-close').addEventListener('click', function () { viewer.close(); });
+  function closeAlbum() {
+    if (reduced || !viewer.animate) { viewer.close(); return; }
+    viewer.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 160, easing: 'ease-in', fill: 'forwards' })
+      .finished.then(function (a) { viewer.close(); a.cancel(); });
+  }
+  viewer.addEventListener('cancel', function (ev) { ev.preventDefault(); closeAlbum(); });
+  $('v-close').addEventListener('click', closeAlbum);
   viewer.addEventListener('keydown', function (ev) {
     if (ev.key !== 'ArrowLeft' && ev.key !== 'ArrowRight') return;
     ev.preventDefault();
     step(ev.key === 'ArrowRight' ? 1 : -1);
   });
-  // A click beside the photo closes it. (Tapping a dot on a phone sends its
-  // click just after the album opens over it; that one doesn't count.)
+  // A click beside the photo closes it (not the one that opened it).
   viewer.addEventListener('click', function (ev) {
     if (performance.now() - openedAt < 450) return;
-    if (ev.target === viewer || ev.target.classList.contains('v-shot')) viewer.close();
+    if (ev.target === viewer || ev.target.classList.contains('v-shot')) closeAlbum();
   });
   viewer.addEventListener('close', function () {
     strip.textContent = '';
     if (cameFrom) cameFrom.focus({ preventScroll: true });
   });
+
+  // The orange focus ring is for keyboards, not fingers.
+  document.addEventListener('pointerdown', function (ev) { document.documentElement.classList.toggle('by-touch', ev.pointerType === 'touch'); }, true);
+  document.addEventListener('keydown', function () { document.documentElement.classList.remove('by-touch'); }, true);
 
   /* Zooming by hand -------------------------------------------------------- */
 
@@ -1268,8 +1369,10 @@
 
   /* Pointer ---------------------------------------------------------------- */
 
-  function pinAt(mx, my, reach) {
-    reach = reach || 14;
+  // `finger`: the nearest dot simply wins. A finger is seldom dead on, and a
+  // head start for the open trip made its neighbors impossible to pick.
+  function pinAt(mx, my, finger) {
+    var reach = finger ? 24 : 14;
     var best = null, bestD = reach * reach;
     var all = (clustered() ? clusters.map(function (c) { return c.places.length === 1 ? c.places[0] : c; }) : PLACES).concat(HOMES);
     all.forEach(function (p) {
@@ -1277,11 +1380,11 @@
       if (s.z < 0.02) return;
       var dx = s.x - mx, dy = s.y - my, d = dx * dx + dy * dy;
       // Dots of the trip on show win ties with dots behind them.
-      if (chosen && p.t === chosen) d *= 0.35;
+      if (chosen && p.t === chosen) d *= finger ? 0.9 : 0.35;
       if (d < bestD) { bestD = d; best = p; }
     });
     if (chosen) spots.forEach(function (q) {
-      var dx = q.x - mx, dy = q.y - my, d = (dx * dx + dy * dy) * 0.6;
+      var dx = q.x - mx, dy = q.y - my, d = (dx * dx + dy * dy) * (finger ? 1.3 : 0.6);
       if (d < bestD) { bestD = d; best = q.lg; }
     });
     return best;
@@ -1308,7 +1411,7 @@
   // Fingers or a mouse button on the map. One pointer drags; two pinch.
   var down = {};      // pointerId -> {x, y}
   var gesture = null; // what the pointers started from
-  var lastTap = 0;
+  var lastTap = { at: 0, x: 0, y: 0 };
 
   function pointers() { return Object.keys(down).map(function (id) { return down[id]; }); }
 
@@ -1379,18 +1482,19 @@
     var g = lift(ev);
     if (!g || g.moved) return;
     var m = local(ev);
-    // A double-tap zooms in (a mouse double-click is handled below).
-    if (ev.pointerType !== 'mouse') {
+    var finger = ev.pointerType !== 'mouse', p = pinAt(m.x, m.y, finger);
+    // A double-tap on open map zooms in (a mouse double-click is handled below).
+    if (finger) {
       var now = performance.now();
-      if (now - lastTap < 320) { lastTap = 0; zoomAt(2, m.x, m.y, true); return; }
-      lastTap = now;
+      if (!p && now - lastTap.at < 320 && Math.hypot(m.x - lastTap.x, m.y - lastTap.y) < 40) { lastTap.at = 0; zoomAt(2, m.x, m.y, true); return; }
+      lastTap = { at: p ? 0 : now, x: m.x, y: m.y };
     }
-    var p = pinAt(m.x, m.y, ev.pointerType === 'mouse' ? 14 : 22);
-    if (p && p.fly && p.photos.length) openAlbum(p, p.photos[0]);
-    else if (p && p.fly) ride(p);
+    // A shared dot whose places are all one trip is that trip.
+    if (p && p.cluster && p.places.every(function (q) { return q.t === p.places[0].t; })) p = p.places[0];
+    if (p && p.fly) { ride(p); showInList(p); }
     else if (p && p.cluster) openCluster(p);
-    else if (p && !p.home && album(p).length) { if (chosen !== p.t) toChapter(p.t); openAlbum(p, p.photos[0]); }
-    else if (p && !p.home) { if (p.t === chosen) showAll(); else toChapter(p.t); }
+    else if (p && !p.home && p.t !== chosen) choose(p.t, true);
+    else if (p && !p.home) { setHover(p); showInList(p); }
     else if (ev.pointerType !== 'mouse' && p) setHover(p);
     else if (ev.pointerType !== 'mouse') setHover(null);
   });

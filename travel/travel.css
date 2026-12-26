@@ -347,6 +347,19 @@ body.travel {
     border-radius: 0;
   }
 
+  /* The list steps aside while the globe turns to another trip. */
+  .pane {
+    min-height: 56vh;
+    min-height: 56svh;
+    transition: opacity 240ms ease-out;
+  }
+
+  .pane.is-away {
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 110ms ease-in;
+  }
+
   .pane .chapter:first-child {
     border-top: 0;
   }
@@ -685,6 +698,40 @@ body.travel {
   font-size: 18px;
 }
 
+/* On a wide screen the list shows four. */
+.j-photo.is-extra {
+  display: none;
+}
+
+/* On a phone, all of them in one row to swipe, so a stop stays short and the
+   rest of the trip stays in view. */
+@media (max-width: 979px) and (min-height: 540px) {
+  .j-photos.is-many {
+    display: flex;
+    gap: 8px;
+    margin-right: calc(-1 * var(--gutter));
+    padding-right: var(--gutter);
+    overflow-x: auto;
+    scroll-snap-type: x proximity;
+    scrollbar-width: none;
+  }
+
+  .j-photos.is-many::-webkit-scrollbar {
+    display: none;
+  }
+
+  .j-photos.is-many .j-photo,
+  .j-photo.is-extra {
+    display: block;
+    flex: 0 0 138px;
+    scroll-snap-align: start;
+  }
+
+  .j-more {
+    display: none;
+  }
+}
+
 /* The album ---------------------------------------------------------------- */
 
 html:has(.viewer[open]) {
@@ -909,4 +956,13 @@ html:has(.viewer[open]) {
     top: auto;
     bottom: 20px;
   }
+}
+
+/* Focus rings are for keyboards. */
+.by-touch :focus-visible {
+  outline-color: transparent;
+}
+#map,
+.travel button {
+  -webkit-tap-highlight-color: transparent;
 }

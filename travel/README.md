@@ -13,8 +13,9 @@ Opening a trip turns the globe to it, draws the route in the order it was
 traveled, and names the stops. Flights are solid arcs with the plane on them;
 trains, buses and drives are dashed with an icon; the drive to the airport is
 gray and dotted. Hover or tap a plane for the flight, click it (or its line in
-the list) to frame it. Click a dot to open its trip, or its photos when it has
-some. Places close together in one country share a ringed dot until you zoom in.
+the list) to frame it. Click a dot to open its trip, and a dot of the open trip to
+go to that stop in the list. Photos never open by themselves, only when you pick one
+in the list. Places close together in one country share a ringed dot until you zoom in.
 
 The heading and the numbers sit across the top, like every other page. On a phone
 held upright they scroll away, the globe stays at the top of the screen, and the trips
@@ -69,8 +70,8 @@ came back to gets a second entry.
   A video is an `.mp4` with a still of the same name next to it (`x.mp4`,
   `x.jpg`); it plays without sound. Photos can also go inside a `flight`, for
   pictures out the window.
-  The list shows up to four; clicking one, or the city's dot, opens them full
-  screen. Visits to the same city share one album.
+  The list shows up to four (a phone shows all of them, in a row to swipe);
+  clicking one opens them full screen. Visits to the same city share one album.
 - `unordered: true` on any stop of a trip means I don't remember the order:
   the trip shows its places but draws no route and lists no legs.
 - A leg with no `by` shows just "Paris to Berlin", without a mode.
