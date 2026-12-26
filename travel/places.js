@@ -215,6 +215,26 @@ window.PLACES = [
   {
     name: 'Warsaw', code: 'WAW', country: 'Poland', lat: 52.2297, lon: 21.0122, when: '2026-06',
     from: VIA_TORONTO, by: 'plane', flight: { airline: '', aircraft: '' },
+    photos: [
+      { src: 'warsaw-01.jpg', alt: 'The glass roof over the University of Warsaw Library, ivy climbing the walls' },
+      { src: 'warsaw-02.jpg', alt: 'The library\'s green roof and a glass dome, seen from the rooftop garden' },
+      { src: 'warsaw-03.jpg', alt: 'Looking up through vines at a steel and glass canopy in the rooftop garden' },
+      { src: 'warsaw-04.mp4', alt: 'Grass and glass strips sloping up the library roof' },
+      { src: 'warsaw-05.jpg', alt: 'Ivy spilling over the library walls into a courtyard below the garden' },
+      { src: 'warsaw-06.jpg', alt: 'A glass dome framed by ivy-covered pillars in the rooftop garden' },
+      { src: 'warsaw-07.jpg', alt: 'The Palace of Culture and Science from the steps, banners between its columns' },
+      { src: 'warsaw-08.jpg', alt: 'Skyscrapers and the city spread out below, seen from high up the Palace of Culture' },
+      { src: 'warsaw-09.jpg', alt: 'An old street lamp under tall trees in a park' },
+      { src: 'warsaw-10.jpg', alt: 'The Tomb of the Unknown Soldier and its white arcade' },
+      { src: 'warsaw-11.jpg', alt: 'The Polish flag with the Palace of Culture and Science behind it' },
+      { src: 'warsaw-12.jpg', alt: 'Castle Square and the Old Town houses in the evening, Sigismund\'s Column on the left' },
+      { src: 'warsaw-13.jpg', alt: 'A cobbled Old Town street at dusk, a red brick church on the right' },
+      { src: 'warsaw-14.mp4', alt: 'Painted Old Town houses in the evening sun' },
+      { src: 'warsaw-15.jpg', alt: 'Flower arches on a dim Old Town street, the sky glowing at the end' },
+      { src: 'warsaw-16.jpg', alt: 'The Warsaw Uprising Monument in front of the green columns of the Supreme Court' },
+      { src: 'warsaw-17.jpg', alt: 'A street at sunset, lamps lit on the buildings and orange streaks in the sky' },
+      { src: 'warsaw-18.jpg', alt: 'A curved building lit up at sunset, street lamps running down the road' }
+    ],
     story: ''
   },
   {
