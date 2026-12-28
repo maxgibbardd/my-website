@@ -110,6 +110,8 @@
   var MOUSE_TOL = 10;
   var GREET_MS = 1100;   // how long a part stays lit when a bird lands on it (H13)
 
+  var CROWN_PAD = 6;     // room around the crown when it's lifted, in tree units; scripts/tree-mark.mjs uses it too
+
   var REST_ALPHA = 0.8;  // resting branches are slightly see-through; nearness brings them up
 
   function stemAt(d, p) {
@@ -248,6 +250,9 @@
     var hover = -1, how = 'none'; // 'mouse' is over a branch, 'name' over a section's name, 'anchor' tapped or focused
     var ptr = { x: 0, y: 0, inside: false, type: 'mouse', moved: false };
     var raf = null;
+    var crown = null;       // the crown and trunk's bounds at rest, for lift() (X6)
+    var held = null;        // while the tree is lifted off for a page change: its own canvas
+    var paused = 0, heldAt = 0, refit = false; // time spent held doesn't count, so the sway picks up where it stopped
     var greeted = []; // when each section was last greeted by a landing bird (H13)
 
     function sway(t, d, node) {
@@ -325,6 +330,7 @@
 
     /* Scale and place the tree so it fills the viewport, ground near the bottom. */
     function fit() {
+      if (held) { refit = true; return; }
       if (life && life.reset) life.reset();
       var dpr = global.devicePixelRatio || 1;
       W = canvas.clientWidth;
@@ -335,11 +341,15 @@
 
       var minX = Infinity, maxX = -Infinity, minY = Infinity, maxY = -Infinity;
       var tips = [];
+      crown = [Infinity, Infinity, -Infinity, -Infinity];
       secTips = SECTIONS.map(function () { return []; });
       grow(0, 1, 0, 0, 0.8, null, null, function (g, d, x1, y1, x2, y2) {
         minX = Math.min(minX, x1, x2); maxX = Math.max(maxX, x1, x2);
         minY = Math.min(minY, y1, y2); maxY = Math.max(maxY, y1, y2);
         tips.push(x2, y2);
+        if (g !== ROOTS_G) {
+          crown = [Math.min(crown[0], x1, x2), Math.min(crown[1], y1, y2), Math.max(crown[2], x1, x2), Math.max(crown[3], y1, y2)];
+        }
         if (g < TRUNK_G) secTips[g].push(x2, y2);
       });
       var bw = maxX - minX, bh = maxY - minY;
@@ -491,22 +501,28 @@
       return best === ROOTS_G ? TRUNK_G : best;
     }
 
-    function draw() {
+    function draw() { paint(ctx, true, true); }
+
+    // The tree and what it stands in can be drawn apart, for lift().
+    function paint(ctx, ground, tree) {
       ctx.clearRect(0, 0, W, H);
       ctx.lineCap = 'round';
 
-      // Ground line at the base of the trunk.
-      ctx.globalAlpha = 1;
-      ctx.strokeStyle = groundLine;
-      ctx.lineWidth = 1;
-      ctx.beginPath();
-      ctx.moveTo(0, Math.round(oy) + 0.5);
-      ctx.lineTo(W, Math.round(oy) + 0.5);
-      ctx.stroke();
+      if (ground) {
+        // Ground line at the base of the trunk.
+        ctx.globalAlpha = 1;
+        ctx.strokeStyle = groundLine;
+        ctx.lineWidth = 1;
+        ctx.beginPath();
+        ctx.moveTo(0, Math.round(oy) + 0.5);
+        ctx.lineTo(W, Math.round(oy) + 0.5);
+        ctx.stroke();
 
-      if (life) life.under(ctx, view);
+        if (life) life.under(ctx, view);
+      }
 
       for (var g = 0; g < GROUPS; g++) {
+        if (g === ROOTS_G ? !ground : !tree) continue;
         var key = g === ROOTS_G ? TRUNK_G : g;
         var near, h, v;
         if (g >= STEM_G) {
@@ -543,7 +559,7 @@
         }
       }
       ctx.globalAlpha = 1;
-      if (life) life.over(ctx, view);
+      if (life && tree) life.over(ctx, view);
       ctx.globalAlpha = 1;
     }
 
@@ -622,8 +638,10 @@
 
     function frame(now) {
       raf = null;
+      if (held) return;
       var started = global.performance ? performance.now() : 0;
-      var t = reduced ? 0 : now / 1000;
+      var clock = (now - paused) / 1000;
+      var t = reduced ? 0 : clock;
 
       build(t);
 
@@ -672,7 +690,7 @@
       }
 
       view.W = W; view.H = H; view.scale = scale; view.ox = ox; view.oy = oy;
-      view.t = now / 1000; view.hover = hover;
+      view.t = clock; view.hover = hover;
       if (life) life.update(view);
       draw();
       placeTag();
@@ -749,6 +767,50 @@
       setHover(-1);
       request();
     });
+
+    /* Page changes (X6, shared/passage.js). lift() stops the tree and moves the
+       crown and trunk onto a canvas of their own, cropped to the shape of
+       shared/icons/tree.svg, for the browser to carry between pages. The roots
+       and the ground stay. settle() puts it back and carries on swaying. */
+    this.lift = function () {
+      if (held) return;
+      if (raf !== null) { global.cancelAnimationFrame(raf); raf = null; }
+      frame(global.performance.now());   // so there is something to carry on the very first frame
+      if (raf !== null) { global.cancelAnimationFrame(raf); raf = null; }
+      var dpr = global.devicePixelRatio || 1, m = CROWN_PAD * scale;
+      var x = ox + crown[0] * scale - m, y = oy + crown[1] * scale - m;
+      var w = (crown[2] - crown[0]) * scale + m * 2, h = (crown[3] - crown[1]) * scale + m;
+      held = document.createElement('canvas');
+      held.className = 'lifted';
+      held.width = Math.round(w * dpr); held.height = Math.round(h * dpr);
+      held.style.cssText = 'left:' + x + 'px;top:' + y + 'px;width:' + w + 'px;height:' + h + 'px';
+      var c = held.getContext('2d');
+      c.setTransform(dpr, 0, 0, dpr, -x * dpr, -y * dpr);
+      paint(c, false, true);
+      paint(ctx, true, false);
+      if (life) {
+        // Anything alive outside the crown's box (a bird on its way in) stays with the page.
+        ctx.save();
+        ctx.beginPath();
+        ctx.rect(0, 0, W, H);
+        ctx.rect(x, y, w, h);
+        ctx.clip('evenodd');
+        life.over(ctx, view);
+        ctx.restore();
+      }
+      canvas.after(held);
+      heldAt = global.performance.now();
+    };
+
+    this.settle = function () {
+      if (!held) return;
+      paused += global.performance.now() - heldAt;
+      draw();
+      held.remove();
+      held = null;
+      if (refit) { refit = false; fit(); }
+      request();
+    };
 
     // The names change width when Fraunces arrives.
     if (document.fonts && document.fonts.ready) document.fonts.ready.then(fit);

@@ -15,6 +15,8 @@
 <link rel="stylesheet" href="../shared/house.css">
 <link rel="stylesheet" href="travel.css">
 <script src="../shared/theme.js"></script>
+<script src="../shared/passage.js"></script>
+<link rel="expect" href="#way-home" blocking="render">
 <!-- Vercel Web Analytics: visits and page views, no cookies. Left off the private pages. -->
 <script>window.va = window.va || function () { (window.vaq = window.vaq || []).push(arguments); };</script>
 <script defer src="/_vercel/insights/script.js"></script>
@@ -36,7 +38,7 @@
 
 <main class="room">
 
-  <nav class="path" aria-label="Breadcrumb"><a href="../">tree</a><span aria-hidden="true">/</span>travel</nav>
+  <nav class="path" aria-label="Breadcrumb"><a id="way-home" href="../"><i class="tree-mark" aria-hidden="true"></i>tree</a><span aria-hidden="true">/</span>travel</nav>
 
   <div class="intro">
     <div>
@@ -69,7 +71,7 @@
 
     <footer class="end">
       <span>Updated December 2026</span>
-      <a href="../">Back to the tree</a>
+      <a href="../"><i class="tree-mark" aria-hidden="true"></i>Back to the tree</a>
     </footer>
     </div>
   </div>

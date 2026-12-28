@@ -825,6 +825,35 @@ and the opening of this file. Also brought the branch up to date with `main`
 
 ---
 
+### X6. The tree travels between pages
+Status: trying
+
+What: leaving the homepage, the crown lifts off its roots and shrinks into a
+small tree beside the "tree" link at the top of the page you picked, while the
+new page comes up behind it. Your name and the icons hold still. Going back, the
+tree grows out of the link you pressed (the top one or "Back to the tree") and
+lands on its roots; then the leaves bud and the animals arrive. 560ms. With
+reduced motion, or in a browser without cross-document view transitions, the
+page just changes.
+
+Where:
+- `shared/passage.js` (new), loaded in `<head>` on the homepage and every section.
+- `shared/house.css`: `.tree-mark`, `.lifted`, and the view transition rules
+  after `@view-transition`.
+- `shared/icons/tree.svg`, drawn from the real tree by `scripts/tree-mark.mjs`.
+- `home/grove.js`: `lift()` and `settle()`, `paint()` split out of `draw()`,
+  `crown`, `held`, `paused`, `CROWN_PAD`.
+- `index.html`: `window.grove`, `#grown`, the `expect` and `prefetch` links.
+- Every section's `index.html`: `#way-home` and its `expect` link, the
+  `<i class="tree-mark">` in both ways home. Kitchen's `crumbs()` keeps the link
+  instead of redrawing it.
+
+Depends on: nothing. Works for Music's way home; Music has no branch yet, so
+there is no way out to it from the tree.
+
+To port: all of the above, then run `node scripts/tree-mark.mjs` there, since
+main's tree has a different shape (no H1). Leave Music out if M1 isn't there.
+
 ## Log
 
 - 2026-12-17: Branch created. H0, H1 v1, H2 to H8; P1 to P7.
@@ -871,3 +900,4 @@ and the opening of this file. Also brought the branch up to date with `main`
 - 2026-12-28: Max: five different animals, each one subliminally matching its section (H14, replaces H13's birds).
 - 2026-12-28: Max: make the Travel changes public. T1 to T3 on main (2b7a437).
 - 2026-12-28: Max: put the homepage labels on main. H11 ported alone (b843fe6): the original tree shape, no animals or pond, and on a branch the first tap still lights and the second goes (H12 stays here).
+- 2026-12-28: From You Zhang's portfolio (portfolio.atom63.io): one object that carries you between pages, small quick motion around it. The homepage tree does that here (X6).

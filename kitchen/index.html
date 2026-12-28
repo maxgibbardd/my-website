@@ -13,6 +13,8 @@
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght,SOFT@0,9..144,300..700,0..100;1,9..144,300..700,0..100&family=Hanken+Grotesk:ital,wght@0,300..700;1,300..700&family=IBM+Plex+Mono:wght@400;500&display=swap">
 <link rel="stylesheet" href="../shared/house.css">
 <script src="../shared/theme.js"></script>
+<script src="../shared/passage.js"></script>
+<link rel="expect" href="#way-home" blocking="render">
 <meta name="theme-color" content="#1b140f">
 <!-- Vercel Web Analytics: visits and page views, no cookies. Left off the private pages. -->
 <script>window.va = window.va || function () { (window.vaq = window.vaq || []).push(arguments); };</script>
@@ -387,11 +389,11 @@ h1.title{position:relative;margin:0;font-family:var(--display);font-variation-se
   </nav>
 </header>
 
-<nav class="path" id="path" aria-label="Breadcrumb"><a href="../">tree</a><span aria-hidden="true">/</span>kitchen</nav>
+<nav class="path" id="path" aria-label="Breadcrumb"><a id="way-home" href="../"><i class="tree-mark" aria-hidden="true"></i>tree</a><span aria-hidden="true">/</span>kitchen</nav>
 <main class="desk" id="main"></main>
 <footer class="end">
   <span>Updated December 2026</span>
-  <a href="../">Back to the tree</a>
+  <a href="../"><i class="tree-mark" aria-hidden="true"></i>Back to the tree</a>
 </footer>
 <div class="tray" id="tray" hidden></div>
 
@@ -1286,7 +1288,7 @@ function crumbs(){
   const p = S.view === "plan" ? plans.find(x => x.id === S.id) : null;
   const here = r ? (r.title || "Untitled") : p ? (p.title || "Cook day") : S.view === "edit" ? (S.editing ? "edit" : "new recipe") : null;
   const sep = () => h("span", { "aria-hidden": "true" }, "/");
-  const tree = h("a", { href: "../" }, "tree");
+  const tree = $("#way-home"); // kept, not redrawn: the homepage tree may be landing on it (shared/passage.js)
   if (S.view === "home"){ nav.replaceChildren(tree, sep(), "kitchen"); return; }
   const kitchen = h("a", { href: "./", onclick: e => { if (e.metaKey || e.ctrlKey || e.shiftKey || e.button) return; e.preventDefault(); go("home"); } }, "kitchen");
   nav.replaceChildren(tree, sep(), kitchen, ...(here ? [sep(), h("span", { class: "here", "aria-current": "page", title: here }, here)] : []));

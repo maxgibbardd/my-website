@@ -48,6 +48,87 @@
   navigation: auto;
 }
 
+/* The small tree beside every way home: the homepage's own tree, from
+   scripts/tree-mark.mjs. */
+.tree-mark {
+  display: inline-block;
+  width: 2.08em;
+  height: 1.5em;
+  margin-right: 0.4em;
+  vertical-align: -0.3em;
+  background: currentColor;
+  -webkit-mask: url("icons/tree.svg") center / contain no-repeat;
+  mask: url("icons/tree.svg") center / contain no-repeat;
+}
+
+/* The tree travels between pages (X6, passage.js). It is the one thing that
+   moves: the name and links hold still, and the new page comes up over the old one. */
+.lifted {
+  position: fixed;
+  pointer-events: none;
+  view-transition-name: tree;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .sign h1,
+  .sign .name {
+    width: fit-content;
+    view-transition-name: site-name;
+  }
+
+  /* On a phone these sit lower on the homepage, under "About me". */
+  .elsewhere {
+    view-transition-name: site-links;
+  }
+
+  ::view-transition-old(root) {
+    animation: none;
+  }
+
+  ::view-transition-new(root) {
+    animation: passage-in 340ms ease 60ms both;
+    mix-blend-mode: normal;
+  }
+
+  ::view-transition-group(tree) {
+    animation-duration: 560ms;
+    animation-timing-function: cubic-bezier(0.45, 0, 0.1, 1);
+  }
+
+  ::view-transition-old(tree),
+  ::view-transition-new(tree) {
+    width: 100%;
+    height: 100%;
+    mix-blend-mode: normal;
+  }
+
+  /* Out: the big tree is what you see until it's nearly small. */
+  [data-passage="out"]::view-transition-old(tree) {
+    animation: passage-out 200ms ease 340ms both;
+  }
+
+  [data-passage="out"]::view-transition-new(tree) {
+    animation: passage-in 200ms ease 300ms both;
+  }
+
+  /* Home: the big one takes over early, before the small one is stretched. */
+  [data-passage="home"]::view-transition-old(tree) {
+    animation: passage-out 140ms ease 60ms both;
+  }
+
+  [data-passage="home"]::view-transition-new(tree) {
+    animation: passage-in 140ms ease both;
+  }
+}
+
+@keyframes passage-in {
+  from { opacity: 0; }
+}
+
+@keyframes passage-out {
+  to { opacity: 0; }
+}
+
 body.house {
   background: var(--ground);
   color: var(--ink);
