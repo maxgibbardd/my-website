@@ -263,7 +263,7 @@ listener. `home/home.css`: the `(pointer: coarse)` block under H11.
 Depends on: H11 (without names showing, one tap would be a blind jump).
 
 ### H13. Birds fly in and land on the tree
-Status: trying
+Status: replaced by H14 (same idea and same lighting code, five different animals)
 
 What: each time the homepage opens, five birds sweep in from the left, over
 the crown, and land left to right, one on each section, all within about 3.2
@@ -285,6 +285,29 @@ Where:
 
 Depends on: H0, H2 (leaf colors), H11 (the names that light up). The squirrel
 part needs H7 and the owl part H5; without them the birds still work.
+
+### H14. A different animal for each section
+Status: trying
+
+What: H13's five matching birds are now five animals, each a quiet hint at its
+section, each moving its own way:
+- Travel: an Arctic tern, the longest migration of any animal. Long, easy wingbeats.
+- Training: a hummingbird, throat in Training's apricot. Darts, hovers, darts.
+- Projects: a green woodpecker. Bounds in, clings to the main limb and starts tapping.
+- Kitchen: a red squirrel carrying an acorn. Runs in, climbs up and sits nibbling it.
+- Library: the owl, a little plum in its wings. Glides in and settles.
+
+They land left to right in about 3.4 seconds, each lighting its branch and
+name. The tern, hummingbird and squirrel leave after 8 to 20 seconds; the owl
+and woodpecker stay, and replace the ones that sat there before (H5, H6). With
+reduced motion only those two are there, sitting still. `?off=arrival` brings
+back the old cast; `?off=owl`, `woodpecker` or `squirrel` drops one.
+
+Where: `home/life.js`: `TERN`, `HUMMER`, `OWLWING`; `makeFlock()`, `arriving()`,
+`bark()`, `wayIn()`, `scamper()`, `spotFor()`, `updateFlock()`, `FLIGHT`,
+`updateGatherer()`, `PAINT`, `paintOwl()`, `paintSquirrel()`. Lighting as in H13.
+
+Depends on: H0, H2, H5, H6, H7, H11, and H13's lines in `grove.js` and `home.css`.
 
 ### H-docs. Home design notes
 `home/DESIGN.md` (new) and the "Life around the tree" section of
@@ -845,3 +868,4 @@ and the opening of this file. Also brought the branch up to date with `main`
 - 2026-12-28: Max loves the Library on his laptop. L1 to L3 on main (1b23cbf).
 - 2026-12-28: Max: take the Cookbook off Projects (P20), Petal UI above This site (P21). Straight to main (7add6aa).
 - 2026-12-28: Max: apply the same ideas to Travel. T1, T2 and T3, on the branch for a look first.
+- 2026-12-28: Max: five different animals, each one subliminally matching its section (H14, replaces H13's birds).

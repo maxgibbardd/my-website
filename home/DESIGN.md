@@ -18,7 +18,7 @@ of the technical side and its own kind of creativity.
 - No tagline, no intro paragraph. The name, the line under it, the tree.
 - The animals are small, natural colors, and mostly still. One squirrel run every 30 to 55
   seconds, one bird visit every 35 to 70. They never take clicks or cover a label.
-- One big moment, on opening: the birds arrive (H13). It happens once, takes about three seconds,
+- One big moment, on opening: five animals arrive (H14). It happens once, takes about three seconds,
   and every landing points at a section. Nothing waits for it.
 - After that, nothing loops loudly; the busiest thing is a leaf falling every 5 to 11 seconds.
 
@@ -64,7 +64,7 @@ Fraunces, unchanged.
 | ripple | a leaf landing in the pond | 1.8s, two rings | linear fade |
 | peck | woodpecker bursts | 95ms per peck, 4 to 7 pecks, every 6 to 14s | sine |
 | run / climb | squirrel | 190px/s on the ground, 120px/s on the bark | bounding |
-| arrive | five birds landing across the crown on load, left to right | 1.45 to 2.4s each | quick in, slowing to a flared landing |
+| arrive | five animals reaching the tree on load, left to right, each moving like itself | 1.6 to 2.95s each | quick in, slowing to a flared landing |
 | bound | the Library bird flying in and out | 1.1 to 2s | ease out in, ease in out |
 
 ## Detail language
@@ -93,3 +93,6 @@ Fraunces, unchanged.
 - 2026-12-28: Max: open on animals that catch the eye, land on the tree and bring attention to it.
   One bird per section, in its leaf color, each landing lighting its branch and name, so the
   motion teaches the menu rather than decorating it.
+- 2026-12-28: Max: a different animal per section, subliminally like that section. Tern (Travel),
+  hummingbird (Training), green woodpecker (Projects), red squirrel with an acorn (Kitchen), owl
+  (Library). No words explain it; how each one moves does the hinting.

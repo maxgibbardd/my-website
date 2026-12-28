@@ -9,8 +9,12 @@
  *   - Now and then a leaf lets go, rocks down through the air, and lands on
  *     the ground or in the pond, where it floats for a while. A new leaf buds
  *     where it was.
- *   - When the page opens, five birds fly in and land across the crown, one on
- *     each section, and each landing lights that section and its name (H13).
+ *   - When the page opens, five animals arrive on the tree, one per section, and
+ *     each one lights its section and name as it lands (H13, H14). Each is a
+ *     quiet hint at what's there: an Arctic tern (Travel, the longest migration
+ *     there is), a hummingbird (Training, all speed), a green woodpecker
+ *     (Projects, always building), a red squirrel with an acorn (Kitchen, the
+ *     gatherer) and an owl (Library).
  *   - A small pond by the roots, reeds at its edge, a few tufts of grass.
  *   - An owl on a low branch that watches the cursor and blinks; a woodpecker
  *     on the trunk that pecks in short bursts; a squirrel that sometimes runs
@@ -43,7 +47,7 @@
     woodpecker: true,  // H6
     squirrel: true,    // H7
     bird: true,        // H8 the Library's bird visiting
-    arrival: true      // H13 the birds that fly in and land when the page opens
+    arrival: true      // H13, H14 the five animals that arrive when the page opens
   };
   ((/[?&]off=([\w,]+)/.exec(global.location.search) || [])[1] || '').split(',').forEach(function (k) {
     if (k in FEATURES) FEATURES[k] = false;
@@ -135,6 +139,35 @@
     bars: P('M15.6 15.2 Q20 14 23.6 16 M14.6 17.8 Q19.4 17 22.8 18.6')
   };
 
+  // Arctic tern, facing +x, feet at (0, 0). Long wings, forked tail, black cap.
+  var TERN = P && {
+    tail: P('M -9 -9.5 L -31 -13 L -17 -8.8 L -29 -5 L -8 -6 Z'),
+    body: P('M -13 -8.5 C -7 -15 7 -17 13 -15.5 C 14.500 -9 3 -3.6 -5 -4.8 C -8.6 -5.4 -11 -7 -13 -8.5 Z'),
+    cap: P('M 9.400 -16.4 C 10 -20 16.6 -20.6 17.5 -15.900 C 14.6 -16.4 12 -15.6 9.400 -16.4 Z'),
+    bill: P('M 17 -16 L 25.5 -13.8 L 16.6 -13.4 Z'),
+    folded: P('M 8 -13.5 C 0 -15.6 -13 -12.4 -26 -8.4 C -13 -6.6 2 -6.4 8 -13.5 Z'),
+    tip: P('M -10 -11.9 C -16 -10.900 -21 -9.900 -26 -8.4 C -20 -7.500 -14 -7.3 -9 -7.6 Z'),
+    wing: P('M 7 0 C 6 -10 -1 -24 -14 -37 C -12 -24 -9 -10 -6 0 Z'),
+    legs: P('M 0 -5 L 0 0 M 3.5 -5 L 3.500 0')
+  };
+
+  // Hummingbird, facing +x, feet at (0, 0).
+  var HUMMER = P && {
+    tail: P('M -4 -6 L -14 -1.4 L -11.5 0.4 L -2.500 -3 Z'),
+    body: P('M -6 -4.4 C -5 -11 2 -15 6.500 -13.5 C 9 -8.500 2.500 -1.600 -4 -2.6 Z'),
+    belly: P('M -2 -2.8 C 3 -2.6 7.4 -6.5 7 -10.500 C 4 -9 0.5 -6 -2 -2.8 Z'),
+    throat: P('M 4.6 -12.6 C 6 -10.2 9.4 -10.4 11 -13.400 C 11 -9 8.4 -7.4 5.8 -8.2 Z'),
+    folded: P('M 4 -12 C -1 -12 -8 -7 -12 -3 C -6 -3.8 1 -6 4 -12 Z'),
+    legs: P('M 0 -2.6 L 0 0 M 2 -3 L 2 0')
+  };
+
+  // The owl's spread wings, from its left shoulder; mirrored for the right.
+  var OWLWING = P && {
+    // Broad and rounded, each feather ending in a soft bulge.
+    wing: P('M -5 -17 C -13 -23 -24 -24.5 -32 -20.5 Q -37.500 -18.5 -36.5 -15 Q -38 -11.5 -34 -10 Q -34.500 -6.5 -30 -6.2 Q -29 -3 -24.5 -3.8 Q -22 -1.4 -18 -2.8 Q -13 -1.5 -5 -4 Z'),
+    bars: P('M -35 -14.8 L -25 -16.5 M -32.5 -9.8 L -22.5 -13 M -28.5 -6.2 L -19 -10.5 M -23 -4 L -15 -9')
+  };
+
   function Life() {
     var leaves = [], fallers = [], ripples = [];
     var pond = null, tufts = [], reeds = [], stones = [];
@@ -145,7 +178,7 @@
     var hoverWas = -1, shiver = [0, 0, 0, 0, 0];
     var K = 1, L = 10;
     var owl = null, pecker = null, squirrel = null, bird = null;
-    var flock = null; // the arrival's birds; made once per visit, kept through resizes
+    var flock = null; // who's arriving; made once per visit, kept through resizes
     var reduced = false;
 
     function readColors() {
@@ -231,32 +264,82 @@
 
       owl = FEATURES.owl ? placeOwl(v) : null;
       pecker = !FEATURES.woodpecker ? null : { at: 0.5, side: 1, peckUntil: 0, nextPeck: born + rand(4, 9), hop: 0, hopFrom: 0.5, hopTo: 0.5, hopT: 1 };
-      // With the arrival on, the squirrel comes in with the birds and the
-      // visiting bird waits until they've gone. A resize (or the fonts
+      // With the arrival on, the squirrel's own visits start after it, and the
+      // visiting bird waits until the others have gone. A resize (or the fonts
       // arriving) re-anchors everything, so whoever is mid-visit carries on.
-      if (!squirrel && FEATURES.squirrel) squirrel = { state: 'away', next: born + (FORCE === 'squirrel' ? 1.5 : FEATURES.arrival ? 0.9 : rand(14, 24)), up: true };
+      if (!squirrel && FEATURES.squirrel) squirrel = { state: 'away', next: born + (FORCE === 'squirrel' ? 1.5 : FEATURES.arrival ? rand(45, 60) : rand(14, 24)), up: !FEATURES.arrival };
       if (!bird && FEATURES.bird) bird = { state: 'away', next: born + (FORCE === 'bird' ? 1 : FEATURES.arrival ? rand(34, 48) : rand(22, 34)) };
       if (FEATURES.arrival && !reduced) {
         if (!flock) flock = makeFlock();
-        flock.forEach(function (b) { b.perch = perchFor(v, b.g); });
+        flock.forEach(function (b) { if (b.kind === 'tern' || b.kind === 'hummer') b.perch = perchFor(v, b.g); });
       }
       nextFall = born + (FORCE === 'fall' ? 2 : rand(4, 7));
     }
 
-    /* The arrival (H13). One bird per section, in from the left behind the
-       site's name, up over the crown, landing left to right like reading the
-       menu. They sit for a while, then slip away one at a time. */
+    /* The arrival (H13, H14). One animal per section, landing left to right
+       like reading the menu. The tern and the hummingbird visit and go, the
+       squirrel slips off into the leaves, and the owl and the woodpecker stay. */
     function makeFlock() {
-      var list = [];
-      for (var g = 0; g < NAMES.length; g++) {
-        list.push({
-          g: g, state: 'in', face: 1, fly: true, wing: 0,
-          t0: born + 0.15 + g * 0.17, dur: 1.45 + g * 0.24,
-          y0: 0.42 + (hash(g, 61) - 0.5) * 0.16, beat: 0.9 + hash(g, 62) * 0.25,
-          stay: 9 + ((g * 2) % 5) * 1.9 + rand(0, 1.2)
-        });
-      }
-      return list;
+      return [
+        { kind: 'tern', g: 0, t0: 0.1, dur: 1.6, stay: rand(13, 16) },
+        { kind: 'hummer', g: 1, t0: 0.35, dur: 1.75, stay: rand(8, 10) },
+        { kind: 'pecker', g: 2, t0: 0.75, dur: 1.8, on: 'woodpecker' },
+        { kind: 'squirrel', g: 3, t0: 0.05, dur: 2.95, stay: rand(16, 20), on: 'squirrel' },
+        { kind: 'owl', g: 4, t0: 0.95, dur: 2.45, on: 'owl' }
+      ].filter(function (b) { return !b.on || FEATURES[b.on]; }).map(function (b) {
+        b.t0 += born; b.state = 'in'; b.fly = true; b.face = 1; b.wing = 0; b.tilt = 0;
+        return b;
+      });
+    }
+
+    // Still on its way: its place on the tree is empty until it lands.
+    function arriving(kind) {
+      return !!flock && flock.some(function (b) { return b.kind === kind && b.state === 'in'; });
+    }
+
+    // Where the woodpecker clings: the trunk, or with the arrival the
+    // Projects limb.
+    function bark(v) {
+      if (!FEATURES.arrival) return trunk(v);
+      var q = seg(v, 2, startDepth(v, 2), 0);
+      return q && { x1: q[0], y1: q[1], x2: q[2], y2: q[3], w: v.widthFor(q[4], 2) };
+    }
+
+    // The squirrel's way in: along the ground, up the trunk, out along the
+    // Kitchen's limb to a level spot. Worked out each frame, so it sways too.
+    function wayIn(v) {
+      var tr = trunk(v), d = startDepth(v, 3), stem = seg(v, v.STEM_G + 1, 1, 0), limb = seg(v, 3, d, 0);
+      var a = seg(v, 3, d + 1, 0), b = seg(v, 3, d + 1, 1);
+      if (!tr || !stem || !limb || !a || !b) return null;
+      var from = pond ? -pond.side : -1;
+      function tilt(q) { return Math.abs(Math.atan2(q[3] - q[1], Math.abs(q[2] - q[0]))); }
+      var last = tilt(a) < tilt(b) ? a : b, u = 0.62;
+      var pts = [
+        [from < 0 ? -34 : v.W + 34, v.oy, 0], [tr.x1, v.oy, tr.w], [tr.x2, tr.y2, tr.w],
+        [stem[2], stem[3], v.widthFor(stem[4], v.STEM_G + 1)],
+        [limb[2], limb[3], v.widthFor(limb[4], 3)],
+        [lerp(last[0], last[2], u), lerp(last[1], last[3], u), v.widthFor(last[4], 3)]
+      ];
+      return { pts: pts, from: from, on: [last[2], last[3]] };
+    }
+
+    // Move the squirrel k of the way along its route.
+    function scamper(b, way, k) {
+      var p = way.pts, len = [], total = 0, i;
+      for (i = 1; i < p.length; i++) { len[i] = Math.hypot(p[i][0] - p[i - 1][0], p[i][1] - p[i - 1][1]); total += len[i]; }
+      var left = total * k;
+      for (i = 1; i < p.length - 1 && left > len[i]; i++) left -= len[i];
+      var f = clamp(left / (len[i] || 1), 0, 1), th = Math.atan2(p[i][1] - p[i - 1][1], p[i][0] - p[i - 1][0]);
+      // Feet on the bark: on the ground and the trunk it depends which side it
+      // came from; after that it's always on top of the limb.
+      var flip = way.from > 0 && i < 3 ? -1 : 1, off = i === 1 ? 0 : p[i][2] / 2;
+      b.x = lerp(p[i - 1][0], p[i][0], f) + Math.sin(th) * off * flip;
+      b.y = lerp(p[i - 1][1], p[i][1], f) - Math.cos(th) * off * flip;
+      // Turn smoothly from one stretch to the next.
+      var turn = th - (b.th == null ? th : b.th);
+      turn = Math.atan2(Math.sin(turn), Math.cos(turn));
+      b.th = b.flip === flip ? (b.th == null ? th : b.th + turn * 0.35) : th;
+      b.flip = flip;
     }
 
     // Where a section's bird lands: a branch end at the edge of its part of the
@@ -283,65 +366,147 @@
 
     function birdSize() { return Math.max(0.84, K) * 1.2; }
 
+    // Where each one is headed right now.
+    function spotFor(v, b) {
+      var q;
+      if (b.kind === 'owl') {
+        q = owl && seg(v, owl.g, owl.d, owl.i);
+        return q && [lerp(q[0], q[2], owl.u), lerp(q[1], q[3], owl.u) - v.widthFor(q[4], owl.g) * 0.42];
+      }
+      if (b.kind === 'pecker') {
+        q = bark(v);
+        return q && pecker && [lerp(q.x1, q.x2, pecker.at) + q.w / 2, lerp(q.y1, q.y2, pecker.at)];
+      }
+      q = b.perch && seg(v, b.g, b.perch.d, b.perch.i);
+      return q && [q[2], q[3]];
+    }
+
+    // A point e of the way along a curve through four points.
+    function curve(a, b, c, d, e) {
+      var m = 1 - e;
+      return m * m * m * a + 3 * m * m * e * b + 3 * m * e * e * c + e * e * e * d;
+    }
+
+    function land(v, b, t) {
+      b.state = 'perch'; b.fly = false; b.landed = t; b.tilt = 0; b.next2 = t + rand(0.5, 1.4);
+      shiver[b.g] = 1;
+      v.greet(b.g);
+      if (b.kind === 'pecker') pecker.nextPeck = t + 0.12;   // straight to work
+      if (b.kind === 'owl') owl.blinkAt = t + 0.35;
+    }
+
     function updateFlock(v, t) {
       if (!flock) return;
       for (var n = flock.length - 1; n >= 0; n--) {
-        var b = flock[n];
-        var q = b.perch && seg(v, b.g, b.perch.d, b.perch.i);
+        var b = flock[n], k = clamp((t - b.t0) / b.dur, 0, 1), was = b.x, wasY = b.y;
+        if (b.kind === 'squirrel') { if (!updateGatherer(v, b, t, k)) flock.splice(n, 1); continue; }
         // The finest twigs can be dropped on a slow device; stay where it was.
-        if (q) { b.px = q[2]; b.py = q[3]; }
+        var to = spotFor(v, b);
+        if (to) { b.px = to[0]; b.py = to[1]; }
         if (b.px == null) { flock.splice(n, 1); continue; }
-        var k = (t - b.t0) / b.dur, was = b.x, wasY = b.y;
         if (b.state === 'in') {
-          if (k < 0) { b.x = null; continue; }
-          // Quick in, slowing to land.
-          var e = 1 - Math.pow(1 - clamp(k, 0, 1), 1.7), m = 1 - e;
-          var sx = -30 * K, sy = v.H * b.y0;
-          var ax = lerp(sx, b.px, 0.4), ay = Math.min(sy, b.py) - 40 * K;
-          var cx = b.px - 90 * K, cy = b.py - 95 * K;
-          b.x = m * m * m * sx + 3 * m * m * e * ax + 3 * m * e * e * cx + e * e * e * b.px;
-          b.y = m * m * m * sy + 3 * m * m * e * ay + 3 * m * e * e * cy + e * e * e * b.py;
-          // Bursts of wingbeats and short glides, then a flare to brake.
-          var flare = ease((k - 0.8) / 0.14);
-          var glide = (t * b.beat + b.g * 0.37) % 0.62 > 0.46 ? 1 : 0;
-          b.wing = lerp(glide ? -0.1 : -0.55 + 0.8 * Math.sin(t * 44 * b.beat), -1.25 + 0.25 * Math.sin(t * 60), flare);
-          var dx = b.x - was, dy = b.y - wasY;
-          if (was != null && dx * dx + dy * dy > 0.01) b.tilt = lerp(b.tilt || 0, clamp(Math.atan2(dy, Math.abs(dx)), -0.6, 0.5) * (1 - flare) - 0.4 * flare, 0.25);
+          if (t < b.t0) { b.x = null; continue; }
+          FLIGHT[b.kind](v, b, t, k);
+          if (b.kind === 'tern' || b.kind === 'pecker') {
+            var dx = b.x - was, dy = b.y - wasY, flare = ease((k - 0.82) / 0.14);
+            if (was != null && dx * dx + dy * dy > 0.01) b.tilt = lerp(b.tilt, clamp(Math.atan2(dy, Math.abs(dx)), -0.6, 0.5) * (1 - flare) - 0.4 * flare, 0.22);
+          }
           if (k >= 1) {
-            b.state = 'perch'; b.fly = false; b.landed = t; b.tilt = 0;
-            b.next2 = t + rand(0.5, 1.4);
-            shiver[b.g] = 1;
-            v.greet(b.g);
+            land(v, b, t);
+            // The owl and the woodpecker live here now; their own code takes over.
+            if (b.kind === 'owl' || b.kind === 'pecker') flock.splice(n, 1);
           }
         } else if (b.state === 'perch') {
           b.x = b.px; b.y = b.py;
           if (t > b.next2) {
-            var r = Math.random();
-            if (r < 0.4) b.face = -b.face;
-            else if (r < 0.75) b.flick = t;
-            else b.blink = t;
-            b.next2 = t + rand(0.6, 2.6);
+            if (Math.random() < 0.55) b.face = -b.face; else b.blink = t;
+            b.next2 = t + rand(0.6, b.kind === 'hummer' ? 1.4 : 2.8);
           }
           if (t - b.landed > b.stay) {
-            b.state = 'out'; b.t0 = t; b.dur = rand(1.3, 1.8); b.fly = true;
-            b.fx = b.x; b.fy = b.y;
-            b.face = b.fx < v.W / 2 ? -1 : 1;
+            b.state = 'out'; b.t0 = t; b.dur = b.kind === 'hummer' ? 0.8 : 2.1; b.fly = true;
+            b.fx = b.x; b.fy = b.y; b.face = -1;
           }
         } else {
-          var u = clamp(k, 0, 1), away = u * u;
-          b.x = lerp(b.fx, b.face > 0 ? v.W + 50 : -50, away);
-          b.y = lerp(b.fy, v.H * 0.12, away) - Math.sin(u * Math.PI) * 24 * K;
-          b.wing = -0.55 + 0.8 * Math.sin(t * 46);
-          b.tilt = -0.25;
+          var away = k * k;
+          b.x = lerp(b.fx, -70, away);
+          b.y = lerp(b.fy, v.H * 0.16, away) - Math.sin(k * Math.PI) * 24 * K;
+          b.wing = Math.sin(t * 9); b.tilt = -0.2;
           if (k >= 1) flock.splice(n, 1);
         }
       }
     }
 
+    // How each one flies in. All of them set x, y, wing and face.
+    var FLIGHT = {
+      // Long, easy wingbeats and one wide arc over the crown.
+      tern: function (v, b, t, k) {
+        var e = 1 - Math.pow(1 - k, 1.6), sy = v.H * 0.4, top = Math.min(sy, b.py);
+        b.x = curve(-50, b.px * 0.35, b.px - 40 * K, b.px, e);
+        b.y = curve(sy, top - 90 * K, b.py - 120 * K, b.py, e);
+        b.wing = lerp(Math.sin(t * 11), 0.95 + 0.1 * Math.sin(t * 30), ease((k - 0.8) / 0.14));
+      },
+      // Dart, hang in the air, dart again; a moment at a leaf, then it settles.
+      hummer: function (v, b, t, k) {
+        var stops = [[-30, v.H * 0.62], [lerp(0, b.px, 0.5), b.py + 70 * K], [b.px + 46 * K, b.py - 74 * K], [b.px - 24 * K, b.py - 24 * K], [b.px, b.py]];
+        var at = [0, 0.26, 0.55, 0.82, 1], i = 1;
+        while (i < 4 && k > at[i]) i++;
+        // Most of each stretch is the dart; the rest is hovering where it got to.
+        var u = clamp((k - at[i - 1]) / (at[i] - at[i - 1]) / (i === 4 ? 1 : 0.55), 0, 1);
+        u = 1 - Math.pow(1 - u, 3);
+        b.x = lerp(stops[i - 1][0], stops[i][0], u) + Math.sin(t * 13) * 1.2 * K;
+        b.y = lerp(stops[i - 1][1], stops[i][1], u) + Math.sin(t * 17) * 1.5 * K;
+        b.face = i === 3 ? -1 : 1;
+        b.tilt = lerp(-0.15, -0.6, u);
+      },
+      // In from the right, the way woodpeckers fly: a burst of beats up, wings
+      // shut, and a dip.
+      pecker: function (v, b, t, k) {
+        var e = 1 - Math.pow(1 - k, 1.5), sx = v.W + 40, sy = v.H * 0.3, swing = Math.sin(k * Math.PI * 6);
+        b.face = -1;
+        b.x = curve(sx, lerp(sx, b.px, 0.4), b.px + 70 * K, b.px, e);
+        b.y = curve(sy, sy - 20 * K, b.py - 10 * K, b.py, e) - swing * 15 * K * (1 - e);
+        b.wing = k > 0.86 ? 1 : Math.cos(k * Math.PI * 6) > 0 ? Math.sin(t * 48) : -1;
+      },
+      // Straight at you out of the dark: slow, deep beats and a long glide.
+      owl: function (v, b, t, k) {
+        var e = 1 - Math.pow(1 - k, 1.7);
+        b.x = curve(v.W + 60, lerp(v.W, b.px, 0.35), b.px + 60 * K, b.px, e);
+        b.y = curve(v.H * 0.22, v.H * 0.3, b.py - 70 * K, b.py, e);
+        b.wing = k > 0.86 ? 0.9 : k > 0.45 && k < 0.72 ? 0.12 : Math.sin(t * 9.5);
+        b.tilt = 0.12 * (1 - e);
+      }
+    };
+
+    // The squirrel runs in, climbs out to the Kitchen's limb and sits up with
+    // its acorn. False once it's gone.
+    function updateGatherer(v, b, t, k) {
+      var way = wayIn(v);
+      if (!way) return false;
+      b.phase = t * 15;
+      if (b.state === 'in') {
+        if (t < b.t0) return true;
+        b.pose = 'run';
+        scamper(b, way, k);
+        if (k >= 1) { land(v, b, t); b.pose = 'sit'; b.t0 = t; }
+        return true;
+      }
+      scamper(b, way, 1);
+      if (b.state === 'perch') {
+        if (t - b.landed > b.stay) { b.state = 'out'; b.t1 = t; b.pose = 'run'; }
+        return true;
+      }
+      // Off along the branch and into the leaves.
+      var u = (t - b.t1) / 0.6;
+      b.x = lerp(b.x, way.on[0], ease(u)); b.y = lerp(b.y, way.on[1], ease(u));
+      b.a = 1 - ease((u - 0.3) / 0.7);
+      return u < 1;
+    }
+
     // The owl wants a fairly level branch low in an outer section, long enough to sit on.
     function placeOwl(v) {
       var best = null, score = Infinity;
-      [0, 3].forEach(function (g) {
+      // With the arrival it lives on the Library's limb.
+      (FEATURES.arrival ? [4] : [0, 3]).forEach(function (g) {
         var s = startDepth(v, g);
         for (var d = s + 1; d <= s + 2; d++) {
           var b = v.buckets[g][d];
@@ -356,7 +521,7 @@
         }
       });
       if (!best) return null;
-      best.u = 0.55; best.blinkAt = 0; best.look = 0; best.tilt = 0; best.nextTilt = 3;
+      best.u = 0.55; best.blinkAt = -1; best.look = 0; best.tilt = 0; best.nextTilt = 3;
       return best;
     }
 
@@ -471,9 +636,8 @@
       var x = lerp(q[0], q[2], owl.u);
       var target = 0;
       if (v.ptr.inside && v.ptr.type === 'mouse') target = clamp((v.ptr.x - x) / 260, -1, 1);
-      // It watches the birds come in.
-      var lead = flock && flock.filter(function (b) { return b.state === 'in' && b.x != null; })[0];
-      if (lead) target = clamp((lead.x - x) / 200, -1, 1);
+      // Just landed, it looks along the tree at the others.
+      if (flock && flock.length && !target) target = -0.8;
       owl.look += (target - owl.look) * 0.06;
       if (t > owl.blinkAt + 0.16 && Math.random() < 0.004) owl.blinkAt = t;
       if (t > owl.nextTilt) {
@@ -486,12 +650,12 @@
     /* Woodpecker: short bursts of pecking, and the odd hitch up or down the bark. */
     function updatePecker(v, t, dt) {
       var p = pecker;
-      if (!p) return;
+      if (!p || arriving('pecker')) return;
       if (t > p.nextPeck) {
         p.peckFrom = t;
         p.peckUntil = t + Math.floor(rand(4, 8)) * 0.095;
         p.nextPeck = t + rand(6, 14);
-        if (Math.random() < 0.35) { p.hopFrom = p.at; p.hopTo = clamp(p.at + rand(-0.08, 0.08), 0.36, 0.62); p.hopT = 0; }
+        if (Math.random() < 0.35) { p.hopFrom = p.at; p.hopTo = clamp(p.at + rand(-0.08, 0.08), 0.36, 0.7); p.hopT = 0; }
       }
       if (p.hopT < 1) {
         p.hopT = Math.min(1, p.hopT + dt / 0.18);
@@ -783,31 +947,41 @@
       drawPecker(ctx, v, t);
       drawSquirrel(ctx, v, t);
       drawBird(ctx, v, t);
-      if (flock) flock.forEach(function (b) { if (b.x != null) paintBird(ctx, b, t, birdSize(), rgba(col.leaf[b.g], 1)); });
+      if (flock) flock.forEach(function (b) { if (b.x != null) PAINT[b.kind](ctx, b, t); });
       ctx.globalAlpha = 1;
     }
 
     function drawOwl(ctx, v, t) {
-      if (!owl || !OWL) return;
+      if (!owl || !OWL || arriving('owl')) return;
       var q = seg(v, owl.g, owl.d, owl.i);
       if (!q) return;
       var x = lerp(q[0], q[2], owl.u), y = lerp(q[1], q[3], owl.u);
       var bw = v.widthFor(q[4], owl.g);
-      var s = K * 1.05;
       ctx.save();
       ctx.translate(x, y - bw * 0.42);
+      paintOwl(ctx, t);
+      ctx.restore();
+    }
+
+    function owlSize() { return FEATURES.arrival ? Math.max(0.84, K) * 1.2 : K * 1.05; }
+
+    // The owl with its feet at the origin. Its wings carry a little of the
+    // Library's plum when it's the Library's owl.
+    function paintOwl(ctx, t) {
+      var s = owlSize(), wing = FEATURES.arrival ? '#5d4654' : '#574533';
+      ctx.save();
       ctx.scale(s, s);
       fill(ctx, OWL.tail, '#4f3f31');
       fill(ctx, OWL.body, '#6e5843');
       fill(ctx, OWL.belly, '#a8906f');
       ctx.strokeStyle = '#6e5843'; ctx.lineWidth = 0.7; ctx.stroke(OWL.marks);
-      fill(ctx, OWL.wingL, '#574533');
-      fill(ctx, OWL.wingR, '#574533');
+      fill(ctx, OWL.wingL, wing);
+      fill(ctx, OWL.wingR, wing);
       ctx.save();
       ctx.translate(0, -19);
       ctx.rotate(owl.tilt);
       ctx.translate(0, 19);
-      fill(ctx, OWL.tufts, '#574533');
+      fill(ctx, OWL.tufts, wing);
       fill(ctx, OWL.head, '#6e5843');
       var hx = owl.look * 1.4;
       ctx.translate(hx, 0);
@@ -830,31 +1004,34 @@
     }
 
     function drawPecker(ctx, v, t) {
-      if (!pecker || !PECKER) return;
-      var tr = trunk(v);
+      if (!pecker || !PECKER || arriving('pecker')) return;
+      var tr = bark(v);
       if (!tr) return;
       var p = pecker;
       var x = lerp(tr.x1, tr.x2, p.at) + tr.w / 2 * p.side, y = lerp(tr.y1, tr.y2, p.at);
       var ang = Math.atan2(tr.x2 - tr.x1, tr.y1 - tr.y2);
       var peck = 0;
       if (t < p.peckUntil) peck = Math.max(0, Math.sin((t - p.peckFrom) / 0.095 * Math.PI * 2));
-      var s = K * 1.35;
+      // The arrival's is a green woodpecker, in the Projects color.
+      var green = FEATURES.arrival, s = green ? Math.max(0.84, K) * 1.75 : K * 1.35;
+      var coat = green ? '#5f8544' : '#24211e', pale = green ? '#dfe3bd' : '#e6dfd2';
       ctx.save();
       ctx.translate(x, y);
       ctx.rotate(ang);
       ctx.scale(s * p.side, s);
-      fill(ctx, PECKER.tail, '#1f1c19');
+      fill(ctx, PECKER.tail, green ? '#4a6636' : '#1f1c19');
       ctx.save();
       ctx.rotate(-0.05 * peck);
-      fill(ctx, PECKER.body, '#24211e');
-      fill(ctx, PECKER.belly, '#e6dfd2');
-      fill(ctx, PECKER.back, '#e6dfd2');
-      ctx.fillStyle = '#e6dfd2'; circle(ctx, 5.6, -5.6, 0.45); circle(ctx, 6, -3.6, 0.45); circle(ctx, 5.4, -1.8, 0.45);
+      fill(ctx, PECKER.body, coat);
+      fill(ctx, PECKER.belly, pale);
+      fill(ctx, PECKER.back, pale);
+      ctx.fillStyle = pale; circle(ctx, 5.6, -5.6, 0.45); circle(ctx, 6, -3.6, 0.45); circle(ctx, 5.4, -1.8, 0.45);
       ctx.translate(-1.4 * peck, 0.3 * peck);
-      fill(ctx, PECKER.head, '#24211e');
-      fill(ctx, PECKER.cheek, '#e6dfd2');
-      fill(ctx, PECKER.brow, '#e6dfd2');
+      fill(ctx, PECKER.head, coat);
+      fill(ctx, PECKER.cheek, pale);
+      fill(ctx, PECKER.brow, pale);
       fill(ctx, PECKER.cap, '#c8392b');
+      if (green) { ctx.fillStyle = '#c8392b'; ctx.beginPath(); ctx.ellipse(3.6, -14.9, 2.6, 1.1, 0.15, 0, 6.283); ctx.fill(); }
       fill(ctx, PECKER.beak, '#4a423a');
       ctx.fillStyle = '#0e0c0a'; circle(ctx, 2.9, -12.7, 0.6);
       ctx.restore();
@@ -886,19 +1063,27 @@
         ctx.rotate(-0.55);
         ctx.translate(2, 1);
       }
+      paintSquirrel(ctx, bob, stretch, tailSw);
+      ctx.restore();
+    }
+
+    // The squirrel itself. With the arrival on it's a red one, for the Kitchen.
+    function paintSquirrel(ctx, bob, stretch, tailSw) {
+      var red = FEATURES.arrival, coat = red ? '#b5583a' : '#9c7a5c', dark = red ? '#96432b' : '#8a6c52';
+      ctx.save();
       ctx.translate(0, bob);
       ctx.scale(stretch, 1 / stretch);
       ctx.save(); ctx.translate(-4, -5); ctx.rotate(tailSw); ctx.translate(4, 5);
-      fill(ctx, SQUIRREL.tail, '#8a6c52');
+      fill(ctx, SQUIRREL.tail, dark);
       ctx.strokeStyle = 'rgba(232,214,190,0.55)'; ctx.lineWidth = 0.9; ctx.stroke(SQUIRREL.tailEdge);
       ctx.restore();
-      fill(ctx, SQUIRREL.body, '#9c7a5c');
-      fill(ctx, SQUIRREL.belly, '#dcc6a6');
-      fill(ctx, SQUIRREL.haunch, '#8f6f53');
-      fill(ctx, SQUIRREL.head, '#9c7a5c');
-      fill(ctx, SQUIRREL.ear, '#8a6c52');
+      fill(ctx, SQUIRREL.body, coat);
+      fill(ctx, SQUIRREL.belly, red ? '#f0dcc0' : '#dcc6a6');
+      fill(ctx, SQUIRREL.haunch, red ? '#a54d32' : '#8f6f53');
+      fill(ctx, SQUIRREL.head, coat);
+      fill(ctx, SQUIRREL.ear, dark);
       ctx.fillStyle = '#1a120c'; circle(ctx, 7.7, -8.5, 0.75); circle(ctx, 10.4, -7.1, 0.45);
-      ctx.strokeStyle = '#7a5d45'; ctx.lineWidth = 0.9; ctx.lineCap = 'round';
+      ctx.strokeStyle = red ? '#84391f' : '#7a5d45'; ctx.lineWidth = 0.9; ctx.lineCap = 'round';
       ctx.stroke(SQUIRREL.legF); ctx.stroke(SQUIRREL.legB);
       ctx.restore();
     }
@@ -909,43 +1094,157 @@
       paintBird(ctx, b, t, K * 0.75, '#dccbb2');
     }
 
-    // One bird, side on. breast is the color of its front; b.wing is 0 or 1 for
-    // the visitor, or an angle for the arrival's birds.
-    function paintBird(ctx, b, t, k, breast) {
+    // The visitor, or in green the woodpecker on the wing.
+    function paintBird(ctx, b, t, k, breast, green) {
       if (!BIRD) return;
+      var back = green ? '#5f8544' : '#7d6450';
       ctx.save();
       ctx.translate(b.x, b.y);
       ctx.scale(k * (b.face || 1), k);
       if (b.fly && b.tilt) { ctx.translate(0, -12); ctx.rotate(b.tilt); ctx.translate(0, 12); }
-      // A little squash as it lands.
-      var since = b.landed ? t - b.landed : 1;
-      if (since < 0.26) { var sq = 0.2 * Math.sin(since / 0.26 * Math.PI); ctx.scale(1 + sq * 0.6, 1 - sq); }
       ctx.translate(-20, -30);
-      // The arrival's birds sit among fine twigs: a rim of ground lifts them off.
-      if (b.perch) {
-        ctx.strokeStyle = rgba(col.ground, 0.9); ctx.lineWidth = 5; ctx.lineJoin = 'round';
-        ctx.beginPath(); ctx.ellipse(19, 18, 10, 7, 0, 0, 6.283); ctx.stroke();
-        ctx.beginPath(); ctx.arc(27.4, 11.6, 5.6, 0, 6.283); ctx.stroke();
-        ctx.stroke(BIRD.tail); ctx.stroke(BIRD.belly);
-      }
       var flick = b.flick && t - b.flick < 0.18 ? -0.35 : 0;
-      ctx.save(); ctx.translate(10.5, 18); ctx.rotate(flick); ctx.translate(-10.5, -18); fill(ctx, BIRD.tail, '#5e4a3a'); ctx.restore();
+      ctx.save(); ctx.translate(10.5, 18); ctx.rotate(flick); ctx.translate(-10.5, -18); fill(ctx, BIRD.tail, green ? '#4a6636' : '#5e4a3a'); ctx.restore();
       if (!b.fly) { ctx.strokeStyle = '#6b5444'; ctx.lineWidth = 1.1; ctx.lineCap = 'round'; ctx.stroke(BIRD.legs); }
-      ctx.fillStyle = '#7d6450';
-      ctx.beginPath(); ctx.ellipse(19, 18, 10, 7, 0, 0, 6.283); ctx.fill();
+      ctx.fillStyle = back;
+      ctx.beginPath(); ctx.ellipse(19, 18, 10, green ? 5.8 : 7, 0, 0, 6.283); ctx.fill();
       fill(ctx, BIRD.belly, breast);
-      ctx.fillStyle = '#7d6450'; circle(ctx, 27.4, 11.6, 5.6);
-      fill(ctx, BIRD.cap, '#4f3d30');
+      ctx.fillStyle = back; circle(ctx, 27.4, 11.6, 5.6);
+      fill(ctx, BIRD.cap, green ? '#c8392b' : '#4f3d30');
       fill(ctx, BIRD.throat, breast);
-      fill(ctx, BIRD.beak, '#c9973f');
+      if (green) { ctx.fillStyle = '#4a423a'; ctx.beginPath(); ctx.moveTo(32.2, 10.4); ctx.lineTo(41.5, 12.2); ctx.lineTo(32.2, 13.8); ctx.closePath(); ctx.fill(); }
+      else fill(ctx, BIRD.beak, '#c9973f');
       if (!(b.blink && t - b.blink < 0.12)) { ctx.fillStyle = '#1d1510'; circle(ctx, 29.6, 10.6, 1.15); }
       ctx.save();
-      if (b.fly) { ctx.translate(15, 15); ctx.rotate(b.g != null && b.tilt != null ? b.wing : b.wing > 0.5 ? -1.1 : -0.15); ctx.translate(-15, -15); }
-      fill(ctx, BIRD.wing, '#614c3c');
-      ctx.strokeStyle = '#cdb79a'; ctx.lineWidth = 0.9; ctx.stroke(BIRD.bars);
+      if (b.fly) { ctx.translate(15, 15); ctx.rotate(green ? lerp(0.05, -1.25, (b.wing + 1) / 2) : b.wing > 0.5 ? -1.1 : -0.15); ctx.translate(-15, -15); }
+      fill(ctx, BIRD.wing, green ? '#4a6636' : '#614c3c');
+      ctx.strokeStyle = green ? '#c3cf98' : '#cdb79a'; ctx.lineWidth = 0.9; ctx.stroke(BIRD.bars);
       ctx.restore();
       ctx.restore();
     }
+
+    /* The arrival's animals ----------------------------------------------- */
+
+    // Move to the animal, feet at the origin, facing the way it's going, with a
+    // little squash as it lands.
+    function stand(ctx, b, t, k, mid) {
+      ctx.translate(b.x, b.y);
+      ctx.scale(k * b.face, k);
+      if (b.fly && b.tilt) { ctx.translate(0, -mid); ctx.rotate(b.tilt); ctx.translate(0, mid); }
+      var since = b.landed && !b.fly ? t - b.landed : 1;
+      if (since < 0.26) { var sq = 0.2 * Math.sin(since / 0.26 * Math.PI); ctx.scale(1 + sq * 0.6, 1 - sq); }
+    }
+
+    // Among fine twigs, a rim of ground color lifts an animal off them.
+    function rim(ctx, paths) {
+      ctx.strokeStyle = rgba(col.ground, 0.9); ctx.lineWidth = 4.5; ctx.lineJoin = 'round';
+      paths.forEach(function (p) { ctx.stroke(p); });
+    }
+
+    var PAINT = {
+      tern: function (ctx, b, t) {
+        if (!TERN) return;
+        var bill = '#d8602f', edge = 'rgba(70, 86, 94, 0.55)';
+        ctx.save();
+        stand(ctx, b, t, birdSize(), 10);
+        if (!b.fly) rim(ctx, [TERN.body, TERN.tail, TERN.folded, TERN.cap]);
+        if (b.fly) flap(-1.5, '#b7c3c8');
+        fill(ctx, TERN.tail, '#e6eaea');
+        if (!b.fly) { ctx.strokeStyle = bill; ctx.lineWidth = 1.2; ctx.lineCap = 'round'; ctx.stroke(TERN.legs); }
+        fill(ctx, TERN.body, '#eef0ee');
+        ctx.strokeStyle = edge; ctx.lineWidth = 0.5; ctx.stroke(TERN.body); ctx.stroke(TERN.tail);
+        ctx.fillStyle = '#eef0ee'; circle(ctx, 13.4, -15, 4.1);
+        fill(ctx, TERN.cap, '#1f2326');
+        fill(ctx, TERN.bill, bill);
+        if (!(b.blink && t - b.blink < 0.12)) { ctx.fillStyle = '#f4f4f0'; circle(ctx, 14.9, -16.7, 0.45); }
+        if (b.fly) flap(1, '#c9d3d7');
+        else { fill(ctx, TERN.folded, '#b3c0c6'); fill(ctx, TERN.tip, '#4b565c'); }
+        ctx.restore();
+        // A long wing, up when wing is 1 and down when it's -1.
+        function flap(dx, c) {
+          ctx.save();
+          ctx.translate(2 + dx, -12);
+          ctx.scale(1, b.wing > 0 ? 0.12 + b.wing * 0.88 : -0.12 + b.wing * 0.75);
+          fill(ctx, TERN.wing, c);
+          ctx.strokeStyle = edge; ctx.lineWidth = 0.5; ctx.stroke(TERN.wing);
+          ctx.restore();
+        }
+      },
+
+      hummer: function (ctx, b, t) {
+        if (!HUMMER) return;
+        ctx.save();
+        stand(ctx, b, t, birdSize() * 1.2, 8);
+        if (!b.fly) rim(ctx, [HUMMER.body, HUMMER.tail, HUMMER.folded]);
+        fill(ctx, HUMMER.tail, '#2f5a4a');
+        if (!b.fly) { ctx.strokeStyle = '#4a423a'; ctx.lineWidth = 0.8; ctx.stroke(HUMMER.legs); }
+        fill(ctx, HUMMER.body, '#3f8a6a');
+        fill(ctx, HUMMER.belly, '#e4e0cf');
+        ctx.fillStyle = '#3f8a6a'; circle(ctx, 7.6, -13.6, 3.7);
+        fill(ctx, HUMMER.throat, rgba(col.leaf[1], 1));   // its throat is Training's apricot
+        ctx.strokeStyle = '#857565'; ctx.lineWidth = 1.1; ctx.lineCap = 'round';
+        ctx.beginPath(); ctx.moveTo(10.8, -14); ctx.quadraticCurveTo(16, -15, 21.5, -14.2); ctx.stroke();
+        if (!(b.blink && t - b.blink < 0.12)) { ctx.fillStyle = '#14100c'; circle(ctx, 8.8, -14.4, 0.85); }
+        if (b.fly) {
+          // Too fast to see: two soft fans, flickering.
+          var fl = Math.sin(t * 70);
+          ctx.fillStyle = 'rgba(190, 214, 200, 0.5)';
+          ctx.save(); ctx.translate(2, -11); ctx.rotate(-1.15 + fl * 0.22);
+          ctx.beginPath(); ctx.ellipse(9.5, 0, 10, 3.4, 0, 0, 6.283); ctx.fill(); ctx.restore();
+          ctx.save(); ctx.translate(1, -11); ctx.rotate(-2.1 - fl * 0.22);
+          ctx.beginPath(); ctx.ellipse(9.5, 0, 10, 3.4, 0, 0, 6.283); ctx.fill(); ctx.restore();
+        } else fill(ctx, HUMMER.folded, '#34493f');
+        ctx.restore();
+      },
+
+      pecker: function (ctx, b, t) { paintBird(ctx, b, t, birdSize() * 0.95, '#dfe3bd', true); },
+
+      owl: function (ctx, b, t) {
+        if (!OWLWING || !owl) return;
+        var s = owlSize();
+        ctx.save();
+        ctx.translate(b.x, b.y);
+        ctx.rotate(b.tilt);
+        [-1, 1].forEach(function (side) {
+          ctx.save();
+          ctx.scale(s * -side, s);
+          // Pivots at the shoulder: up on the stroke back, down and a bit
+          // shorter on the beat.
+          ctx.translate(-5, -14); ctx.rotate(b.wing * 0.62); ctx.scale(1 - 0.12 * Math.abs(b.wing), 1); ctx.translate(5, 14);
+          fill(ctx, OWLWING.wing, '#6a5150');
+          ctx.strokeStyle = '#8f7568'; ctx.lineCap = 'round'; ctx.lineWidth = 0.9; ctx.stroke(OWLWING.bars);
+          ctx.restore();
+        });
+        paintOwl(ctx, t);
+        ctx.restore();
+      },
+
+      squirrel: function (ctx, b, t) {
+        if (!SQUIRREL) return;
+        var k = Math.max(0.84, K) * 1.3, sit = b.pose === 'sit';
+        ctx.save();
+        ctx.globalAlpha *= clamp(b.a == null ? 1 : b.a, 0, 1);
+        ctx.translate(b.x, b.y);
+        if (sit) {
+          ctx.scale(k, k);
+          ctx.rotate(-0.55); ctx.translate(2, 1);
+          paintSquirrel(ctx, 0, 1, 0.12 * Math.sin(t * 1.7));
+        } else {
+          ctx.rotate(b.th);
+          ctx.scale(k, k * b.flip);
+          paintSquirrel(ctx, -Math.abs(Math.sin(b.phase)) * 2.2, 1 + 0.08 * Math.sin(b.phase * 2), 0.12 * Math.sin(b.phase));
+        }
+        // The acorn: in its mouth on the run, in its paws once it sits,
+        // nibbled now and then.
+        var nib = sit && t % 3 < 1.1 ? Math.abs(Math.sin(t * 14)) * 0.7 : 0;
+        ctx.translate(sit ? 9.6 - nib * 0.3 : 11.8, sit ? -3.6 - nib : -6.2);
+        ctx.rotate(sit ? 0.75 : 1.3);
+        ctx.fillStyle = '#c98f45'; ctx.beginPath(); ctx.ellipse(0, 1.3, 2, 2.7, 0, 0, 6.283); ctx.fill();
+        ctx.fillStyle = '#6d4a2a'; ctx.beginPath(); ctx.ellipse(0, -0.5, 2.5, 1.5, 0, 0, 6.283); ctx.fill();
+        ctx.fillRect(-0.35, -3, 0.7, 1.6);
+        ctx.restore();
+      }
+    };
 
     function fill(ctx, path, c) { ctx.fillStyle = c; ctx.fill(path); }
     function circle(ctx, x, y, r) { ctx.beginPath(); ctx.arc(x, y, r, 0, 6.283); ctx.fill(); }
