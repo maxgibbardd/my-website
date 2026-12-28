@@ -1,5 +1,9 @@
 # maxgibbard-site
 
+> **You're on `experimental-ui`, the branch for UI experiments.** Nothing here
+> is live. Every experiment is logged in [`EXPERIMENTS.md`](EXPERIMENTS.md),
+> and only the ones that get picked move to `main`.
+
 My personal site: [www.maxgibbard.com](https://www.maxgibbard.com).
 The front page is a fractal tree. Family is the trunk, and each branch is a
 section of the site. The public pages are plain HTML, CSS and JavaScript with no

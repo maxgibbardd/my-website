@@ -1,5 +1,10 @@
 # Experiments (experimental-ui branch)
 
+**This branch, `experimental-ui`, is the one permanent home for UI experiments
+on this site.** Every new UI idea starts here, never on `main` and never on a
+new one-off branch. Nothing here is live: `main` is what www.maxgibbard.com
+serves, and only features Max has picked go there.
+
 Everything on this branch that isn't on `main`, one entry per feature, so any
 of them can be picked and brought over on its own. Preview:
 https://my-website-git-experimental-ui-maxs-projects-d237e724.vercel.app
@@ -12,6 +17,8 @@ How this file works:
 - Home features in `home/life.js` can be switched off one by one, either in
   `FEATURES` at the top of the file or with `?off=` in the URL, e.g.
   `/?off=owl,squirrel`. Useful for seeing the page without something.
+- Before starting something new, merge `main` in, so experiments are always
+  tried against the current site. Never merge this whole branch into `main`.
 - To bring features over: say which IDs. Each is applied to a fresh branch off
   `main` using the steps below, checked, and then merged or pushed to `main`.
   Its status here changes to "on main".
@@ -217,6 +224,43 @@ Depends on: nothing; uses `--leaf-projects` if H2 is in, else the house green.
 
 Commits: 8af4fd3 area (three versions), then the arrow-only version; on main
 as a875d83.
+
+### H11. Section names always on the tree
+Status: trying
+
+What: all five section names sit at the ends of their branches as real links,
+at 70% strength (78% in light mode; contrast is at least 7:1). Hovering or
+focusing a name or its branch brings the name to full strength in its leaf
+color, lights the branch, and shows the one-line note under the name. The names
+hold still while the tree sways. On narrow screens Travel and Library go under
+their limbs instead of beside them. Replaces the "hover a branch to explore"
+hint and the hover label that followed the cursor; Family still uses that
+label.
+
+Where:
+- `index.html`: the hint removed; `#tag` is a `div`; comment on `nav.limbs`.
+- `home/grove.js`: `placeNames()` (called from `fit()`), `secTips`, the notes
+  added where `items` is set up, `setHover()`, and the listeners on `links`.
+- `home/home.css`: "Section names on the tree (H11)"; `--label-rest` in both
+  `:root` blocks; the `.limb-label` and hint styles removed.
+
+Depends on: nothing. On main's tree shape (without H1) the names place
+themselves, but look at them there before shipping. Uses the leaf colors (H2).
+
+To port: take the three files' H11 changes, leaving H1 and the pond colors here.
+
+### H12. One tap goes there, bigger targets
+Status: trying
+
+What: on touch, one tap on a branch or name opens the section (it used to take
+two). A finger within 22px of a branch counts, so targets are 44px across;
+names are at least 44px tall on touch. Family and Training (not built yet)
+light up and say what they are. Coming back with the back button starts unlit.
+
+Where: `home/grove.js`: `TOUCH_TOL`, the `click` listener, the `pageshow`
+listener. `home/home.css`: the `(pointer: coarse)` block under H11.
+
+Depends on: H11 (without names showing, one tap would be a blind jump).
 
 ### H-docs. Home design notes
 `home/DESIGN.md` (new) and the "Life around the tree" section of
@@ -630,6 +674,13 @@ Where: `kitchen/r/*/index.html` (canonical, og:url, og:image, twitter:image),
 
 Commit: c7a124f
 
+### X5. This branch is the UI lab, and says so
+Status: stays on this branch, never goes to main
+
+What: the note at the top of `README.md`, `CLAUDE.md` (the rules, for Claude),
+and the opening of this file. Also brought the branch up to date with `main`
+(35 commits).
+
 ---
 
 ## Log
@@ -668,3 +719,5 @@ Commit: c7a124f
 - 2026-12-26: Music: no orange ring on the year dropdown, just a brighter edge (M1).
 - 2026-12-26: Music: the needle view draws about 1.4 to 4 times faster, same look (M1).
 - 2026-12-26: Music: player rebuilt as clear states (no skipped songs, no static while paused); the needle view follows the arm and lights the grooves already played (M1).
+- 2026-12-28: Max: make this branch the standing place for UI experiments, and make that obvious in the code (X5). Merged main in.
+- 2026-12-28: Section names always on the tree (H11), one tap goes there with 44px targets (H12). To test: hand a friend the phone, ask them to find Projects, don't help.
