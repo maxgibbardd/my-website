@@ -226,7 +226,7 @@ Commits: 8af4fd3 area (three versions), then the arrow-only version; on main
 as a875d83.
 
 ### H11. Section names always on the tree
-Status: trying
+Status: on main (b843fe6), on the original tree shape, without H12
 
 What: all five section names sit at the ends of their branches as real links,
 at 70% strength (78% in light mode; contrast is at least 7:1). Hovering or
@@ -870,3 +870,4 @@ and the opening of this file. Also brought the branch up to date with `main`
 - 2026-12-28: Max: apply the same ideas to Travel. T1, T2 and T3, on the branch for a look first.
 - 2026-12-28: Max: five different animals, each one subliminally matching its section (H14, replaces H13's birds).
 - 2026-12-28: Max: make the Travel changes public. T1 to T3 on main (2b7a437).
+- 2026-12-28: Max: put the homepage labels on main. H11 ported alone (b843fe6): the original tree shape, no animals or pond, and on a branch the first tap still lights and the second goes (H12 stays here).
