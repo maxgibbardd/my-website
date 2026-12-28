@@ -2,7 +2,7 @@
 
 The front page: one fractal tree that is also the navigation. The page itself is `index.html` at the top of the repo (Vercel serves it at `/`); this folder holds its stylesheet and the tree.
 
-    home.css    the tree's colors, the warm glow, the hover label
+    home.css    the tree's colors, the warm glow, the section names
     grove.js    draws the tree, handles the lean, hover, taps and keyboard
 
 The tree's own colors (`--tree`, `--tree-rest`, `--ground-line`) are at the
@@ -18,16 +18,17 @@ hovered. GitHub, Email and Private sit top right (under the name on a
 phone).
 
 - As the cursor gets close, the nearest part leans toward it and brightens.
-- Hovering a part dims the rest and shows its name and a one-line note, which
-  settles in beside the cursor with no box around it. Parts that link somewhere
-  turn green; "coming soon" parts and Family turn cream.
+- Every section's name sits at its branch, faint, all the time. The names are
+  the real links in `nav.limbs`; `placeNames()` in `grove.js` puts them there.
+- Hovering a part, or its name, lights both, dims the rest and shows a one-line
+  note under the name. Family's name only shows on hover or tap.
 - Click goes there in the same tab. Cmd/Ctrl-click or middle-click opens a new
   tab, like a normal link.
-- On a phone, the first tap shows the name, the second tap goes.
+- On a phone, tapping a name goes there. On a branch, the first tap lights it,
+  the second goes.
 - The tree sways slightly, like a tree in a breeze. With `prefers-reduced-motion`
   it holds still (no sway, no lean); brightening and hover still work.
-- Keyboard: the section links are real `<a>` elements in `nav.limbs`, visually
-  hidden. Tabbing to one lights its part and shows its label; Enter follows it.
+- Keyboard: tabbing to a name lights its part; Enter follows it.
 
 ## Adding or finishing a section
 

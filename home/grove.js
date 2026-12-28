@@ -7,9 +7,11 @@
  * Above the first forks every branch splits in two, out to the tips.
  *
  *   - As the cursor gets close, the nearest part leans toward it and brightens.
- *   - Hovering a part lights it (green if it links somewhere), dims the rest,
- *     and shows its name. Clicking goes there.
- *   - On touch, the first tap shows the name, the second follows it.
+ *   - Every section's name sits at its branch, faint, as a real link.
+ *   - Hovering a part, or its name, lights both and dims the rest. Clicking
+ *     goes there.
+ *   - On touch, tapping a name goes there; on a branch, the first tap lights it
+ *     and the second goes.
  *   - The whole tree sways a little, as if in wind.
  *
  * Carried over from the original Processing sketch:
@@ -25,7 +27,9 @@
  *   <canvas id="grove" data-trunk="Family" data-trunk-note="...">
  *   <nav class="limbs"> with five <a data-note="..."> in left-to-right order.
  *     A link without href is a section that isn't built yet.
- *   <a class="tag" id="tag"><span class="tag-name"></span><span class="tag-note"></span></a>
+ *     The links are the names on the tree.
+ *   <div class="tag" id="tag"><span class="tag-name"></span><span class="tag-note"></span></div>
+ *     Family's hover label.
  *
  * Colors come from CSS custom properties: --tree, --tree-rest, --accent, --ground-line.
  * No dependencies.
@@ -88,6 +92,7 @@
   var ROOT_RATIO = 0.66;
   var ROOT_DEPTH = 6;
   var ROOT_LIMIT = 1.4;
+
 
   var REST_ALPHA = 0.8;  // resting branches are slightly see-through; nearness brings them up
 
@@ -210,12 +215,23 @@
       hl[g] = 0; vis[g] = 1; prox[g] = 0; pull[g] = 0;
     }
 
+    // Each name lights in its section's leaf color, with its note under it.
+    links.forEach(function (a, i) {
+      var it = items[i];
+      a.style.setProperty('--leaf', 'var(--leaf-' + it.name.toLowerCase() + ', var(--accent))');
+      var note = document.createElement('span');
+      note.className = 'limb-note';
+      note.setAttribute('aria-hidden', 'true');
+      note.textContent = it.href ? it.note : (it.note ? it.note + ' \u00b7 ' : '') + 'coming soon';
+      a.appendChild(note);
+    });
+
     var W = 0, H = 0, scale = 1, ox = 0, oy = 0;
+    var secTips = []; // each section's branch ends at rest, for placing its name
     var baseStop = 2.5, stop = baseStop;
-    var hover = -1, how = 'none'; // 'mouse' follows the cursor, 'anchor' sits on the branch
+    var hover = -1, how = 'none'; // 'mouse' is over a branch, 'name' over a section's name, 'anchor' tapped or focused
     var ptr = { x: 0, y: 0, inside: false, type: 'mouse', moved: false };
     var raf = null;
-    var explored = false;
 
     function sway(t, d, node) {
       if (reduced) return 0;
@@ -294,10 +310,12 @@
 
       var minX = Infinity, maxX = -Infinity, minY = Infinity, maxY = -Infinity;
       var tips = [];
+      secTips = SECTIONS.map(function () { return []; });
       grow(0, 1, 0, 0, 0.8, null, null, function (g, d, x1, y1, x2, y2) {
         minX = Math.min(minX, x1, x2); maxX = Math.max(maxX, x1, x2);
         minY = Math.min(minY, y1, y2); maxY = Math.max(maxY, y1, y2);
         tips.push(x2, y2);
+        if (g < TRUNK_G) secTips[g].push(x2, y2);
       });
       var bw = maxX - minX, bh = maxY - minY;
       var bottomPad = Math.max(18, H * 0.035);
@@ -322,7 +340,69 @@
           }
         }
       }
+      placeNames();
       request();
+    }
+
+    /* Put each section's name at the outer end of its branches. Placed
+       once per resize from the tree at rest, not every frame, so the names are
+       still targets while the tree sways behind them. */
+    function placeNames() {
+      var hubX = ox, hubY = oy - TRUNK * scale * TRUNK_SHOW; // where the trunk splits
+      var taken = Array.prototype.map.call(document.querySelectorAll('.masthead .sign, .masthead .elsewhere'), function (el) {
+        var r = el.getBoundingClientRect();
+        return [r.left, r.top, r.right, r.bottom];
+      });
+      // Projects first: it has the least choice of where to go.
+      [2, 1, 3, 0, 4].forEach(function (i) {
+        var a = links[i], pts = secTips[i], n = pts.length / 2;
+        if (!a || !n) return;
+        var cx = 0, cy = 0, k;
+        for (k = 0; k < pts.length; k += 2) { cx += pts[k]; cy += pts[k + 1]; }
+        cx = ox + cx / n * scale; cy = oy + cy / n * scale;
+        var dl = Math.sqrt((cx - hubX) * (cx - hubX) + (cy - hubY) * (cy - hubY)) || 1;
+        var dx = (cx - hubX) / dl, dy = (cy - hubY) / dl;
+        // How far out the branches reach that way.
+        var far = 0;
+        for (k = 0; k < pts.length; k += 2) {
+          far = Math.max(far, (ox + pts[k] * scale - hubX) * dx + (oy + pts[k + 1] * scale - hubY) * dy);
+        }
+        var w = a.offsetWidth, h = a.offsetHeight;
+        var out = far + Math.abs(dx) * w / 2 + Math.abs(dy) * h / 2;
+        var x = hubX + dx * out - w / 2;
+        var y = hubY + dy * out - h / 2;
+        if (i === 0 || i === SECTIONS.length - 1) {
+          // The outermost two hang low, so their names go beside them, or
+          // under them when the screen is too narrow for that.
+          var l = Infinity, r = -Infinity, low = -Infinity;
+          for (k = 0; k < pts.length; k += 2) {
+            l = Math.min(l, ox + pts[k] * scale); r = Math.max(r, ox + pts[k] * scale);
+            low = Math.max(low, oy + pts[k + 1] * scale);
+          }
+          x = i === 0 ? l - w - 4 : r + 4;
+          y = cy - h / 2;
+          if (x < 6 || x + w > W - 6) y = low + 8;
+        }
+        x = clamp(x, 6, W - w - 6);
+        y = clamp(y, 6, H - h - 6);
+        // Slide down past anything already there.
+        for (var tries = 0; tries < 8; tries++) {
+          var hit = null;
+          for (k = 0; k < taken.length; k++) {
+            var t = taken[k];
+            if (x < t[2] + 4 && x + w > t[0] - 4 && y < t[3] + 4 && y + h > t[1] - 4) hit = t;
+          }
+          if (!hit) break;
+          y = hit[3] + 5;
+        }
+        taken.push([x, y, x + w, y + h]);
+        a.style.transform = 'translate(' + Math.round(x) + 'px,' + Math.round(y) + 'px)';
+        // Keep the note under it on screen.
+        var half = a.querySelector('.limb-note').offsetWidth / 2, mid = x + w / 2;
+        var shift = Math.max(0, 6 + half - mid) - Math.max(0, mid + half - W + 6);
+        a.style.setProperty('--note-shift', Math.round(shift) + 'px');
+        a.classList.add('is-placed');
+      });
     }
 
     function widthFor(len, g) {
@@ -451,7 +531,7 @@
       widthFor: function (len, g) { return widthFor(len, g); }
     };
 
-    /* Label -------------------------------------------------------------- */
+    /* Lighting a part, and Family's label ---------------------------------- */
 
     var tagName = tag.querySelector('.tag-name');
     var tagNote = tag.querySelector('.tag-note');
@@ -462,36 +542,26 @@
       var changed = g !== hover;
       hover = g;
       how = nextHow;
-      if (g < 0) {
-        tag.hidden = true;
-        canvas.style.cursor = '';
-        return;
-      }
-      var it = items[g];
-      tagName.textContent = it.name;
-      tagNote.textContent = (g === TRUNK_G || it.href) ? it.note
-        : (it.note ? it.note + ' · ' : '') + 'coming soon';
-      tag.classList.toggle('is-link', !!it.href);
-      tag.style.setProperty('--leaf', g < TRUNK_G ? 'var(--leaf-' + it.name.toLowerCase() + ', var(--accent))' : 'var(--ink)');
-      tag.classList.toggle('is-anchored', how === 'anchor');
-      if (it.href) tag.setAttribute('href', it.href);
-      else tag.removeAttribute('href');
-      tag.hidden = false;
+      links.forEach(function (a, i) {
+        a.classList.toggle('is-lit', i === g);
+        a.classList.toggle('is-dim', g >= 0 && i !== g);
+      });
+      canvas.style.cursor = g >= 0 && items[g].href ? 'pointer' : '';
+      // Sections carry their own names; only Family needs one brought up.
+      tag.hidden = g !== TRUNK_G;
+      if (g !== TRUNK_G) return;
+      tagName.textContent = items[g].name;
+      tagNote.textContent = items[g].note;
       if (changed) {
-        // Restart the settle-in animation for each new name.
+        // Restart the settle-in animation.
         tag.classList.remove('pop');
         void tag.offsetWidth;
         tag.classList.add('pop');
       }
-      canvas.style.cursor = it.href ? 'pointer' : 'default';
-      if (!explored) {
-        explored = true;
-        document.documentElement.classList.add('has-explored');
-      }
     }
 
     function placeTag() {
-      if (hover < 0) return;
+      if (hover !== TRUNK_G) return;
       var tw = tag.offsetWidth, th = tag.offsetHeight;
       var x, y;
       if (how === 'mouse') {
@@ -514,35 +584,6 @@
       if (g < 0 || !items[g] || !items[g].href) return;
       if (newTab) global.open(items[g].href, '_blank', 'noopener');
       else global.location.href = items[g].href;
-    }
-
-    /* The hint on the tree: .limb-label[data-limb="Projects"] sits above that
-       section's part of the crown and moves with it. Hidden while any part is
-       hovered, since the hover label takes over, and for good once someone
-       has explored (html.has-explored, in home.css). */
-    var limbLabels = Array.prototype.map.call(document.querySelectorAll('.limb-label'), function (el) {
-      var name = el.getAttribute('data-limb');
-      for (var i = 0; i < SECTIONS.length; i++) if (items[i].name === name) return { el: el, g: i };
-      return null;
-    }).filter(Boolean);
-
-    function placeLabels() {
-      limbLabels.forEach(function (l) {
-        var bx = box[l.g];
-        if (!isFinite(bx[0])) return;
-        // Centered over the top of the section, its arrow pointing down into it.
-        var w = l.el.offsetWidth, h = l.el.offsetHeight;
-        var x = (bx[0] + bx[2]) / 2 - w / 2, y = bx[1] - h - 10;
-        // Never up into the name and the line under it.
-        var sign = document.querySelector('.masthead .sign');
-        if (sign) {
-          var r = sign.getBoundingClientRect();
-          if (x < r.right + 12 && y < r.bottom + 6) y = r.bottom + 6;
-        }
-        l.el.style.transform = 'translate(' + Math.round(x) + 'px,' + Math.round(y) + 'px)';
-        l.el.classList.toggle('is-away', hover >= 0);
-        l.el.classList.add('is-placed');
-      });
     }
 
     /* Frame loop --------------------------------------------------------- */
@@ -603,7 +644,6 @@
       if (life) life.update(view);
       draw();
       placeTag();
-      placeLabels();
 
       // If this device can't keep up, drop the finest twigs until it can.
       if (started) {
@@ -659,14 +699,29 @@
       go(measure(p.x, p.y, 10, 20), true);
     });
 
-    // Keyboard: the section links are visually hidden, so focusing one lights its part.
+    // The names light their part of the tree: on hover, and on keyboard focus.
     links.forEach(function (a, i) {
-      a.addEventListener('focus', function () { setHover(i, 'anchor'); request(); });
-      a.addEventListener('blur', function () {
-        if (hover === i && how === 'anchor') { setHover(-1); request(); }
+      function off(mode) {
+        if (hover === i && how === mode) { setHover(-1); request(); }
+      }
+      a.addEventListener('pointerenter', function (ev) {
+        if (ev.pointerType === 'mouse') { setHover(i, 'name'); request(); }
       });
+      a.addEventListener('pointerleave', function () { off('name'); });
+      a.addEventListener('focus', function () { setHover(i, 'anchor'); request(); });
+      a.addEventListener('blur', function () { off('anchor'); });
     });
 
+    // Coming back with the back button: start unlit, not stuck on the last tap.
+    global.addEventListener('pageshow', function (ev) {
+      if (!ev.persisted) return;
+      if (document.activeElement && document.activeElement.blur) document.activeElement.blur();
+      setHover(-1);
+      request();
+    });
+
+    // The names change width when Fraunces arrives.
+    if (document.fonts && document.fonts.ready) document.fonts.ready.then(fit);
     global.addEventListener('resize', fit);
     fit();
   }

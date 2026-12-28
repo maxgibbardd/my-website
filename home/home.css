@@ -6,6 +6,7 @@
   --tree-rest: #d6c8b1;
   --ground-line: #3a2e24;
   --halo: rgba(27, 20, 15, 0.94);
+  --label-rest: 0.7; /* how strong the section names are at rest */
 
   /* Each section's leaves (home/life.js), also the color of its name on hover. */
   --leaf-travel: #d9a64c;
@@ -21,6 +22,7 @@
   --tree-rest: #6b5847;
   --ground-line: #d9cdb9;
   --halo: rgba(245, 239, 228, 0.94);
+  --label-rest: 0.78;
 
   --leaf-travel: #a5711c;
   --leaf-training: #b45a2e;
@@ -143,19 +145,81 @@ body.home {
   pointer-events: auto;
 }
 
-/* The section links: read by the tree, reachable by keyboard and screen
-   readers, not drawn. Focusing one lights its part of the tree. */
-.limbs {
+/* Section names on the tree. Real links, always showing: faint at rest,
+   full strength in the section's leaf color when it or its branch is hovered
+   or focused. grove.js places them. ---------------------------------------- */
+
+.limbs a {
   position: fixed;
-  width: 1px;
-  height: 1px;
-  overflow: hidden;
-  clip: rect(0 0 0 0);
-  clip-path: inset(50%);
+  top: 0;
+  left: 0;
+  z-index: 1;
+  display: grid;
+  place-items: center;
+  padding: 4px 10px;
+  color: var(--ink);
+  font-size: 19px;
+  font-style: italic;
+  font-weight: 500;
+  font-variation-settings: "SOFT" 100, "opsz" 36;
+  line-height: 1.3;
   white-space: nowrap;
+  text-decoration: none;
+  text-shadow: 0 0 10px var(--ground), 0 0 4px var(--ground), 0 0 2px var(--ground);
+  opacity: 0;
+  transition: opacity 200ms ease, color 200ms ease;
 }
 
-/* Hover label: no box, just the name settling in beside the branch. -------- */
+.limbs a.is-placed {
+  opacity: var(--label-rest);
+}
+
+.limbs a.is-placed.is-dim {
+  opacity: 0.4;
+}
+
+.limbs a.is-placed.is-lit {
+  z-index: 2;
+  color: var(--leaf);
+  opacity: 1;
+}
+
+/* The one-line note, only while lit. Out of the flow, so nothing moves. */
+.limb-note {
+  position: absolute;
+  top: calc(50% + 0.75em);
+  left: 50%;
+  padding: 0 8px;
+  transform: translateX(calc(-50% + var(--note-shift, 0px)));
+  color: var(--ink-soft);
+  font-size: 14px;
+  font-style: normal;
+  font-weight: 400;
+  background: radial-gradient(closest-side, var(--halo) 70%, transparent);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 200ms ease;
+}
+
+.limbs a.is-lit .limb-note {
+  opacity: 1;
+}
+
+/* Fingers get at least 44px. */
+@media (pointer: coarse) {
+  .limbs a {
+    min-width: 44px;
+    min-height: 44px;
+  }
+}
+
+@media (max-width: 560px) {
+  .limbs a {
+    font-size: 18px;
+  }
+}
+
+/* Family's hover label: no box, just the name settling in beside the trunk. -- */
 
 .tag {
   position: fixed;
@@ -171,11 +235,6 @@ body.home {
 
 .tag[hidden] {
   display: none;
-}
-
-/* After a first tap on touch, the label itself is a link. */
-.tag.is-anchored.is-link {
-  pointer-events: auto;
 }
 
 .tag-inner {
@@ -223,12 +282,6 @@ body.home {
   color: var(--leaf, var(--ink));
 }
 
-.tag.is-link .tag-name::after {
-  content: "\2009\2192";
-  font-style: normal;
-  font-size: 0.8em;
-}
-
 .tag-note:empty {
   display: none;
 }
@@ -243,64 +296,4 @@ body.home {
   .tag.pop .tag-inner {
     animation: none;
   }
-}
-
-/* The first-visit hint above the crown, with a small drawn arrow down into
-   it. Quiet: small italic, muted ink, like a note in the margin. It fades
-   for good once someone has explored (html.has-explored, set by grove.js). */
-
-.limb-label {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  position: fixed;
-  top: 0;
-  left: 0;
-  z-index: 1;
-  padding: 8px 4px 0;
-  color: var(--ink-mute);
-  font-size: 16px;
-  font-style: italic;
-  font-weight: 400;
-  font-variation-settings: "SOFT" 100, "opsz" 24;
-  white-space: nowrap;
-  text-shadow: 0 0 10px var(--ground), 0 0 3px var(--ground);
-  pointer-events: none;
-  opacity: 0;
-  transition: opacity 600ms ease;
-  will-change: transform;
-}
-
-.limb-label.is-placed {
-  opacity: 0.85;
-}
-
-.limb-label.is-placed.is-away,
-.has-explored .limb-label {
-  opacity: 0;
-}
-
-/* Hover on a mouse or trackpad, tap on touch. */
-.hint-tap {
-  display: none;
-}
-
-@media (hover: none), (pointer: coarse) {
-  .hint-hover {
-    display: none;
-  }
-  .hint-tap {
-    display: inline;
-  }
-}
-
-.limb-arrow {
-  width: 18px;
-  height: 22px;
-  margin-top: -2px;
-  fill: none;
-  stroke: currentColor;
-  stroke-width: 1.6;
-  stroke-linecap: round;
-  stroke-linejoin: round;
 }
