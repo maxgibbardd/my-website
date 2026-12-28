@@ -108,6 +108,7 @@
 
   var TOUCH_TOL = 22;    // a finger within this of a branch counts, so targets are 44px across (H12)
   var MOUSE_TOL = 10;
+  var GREET_MS = 1100;   // how long a part stays lit when a bird lands on it (H13)
 
   var REST_ALPHA = 0.8;  // resting branches are slightly see-through; nearness brings them up
 
@@ -247,6 +248,7 @@
     var hover = -1, how = 'none'; // 'mouse' is over a branch, 'name' over a section's name, 'anchor' tapped or focused
     var ptr = { x: 0, y: 0, inside: false, type: 'mouse', moved: false };
     var raf = null;
+    var greeted = []; // when each section was last greeted by a landing bird (H13)
 
     function sway(t, d, node) {
       if (reduced) return 0;
@@ -419,6 +421,7 @@
           y = hit[3] + 5;
         }
         taken.push([x, y, x + w, y + h]);
+        view.names[i] = [x, y, x + w, y + h];
         a.style.transform = 'translate(' + Math.round(x) + 'px,' + Math.round(y) + 'px)';
         // Keep the note under it on screen.
         var half = a.querySelector('.limb-note').offsetWidth / 2, mid = x + w / 2;
@@ -551,7 +554,9 @@
       buckets: buckets, box: box, hl: hl, vis: vis, prox: prox,
       hover: -1, ptr: ptr, items: items,
       SECTIONS: SECTIONS.length, TRUNK_G: TRUNK_G, ROOTS_G: ROOTS_G, STEM_G: STEM_G,
-      widthFor: function (len, g) { return widthFor(len, g); }
+      widthFor: function (len, g) { return widthFor(len, g); },
+      names: [],  // where each section's name sits: [left, top, right, bottom]
+      greet: function (g) { greeted[g] = global.performance.now(); }
     };
 
     /* Lighting a part, and Family's label ---------------------------------- */
@@ -644,6 +649,10 @@
         var tProx = clamp(1 - dist[g] / reach, 0, 1);
         tProx = tProx * tProx * (3 - 2 * tProx); // smoothstep, so it fades in gently
         var tHl = g === hover ? 1 : 0;
+        // A bird just landed here: light it for a moment, unless someone is choosing.
+        var greetedNow = hover < 0 && greeted[g] && now - greeted[g] < GREET_MS;
+        if (greetedNow) tHl = 0.75;
+        if (links[g]) links[g].classList.toggle('is-greeted', !!greetedNow);
         var tVis = hover < 0 || g === hover ? 1 : 0.32;
 
         var tPull = 0;

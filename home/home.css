@@ -196,6 +196,12 @@ body.home {
   opacity: 1;
 }
 
+/* A bird has just landed on its branch (H13). */
+.limbs a.is-placed.is-greeted {
+  color: var(--leaf);
+  opacity: 1;
+}
+
 /* The one-line note, only while lit. Out of the flow, so nothing moves. */
 .limb-note {
   position: absolute;

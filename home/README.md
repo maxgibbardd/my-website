@@ -82,6 +82,8 @@ the tree's segments each frame, so everything on the tree sways with it.
 - Leaf colors are `--leaf-travel` and friends in `home.css`; a lit section's
   name uses the same color. `PER_SECTION` in `life.js` sets how many twigs carry
   leaves.
+- When the page opens, a bird lands on each section and lights it (the arrival).
+  Reload to see it again; `?off=arrival` turns it off.
 - For checking: `?visit=squirrel`, `?visit=bird` or `?visit=fall` makes that
   happen right away and often.
 - The pond goes on whichever side of the roots has room, and is left out on a

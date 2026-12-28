@@ -262,6 +262,30 @@ listener. `home/home.css`: the `(pointer: coarse)` block under H11.
 
 Depends on: H11 (without names showing, one tap would be a blind jump).
 
+### H13. Birds fly in and land on the tree
+Status: trying
+
+What: each time the homepage opens, five birds sweep in from the left, over
+the crown, and land left to right, one on each section, all within about 3.2
+seconds. Each bird's breast is its section's leaf color. As it lands, that
+section's branch, leaves and name light up for about a second, so the eye goes
+from the birds to the tree to the names. The squirrel runs in and up the trunk at
+the same time, and the owl watches the birds. They sit for 9 to 18 seconds, then
+leave one at a time. Nothing waits for them: every link works from the
+start. With reduced motion they don't come. `?off=arrival` turns them off.
+
+Where:
+- `home/life.js`: `FEATURES.arrival`; `makeFlock()`, `perchFor()`,
+  `birdSize()`, `updateFlock()`; `paintBird()` (split out of `drawBird()`); the
+  squirrel, bird and flock lines in `anchor()`; the "It watches the birds" lines
+  in `updateOwl()`.
+- `home/grove.js`: `GREET_MS`, `greeted`, the "A bird just landed" block in
+  `frame()`, and `names` and `greet()` on `view`.
+- `home/home.css`: `.is-greeted`.
+
+Depends on: H0, H2 (leaf colors), H11 (the names that light up). The squirrel
+part needs H7 and the owl part H5; without them the birds still work.
+
 ### H-docs. Home design notes
 `home/DESIGN.md` (new) and the "Life around the tree" section of
 `home/README.md`. Port along with whatever H features go over, trimmed to
@@ -765,3 +789,4 @@ and the opening of this file. Also brought the branch up to date with `main`
 - 2026-12-28: Max: make this branch the standing place for UI experiments, and make that obvious in the code (X5). Merged main in.
 - 2026-12-28: Section names always on the tree (H11), one tap goes there with 44px targets (H12). To test: hand a friend the phone, ask them to find Projects, don't help.
 - 2026-12-28: Max: do the same for the Library. Readable, tappable spines on a phone (L1), titles on hover (L2), the open book's place marked and a real "Put it back" button (L3).
+- 2026-12-28: Max: animals should animate as soon as the homepage opens and land on the tree, to catch the eye and lead it to the tree (H13).

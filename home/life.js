@@ -9,6 +9,8 @@
  *   - Now and then a leaf lets go, rocks down through the air, and lands on
  *     the ground or in the pond, where it floats for a while. A new leaf buds
  *     where it was.
+ *   - When the page opens, five birds fly in and land across the crown, one on
+ *     each section, and each landing lights that section and its name (H13).
  *   - A small pond by the roots, reeds at its edge, a few tufts of grass.
  *   - An owl on a low branch that watches the cursor and blinks; a woodpecker
  *     on the trunk that pecks in short bursts; a squirrel that sometimes runs
@@ -40,7 +42,8 @@
     owl: true,         // H5
     woodpecker: true,  // H6
     squirrel: true,    // H7
-    bird: true         // H8 the Library's bird visiting
+    bird: true,        // H8 the Library's bird visiting
+    arrival: true      // H13 the birds that fly in and land when the page opens
   };
   ((/[?&]off=([\w,]+)/.exec(global.location.search) || [])[1] || '').split(',').forEach(function (k) {
     if (k in FEATURES) FEATURES[k] = false;
@@ -142,6 +145,7 @@
     var hoverWas = -1, shiver = [0, 0, 0, 0, 0];
     var K = 1, L = 10;
     var owl = null, pecker = null, squirrel = null, bird = null;
+    var flock = null; // the arrival's birds; made once per visit, kept through resizes
     var reduced = false;
 
     function readColors() {
@@ -227,9 +231,111 @@
 
       owl = FEATURES.owl ? placeOwl(v) : null;
       pecker = !FEATURES.woodpecker ? null : { at: 0.5, side: 1, peckUntil: 0, nextPeck: born + rand(4, 9), hop: 0, hopFrom: 0.5, hopTo: 0.5, hopT: 1 };
-      squirrel = !FEATURES.squirrel ? null : { state: 'away', next: born + (FORCE === 'squirrel' ? 1.5 : rand(14, 24)), up: true };
-      bird = !FEATURES.bird ? null : { state: 'away', next: born + (FORCE === 'bird' ? 1 : rand(22, 34)) };
+      // With the arrival on, the squirrel comes in with the birds and the
+      // visiting bird waits until they've gone. A resize (or the fonts
+      // arriving) re-anchors everything, so whoever is mid-visit carries on.
+      if (!squirrel && FEATURES.squirrel) squirrel = { state: 'away', next: born + (FORCE === 'squirrel' ? 1.5 : FEATURES.arrival ? 0.9 : rand(14, 24)), up: true };
+      if (!bird && FEATURES.bird) bird = { state: 'away', next: born + (FORCE === 'bird' ? 1 : FEATURES.arrival ? rand(34, 48) : rand(22, 34)) };
+      if (FEATURES.arrival && !reduced) {
+        if (!flock) flock = makeFlock();
+        flock.forEach(function (b) { b.perch = perchFor(v, b.g); });
+      }
       nextFall = born + (FORCE === 'fall' ? 2 : rand(4, 7));
+    }
+
+    /* The arrival (H13). One bird per section, in from the left behind the
+       site's name, up over the crown, landing left to right like reading the
+       menu. They sit for a while, then slip away one at a time. */
+    function makeFlock() {
+      var list = [];
+      for (var g = 0; g < NAMES.length; g++) {
+        list.push({
+          g: g, state: 'in', face: 1, fly: true, wing: 0,
+          t0: born + 0.15 + g * 0.17, dur: 1.45 + g * 0.24,
+          y0: 0.42 + (hash(g, 61) - 0.5) * 0.16, beat: 0.9 + hash(g, 62) * 0.25,
+          stay: 9 + ((g * 2) % 5) * 1.9 + rand(0, 1.2)
+        });
+      }
+      return list;
+    }
+
+    // Where a section's bird lands: a branch end at the edge of its part of the
+    // crown, close to its name but never on it.
+    function perchFor(v, g) {
+      var name = v.names[g], best = null, score = Infinity;
+      var hi = v.buckets[g].length - 1;
+      while (hi > 1 && (!v.buckets[g][hi].n || v.buckets[g][hi].len < 4.5)) hi--;
+      var up = 34 * birdSize(), half = 20 * birdSize();
+      for (var i = 0; i < v.buckets[g][hi].n; i++) {
+        var q = seg(v, g, hi, i), x = q[2], y = q[3];
+        if (x < half + 4 || x > v.W - half - 4) continue;
+        var sc = 0;
+        if (name) {
+          sc = Math.hypot(x - (name[0] + name[2]) / 2, y - (name[1] + name[3]) / 2);
+          if (x + half > name[0] && x - half < name[2] && y > name[1] && y - up < name[3]) sc += 1000;
+        }
+        // On top of the limb, not hanging under it.
+        sc += Math.max(0, y - v.box[g][1]) * 0.6;
+        if (sc < score) { score = sc; best = { d: hi, i: i }; }
+      }
+      return best;
+    }
+
+    function birdSize() { return Math.max(0.84, K) * 1.2; }
+
+    function updateFlock(v, t) {
+      if (!flock) return;
+      for (var n = flock.length - 1; n >= 0; n--) {
+        var b = flock[n];
+        var q = b.perch && seg(v, b.g, b.perch.d, b.perch.i);
+        // The finest twigs can be dropped on a slow device; stay where it was.
+        if (q) { b.px = q[2]; b.py = q[3]; }
+        if (b.px == null) { flock.splice(n, 1); continue; }
+        var k = (t - b.t0) / b.dur, was = b.x, wasY = b.y;
+        if (b.state === 'in') {
+          if (k < 0) { b.x = null; continue; }
+          // Quick in, slowing to land.
+          var e = 1 - Math.pow(1 - clamp(k, 0, 1), 1.7), m = 1 - e;
+          var sx = -30 * K, sy = v.H * b.y0;
+          var ax = lerp(sx, b.px, 0.4), ay = Math.min(sy, b.py) - 40 * K;
+          var cx = b.px - 90 * K, cy = b.py - 95 * K;
+          b.x = m * m * m * sx + 3 * m * m * e * ax + 3 * m * e * e * cx + e * e * e * b.px;
+          b.y = m * m * m * sy + 3 * m * m * e * ay + 3 * m * e * e * cy + e * e * e * b.py;
+          // Bursts of wingbeats and short glides, then a flare to brake.
+          var flare = ease((k - 0.8) / 0.14);
+          var glide = (t * b.beat + b.g * 0.37) % 0.62 > 0.46 ? 1 : 0;
+          b.wing = lerp(glide ? -0.1 : -0.55 + 0.8 * Math.sin(t * 44 * b.beat), -1.25 + 0.25 * Math.sin(t * 60), flare);
+          var dx = b.x - was, dy = b.y - wasY;
+          if (was != null && dx * dx + dy * dy > 0.01) b.tilt = lerp(b.tilt || 0, clamp(Math.atan2(dy, Math.abs(dx)), -0.6, 0.5) * (1 - flare) - 0.4 * flare, 0.25);
+          if (k >= 1) {
+            b.state = 'perch'; b.fly = false; b.landed = t; b.tilt = 0;
+            b.next2 = t + rand(0.5, 1.4);
+            shiver[b.g] = 1;
+            v.greet(b.g);
+          }
+        } else if (b.state === 'perch') {
+          b.x = b.px; b.y = b.py;
+          if (t > b.next2) {
+            var r = Math.random();
+            if (r < 0.4) b.face = -b.face;
+            else if (r < 0.75) b.flick = t;
+            else b.blink = t;
+            b.next2 = t + rand(0.6, 2.6);
+          }
+          if (t - b.landed > b.stay) {
+            b.state = 'out'; b.t0 = t; b.dur = rand(1.3, 1.8); b.fly = true;
+            b.fx = b.x; b.fy = b.y;
+            b.face = b.fx < v.W / 2 ? -1 : 1;
+          }
+        } else {
+          var u = clamp(k, 0, 1), away = u * u;
+          b.x = lerp(b.fx, b.face > 0 ? v.W + 50 : -50, away);
+          b.y = lerp(b.fy, v.H * 0.12, away) - Math.sin(u * Math.PI) * 24 * K;
+          b.wing = -0.55 + 0.8 * Math.sin(t * 46);
+          b.tilt = -0.25;
+          if (k >= 1) flock.splice(n, 1);
+        }
+      }
     }
 
     // The owl wants a fairly level branch low in an outer section, long enough to sit on.
@@ -340,6 +446,7 @@
         if (ripples[r].age > 2.2) ripples.splice(r, 1);
       }
 
+      updateFlock(v, t);
       updateOwl(v, t);
       updatePecker(v, t, dt);
       updateSquirrel(v, t, dt);
@@ -364,6 +471,9 @@
       var x = lerp(q[0], q[2], owl.u);
       var target = 0;
       if (v.ptr.inside && v.ptr.type === 'mouse') target = clamp((v.ptr.x - x) / 260, -1, 1);
+      // It watches the birds come in.
+      var lead = flock && flock.filter(function (b) { return b.state === 'in' && b.x != null; })[0];
+      if (lead) target = clamp((lead.x - x) / 200, -1, 1);
       owl.look += (target - owl.look) * 0.06;
       if (t > owl.blinkAt + 0.16 && Math.random() < 0.004) owl.blinkAt = t;
       if (t > owl.nextTilt) {
@@ -673,6 +783,7 @@
       drawPecker(ctx, v, t);
       drawSquirrel(ctx, v, t);
       drawBird(ctx, v, t);
+      if (flock) flock.forEach(function (b) { if (b.x != null) paintBird(ctx, b, t, birdSize(), rgba(col.leaf[b.g], 1)); });
       ctx.globalAlpha = 1;
     }
 
@@ -794,25 +905,42 @@
 
     function drawBird(ctx, v, t) {
       var b = bird;
-      if (!b || b.state === 'away' || !BIRD || b.x == null) return;
-      var k = K * 0.75;
+      if (!b || b.state === 'away' || b.x == null) return;
+      paintBird(ctx, b, t, K * 0.75, '#dccbb2');
+    }
+
+    // One bird, side on. breast is the color of its front; b.wing is 0 or 1 for
+    // the visitor, or an angle for the arrival's birds.
+    function paintBird(ctx, b, t, k, breast) {
+      if (!BIRD) return;
       ctx.save();
       ctx.translate(b.x, b.y);
       ctx.scale(k * (b.face || 1), k);
+      if (b.fly && b.tilt) { ctx.translate(0, -12); ctx.rotate(b.tilt); ctx.translate(0, 12); }
+      // A little squash as it lands.
+      var since = b.landed ? t - b.landed : 1;
+      if (since < 0.26) { var sq = 0.2 * Math.sin(since / 0.26 * Math.PI); ctx.scale(1 + sq * 0.6, 1 - sq); }
       ctx.translate(-20, -30);
+      // The arrival's birds sit among fine twigs: a rim of ground lifts them off.
+      if (b.perch) {
+        ctx.strokeStyle = rgba(col.ground, 0.9); ctx.lineWidth = 5; ctx.lineJoin = 'round';
+        ctx.beginPath(); ctx.ellipse(19, 18, 10, 7, 0, 0, 6.283); ctx.stroke();
+        ctx.beginPath(); ctx.arc(27.4, 11.6, 5.6, 0, 6.283); ctx.stroke();
+        ctx.stroke(BIRD.tail); ctx.stroke(BIRD.belly);
+      }
       var flick = b.flick && t - b.flick < 0.18 ? -0.35 : 0;
       ctx.save(); ctx.translate(10.5, 18); ctx.rotate(flick); ctx.translate(-10.5, -18); fill(ctx, BIRD.tail, '#5e4a3a'); ctx.restore();
       if (!b.fly) { ctx.strokeStyle = '#6b5444'; ctx.lineWidth = 1.1; ctx.lineCap = 'round'; ctx.stroke(BIRD.legs); }
       ctx.fillStyle = '#7d6450';
       ctx.beginPath(); ctx.ellipse(19, 18, 10, 7, 0, 0, 6.283); ctx.fill();
-      fill(ctx, BIRD.belly, '#dccbb2');
+      fill(ctx, BIRD.belly, breast);
       ctx.fillStyle = '#7d6450'; circle(ctx, 27.4, 11.6, 5.6);
       fill(ctx, BIRD.cap, '#4f3d30');
-      fill(ctx, BIRD.throat, '#dccbb2');
+      fill(ctx, BIRD.throat, breast);
       fill(ctx, BIRD.beak, '#c9973f');
       if (!(b.blink && t - b.blink < 0.12)) { ctx.fillStyle = '#1d1510'; circle(ctx, 29.6, 10.6, 1.15); }
       ctx.save();
-      if (b.fly) { ctx.translate(15, 15); ctx.rotate(b.wing > 0.5 ? -1.1 : -0.15); ctx.translate(-15, -15); }
+      if (b.fly) { ctx.translate(15, 15); ctx.rotate(b.g != null && b.tilt != null ? b.wing : b.wing > 0.5 ? -1.1 : -0.15); ctx.translate(-15, -15); }
       fill(ctx, BIRD.wing, '#614c3c');
       ctx.strokeStyle = '#cdb79a'; ctx.lineWidth = 0.9; ctx.stroke(BIRD.bars);
       ctx.restore();
