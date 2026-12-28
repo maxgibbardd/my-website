@@ -2,7 +2,7 @@
 
 The front page: one fractal tree that is also the navigation. The page itself is `index.html` at the top of the repo (Vercel serves it at `/`); this folder holds its stylesheet and the tree.
 
-    home.css    the tree's colors, the leaf and pond colors, the warm glow, the hover label
+    home.css    the tree's colors, the leaf and pond colors, the warm glow, the section names
     grove.js    draws the tree, handles the lean, hover, taps and keyboard
     life.js     what lives in and around it: section leaves, falling leaves, the pond,
                 reeds and grass, the owl, woodpecker, squirrel and the Library's bird
@@ -21,16 +21,18 @@ hovered. GitHub, Email and Private sit top right (under the name on a
 phone).
 
 - As the cursor gets close, the nearest part leans toward it and brightens.
-- Hovering a part dims the rest and shows its name and a one-line note, which
-  settles in beside the cursor with no box around it. Parts that link somewhere
-  turn green; "coming soon" parts and Family turn cream.
+- Every section's name sits at its branch, faint, all the time. The names are
+  the real links in `nav.limbs`; `placeNames()` in `grove.js` puts them there.
+- Hovering a part, or its name, lights both, dims the rest and shows a one-line
+  note under the name. Parts that link somewhere turn green; "coming soon"
+  parts and Family turn cream. Family's name only shows on hover or tap.
 - Click goes there in the same tab. Cmd/Ctrl-click or middle-click opens a new
   tab, like a normal link.
-- On a phone, the first tap shows the name, the second tap goes.
+- On a phone, one tap goes there. A tap within 22px of a branch counts
+  (`TOUCH_TOL`), so targets are at least 44px across.
 - The tree sways slightly, like a tree in a breeze. With `prefers-reduced-motion`
   it holds still (no sway, no lean); brightening and hover still work.
-- Keyboard: the section links are real `<a>` elements in `nav.limbs`, visually
-  hidden. Tabbing to one lights its part and shows its label; Enter follows it.
+- Keyboard: Tabbing to one lights its part; Enter follows it.
 
 ## Adding or finishing a section
 
@@ -77,7 +79,7 @@ takes over 18ms the finest twigs drop out until there is headroom.
 hook in `grove.js` (`new Grove(canvas, nav, tag, new GroveLife())`). It reads
 the tree's segments each frame, so everything on the tree sways with it.
 
-- Leaf colors are `--leaf-travel` and friends in `home.css`; the hover label's
+- Leaf colors are `--leaf-travel` and friends in `home.css`; a lit section's
   name uses the same color. `PER_SECTION` in `life.js` sets how many twigs carry
   leaves.
 - For checking: `?visit=squirrel`, `?visit=bird` or `?visit=fall` makes that

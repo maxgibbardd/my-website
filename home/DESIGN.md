@@ -13,7 +13,8 @@ A recruiter, engineer or friend landing for the first time. They should come awa
 of the technical side and its own kind of creativity.
 
 ## Restraint: what we leave out
-- No words on the tree. Sections show through leaf color; names appear on hover, as before.
+- The only words on the tree are the five section names, faint until touched (H11). No notes,
+  no Family label, until you hover or tap.
 - No tagline, no intro paragraph. The name, the line under it, the tree.
 - The animals are small, natural colors, and mostly still. One squirrel run every 30 to 55
   seconds, one bird visit every 35 to 70. They never take clicks or cover a label.
@@ -32,7 +33,7 @@ Where it recurs:
 ## Focus
 | Screen | The person's main thing | How it survives |
 |---|---|---|
-| Home | Finding a section and going there | Hover, tap-twice and keyboard all work as before; nothing alive ever covers a branch's label or steals the pointer |
+| Home | Finding a section and going there | Names always showing, one tap goes there, keyboard works; nothing alive ever covers a branch's label or steals the pointer |
 
 ## Palette
 House colors unchanged. Leaves, chosen to sit on espresso and on cream, warm and slightly muted
@@ -82,3 +83,7 @@ Fraunces, unchanged.
   over instead of curling under. Asymmetry stays small: left and right are near-mirrors.
 - 2026-12-17: Built on the experimental-ui branch; the playground step was skipped because the
   branch preview is where options get tried.
+- 2026-12-28: Navigation was hidden in the branches. Names now always show, faintly (Norman's
+  signifiers; recognition over recall), one tap goes straight there (a tap should do what people
+  expect), and finger targets are 44px (Fitts's law). The names hold still while the tree sways,
+  because a moving target is harder to hit.

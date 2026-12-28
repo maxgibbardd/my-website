@@ -88,7 +88,8 @@
 
 <!-- The tree reads these, left to right: the left branch's two (Travel,
      Training), the middle branch (Projects), the right branch's two (Kitchen,
-     Library). Give a section an href when its page exists. -->
+     Library). Give a section an href when its page exists. These are also the
+     names you see on the tree (H11): grove.js puts each one at its branch. -->
 <nav class="limbs" aria-label="Sections">
   <a href="travel/" data-note="Where I've been, trip by trip">Travel</a>
   <a role="link" aria-disabled="true" tabindex="0" data-note="Swim, bike, run">Training</a>
@@ -97,13 +98,7 @@
   <a href="library/" data-note="What I'm reading, in order">Library</a>
 </nav>
 
-<!-- A first-visit hint above the crown, with a small drawn arrow down into
-     it: tells people the branches are the menu. grove.js places it; it fades
-     for good once someone hovers or taps a part of the tree. The section
-     links themselves live in nav.limbs. -->
-<div class="limb-label limb-hint" data-limb="Projects" aria-hidden="true"><span><span class="hint-hover">hover a branch to explore</span><span class="hint-tap">tap a branch to explore</span></span><svg class="limb-arrow" viewBox="0 0 40 46"><path d="M8 3 C 26 8, 32 22, 24 40 M 17 34 L 24 41 L 30 33"/></svg></div>
-
-<a class="tag" id="tag" hidden><span class="tag-inner"><span class="tag-name"></span><span class="tag-note"></span></span></a>
+<div class="tag" id="tag" hidden><span class="tag-inner"><span class="tag-name"></span><span class="tag-note"></span></span></div>
 
 <script src="home/grove.js"></script>
 <script src="home/life.js"></script>
