@@ -699,7 +699,7 @@ Depends on: nothing.
 ## Travel
 
 ### T1. Trips look like they open, and say what's inside
-Status: trying
+Status: on main (2b7a437)
 
 What: every trip in the list has a small arrow that turns up while it's open,
 the same one as "About me" on the home page. A trip with photos says how many
@@ -711,7 +711,7 @@ Where: `travel/travel.js`: the "Newest first" loop (`stopLine`, `pics`).
 Depends on: nothing.
 
 ### T2. A dot lights its trip in the list
-Status: trying
+Status: on main (2b7a437)
 
 What: with the whole globe showing, hovering a dot also lights the trips it
 belongs to, so you can see where a click goes. The list already lit the globe;
@@ -722,7 +722,7 @@ Where: `travel/travel.js`: the end of `setHover()`. `travel/travel.css`: `.chapt
 Depends on: T1 for the arrow's color.
 
 ### T3. 44px targets
-Status: trying
+Status: on main (2b7a437)
 
 What: the zoom and "Whole globe" buttons go from 40 to 44px, and "tree" and
 "Back to the tree" get 44px on touch. Dots already took a finger within 24px.
@@ -869,3 +869,4 @@ and the opening of this file. Also brought the branch up to date with `main`
 - 2026-12-28: Max: take the Cookbook off Projects (P20), Petal UI above This site (P21). Straight to main (7add6aa).
 - 2026-12-28: Max: apply the same ideas to Travel. T1, T2 and T3, on the branch for a look first.
 - 2026-12-28: Max: five different animals, each one subliminally matching its section (H14, replaces H13's birds).
+- 2026-12-28: Max: make the Travel changes public. T1 to T3 on main (2b7a437).
