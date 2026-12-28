@@ -107,3 +107,6 @@ route says which way and in what order. If the answer is "nothing, it's a nice t
   when he picks one, and smooth between taps. A dot now always opens its trip. The nearest dot to
   a finger wins (the open trip's used to take taps meant for its neighbors). One thing moves the
   page at a time. On a phone every photo sits in one row to swipe, so a trip stays short.
+- 2026-12-28: The site's human factors pass. Trips carry an arrow and a photo count (signifiers),
+  a dot lights its trip in the list as well as the other way round (feedback), 44px targets
+  (Fitts's law). No place names on the resting globe: Max wants it free of city labels.

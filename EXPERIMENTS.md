@@ -11,7 +11,7 @@ https://my-website-git-experimental-ui-maxs-projects-d237e724.vercel.app
 
 How this file works:
 
-- Every change gets an ID (H = home, P = projects, L = library, M = music, X = shared), its own commit
+- Every change gets an ID (H = home, P = projects, L = library, T = travel, M = music, X = shared), its own commit
   starting with that ID, and an entry here saying what it does, where it
   lives, what it depends on, and how to bring it to `main`.
 - Home features in `home/life.js` can be switched off one by one, either in
@@ -610,6 +610,21 @@ Depends on: nothing.
 
 Commit: f9c81b0
 
+### P20. Cookbook entry removed
+Status: on main (7add6aa)
+
+What: the Cookbook is no longer listed on the Projects page. The Kitchen itself
+is untouched, and Petal UI still links to it.
+
+Where: `projects/index.html`; the `.cards` styles in `projects/projects.css`.
+
+### P21. Petal UI above This site
+Status: on main (7add6aa)
+
+What: the order is now Cycling computer, Folio, Petal UI, This site, H-47.
+
+Where: `projects/index.html`.
+
 ### P-docs. Projects design notes
 `projects/DESIGN.md` (new) and "The stage" section of `projects/README.md`.
 
@@ -618,7 +633,7 @@ Commit: f9c81b0
 ## Library
 
 ### L1. Books you can read and hit on a phone
-Status: trying
+Status: on main (1b23cbf)
 
 What: on a phone the spines are as tall as on a desktop and about 60% thicker
 than before, all by the same factor, so a thin book still looks thin. The smallest
@@ -634,7 +649,7 @@ the `(pointer: coarse)` block, and the phone `.shelf` height removed.
 Depends on: nothing.
 
 ### L2. The book under the cursor says its name
-Status: trying
+Status: on main (1b23cbf)
 
 What: hovering a book, or reaching it by keyboard, shows its title level above
 the shelf and dims the other books, like the names on the tree (H11).
@@ -646,13 +661,50 @@ Where: `library/library.js`: `showName()`, `hideName()` and their listeners.
 Depends on: nothing.
 
 ### L3. You can see which book is open, and how to put it back
-Status: trying
+Status: on main (1b23cbf)
 
 What: an open book used to leave a blank gap. Its place is now a tint of the
 book with its title, and pressing it puts the book back. "Put it back" is
 drawn as a button instead of small italic text.
 
 Where: `library/library.css` only: `.spine.is-out` and `.close`.
+
+Depends on: nothing.
+
+---
+
+## Travel
+
+### T1. Trips look like they open, and say what's inside
+Status: trying
+
+What: every trip in the list has a small arrow that turns up while it's open,
+the same one as "About me" on the home page. A trip with photos says how many
+photos and videos it has. The stops line no longer starts a line with a dot.
+
+Where: `travel/travel.js`: the "Newest first" loop (`stopLine`, `pics`).
+`travel/travel.css`: `.ch-head::after`, `.ch-pics`.
+
+Depends on: nothing.
+
+### T2. A dot lights its trip in the list
+Status: trying
+
+What: with the whole globe showing, hovering a dot also lights the trips it
+belongs to, so you can see where a click goes. The list already lit the globe;
+now it works both ways, like the tree (H11).
+
+Where: `travel/travel.js`: the end of `setHover()`. `travel/travel.css`: `.chapter.lit`.
+
+Depends on: T1 for the arrow's color.
+
+### T3. 44px targets
+Status: trying
+
+What: the zoom and "Whole globe" buttons go from 40 to 44px, and "tree" and
+"Back to the tree" get 44px on touch. Dots already took a finger within 24px.
+
+Where: `travel/travel.css`: `.zoom button`, `.whole`, the `(pointer: coarse)` block.
 
 Depends on: nothing.
 
@@ -790,3 +842,6 @@ and the opening of this file. Also brought the branch up to date with `main`
 - 2026-12-28: Section names always on the tree (H11), one tap goes there with 44px targets (H12). To test: hand a friend the phone, ask them to find Projects, don't help.
 - 2026-12-28: Max: do the same for the Library. Readable, tappable spines on a phone (L1), titles on hover (L2), the open book's place marked and a real "Put it back" button (L3).
 - 2026-12-28: Max: animals should animate as soon as the homepage opens and land on the tree, to catch the eye and lead it to the tree (H13).
+- 2026-12-28: Max loves the Library on his laptop. L1 to L3 on main (1b23cbf).
+- 2026-12-28: Max: take the Cookbook off Projects (P20), Petal UI above This site (P21). Straight to main (7add6aa).
+- 2026-12-28: Max: apply the same ideas to Travel. T1, T2 and T3, on the branch for a look first.
