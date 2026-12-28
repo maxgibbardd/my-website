@@ -942,7 +942,10 @@
         drawLeaf(ctx, p.x, p.y, p.th, L * p.size, p.aspect, col.leaf[p.g], 0.92 * p.a);
       });
 
-      ctx.globalAlpha = anyHover ? 0.55 : 1;
+      // Flying into a branch (X7): the leaves come along, the animals don't.
+      var here = 1 - (v.dive || 0) / 0.7;
+      if (here <= 0) return;
+      ctx.globalAlpha = (anyHover ? 0.55 : 1) * here;
       drawOwl(ctx, v, t);
       drawPecker(ctx, v, t);
       drawSquirrel(ctx, v, t);

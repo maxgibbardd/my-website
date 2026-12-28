@@ -826,33 +826,43 @@ and the opening of this file. Also brought the branch up to date with `main`
 ---
 
 ### X6. The tree travels between pages
+Status: dropped, replaced by X7
+
+The crown shrank into a small tree beside the "tree" link and grew back. Max:
+"kind of a basic motion"; wanted something that plays into the fractal maths. The
+code is in 1ee0140.
+
+### X7. Fly into the branch
 Status: trying
 
-What: leaving the homepage, the crown lifts off its roots and shrinks into a
-small tree beside the "tree" link at the top of the page you picked, while the
-new page comes up behind it. Your name and the icons hold still. Going back, the
-tree grows out of the link you pressed (the top one or "Back to the tree") and
-lands on its roots; then the leaves bud and the animals arrive. 560ms. With
-reduced motion, or in a browser without cross-document view transitions, the
-page just changes.
+What: every branch is a smaller copy of the whole tree, so picking a section
+flies into that section's branch. The camera turns and zooms at once around the
+point the branch's forks lead to (left, right, left, right, forever), which is
+a logarithmic spiral. The tree isn't enlarged like a picture: its own rule
+(stop when a branch is too short to see) runs again every frame, so new twigs
+keep growing in. If the next page is slow, it just keeps going deeper. After
+0.64s the page is asked for, and it fades in while the twigs stream past.
+Going home starts inside that branch, still lit, and pulls out until it is one
+of five. The leaves come along; the animals fade out early. With reduced
+motion, or from a page that isn't on the tree (Music, for now), the page just
+changes.
 
 Where:
-- `shared/passage.js` (new), loaded in `<head>` on the homepage and every section.
-- `shared/house.css`: `.tree-mark`, `.lifted`, and the view transition rules
-  after `@view-transition`.
-- `shared/icons/tree.svg`, drawn from the real tree by `scripts/tree-mark.mjs`.
-- `home/grove.js`: `lift()` and `settle()`, `paint()` split out of `draw()`,
-  `crown`, `held`, `paused`, `CROWN_PAD`.
-- `index.html`: `window.grove`, `#grown`, the `expect` and `prefetch` links.
-- Every section's `index.html`: `#way-home` and its `expect` link, the
-  `<i class="tree-mark">` in both ways home. Kitchen's `crumbs()` keeps the link
-  instead of redrawing it.
+- `home/grove.js`: `DIVE_MS`, `DIVE_ZOOM`, `RISE_MS`, `DIVE_AT`, `DIVE_DEPTH`,
+  `REACH`; the "The dive (X7)" section (`limit()`, `diveDepth()`, `drawDive()`,
+  `enter()`, `leave()`); `walk` in `grow()`; `look()` split out of `draw()`;
+  `least` in `widthFor()`; the dive lines at the end of `frame()`; the `click`
+  listener on the names; `go()` calls `enter()`.
+- `home/life.js`: the `v.dive` lines in `over()`.
+- `home/home.css`: `.is-diving`, `.is-rising`.
+- `index.html`: `var grove`, the `pagereveal` listener, `#grown` and its
+  `expect` link, the `speculationrules` prefetch.
+- `shared/house.css`: the block after `@view-transition`.
 
-Depends on: nothing. Works for Music's way home; Music has no branch yet, so
-there is no way out to it from the tree.
+Depends on: H11 (the names). H12, H1 and the animals aren't needed.
 
-To port: all of the above, then run `node scripts/tree-mark.mjs` there, since
-main's tree has a different shape (no H1). Leave Music out if M1 isn't there.
+To port: all of the above. On main, tapping a branch the second time calls `go()`,
+so it works there as it is.
 
 ## Log
 
@@ -901,3 +911,4 @@ main's tree has a different shape (no H1). Leave Music out if M1 isn't there.
 - 2026-12-28: Max: make the Travel changes public. T1 to T3 on main (2b7a437).
 - 2026-12-28: Max: put the homepage labels on main. H11 ported alone (b843fe6): the original tree shape, no animals or pond, and on a branch the first tap still lights and the second goes (H12 stays here).
 - 2026-12-28: From You Zhang's portfolio (portfolio.atom63.io): one object that carries you between pages, small quick motion around it. The homepage tree does that here (X6).
+- 2026-12-28: Max found X6 kind of basic and asked for something that plays into the fractal maths. X7: fly into the branch, which is itself a whole tree. X6 dropped.

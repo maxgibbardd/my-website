@@ -61,10 +61,7 @@
 <link rel="stylesheet" href="shared/house.css">
 <link rel="stylesheet" href="home/home.css">
 <script src="shared/theme.js"></script>
-<script src="shared/passage.js"></script>
-<!-- Wait for the tree before the first paint, so it can grow out of the page you came from (X6). -->
 <link rel="expect" href="#grown" blocking="render">
-<link rel="prefetch" href="shared/icons/tree.svg" as="image">
 <!-- Vercel Web Analytics: visits and page views, no cookies. Left off the private pages. -->
 <script>window.va = window.va || function () { (window.vaq = window.vaq || []).push(arguments); };</script>
 <script defer src="/_vercel/insights/script.js"></script>
@@ -107,14 +104,25 @@
 <script src="home/grove.js"></script>
 <script src="home/life.js"></script>
 <script>
-  window.grove = new Grove(
+  var grove = new Grove(
     document.getElementById('grove'),
     document.querySelector('.limbs'),
     document.getElementById('tag'),
     new GroveLife()
   );
+
+  // Coming back from a section: start inside its branch and pull out (X7).
+  // The first frame waits for this script (the "expect" link in <head>).
+  window.addEventListener('pagereveal', function (e) {
+    var a = window.navigation && navigation.activation;
+    if (e.viewTransition) grove.leave(a ? a.from && a.from.url : undefined);
+    else grove.leave(null);
+  });
 </script>
 <i id="grown" hidden></i>
+<script type="speculationrules">
+{ "prefetch": [{ "where": { "selector_matches": ".limbs a" }, "eagerness": "moderate" }] }
+</script>
 <script>
 
   // "About me" closes on a tap elsewhere or Esc.

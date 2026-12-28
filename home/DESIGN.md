@@ -65,7 +65,8 @@ Fraunces, unchanged.
 | peck | woodpecker bursts | 95ms per peck, 4 to 7 pecks, every 6 to 14s | sine |
 | run / climb | squirrel | 190px/s on the ground, 120px/s on the bark | bounding |
 | arrive | five animals reaching the tree on load, left to right, each moving like itself | 1.6 to 2.95s each | quick in, slowing to a flared landing |
-| passage | the crown shrinking into a page's small tree, and growing back | 560ms, page fade 340ms | cubic-bezier(.45,0,.1,1) |
+| dive | flying into a section's branch | 640ms, then steady until the page comes | log of the zoom, ease in (quadratic) |
+| rise | pulling back out of it | 1100ms | log of the zoom, ease out |
 | bound | the Library bird flying in and out | 1.1 to 2s | ease out in, ease in out |
 
 ## Detail language
@@ -97,5 +98,6 @@ Fraunces, unchanged.
 - 2026-12-28: Max: a different animal per section, subliminally like that section. Tern (Travel),
   hummingbird (Training), green woodpecker (Projects), red squirrel with an acorn (Kitchen), owl
   (Library). No words explain it; how each one moves does the hinting.
-- 2026-12-28: The tree carries you between pages (X6). The crown goes, the roots stay: they're
-  Family, and they don't leave home. One thing moves; the name and icons hold still.
+- 2026-12-28: Going to a section flies into its branch (X7). A branch of a fractal is the whole tree
+  again, so going deeper into the site is going deeper into the tree, and home is pulling back until
+  that branch is one of five. Twigs are drawn by the same rule at every depth, never enlarged.
