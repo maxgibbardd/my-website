@@ -1105,31 +1105,6 @@ body.pro {
   align-items: start;
 }
 
-.cards {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 14px;
-}
-
-.cards a {
-  display: block;
-  overflow: hidden;
-  border: 1px solid var(--rule);
-  border-radius: 8px;
-  transition: transform 200ms ease, border-color 200ms ease;
-}
-
-.cards a:hover {
-  transform: translateY(-2px);
-  border-color: #3a3a3a;
-}
-
-.cards img {
-  display: block;
-  width: 100%;
-  height: auto;
-}
-
 @media (max-width: 900px) {
   .stage .gps {
     grid-template-columns: minmax(0, 1fr) 210px;
@@ -1150,8 +1125,7 @@ body.pro {
 
 @media (max-width: 640px) {
   .stage .gps,
-  .stage .ba,
-  .cards {
+  .stage .ba {
     grid-template-columns: 1fr;
   }
 
@@ -1795,8 +1769,6 @@ button.fo-select:focus-visible {
   .d-type-raw { display: none; }
   .d-type-raw,
   .d-type-out { animation: none; opacity: 1; }
-  .cards a,
-  .cards a:hover { transform: none; }
 }
 
 /* Breadcrumb and footer links get a comfortable tap area. */
