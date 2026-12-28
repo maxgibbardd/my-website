@@ -1181,9 +1181,19 @@
     head.appendChild(el('span', 'ch-when', t.when + (t.ahead ? ' · Up next' : '')));
     head.appendChild(el('span', 'ch-name', t.name));
     // The stops in one line, unless the trip was one place with the same name.
+    // The dot stays with the name before it, so no line starts with one.
     var stopLine = t.stops.map(function (p) { return p.name; })
-      .filter(function (n, i, a) { return i === 0 || n !== a[i - 1]; }).join(' · ');
+      .filter(function (n, i, a) { return i === 0 || n !== a[i - 1]; }).join('\u00a0· ');
     if (stopLine !== t.name) head.appendChild(el('span', 'ch-stops', stopLine));
+    // What's inside: how many photos and videos, so you know which trips have them (T1).
+    var pics = [];
+    t.stops.concat(t.out, t.legs, t.back).forEach(function (p) { pics = pics.concat(p.photos || []); });
+    if (pics.length) {
+      var has = el('span', 'ch-pics');
+      has.appendChild(svgIcon(ICONS.photo.d, '0 0 24 24', 'ch-pics-icon'));
+      has.appendChild(document.createTextNode(tallyOf(pics)));
+      head.appendChild(has);
+    }
     head.addEventListener('click', function () { choose(t); });
     pointed(head, function () { if (!chosen) { lit = t; draw(); } }, function () { if (lit === t) { lit = null; draw(); } });
     var h = el('h2', 'ch-title'); h.appendChild(head);
@@ -1405,6 +1415,10 @@
     if (p && p.el) p.el.classList.add('lit');
     if (p && p.jel) p.jel.classList.add('lit');
     canvas.classList.toggle('on-pin', !!p);
+    // With the whole globe showing, a dot also lights its trips in the list, so
+    // you can see where a click will take you (T2).
+    var its = !chosen && p ? (p.places || [p]).map(function (q) { return q.t; }) : [];
+    chapters.forEach(function (c) { c.el.classList.toggle('lit', its.indexOf(c.t) >= 0); });
     if (!anim) draw();
   }
 

@@ -187,8 +187,8 @@ body.travel {
 }
 
 .zoom button {
-  width: 40px;
-  height: 40px;
+  width: 44px;
+  height: 44px;
   padding: 0;
   border: 1px solid var(--rule);
   border-radius: 50%;
@@ -273,8 +273,8 @@ body.travel {
   right: auto;
   left: 8px;
   bottom: 8px;
-  min-height: 40px;
-  padding: 6px 14px;
+  min-height: 44px;
+  padding: 6px 16px;
   border-radius: 999px;
   background: color-mix(in srgb, var(--ground) 82%, transparent);
 }
@@ -386,9 +386,10 @@ body.travel {
   display: flex;
   flex-direction: column;
   gap: 6px;
+  position: relative;
   width: 100%;
   min-height: 44px;
-  padding: 20px 0;
+  padding: 20px 44px 20px 0;
   border: 0;
   background: none;
   color: inherit;
@@ -421,8 +422,53 @@ body.travel {
 }
 
 .ch-head:hover .ch-name,
+.chapter.lit .ch-name,
 .chapter.is-on .ch-name {
   color: var(--pin);
+}
+
+/* Every trip opens in place, and says so (T1): the same small arrow as "About
+   me" on the home page, turned up while the trip is open. */
+.ch-head::after {
+  content: "";
+  position: absolute;
+  right: 14px;
+  top: 48px;
+  width: 9px;
+  height: 9px;
+  border-right: 1.75px solid var(--ink-mute);
+  border-bottom: 1.75px solid var(--ink-mute);
+  transform: rotate(45deg);
+  transition: transform 200ms ease, border-color 160ms ease;
+}
+
+.chapter.is-on .ch-head::after {
+  transform: translateY(5px) rotate(-135deg);
+}
+
+.ch-head:hover::after,
+.chapter.lit .ch-head::after,
+.chapter.is-on .ch-head::after {
+  border-color: var(--pin);
+}
+
+.ch-pics {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  font-family: var(--hand-mono);
+  font-size: 12px;
+  color: var(--ink-mute);
+}
+
+.ch-pics-icon {
+  width: 15px;
+  height: 15px;
+  fill: var(--route);
+}
+
+.chapter.is-on .ch-pics {
+  display: none;
 }
 
 .ch-stops {
@@ -965,4 +1011,21 @@ html:has(.viewer[open]) {
 #map,
 .travel button {
   -webkit-tap-highlight-color: transparent;
+}
+
+/* Fingers get at least 44px on the ways home too (T3). The negative margins
+   keep the words where they were. */
+@media (pointer: coarse) {
+  .path a,
+  .end a {
+    display: inline-block;
+    margin: -13px -10px;
+    padding: 13px 10px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ch-head::after {
+    transition: none;
+  }
 }
