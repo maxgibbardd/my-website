@@ -83,6 +83,7 @@ body.library {
    below says when. */
 
 .shelf-wrap {
+  position: relative;
   overflow-x: auto;
   padding: 30px 4px 4px;
   scrollbar-width: thin;
@@ -170,17 +171,70 @@ body.library {
   transform: translateY(-8px);
 }
 
-/* While a book is out, its slot is empty. */
-/* Thin books get a little extra room to click either side. */
+/* The part of the shelf that picks this book. library.js sets its sides so
+   thin books get a wider target than they look (L1). */
 .spine > .hit {
   position: absolute;
-  inset: 0 -7px;
+  inset: -8px 0 0;
+  pointer-events: auto;
 }
 
-.spine.is-out {
-  visibility: hidden;
+/* Only the target catches the pointer, so a neighbor's face can't cover the
+   strip a thin book has borrowed. */
+.spine {
+  pointer-events: none;
+}
+
+/* Choosing: the book under the cursor stands out, the rest step back (L2). */
+@media (hover: hover) {
+  .shelf.is-choosing .spine:not(:hover):not(:focus-visible) {
+    filter: brightness(0.72) saturate(0.85);
+  }
+}
+
+.spine-name {
+  position: absolute;
+  top: 0;
+  left: 0;
+  z-index: 4;
+  font-size: 17px;
+  font-style: italic;
+  font-weight: 500;
+  line-height: 1.4;
+  color: var(--ink);
+  white-space: nowrap;
+  text-shadow: 0 0 8px var(--ground), 0 0 3px var(--ground);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 160ms ease;
+}
+
+.spine-name.shown {
+  opacity: 1;
+}
+
+/* While a book is out, its place on the shelf stays marked: a tint of the book
+   with its title, so you can see which one is open. Press it to put the book
+   back (L3). */
+.spine.is-out,
+.spine.is-out:hover {
   transform: none;
   transition: none;
+  background: color-mix(in srgb, var(--c) 20%, transparent);
+  color: var(--ink-soft);
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--c) 65%, transparent);
+  outline: none;
+}
+
+.spine.is-out::before,
+.spine.is-out::after,
+.spine.is-out .ribbon {
+  display: none;
+}
+
+.spine.is-out:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
 }
 
 /* Up next: not on the shelf yet, just an outline waiting for it. */
@@ -438,11 +492,12 @@ body.library {
   display: inline-flex;
   align-items: center;
   min-height: 44px;
-  margin-top: 4px;
-  padding: 0;
-  border: 0;
+  margin-top: 16px;
+  padding: 0 18px;
+  border: 1px solid var(--divider);
+  border-radius: 999px;
   background: transparent;
-  color: var(--ink-mute);
+  color: var(--ink-soft);
   font: inherit;
   font-size: 14px;
   font-style: italic;
@@ -450,6 +505,7 @@ body.library {
 }
 
 .close:hover {
+  border-color: currentColor;
   color: var(--accent);
 }
 
@@ -573,10 +629,6 @@ body.library {
     margin-top: 36px;
   }
 
-  .shelf {
-    min-height: 220px;
-  }
-
   .timeline li {
     font-size: 13px;
   }
@@ -604,6 +656,17 @@ body.library {
 @media (max-width: 640px) {
   .room {
     padding-top: 48px;
+  }
+}
+
+/* Fingers get at least 44px on the ways home too (L1). The negative margins
+   keep the words where they were. */
+@media (pointer: coarse) {
+  .path a,
+  .end a {
+    display: inline-block;
+    margin: -12px -10px;
+    padding: 12px 10px;
   }
 }
 

@@ -64,7 +64,8 @@ Fraunces throughout (house). Notes a touch larger for reading: 17.5px at 1.7 lin
   in the air; it faces the way it moves
 - The bird moves like a real small bird: quick, then still. Head turns snap and hold; the body
   tips with the flight path; wings flare up and legs drop to brake before landing
-- Thin spines get a wider invisible hit area either side
+- Thin spines get a wider invisible hit area, borrowed from thicker neighbors; targets never overlap
+- An open book leaves a tinted slot with its title, never a blank gap
 
 ## Decisions log
 - 2026-12-16: Max: the Library is mostly fine; it should feel like a quiet reading room, peaceful
@@ -82,3 +83,6 @@ Fraunces throughout (house). Notes a touch larger for reading: 17.5px at 1.7 lin
   the air to land, then happen; the hover lift is mouse-only.
 - 2026-12-26: Max didn't like gaps between books from different times. Every book now stands beside
   the next; a bracket and a thin line tie each stretch to its label below, which can spread out.
+- 2026-12-28: The homepage's human factors pass, applied here. Spine titles readable on a phone and
+  a level title on hover (recognition over recall), the open book's place marked and "Put it back"
+  drawn as a button (signifiers), 44px targets on touch (Fitts's law). One tap already opened a book.
