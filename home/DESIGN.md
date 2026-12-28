@@ -65,8 +65,8 @@ Fraunces, unchanged.
 | peck | woodpecker bursts | 95ms per peck, 4 to 7 pecks, every 6 to 14s | sine |
 | run / climb | squirrel | 190px/s on the ground, 120px/s on the bark | bounding |
 | arrive | five animals reaching the tree on load, left to right, each moving like itself | 1.6 to 2.95s each | quick in, slowing to a flared landing |
-| dive | flying into a section's branch | 640ms, then steady until the page comes | log of the zoom, ease in (quadratic) |
-| rise | pulling back out of it | 1100ms | log of the zoom, ease out |
+| dive | flying through a section's branch, until it has left the screen | 620ms | log of the zoom, moving at once and gathering speed |
+| rise | the branches coming in from the edges and pulling back | 1000ms | log of the zoom, ease out |
 | bound | the Library bird flying in and out | 1.1 to 2s | ease out in, ease in out |
 
 ## Detail language
@@ -101,3 +101,6 @@ Fraunces, unchanged.
 - 2026-12-28: Going to a section flies into its branch (X7). A branch of a fractal is the whole tree
   again, so going deeper into the site is going deeper into the tree, and home is pulling back until
   that branch is one of five. Twigs are drawn by the same rule at every depth, never enlarged.
+- 2026-12-28: Max: the tree should zoom off the screen, not fade. The camera now goes through a gap
+  between the twigs instead of at one, so the tree leaves by the edges and the next page has the
+  screen to itself.

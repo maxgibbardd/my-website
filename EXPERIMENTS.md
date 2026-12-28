@@ -832,28 +832,36 @@ The crown shrank into a small tree beside the "tree" link and grew back. Max:
 "kind of a basic motion"; wanted something that plays into the fractal maths. The
 code is in 1ee0140.
 
-### X7. Fly into the branch
-Status: trying
+### X7. Fly through the branch
+Status: trying (v2)
 
 What: every branch is a smaller copy of the whole tree, so picking a section
-flies into that section's branch. The camera turns and zooms at once around the
-point the branch's forks lead to (left, right, left, right, forever), which is
-a logarithmic spiral. The tree isn't enlarged like a picture: its own rule
-(stop when a branch is too short to see) runs again every frame, so new twigs
-keep growing in. If the next page is slow, it just keeps going deeper. After
-0.64s the page is asked for, and it fades in while the twigs stream past.
-Going home starts inside that branch, still lit, and pulls out until it is one
-of five. The leaves come along; the animals fade out early. With reduced
+flies into that section's branch. The other sections fall away, the branch
+unfolds into a tree of its own, and the camera goes through a gap between its
+twigs, so everything rushes past the edges of the screen and is gone. The next
+page is there. Turning and zooming at once around one point is a logarithmic
+spiral. The tree isn't enlarged like a picture: its own rule (stop when a
+branch is too short to see) runs again every frame, so new twigs keep growing in.
+Going home, the branches come in from the edges and pull back until that branch
+is one of five. The leaves come along; the animals fade out early. With reduced
 motion, or from a page that isn't on the tree (Music, for now), the page just
 changes.
 
+v1 aimed at the tip of a twig, so the tree never left the screen and the page had
+to fade in over it. It also lagged: a slow start, full Retina resolution, more to
+draw the deeper it went, and a frozen screen while the next page loaded. v2 moves
+from the first frame, draws at most `DIVE_PIXELS`, gets lighter as it goes, and
+has the browser build the next page during the flight (Chrome and Edge; in others
+the wait, if any, falls after the tree has left the screen).
+
 Where:
-- `home/grove.js`: `DIVE_MS`, `DIVE_ZOOM`, `RISE_MS`, `DIVE_AT`, `DIVE_DEPTH`,
-  `REACH`; the "The dive (X7)" section (`limit()`, `diveDepth()`, `drawDive()`,
-  `enter()`, `leave()`); `walk` in `grow()`; `look()` split out of `draw()`;
-  `least` in `widthFor()`; the dive lines at the end of `frame()`; the `click`
-  listener on the names; `go()` calls `enter()`.
-- `home/life.js`: the `v.dive` lines in `over()`.
+- `home/grove.js`: `DIVE_MS`, `RISE_MS`, `DIVE_ZOOM`, `DIVE_PIXELS`, `DIVE_DEPTH`,
+  `REACH`; the "The dive (X7)" section (`gap()`, `around()`, `clearance()`,
+  `diveDepth()`, `sharpness()`, `drawDive()`, `enter()`, `load()`, `leave()`);
+  `walk` in `grow()`; `look()` split out of `draw()`; `least` in `widthFor()`;
+  `still`; the dive lines in `frame()` and `fit()`; the `click` listener on the
+  names; `go()` calls `enter()`.
+- `home/life.js`: the `v.dive`, `v.away`, `v.into` and `v.leaves` lines in `over()`.
 - `home/home.css`: `.is-diving`, `.is-rising`.
 - `index.html`: `var grove`, the `pagereveal` listener, `#grown` and its
   `expect` link, the `speculationrules` prefetch.
@@ -912,3 +920,4 @@ so it works there as it is.
 - 2026-12-28: Max: put the homepage labels on main. H11 ported alone (b843fe6): the original tree shape, no animals or pond, and on a branch the first tap still lights and the second goes (H12 stays here).
 - 2026-12-28: From You Zhang's portfolio (portfolio.atom63.io): one object that carries you between pages, small quick motion around it. The homepage tree does that here (X6).
 - 2026-12-28: Max found X6 kind of basic and asked for something that plays into the fractal maths. X7: fly into the branch, which is itself a whole tree. X6 dropped.
+- 2026-12-28: Max: likes zooming into infinite branches, but it lags, and the tree should zoom off the screen rather than fade. X7 v2.

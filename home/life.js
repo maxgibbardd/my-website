@@ -925,20 +925,24 @@
       var anyHover = v.hover >= 0;
 
       // Leaves on the tree.
+      v.leaves.length = 0;
       leaves.forEach(function (lf) {
         if (lf.gone || lf.grow <= 0) return;
         var q = seg(v, lf.g, lf.d, lf.i);
         if (!q) return;
         var near = Math.max(v.prox[lf.g], v.hl[lf.g]);
         var c = lighten(col.leaf[lf.g], 0.14 * near + 0.1 * v.hl[lf.g]);
-        var a = v.vis[lf.g] * (0.78 + 0.22 * near);
+        var a = v.vis[lf.g] * (0.78 + 0.22 * near) * (v.dive && lf.g !== v.into ? v.away : 1);
+        if (!a) return;
         var g = ease(lf.grow);
         var len = L * lf.size * (0.3 + 0.7 * g) * (1 + 0.08 * v.hl[lf.g]);
-        drawLeaf(ctx, q[2], q[3], leafAngle(lf, t), len, lf.aspect, c, a * g);
+        var th = leafAngle(lf, t);
+        drawLeaf(ctx, q[2], q[3], th, len, lf.aspect, c, a * g);
+        v.leaves.push(q[2], q[3], len, lf.g);
       });
 
       // Falling and fallen leaves.
-      fallers.forEach(function (p) {
+      if (!v.dive) fallers.forEach(function (p) {
         drawLeaf(ctx, p.x, p.y, p.th, L * p.size, p.aspect, col.leaf[p.g], 0.92 * p.a);
       });
 
