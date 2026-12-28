@@ -89,6 +89,13 @@
       }
     });
     probe.remove();
+    // The book that starts out open was made before the fonts came in.
+    books.forEach(function (b, i) {
+      [].forEach.call(slot.querySelectorAll('.cover'), function (c) {
+        var t = c.querySelector('.cover-title');
+        if (t && t.textContent === b.title) c.style.fontSize = dims[i].font + 'px';
+      });
+    });
   }
   if (document.fonts && document.fonts.ready) document.fonts.ready.then(fitCovers);
   else fitCovers();
@@ -128,14 +135,48 @@
     timeline.appendChild(el('li', g.when === 'Now' ? 'is-now' : '', g.when));
   });
 
-  // Line each timeline label up under its group of books.
+  // The books stand together, so the labels under them need more room than the
+  // books do. Each label sits as near its books as the others allow, with a line
+  // from it up to a bracket under them.
+  var NS = 'http://www.w3.org/2000/svg', links = document.createElementNS(NS, 'svg'), DROP = 34;
+  links.setAttribute('class', 'links');
+  links.setAttribute('aria-hidden', 'true');
   function align() {
-    var boxes = shelf.querySelectorAll('.group');
-    var labels = timeline.querySelectorAll('li');
-    for (var i = 0; i < boxes.length; i++) {
-      if (labels[i]) labels[i].style.width = boxes[i].offsetWidth + 'px';
-    }
+    var boxes = [].slice.call(shelf.querySelectorAll('.group')), labels = [].slice.call(timeline.querySelectorAll('li'));
+    var gap = narrow ? 14 : 20, widths = labels.map(function (l) { return l.offsetWidth; });
+    var need = widths.reduce(function (a, w) { return a + w + gap; }, -gap);
+    [shelf, board, timeline].forEach(function (n) { n.style.minWidth = 'max(100%, ' + Math.ceil(need) + 'px)'; });
+    var room = timeline.clientWidth, base = timeline.getBoundingClientRect().left;
+    var spans = boxes.map(function (b) { var r = b.getBoundingClientRect(); return { l: r.left - base, r: r.right - base }; });
+    // Labels that would overlap move apart together, so none strays further than it must.
+    var runs = [];
+    spans.forEach(function (sp, n) {
+      var run = { want: (sp.l + sp.r - widths[n]) / 2, w: widths[n], count: 1, sum: (sp.l + sp.r - widths[n]) / 2, items: [n] };
+      while (runs.length) {
+        var p = runs[runs.length - 1];
+        if (p.want + p.w + gap <= run.want) break;
+        runs.pop();
+        run = { w: p.w + gap + run.w, count: p.count + run.count, sum: p.sum + run.sum - run.count * (p.w + gap), items: p.items.concat(run.items) };
+        run.want = run.sum / run.count;
+      }
+      runs.push(run);
+    });
+    while (links.firstChild) links.removeChild(links.firstChild);
+    runs.forEach(function (run) {
+      var x = Math.max(0, Math.min(room - run.w, run.want));
+      run.items.forEach(function (n) {
+        var from = (spans[n].l + spans[n].r) / 2, to = x + widths[n] / 2, a = spans[n].l + 1.5, b = spans[n].r - 1.5;
+        labels[n].style.left = x + 'px';
+        var line = document.createElementNS(NS, 'path');
+        line.setAttribute('d', 'M' + a + ' 0V4H' + b + 'V0M' + from + ' 4C' + from + ' ' + (DROP * 0.62) + ' ' + to + ' ' + (DROP * 0.42) + ' ' + to + ' ' + DROP);
+        if (groups[n].when === 'Now') line.setAttribute('class', 'is-now');
+        links.appendChild(line);
+        x += widths[n] + gap;
+      });
+    });
   }
+  var board = shelf.parentNode.querySelector('.board');
+  timeline.appendChild(links);
   align();
   window.addEventListener('resize', align);
   if (document.fonts && document.fonts.ready) document.fonts.ready.then(align);

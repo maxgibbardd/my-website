@@ -3,9 +3,56 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Max Gibbard</title>
-<meta name="description" content="Software engineer in Philadelphia. Projects, cooking, training, reading and travel, all growing out of family.">
+<title>Max Gibbard · Software Engineer in Philadelphia</title>
+<meta name="description" content="Max Gibbard, software engineer in Philadelphia. Projects, cooking, training, reading and travel, all growing out of family.">
 <link rel="icon" type="image/svg+xml" href="home/icon.svg">
+<link rel="canonical" href="https://www.maxgibbard.com/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Max Gibbard">
+<meta property="og:title" content="Max Gibbard · Software Engineer in Philadelphia">
+<meta property="og:description" content="Software engineer in Philadelphia. Projects, cooking, training, reading and travel, all growing out of family.">
+<meta property="og:url" content="https://www.maxgibbard.com/">
+<meta property="og:image" content="https://www.maxgibbard.com/home/share.jpg">
+<meta property="og:image:width" content="1810">
+<meta property="og:image:height" content="536">
+<meta property="og:image:alt" content="A small fractal tree beside the name Max Gibbard, Software engineer, Philadelphia">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "WebSite",
+      "@id": "https://www.maxgibbard.com/#site",
+      "name": "Max Gibbard",
+      "url": "https://www.maxgibbard.com/"
+    },
+    {
+      "@type": "Person",
+      "@id": "https://www.maxgibbard.com/#me",
+      "name": "Max Gibbard",
+      "alternateName": "Maxwell Gibbard",
+      "url": "https://www.maxgibbard.com/",
+      "image": "https://www.maxgibbard.com/home/share.jpg",
+      "jobTitle": "Software Engineer",
+      "email": "mailto:maxwellgibbard@gmail.com",
+      "address": {
+        "@type": "PostalAddress",
+        "addressLocality": "Philadelphia",
+        "addressRegion": "PA",
+        "addressCountry": "US"
+      },
+      "sameAs": [
+        "https://github.com/maxgibbardd",
+        "https://www.linkedin.com/in/maxwellgibbard/"
+      ]
+    }
+  ]
+}
+</script>
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Max Gibbard">
+<meta name="twitter:description" content="Software engineer in Philadelphia. Projects, cooking, training, reading and travel, all growing out of family.">
+<meta name="twitter:image" content="https://www.maxgibbard.com/home/share.jpg">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght,SOFT@0,9..144,300..700,0..100;1,9..144,300..700,0..100&display=swap">
@@ -26,6 +73,10 @@
   <div class="sign">
     <h1><a href="index.html">Max Gibbard</a></h1>
     <p>Software engineer &middot; Philadelphia</p>
+    <details class="about">
+      <summary>About me</summary>
+      <p class="bio">I&rsquo;m a software engineer in Philadelphia for the H-47 Chinook at Boeing. Outside of work I cook, run/bike/swim, read, and travel. This site is a hub for all of my work and interests.</p>
+    </details>
   </div>
   <nav class="elsewhere" aria-label="Elsewhere">
     <a class="ico ico-github" href="https://github.com/maxgibbardd" aria-label="GitHub" title="GitHub"></a>
@@ -46,9 +97,11 @@
   <a href="library/" data-note="What I'm reading, in order">Library</a>
 </nav>
 
-<!-- A quiet, always-visible way into Projects (H10): the name above the
-     crown with a small drawn arrow down into it. grove.js places it. -->
-<a class="limb-label" href="projects/" data-limb="Projects"><span>Projects</span><svg class="limb-arrow" viewBox="0 0 40 46" aria-hidden="true"><path d="M8 3 C 26 8, 32 22, 24 40 M 17 34 L 24 41 L 30 33"/></svg></a>
+<!-- A first-visit hint above the crown, with a small drawn arrow down into
+     it: tells people the branches are the menu. grove.js places it; it fades
+     for good once someone hovers or taps a part of the tree. The section
+     links themselves live in nav.limbs. -->
+<div class="limb-label limb-hint" data-limb="Projects" aria-hidden="true"><span><span class="hint-hover">hover a branch to explore</span><span class="hint-tap">tap a branch to explore</span></span><svg class="limb-arrow" viewBox="0 0 40 46"><path d="M8 3 C 26 8, 32 22, 24 40 M 17 34 L 24 41 L 30 33"/></svg></div>
 
 <a class="tag" id="tag" hidden><span class="tag-inner"><span class="tag-name"></span><span class="tag-note"></span></span></a>
 
@@ -61,6 +114,24 @@
     document.getElementById('tag'),
     new GroveLife()
   );
+
+  // "About me" closes on a tap elsewhere or Esc.
+  (function () {
+    var about = document.querySelector('.about');
+    // Caught before the tree sees it, so closing doesn't also open a section.
+    document.addEventListener('click', function (e) {
+      if (about.open && !about.contains(e.target)) {
+        about.open = false;
+        if (e.target.id === 'grove') e.stopPropagation();
+      }
+    }, true);
+    document.addEventListener('keydown', function (e) {
+      if (e.key === 'Escape' && about.open) {
+        about.open = false;
+        about.querySelector('summary').focus();
+      }
+    });
+  })();
 </script>
 
 </body>

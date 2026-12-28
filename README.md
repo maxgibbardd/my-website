@@ -16,7 +16,7 @@ section.
 | [`projects/`](projects/) | Technical projects | `/projects/` |
 | [`kitchen/`](kitchen/) | The cookbook | `/kitchen/` |
 | [`library/`](library/) | What I'm reading, on a shelf | `/library/` |
-| [`travel/`](travel/) | Where I've been, on a map, by trip | `/travel/` |
+| [`travel/`](travel/) | Where I've been, on a globe, by trip | `/travel/` |
 | [`shared/`](shared/) | Styles and scripts more than one page uses | |
 | [`private/`](private/) | Training log and finances, behind a login | `/private/` |
 | [`api/`](api/) | The one serverless function the private side talks to | `/api/` |
@@ -25,6 +25,8 @@ Still to come, as its own folder: `training/`.
 
 The rest is plumbing:
 
+    robots.txt      keeps /private and /api out of search; points to the sitemap
+    sitemap.xml     public pages for Google. Add a line when a section goes live
     middleware.js   turns away anyone without a session at /private
     vercel.json     redirects, routes /api/* to the function, headers, nightly job
     scripts/        dev server, password hasher
