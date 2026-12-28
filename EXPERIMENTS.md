@@ -11,7 +11,7 @@ https://my-website-git-experimental-ui-maxs-projects-d237e724.vercel.app
 
 How this file works:
 
-- Every change gets an ID (H = home, P = projects, M = music, X = shared), its own commit
+- Every change gets an ID (H = home, P = projects, L = library, M = music, X = shared), its own commit
   starting with that ID, and an entry here saying what it does, where it
   lives, what it depends on, and how to bring it to `main`.
 - Home features in `home/life.js` can be switched off one by one, either in
@@ -591,6 +591,49 @@ Commit: f9c81b0
 
 ---
 
+## Library
+
+### L1. Books you can read and hit on a phone
+Status: trying
+
+What: on a phone the spines are as tall as on a desktop and about 60% thicker
+than before, all by the same factor, so a thin book still looks thin. The smallest
+title goes from 8.75px to 11px. Each book's target is 44px wide or more on a
+phone; a thin book borrows room from its neighbors, and targets never overlap.
+(With a mouse the thinnest, The Transparency Society, gets 24px.) The
+"tree" and "Back to the tree" links are 44px tall on touch.
+
+Where: `library/library.js`: `SPINE`, `measure()`, `titleSize()`, and the
+block "Every book aims for a target". `library/library.css`: `.spine > .hit`,
+the `(pointer: coarse)` block, and the phone `.shelf` height removed.
+
+Depends on: nothing.
+
+### L2. The book under the cursor says its name
+Status: trying
+
+What: hovering a book, or reaching it by keyboard, shows its title level above
+the shelf and dims the other books, like the names on the tree (H11).
+
+Where: `library/library.js`: `showName()`, `hideName()` and their listeners.
+`library/library.css`: `.shelf.is-choosing`, `.spine-name`, and
+`position: relative` on `.shelf-wrap`.
+
+Depends on: nothing.
+
+### L3. You can see which book is open, and how to put it back
+Status: trying
+
+What: an open book used to leave a blank gap. Its place is now a tint of the
+book with its title, and pressing it puts the book back. "Put it back" is
+drawn as a button instead of small italic text.
+
+Where: `library/library.css` only: `.spine.is-out` and `.close`.
+
+Depends on: nothing.
+
+---
+
 ## Music
 
 ### M1. Music page: the crate
@@ -721,3 +764,4 @@ and the opening of this file. Also brought the branch up to date with `main`
 - 2026-12-26: Music: player rebuilt as clear states (no skipped songs, no static while paused); the needle view follows the arm and lights the grooves already played (M1).
 - 2026-12-28: Max: make this branch the standing place for UI experiments, and make that obvious in the code (X5). Merged main in.
 - 2026-12-28: Section names always on the tree (H11), one tap goes there with 44px targets (H12). To test: hand a friend the phone, ask them to find Projects, don't help.
+- 2026-12-28: Max: do the same for the Library. Readable, tappable spines on a phone (L1), titles on hover (L2), the open book's place marked and a real "Put it back" button (L3).

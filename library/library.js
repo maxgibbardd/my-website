@@ -36,7 +36,7 @@
   } catch (e) {}
 
   // Pixels per inch of book: on the shelf, and on the desk.
-  var SPINE = narrow ? 21 : 27;
+  var SPINE = 27;
   var COVER = narrow ? 17 : 24;
 
   var STATE = { read: 'Read', reading: 'Reading now', next: 'Up next' };
@@ -48,19 +48,20 @@
     return n;
   }
 
+  // On a phone the books are a little thicker, all by the same amount, so their
+  // titles can be read and a finger can pick one out (L1).
   // Real proportions: height from inches, thickness from page count, covers 2:3.
   function measure(b) {
     var inches = b.height || 8.5;
     var pages = b.pages || 300;
     var H = Math.round(inches * SPINE);
-    var T = Math.round((12 + pages * 0.085) * (narrow ? 0.85 : 1));
+    var T = Math.round((12 + pages * 0.085) * (narrow ? 1.35 : 1));
     var cH = Math.round(inches * COVER);
     var cW = Math.round(cH * 0.66);
     return { H: H, T: T, W: Math.round(H * 0.66), cH: cH, cW: cW, font: Math.max(11, Math.round(cW * 0.12)) };
   }
 
   function titleSize(T) {
-    if (narrow) return T < 18 ? 8.75 : T < 24 ? 9.5 : T < 36 ? 10.5 : 11.5;
     return T < 24 ? 11 : T < 36 ? 12.5 : 14;
   }
 
@@ -133,6 +134,59 @@
     });
     shelf.appendChild(box);
     timeline.appendChild(el('li', g.when === 'Now' ? 'is-now' : '', g.when));
+  });
+
+  // Every book aims for a target 44px wide (L1). A thin one borrows what its
+  // neighbors can spare, and the end ones reach past the shelf's edge. On a
+  // phone they all get there; with a mouse the thinnest may stop short.
+  // Targets meet but never overlap, so a tap always picks the nearest book.
+  (function () {
+    var MIN = 44, GAP = 3, at = [], x = 0, i;
+    dims.forEach(function (d) { at.push({ l: x - GAP / 2, r: x + d.T + GAP / 2, x: x, T: d.T }); x += d.T + GAP; });
+    if (!at.length) return;
+    function w(c) { return c ? c.r - c.l : Infinity; }
+    var last = at.length - 1;
+    at[0].l = Math.min(at[0].l - 7, at[0].r - MIN);
+    at[last].r = Math.max(at[last].r + 7, at[last].l + MIN);
+    for (i = 0; i <= last; i++) {
+      var c = at[i], need = MIN - w(c);
+      if (need <= 0) continue;
+      var a = i > 0 ? Math.max(0, w(at[i - 1]) - MIN) : 0;
+      var b = i < last ? Math.max(0, w(at[i + 1]) - MIN) : 0;
+      var fromA = Math.min(a, Math.max(need / 2, need - b)), fromB = Math.min(b, need - fromA);
+      c.l -= fromA; if (i > 0) at[i - 1].r -= fromA;
+      c.r += fromB; if (i < last) at[i + 1].l += fromB;
+    }
+    at.forEach(function (c, k) {
+      var h = spines[k].querySelector('.hit');
+      h.style.left = (c.l - c.x) + 'px';
+      h.style.right = (c.x + c.T - c.r) + 'px';
+    });
+  })();
+
+  // The book under the cursor (or keyboard focus) says its name, level and easy
+  // to read, above the shelf (L2).
+  var name = el('div', 'spine-name');
+  name.setAttribute('aria-hidden', 'true');
+  shelf.parentNode.appendChild(name);
+  function showName(i) {
+    var s = spines[i], wrap = shelf.parentNode;
+    name.textContent = books[i].title;
+    var r = s.getBoundingClientRect(), w = wrap.getBoundingClientRect();
+    var x = r.left + r.width / 2 - w.left + wrap.scrollLeft - name.offsetWidth / 2;
+    name.style.left = Math.max(0, Math.min(wrap.scrollWidth - name.offsetWidth, x)) + 'px';
+    name.classList.add('shown');
+    shelf.classList.add('is-choosing');
+  }
+  function hideName() {
+    name.classList.remove('shown');
+    shelf.classList.remove('is-choosing');
+  }
+  spines.forEach(function (s, i) {
+    s.addEventListener('pointerenter', function (ev) { if (ev.pointerType === 'mouse') showName(i); });
+    s.addEventListener('pointerleave', hideName);
+    s.addEventListener('focus', function () { if (s.matches(':focus-visible')) showName(i); });
+    s.addEventListener('blur', hideName);
   });
 
   // The books stand together, so the labels under them need more room than the
