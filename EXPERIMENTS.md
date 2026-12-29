@@ -249,18 +249,18 @@ themselves, but look at them there before shipping. Uses the leaf colors (H2).
 
 To port: take the three files' H11 changes, leaving H1 and the pond colors here.
 
-### H12. One tap goes there, bigger targets
-Status: trying
+### H12. Bigger targets
+Status: trying (one tap on a branch: dropped)
 
-What: on touch, one tap on a branch or name opens the section (it used to take
-two). A finger within 22px of a branch counts, so targets are 44px across;
-names are at least 44px tall on touch. Family and Training (not built yet)
-light up and say what they are. Coming back with the back button starts unlit.
+What: a finger within 22px of a branch counts, so targets are 44px across;
+names are at least 44px tall on touch. Coming back with the back button starts
+unlit. One tap on a branch used to open the section too; Max wanted the two taps
+back (the first lights the branch, the second goes). A name still takes one.
 
-Where: `home/grove.js`: `TOUCH_TOL`, the `click` listener, the `pageshow`
-listener. `home/home.css`: the `(pointer: coarse)` block under H11.
+Where: `home/grove.js`: `TOUCH_TOL`, the `pageshow` listener. `home/home.css`:
+the `(pointer: coarse)` block under H11.
 
-Depends on: H11 (without names showing, one tap would be a blind jump).
+Depends on: H11.
 
 ### H13. Birds fly in and land on the tree
 Status: replaced by H14 (same idea and same lighting code, five different animals)
@@ -872,6 +872,31 @@ Depends on: H11 (the names). H12, H1 and the animals aren't needed.
 To port: all of the above. On main, tapping a branch the second time calls `go()`,
 so it works there as it is.
 
+### X8. Pages show themselves first
+Status: trying
+
+What: the end of a flight looked frozen on a phone. Between two pages the browser
+holds the old one still until the new one's first frame, and every page did its
+heavy work (the globe, the shelf, the cookbook, the tree) before that frame. Now
+the page shows itself, then does the work, and what the work fills in fades in.
+Also, the homepage fetches the sections ahead of time (on the first tap, on
+pointing at a name, and all of them once it has settled, unless the visitor is
+saving data), files may stay in the browser's cache for five minutes, and if a
+page still isn't ready the flight drifts among the branches until it is.
+Measured on a simulated phone (4x slower processor, 150ms per request): the
+freeze went from 250 to 470ms to 100 to 150ms going in, and from about 500 to 90
+going home.
+
+Where:
+- `shared/arrive.js` (new) in every public page's `<head>`; `afterPaint([...])`
+  in place of the script tags at the end; `data-late` on what they fill in, and
+  its rules in `shared/house.css`. Kitchen's script starts with `afterPaint(`.
+- `home/grove.js`: `warm()`, `warmAll()`, `DRIFT_FROM`, `DRIFT_TO`, `diveDepth()`.
+- `vercel.json`: the two `Cache-Control` entries. After a deploy a returning
+  visitor can see the old version for up to five minutes.
+
+Depends on: nothing, except that the `grove.js` part belongs to X7.
+
 ## Log
 
 - 2026-12-17: Branch created. H0, H1 v1, H2 to H8; P1 to P7.
@@ -921,3 +946,4 @@ so it works there as it is.
 - 2026-12-28: From You Zhang's portfolio (portfolio.atom63.io): one object that carries you between pages, small quick motion around it. The homepage tree does that here (X6).
 - 2026-12-28: Max found X6 kind of basic and asked for something that plays into the fractal maths. X7: fly into the branch, which is itself a whole tree. X6 dropped.
 - 2026-12-28: Max: likes zooming into infinite branches, but it lags, and the tree should zoom off the screen rather than fade. X7 v2.
+- 2026-12-29: Max: still freezes as the next page loads. Pages now show themselves before their heavy work (X8). Two taps on a branch are back (H12).

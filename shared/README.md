@@ -6,6 +6,7 @@ What more than one page uses.
     house.css   what every public page shares: colors, type, the masthead
     tree.js     the original Processing fractal tree, ported (shown on Projects)
     theme.js    the light/dark switch in every masthead; remembers the choice
+    arrive.js   lets a page show itself before its heavy scripts run (X8)
     icons/      the masthead's icons, from Font Awesome Free (CC BY 4.0)
 
 ## Light and dark

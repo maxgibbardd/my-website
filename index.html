@@ -61,7 +61,7 @@
 <link rel="stylesheet" href="shared/house.css">
 <link rel="stylesheet" href="home/home.css">
 <script src="shared/theme.js"></script>
-<link rel="expect" href="#grown" blocking="render">
+<script src="shared/arrive.js"></script>
 <!-- Vercel Web Analytics: visits and page views, no cookies. Left off the private pages. -->
 <script>window.va = window.va || function () { (window.vaq = window.vaq || []).push(arguments); };</script>
 <script defer src="/_vercel/insights/script.js"></script>
@@ -101,25 +101,25 @@
 
 <div class="tag" id="tag" hidden><span class="tag-inner"><span class="tag-name"></span><span class="tag-note"></span></span></div>
 
-<script src="home/grove.js"></script>
-<script src="home/life.js"></script>
 <script>
-  var grove = new Grove(
-    document.getElementById('grove'),
-    document.querySelector('.limbs'),
-    document.getElementById('tag'),
-    new GroveLife()
-  );
-
-  // Coming back from a section: start inside its branch and pull out (X7).
-  // The first frame waits for this script (the "expect" link in <head>).
-  window.addEventListener('pagereveal', function (e) {
-    var a = window.navigation && navigation.activation;
-    if (e.viewTransition) grove.leave(a ? a.from && a.from.url : undefined);
-    else grove.leave(null);
+  // The page shows itself first, then grows the tree (shared/arrive.js).
+  var tree = null;
+  afterPaint(['home/grove.js', 'home/life.js']);
+  afterPaint(function () {
+    tree = new Grove(
+      document.getElementById('grove'),
+      document.querySelector('.limbs'),
+      document.getElementById('tag'),
+      new GroveLife()
+    );
+    // Coming back from a section: start inside its branch and pull out (X7).
+    if (window.arrival) tree.leave(arrival.from);
+  });
+  // Back from the browser's memory: the tree is already here.
+  window.addEventListener('pagereveal', function () {
+    if (tree) tree.leave(window.arrival ? arrival.from : null);
   });
 </script>
-<i id="grown" hidden></i>
 <script type="speculationrules">
 { "prefetch": [{ "where": { "selector_matches": ".limbs a" }, "eagerness": "moderate" }] }
 </script>

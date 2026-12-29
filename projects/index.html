@@ -15,6 +15,7 @@
 <link rel="stylesheet" href="../shared/house.css">
 <link rel="stylesheet" href="projects.css">
 <script src="../shared/theme.js"></script>
+<script src="../shared/arrive.js"></script>
 <!-- Vercel Web Analytics: visits and page views, no cookies. Left off the private pages. -->
 <script>window.va = window.va || function () { (window.vaq = window.vaq || []).push(arguments); };</script>
 <script defer src="/_vercel/insights/script.js"></script>
@@ -317,10 +318,9 @@
 
 </main>
 
-<script src="../shared/tree.js"></script>
-<script src="projects.js"></script>
-<script src="folio-demo.js"></script>
 <script>
+afterPaint(['../shared/tree.js', 'projects.js', 'folio-demo.js']);
+afterPaint(function () {
   // Expand buttons: open and close each project. The writing opens in the
   // column; the stage (demo and decisions) starts at the column's width and
   // widens out to the screen, and narrows back into it on close (P1, P8).
@@ -359,6 +359,7 @@
       stage.animate([folded(), full], { duration: 560, easing: 'cubic-bezier(0.2, 0.7, 0.2, 1)' });
     });
   });
+});
 </script>
 </body>
 </html>

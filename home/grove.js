@@ -10,7 +10,8 @@
  *   - Every section's name sits at its branch, faint, as a real link (H11).
  *   - Hovering a part, or its name, lights both and dims the rest. Clicking
  *     goes there.
- *   - On touch, one tap goes there (H12).
+ *   - On touch, tapping a name goes there. On a branch, the first tap lights it
+ *     and the second goes.
  *   - Picking a section flies through its branch, and coming back flies out (X7).
  *   - The whole tree sways a little, as if in wind.
  *
@@ -113,6 +114,7 @@
 
   // The dive (X7): picking a section flies through its branch and out the far side.
   var DIVE_MS = 620;     // click to clear, then the next page
+  var DRIFT_FROM = 0.5, DRIFT_TO = 0.72; // the stretch of the way in where it can wait for a slow page
   var RISE_MS = 1000;    // coming back
   var DIVE_ZOOM = 110;   // about how far in; the gap it goes through decides exactly
   var DIVE_PIXELS = 1.5e6; // most pixels to draw while flying; nobody sees the difference at speed
@@ -651,11 +653,18 @@
     }
 
     // Depth is the logarithm of the zoom, so a steady speed looks steady however
-    // deep it is. In: moving from the first frame, and gathering speed. Out:
-    // arrives fast and settles.
-    function diveDepth(ms) {
-      var k = clamp(ms / dive.ms, 0, 1);
-      return dive.to.depth * (dive.out ? Math.pow(1 - k, 2.4) : k * (0.4 + 0.6 * k));
+    // deep it is. In: moving from the first frame, and gathering speed. If the
+    // next page isn't here yet, drift among the branches, always moving, and only
+    // fly out once it is. Out: arrives fast and settles.
+    function diveDepth(now) {
+      if (dive.out) return dive.to.depth * Math.pow(1 - clamp((now - dive.start) / dive.ms, 0, 1), 2.4);
+      var dt = Math.min(100, now - (dive.now || now)); dive.now = now;
+      var wait = !dive.page.ready && dive.k > DRIFT_FROM;
+      var pace = wait ? Math.max(0, DRIFT_TO - dive.k) / (DRIFT_TO - DRIFT_FROM) * 0.5 : 1;
+      dive.pace += (pace - dive.pace) * Math.min(1, dt / 90);
+      dive.k = Math.min(1, dive.k + dive.pace * dt / dive.ms);
+      if (dive.k > 1 - 40 / dive.ms) dive.go();   // the change itself takes a moment
+      return dive.to.depth * dive.k * (0.4 + 0.6 * dive.k);
     }
 
     // Fewer pixels while flying, full sharpness when it stops.
@@ -671,7 +680,7 @@
     function drawDive(now, t) {
       if (dive.warm > 0) { dive.warm--; dive.start = now; } // a new page's first frames are slow; don't skip ahead
       var dpr = sharpness(true), to = dive.to;
-      var depth = diveDepth(now - dive.start);
+      var depth = diveDepth(now);
       view.dive = depth;
       view.away = clamp(1 - depth / 1.7, 0, 1); // the sections you're not going to fall away
       view.into = to && dive.g;
@@ -746,18 +755,63 @@
       setHover(g, 'anchor');
       ptr.inside = false;
       var href = links[g].href, turned = view.dive || 0;
+      var gone = false;
       load(href);
-      dive = { g: g, start: global.performance.now(), ms: DIVE_MS, out: false, to: gap(g) };
+      dive = {
+        g: g, ms: DIVE_MS, out: false, to: gap(g), page: warm(g), k: 0, pace: 1,
+        go: function () { if (!gone) { gone = true; global.location.href = href; } }
+      };
       // Picked while still pulling out of another: turn round from about here.
-      if (turned) dive.start -= DIVE_MS * Math.min(0.5, turned / dive.to.depth);
+      if (turned) dive.k = Math.min(0.5, turned / dive.to.depth);
       document.body.classList.add('is-diving');
       try { global.sessionStorage.setItem('dive', items[g].href); } catch (e) {}
-      // On a timer, not a frame, so a slow device still gets there on time.
-      setTimeout(function () { global.location.href = href; }, dive.start + DIVE_MS - 40 - global.performance.now()); // the change itself takes a moment
+      setTimeout(dive.go, 6000);   // whatever happens, it gets there
       request();
     }
 
-    // Get the next page ready during the flight, so it's there at the end of it.
+    // Fetch a section's page and everything it needs to show itself, so they're
+    // in the browser's cache by the time it's opened (vercel.json lets them stay
+    // there a few minutes). Works in every browser, unlike load() below.
+    var warmed = [];
+    function warm(i) {
+      var w = warmed[i], now = Date.now();
+      if (w && now - w.at < 240000) return w;
+      w = warmed[i] = { at: now, ready: false };
+      function get(u) {
+        var ours = new URL(u).origin === global.location.origin;
+        return global.fetch(u, ours ? {} : { mode: 'no-cors' }).then(function (r) { return r.blob(); });
+      }
+      w.done = global.fetch(links[i].href).then(function (r) {
+        return r.text().then(function (html) {
+          var page = new DOMParser().parseFromString(html, 'text/html');
+          var files = [].map.call(page.querySelectorAll('link[rel="stylesheet"], script[src]'), function (e) {
+            return e.getAttribute('href') || e.getAttribute('src');
+          });
+          // And the ones it asks for in afterPaint([...]).
+          html.replace(/afterPaint\(\[([^\]]*)\]/g, function (_, list) {
+            list.replace(/'([^']+)'/g, function (_, f) { files.push(f); });
+          });
+          return Promise.all(files.map(function (f) {
+            var u = new URL(f, r.url).href;
+            return u.indexOf('/_vercel/') < 0 ? get(u) : null;
+          }));
+        });
+      }).catch(function () { warmed[i] = null; }).then(function () { w.ready = true; });
+      return w;
+    }
+
+    // Once the homepage has settled, get them all, one at a time, unless the
+    // visitor is saving data.
+    function warmAll() {
+      var net = global.navigator.connection || {};
+      if (net.saveData || /2g/.test(net.effectiveType || '')) return;
+      items.reduce(function (before, s, i) {
+        return s.href ? before.then(function () { return warm(i).done; }) : before;
+      }, Promise.resolve());
+    }
+    if (global.fetch && global.Promise) setTimeout(warmAll, 1500);
+
+    // Chrome and Edge can go further and build the page during the flight.
     // Only once it's been picked, so nothing is loaded (or counted) for a look.
     function load(href) {
       if (!global.HTMLScriptElement || !HTMLScriptElement.supports || !HTMLScriptElement.supports('speculationrules')) return;
@@ -975,9 +1029,14 @@
       var touch = ptr.type === 'touch';
       var g = measure(p.x, p.y, touch ? TOUCH_TOL : MOUSE_TOL, TOUCH_TOL);
       if (g < 0) { setHover(-1); request(); return; }
-      // A tap lights the part and goes, in one. Family and sections that
-      // aren't built yet just light up and say what they are.
-      if (touch) { setHover(g, 'anchor'); request(); }
+      // On a phone the first tap lights the branch, the second goes. The page
+      // starts loading on the first.
+      if (touch && (g !== hover || how !== 'anchor')) {
+        setHover(g, 'anchor');
+        request();
+        if (items[g] && items[g].href) warm(g);
+        return;
+      }
       go(g, ev.metaKey || ev.ctrlKey);
     });
 
@@ -996,6 +1055,7 @@
         if (ev.pointerType === 'mouse') { setHover(i, 'name'); request(); }
       });
       a.addEventListener('pointerleave', function () { off('name'); });
+      a.addEventListener('pointerdown', function () { if (items[i].href) warm(i); });
       a.addEventListener('click', function (ev) {
         if (!items[i].href || ev.metaKey || ev.ctrlKey || ev.shiftKey || ev.altKey) return;
         ev.preventDefault();

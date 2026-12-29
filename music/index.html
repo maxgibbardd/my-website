@@ -15,6 +15,7 @@
 <link rel="stylesheet" href="../shared/house.css">
 <link rel="stylesheet" href="music.css">
 <script src="../shared/theme.js"></script>
+<script src="../shared/arrive.js"></script>
 <!-- Vercel Web Analytics: visits and page views, no cookies. Left off the private pages. -->
 <script>window.va = window.va || function () { (window.vaq = window.vaq || []).push(arguments); };</script>
 <script defer src="/_vercel/insights/script.js"></script>
@@ -38,11 +39,11 @@
   <nav class="path" aria-label="Breadcrumb"><a href="../">tree</a><span aria-hidden="true">/</span>music</nav>
   <div class="top">
     <h1>Music</h1>
-    <label class="year"><select id="years" aria-label="Year"></select><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4 6.500l4 4 4-4"/></svg></label>
+    <label class="year" data-late><select id="years" aria-label="Year"></select><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4 6.500l4 4 4-4"/></svg></label>
   </div>
   <p class="sample" id="sample"></p>
 
-  <section class="stage" aria-label="Record player">
+  <section class="stage" aria-label="Record player" data-late>
     <div class="deck" id="deckbox">
       <canvas id="deck" role="img"></canvas>
       <canvas id="close" aria-hidden="true"></canvas>
@@ -64,24 +65,21 @@
     </div>
   </section>
 
-  <section class="stave" id="stave">
+  <section class="stave" id="stave" data-late>
     <svg id="staff" aria-hidden="true"></svg>
     <input type="range" id="week" min="0" max="51" step="1" aria-label="Week of the year">
   </section>
 
-  <section class="numbers"><dl id="numbers"></dl></section>
+  <section class="numbers" data-late><dl id="numbers"></dl></section>
 
-  <section class="acts"><h2>Top artists</h2><ol id="artists"></ol></section>
+  <section class="acts" data-late><h2>Top artists</h2><ol id="artists"></ol></section>
 
-  <section class="extra"><h2>Habits</h2><dl id="facts"></dl></section>
+  <section class="extra" data-late><h2>Habits</h2><dl id="facts"></dl></section>
 
-  <footer class="end"><span id="through"></span><a href="../">Back to the tree</a></footer>
+  <footer class="end" data-late><span id="through"></span><a href="../">Back to the tree</a></footer>
   <p class="sr" id="live" aria-live="polite"></p>
 </main>
 
-<script src="data.js"></script>
-<script src="needle.js"></script>
-<script src="spotify.js"></script>
-<script src="music.js"></script>
+<script>afterPaint(['data.js', 'needle.js', 'spotify.js', 'music.js']);</script>
 </body>
 </html>

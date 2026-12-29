@@ -87,6 +87,21 @@
   }
 }
 
+/* Filled in by script just after the page shows itself (arrive.js). */
+[data-late] {
+  transition: opacity 260ms ease;
+}
+
+.is-filling [data-late] {
+  opacity: 0;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  [data-late] {
+    transition: none;
+  }
+}
+
 @keyframes passage-in {
   from { opacity: 0; transform: scale(0.94); }
 }

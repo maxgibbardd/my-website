@@ -28,8 +28,9 @@ phone).
   parts and Family turn cream. Family's name only shows on hover or tap.
 - Click goes there in the same tab. Cmd/Ctrl-click or middle-click opens a new
   tab, like a normal link.
-- On a phone, one tap goes there. A tap within 22px of a branch counts
-  (`TOUCH_TOL`), so targets are at least 44px across.
+- On a phone, tapping a name goes there. On a branch, the first tap lights it
+  and starts loading the page, the second goes. A tap within 22px of a branch
+  counts (`TOUCH_TOL`), so targets are at least 44px across.
 - The tree sways slightly, like a tree in a breeze. With `prefers-reduced-motion`
   it holds still (no sway, no lean); brightening and hover still work.
 - Keyboard: Tabbing to one lights its part; Enter follows it.
