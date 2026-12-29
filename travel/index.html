@@ -15,6 +15,7 @@
 <link rel="stylesheet" href="../shared/house.css">
 <link rel="stylesheet" href="travel.css">
 <script src="../shared/theme.js"></script>
+<script src="../shared/arrive.js"></script>
 <!-- Vercel Web Analytics: visits and page views, no cookies. Left off the private pages. -->
 <script>window.va = window.va || function () { (window.vaq = window.vaq || []).push(arguments); };</script>
 <script defer src="/_vercel/insights/script.js"></script>
@@ -43,10 +44,10 @@
       <h1>Travel</h1>
       <p class="lede">Where I've been, newest first.</p>
     </div>
-    <dl class="tally" id="tally"></dl>
+    <dl class="tally" id="tally" data-late></dl>
   </div>
 
-  <div class="story" id="story">
+  <div class="story" id="story" data-late>
     <section class="atlas" aria-label="Globe">
       <div class="map-wrap" id="map-wrap">
         <canvas id="map" role="img" aria-label="A globe with the places I've been"></canvas>
@@ -88,8 +89,6 @@
   <button class="v-btn v-next" id="v-next" type="button" aria-label="Next photo">&rarr;</button>
 </dialog>
 
-<script src="land.js"></script>
-<script src="places.js"></script>
-<script src="travel.js"></script>
+<script>afterPaint(['land.js', 'places.js', 'travel.js']);</script>
 </body>
 </html>

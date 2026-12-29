@@ -10,8 +10,9 @@
  *   - Every section's name sits at its branch, faint, as a real link.
  *   - Hovering a part, or its name, lights both and dims the rest. Clicking
  *     goes there.
- *   - On touch, tapping a name goes there; on a branch, the first tap lights it
+ *   - On touch, tapping a name goes there. On a branch, the first tap lights it
  *     and the second goes.
+ *   - Picking a section flies through its branch, and coming back flies out.
  *   - The whole tree sways a little, as if in wind.
  *
  * Carried over from the original Processing sketch:
@@ -93,6 +94,15 @@
   var ROOT_DEPTH = 6;
   var ROOT_LIMIT = 1.4;
 
+
+  // The dive: picking a section flies through its branch and out the far side.
+  var DIVE_MS = 620;     // click to clear, then the next page
+  var DRIFT_FROM = 0.5, DRIFT_TO = 0.72; // the stretch of the way in where it can wait for a slow page
+  var RISE_MS = 1000;    // coming back
+  var DIVE_ZOOM = 110;   // about how far in; the gap it goes through decides exactly
+  var DIVE_PIXELS = 1.5e6; // most pixels to draw while flying; nobody sees the difference at speed
+  var DIVE_DEPTH = 40;   // the usual rule (stop when a branch is too short to see) ends it long before this
+  var REACH = 4.6;       // no branch's own crown reaches further than this many of its lengths
 
   var REST_ALPHA = 0.8;  // resting branches are slightly see-through; nearness brings them up
 
@@ -232,23 +242,29 @@
     var hover = -1, how = 'none'; // 'mouse' is over a branch, 'name' over a section's name, 'anchor' tapped or focused
     var ptr = { x: 0, y: 0, inside: false, type: 'mouse', moved: false };
     var raf = null;
+    var still = 0, last = 0; // time spent flying, which the sway and the animals sit out
+    var dive = null;        // { g, from, to, ... } while flying into or out of a branch
 
     function sway(t, d, node) {
       if (reduced) return 0;
       var gust = 0.7 + 0.3 * Math.sin(t * 0.23 + 1.1);
       var bend = 0.009 * gust * Math.sin(t * 0.85 + d * 0.32);
-      var k = d / MAX_DEPTH;
+      var k = Math.min(1, d / MAX_DEPTH);
       var flutter = 0.035 * k * k * Math.sin(t * 2.6 + (node % 61) * 1.9 + d);
       return bend + flutter;
     }
 
     /* Walk the whole tree once. emit(group, depth, x1, y1, x2, y2, len).
        pulls: per-section lean toward the cursor, or null.
-       bases: if given, filled with each section's starting point and angle. */
-    function grow(t, s, x0, y0, stopLen, pulls, bases, emit) {
+       bases: if given, filled with each section's starting point and angle.
+       walk(x, y, len, d, p, g): if given, says whether a branch is worth following,
+       and lets the crown go on past MAX_DEPTH (the dive). No roots then. */
+    function grow(t, s, x0, y0, stopLen, pulls, bases, emit, walk) {
+      var deepest = walk ? DIVE_DEPTH : MAX_DEPTH;
       var trunkAng = reduced ? 0 : 0.004 * Math.sin(t * 0.6);
 
       (function branch(x, y, len, ang, d, p, g) {
+        if (walk && !walk(x, y, len, d, p, g)) return;
         if (g === TRUNK_G || g >= STEM_G) {
           var sec = sectionAt(d, p);
           if (sec >= 0) {
@@ -265,7 +281,7 @@
         var x2 = x + Math.sin(ang) * len;
         var y2 = y - Math.cos(ang) * len;
         emit(g, d, x, y, x2, y2, len);
-        if (len > stopLen && d < MAX_DEPTH) {
+        if (len > stopLen && d < deepest) {
           // Inside a section each generation bends a little further, so the
           // part curves toward the cursor rather than swinging stiffly.
           var bend = sway(t, d + 1, p) + (pulls && g < TRUNK_G ? pulls[g] * 0.22 : 0);
@@ -283,6 +299,7 @@
         }
       })(x0, y0, TRUNK * s * TRUNK_SHOW, trunkAng, 0, 0, TRUNK_G);
 
+      if (walk) return;
       ROOTS.forEach(function (r, i) {
         (function root(x, y, len, ang, d, p) {
           var x2 = x + Math.sin(ang) * len;
@@ -301,6 +318,7 @@
     /* Scale and place the tree so it fills the viewport, ground near the bottom. */
     function fit() {
       if (life && life.reset) life.reset();
+      if (dive && dive.out) dive.to = null; // the gap moved with the tree
       var dpr = global.devicePixelRatio || 1;
       W = canvas.clientWidth;
       H = canvas.clientHeight;
@@ -405,12 +423,12 @@
       });
     }
 
-    function widthFor(len, g) {
+    function widthFor(len, g, least) {
       var trunkPx = TRUNK * scale;
       var maxW = clamp(trunkPx * 0.08, 5, 18);
       var w = maxW * Math.pow(len / trunkPx, 1.15);
       if (g === ROOTS_G) w *= 1.6;
-      return w < 0.6 ? 0.6 : w;
+      return Math.max(w, least || 0.6);
     }
 
     function build(t) {
@@ -481,29 +499,7 @@
       if (life) life.under(ctx, view);
 
       for (var g = 0; g < GROUPS; g++) {
-        var key = g === ROOTS_G ? TRUNK_G : g;
-        var near, h, v;
-        if (g >= STEM_G) {
-          // Takes its look from whichever of its sections is nearest or lit.
-          var owners = STEMS[g - STEM_G].owners;
-          near = 0; h = 0; v = 0; key = owners[0];
-          owners.forEach(function (o) {
-            near = Math.max(near, prox[o], hl[o]);
-            if (hl[o] > h) { h = hl[o]; key = o; }
-            v = Math.max(v, vis[o]);
-          });
-        } else {
-          near = Math.max(prox[key], hl[key]);
-          h = hl[key];
-          v = vis[key];
-        }
-        // Green only for parts that go somewhere; the rest just come up to full cream.
-        var lit = items[key] && items[key].href ? accent : inkBright;
-        ctx.strokeStyle = rgb(mix(mix(inkRest, inkBright, near), lit, h));
-        var a = v * (REST_ALPHA + (1 - REST_ALPHA) * near);
-        if (g === ROOTS_G) a *= 0.45 + 0.45 * near;
-        ctx.globalAlpha = a;
-        var thicken = 1 + 0.12 * near;
+        var thicken = look(g);
         for (var d = 0; d <= MAX_DEPTH; d++) {
           var b = buckets[g][d];
           if (!b.n) continue;
@@ -521,6 +517,310 @@
       ctx.globalAlpha = 1;
     }
 
+    // Set the pen for one part of the tree, from how near and how lit it is.
+    // Returns how much thicker it gets.
+    function look(g) {
+      var away = dive && g < TRUNK_G && g !== dive.g ? view.away : 1;
+      var key = g === ROOTS_G ? TRUNK_G : g;
+      var near, h, v;
+      if (g >= STEM_G) {
+        // Takes its look from whichever of its sections is nearest or lit.
+        var owners = STEMS[g - STEM_G].owners;
+        near = 0; h = 0; v = 0; key = owners[0];
+        owners.forEach(function (o) {
+          near = Math.max(near, prox[o], hl[o]);
+          if (hl[o] > h) { h = hl[o]; key = o; }
+          v = Math.max(v, vis[o]);
+        });
+      } else {
+        near = Math.max(prox[key], hl[key]);
+        h = hl[key];
+        v = vis[key];
+      }
+      // Green only for parts that go somewhere; the rest just come up to full cream.
+      var lit = items[key] && items[key].href ? accent : inkBright;
+      ctx.strokeStyle = rgb(mix(mix(inkRest, inkBright, near), lit, h));
+      var a = v * (REST_ALPHA + (1 - REST_ALPHA) * near);
+      if (g === ROOTS_G) a *= 0.45 + 0.45 * near;
+      ctx.globalAlpha = a * away;
+      return 1 + 0.12 * near;
+    }
+
+    /* The dive -------------------------------------------------------
+
+       Every branch is a smaller copy of the whole tree, so a section can be
+       flown into and keep unfolding. The camera turns and zooms at once around one
+       point, a logarithmic spiral. The point is a gap between the section's
+       branches, so everything ends up past the edges of the screen: you fly
+       through the tree and out, and the next page is there. The tree isn't
+       enlarged like a picture. The same rule that grows it runs again every
+       frame, and branches that were too short to draw become long enough. */
+
+    // The gap: a point deep among this section's branches, with fine twigs on
+    // every side and just enough room to get through. Returns how far in the
+    // camera has to go for the last of them to leave the screen.
+    function gap(g) {
+      var b = box[g], half = Math.sqrt(W * W + H * H) / 2;
+      var need = half / DIVE_ZOOM, best = null;
+      var N = 31, i, j, n;
+      // Hops around the grid instead of going row by row, so a good one turns up
+      // early and the rest can be dismissed at a glance.
+      for (n = 0; n < N * N; n++) {
+        i = (n * 367) % (N * N); j = i % N + 0.5; i = Math.floor(i / N) + 0.5;
+        var x = b[0] + (b[2] - b[0]) * i / N, y = b[1] + (b[3] - b[1]) * j / N;
+        var c = clearance(x, y, g, need * 0.5);
+        if (!c) continue;
+        var score = Math.abs(Math.log(c / need));
+        if (best && score >= best.score) continue;
+        score += (8 - around(x, y, g, c * 5)) * 1.5;
+        if (!best || score < best.score) best = { x: x, y: y, c: c, score: score };
+        if (best.score < 0.15) break; // plenty good
+      }
+      best = best || { x: cen[g][0] / (cen[g][2] || 1), y: cen[g][1] / (cen[g][2] || 1), c: need };
+      return { x: best.x, y: best.y, depth: Math.log(half / best.c), turn: -base[g][2] * 0.7 };
+    }
+
+    // In how many of eight directions this section has fine twigs within reach.
+    function around(x, y, g, reach) {
+      var seen = [], n = 0;
+      for (var d = start[g] + 4; d <= MAX_DEPTH; d++) {
+        var b = buckets[g][d], xy = b.xy;
+        for (var i = 0; i < b.n * 4 && n < 8; i += 4) {
+          var dx = (xy[i] + xy[i + 2]) / 2 - x, dy = (xy[i + 1] + xy[i + 3]) / 2 - y;
+          if (dx * dx + dy * dy > reach * reach) continue;
+          var side = Math.floor((Math.atan2(dy, dx) / Math.PI + 1) * 4) % 8;
+          if (!seen[side]) { seen[side] = true; n++; }
+        }
+      }
+      return n;
+    }
+
+    // Distance from a point to the nearest thing in the tree, or 0 if that's
+    // less than least, or if the nearest branch isn't one of g's.
+    function clearance(x, y, g, least) {
+      var min = Infinity, whose = -1, k, d, i;
+      for (var n = 0; n < GROUPS; n++) {
+        k = (g + n) % GROUPS; // its own branches first: they rule out most points quickly
+        if (k < TRUNK_G && k !== g) continue; // the other sections are gone by then
+        var bx = box[k];
+        if (x < bx[0] - min || x > bx[2] + min || y < bx[1] - min || y > bx[3] + min) continue;
+        for (d = MAX_DEPTH; d >= 0; d--) {
+          var b = buckets[k][d], xy = b.xy;
+          if (!b.n) continue;
+          // Leave room for the twigs that will grow from the last ones drawn.
+          var edge = widthFor(b.len, k) / 2 + (b.len <= stop * 1.6 && k < TRUNK_G ? b.len * 1.2 : 0);
+          for (i = 0; i < b.n * 4; i += 4) {
+            var s = Math.sqrt(segDist2(x, y, xy[i], xy[i + 1], xy[i + 2], xy[i + 3])) - edge;
+            if (s < min) { if (s < least) return 0; min = s; whose = k; }
+          }
+        }
+      }
+      // Leaves hang straight down from their twig, more or less.
+      for (i = 0; i < view.leaves.length; i += 4) {
+        if (view.leaves[i + 3] !== g) continue;
+        var ly = view.leaves[i + 1], long = view.leaves[i + 2];
+        min = Math.min(min, Math.sqrt(segDist2(x, y, view.leaves[i], ly, view.leaves[i], ly + long)) - long * 0.3);
+        if (min < least) return 0;
+      }
+      return whose === g ? min : 0;
+    }
+
+    // Depth is the logarithm of the zoom, so a steady speed looks steady however
+    // deep it is. In: moving from the first frame, and gathering speed. If the
+    // next page isn't here yet, drift among the branches, always moving, and only
+    // fly out once it is. Out: arrives fast and settles.
+    function diveDepth(now) {
+      if (dive.out) return dive.to.depth * Math.pow(1 - clamp((now - dive.start) / dive.ms, 0, 1), 2.4);
+      var dt = Math.min(100, now - (dive.now || now)); dive.now = now;
+      var wait = !dive.page.ready && dive.k > DRIFT_FROM;
+      var pace = wait ? Math.max(0, DRIFT_TO - dive.k) / (DRIFT_TO - DRIFT_FROM) * 0.5 : 1;
+      dive.pace += (pace - dive.pace) * Math.min(1, dt / 90);
+      dive.k = Math.min(1, dive.k + dive.pace * dt / dive.ms);
+      if (dive.k > 1 - 40 / dive.ms) dive.go();   // the change itself takes a moment
+      return dive.to.depth * dive.k * (0.4 + 0.6 * dive.k);
+    }
+
+    // Fewer pixels while flying, full sharpness when it stops.
+    function sharpness(flying) {
+      var dpr = global.devicePixelRatio || 1;
+      if (flying) dpr = Math.min(dpr, Math.max(0.75, Math.sqrt(DIVE_PIXELS / (W * H || 1))));
+      var w = Math.max(1, Math.round(W * dpr));
+      if (canvas.width !== w) { canvas.width = w; canvas.height = Math.max(1, Math.round(H * dpr)); }
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      return dpr;
+    }
+
+    function drawDive(now, t) {
+      if (dive.warm > 0) { dive.warm--; dive.start = now; } // a new page's first frames are slow; don't skip ahead
+      var dpr = sharpness(true), to = dive.to;
+      var depth = diveDepth(now);
+      view.dive = depth;
+      view.away = clamp(1 - depth / 1.7, 0, 1); // the sections you're not going to fall away
+      view.into = to && dive.g;
+      if (dive.out && depth < 0.2) document.body.classList.remove('is-rising'); // near enough: names back, ready to pick
+      var z = Math.exp(depth), k = depth / to.depth;
+      var m = 1 - Math.pow(1 - k, 2);    // the point reaches the middle of the screen a little early
+      var turn = to.turn * k;
+      var sx = to.x + (W / 2 - to.x) * m, sy = to.y + (H / 2 - to.y) * m;
+      var cos = Math.cos(turn) * z, sin = Math.sin(turn) * z;
+
+      ctx.setTransform(1, 0, 0, 1, 0, 0);
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      ctx.setTransform(dpr * cos, dpr * sin, -dpr * sin, dpr * cos,
+        dpr * (sx - cos * to.x + sin * to.y), dpr * (sy - sin * to.x - cos * to.y));
+
+      // What the screen covers, as a circle in the tree's own coordinates.
+      var mx = W / 2 - sx, my = H / 2 - sy;
+      var cx = to.x + (mx * cos + my * sin) / (z * z), cy = to.y + (my * cos - mx * sin) / (z * z);
+      var far = Math.sqrt(W * W + H * H) / 2 / z;
+
+      // The ground and roots are soon out of sight.
+      if (cy + far > oy) {
+        ctx.lineCap = 'round';
+        ctx.globalAlpha = 1;
+        ctx.strokeStyle = groundLine;
+        ctx.lineWidth = 1 / z;
+        ctx.beginPath(); ctx.moveTo(-W, oy); ctx.lineTo(W * 2, oy); ctx.stroke();
+        if (life) life.under(ctx, view);
+        look(ROOTS_G);
+        buckets[ROOTS_G].forEach(function (b) {
+          if (!b.n) return;
+          ctx.lineWidth = widthFor(b.len, ROOTS_G);
+          ctx.beginPath();
+          for (var i = 0; i < b.n * 4; i += 4) { ctx.moveTo(b.xy[i], b.xy[i + 1]); ctx.lineTo(b.xy[i + 2], b.xy[i + 3]); }
+          ctx.stroke();
+        });
+      }
+
+      // Collected by part and generation, so each strokes once, as in draw().
+      // Coarser at speed, and coarser still for the sections you're leaving.
+      var paths = [], lens = [];
+      var finest = stop * (1 + 1.2 * k) / z, rest = finest * (1 + 0.8 * k);
+      grow(t, scale, ox, oy, finest, reduced ? null : pull, null, function (g, d, x1, y1, x2, y2, len) {
+        var i = g * (DIVE_DEPTH + 1) + d;
+        var p = paths[i] || (lens[i] = len, paths[i] = new Path2D());
+        p.moveTo(x1, y1); p.lineTo(x2, y2);
+      }, function (x, y, len, d, p, g) {
+        if (d < 2) return true; // the trunk is drawn shorter than what grows from it
+        if (g !== dive.g && (len < rest || (g < TRUNK_G && !view.away))) return false;
+        var dx = x - cx, dy = y - cy, r = far + len * REACH;
+        return dx * dx + dy * dy < r * r;
+      });
+      var pen = -1, thicken = 1;
+      paths.forEach(function (p, i) {
+        var g = Math.floor(i / (DIVE_DEPTH + 1));
+        if (g !== pen) { thicken = look(g); pen = g; }
+        var w = widthFor(lens[i], g, 0.6 / z) * thicken;
+        ctx.lineCap = w * z > 2.5 ? 'round' : 'butt';
+        ctx.lineWidth = w;
+        ctx.stroke(p);
+      });
+      ctx.globalAlpha = 1;
+      if (life) life.over(ctx, view);
+      ctx.globalAlpha = 1;
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    }
+
+    // Fly into a section's branch, then go to its page.
+    function enter(g) {
+      if (dive && !dive.out) return;
+      if (reduced) { global.location.href = items[g].href; return; }
+      setHover(g, 'anchor');
+      ptr.inside = false;
+      var href = links[g].href, turned = view.dive || 0;
+      var gone = false;
+      load(href);
+      dive = {
+        g: g, ms: DIVE_MS, out: false, to: gap(g), page: warm(g), k: 0, pace: 1,
+        go: function () { if (!gone) { gone = true; global.location.href = href; } }
+      };
+      // Picked while still pulling out of another: turn round from about here.
+      if (turned) dive.k = Math.min(0.5, turned / dive.to.depth);
+      document.body.classList.add('is-diving');
+      try { global.sessionStorage.setItem('dive', items[g].href); } catch (e) {}
+      setTimeout(dive.go, 6000);   // whatever happens, it gets there
+      request();
+    }
+
+    // Fetch a section's page and everything it needs to show itself, so they're
+    // in the browser's cache by the time it's opened (vercel.json lets them stay
+    // there a few minutes). Works in every browser, unlike load() below.
+    var warmed = [];
+    function warm(i) {
+      var w = warmed[i], now = Date.now();
+      if (w && now - w.at < 240000) return w;
+      w = warmed[i] = { at: now, ready: false };
+      function get(u) {
+        var ours = new URL(u).origin === global.location.origin;
+        return global.fetch(u, ours ? {} : { mode: 'no-cors' }).then(function (r) { return r.blob(); });
+      }
+      w.done = global.fetch(links[i].href).then(function (r) {
+        return r.text().then(function (html) {
+          var page = new DOMParser().parseFromString(html, 'text/html');
+          var files = [].map.call(page.querySelectorAll('link[rel="stylesheet"], script[src]'), function (e) {
+            return e.getAttribute('href') || e.getAttribute('src');
+          });
+          // And the ones it asks for in afterPaint([...]).
+          html.replace(/afterPaint\(\[([^\]]*)\]/g, function (_, list) {
+            list.replace(/'([^']+)'/g, function (_, f) { files.push(f); });
+          });
+          return Promise.all(files.map(function (f) {
+            var u = new URL(f, r.url).href;
+            return u.indexOf('/_vercel/') < 0 ? get(u) : null;
+          }));
+        });
+      }).catch(function () { warmed[i] = null; }).then(function () { w.ready = true; });
+      return w;
+    }
+
+    // Once the homepage has settled, get them all, one at a time, unless the
+    // visitor is saving data.
+    function warmAll() {
+      var net = global.navigator.connection || {};
+      if (net.saveData || /2g/.test(net.effectiveType || '')) return;
+      items.reduce(function (before, s, i) {
+        return s.href ? before.then(function () { return warm(i).done; }) : before;
+      }, Promise.resolve());
+    }
+    if (global.fetch && global.Promise) setTimeout(warmAll, 1500);
+
+    // Chrome and Edge can go further and build the page during the flight.
+    // Only once it's been picked, so nothing is loaded (or counted) for a look.
+    function load(href) {
+      if (!global.HTMLScriptElement || !HTMLScriptElement.supports || !HTMLScriptElement.supports('speculationrules')) return;
+      var s = document.createElement('script');
+      s.type = 'speculationrules';
+      s.textContent = JSON.stringify({ prerender: [{ urls: [href], eagerness: 'immediate' }] });
+      document.head.appendChild(s);
+    }
+
+    var this_ = this;
+
+    // Come back out of the branch this page was reached from. Anything else
+    // that isn't on the tree just gets the tree.
+    // url: that page, undefined if the browser won't say, null if there wasn't one.
+    this.leave = function (url) {
+      var g = -1;
+      try {
+        if (url === undefined) url = global.sessionStorage.getItem('dive');
+        global.sessionStorage.removeItem('dive');
+      } catch (e) {}
+      if (url && !reduced) links.forEach(function (a, i) {
+        if (items[i].href && a.href.replace(/\/$/, '') === new URL(url, a.href).href.split(/[?#]/)[0].replace(/\/$/, '')) g = i;
+      });
+      document.body.classList.remove('is-diving');
+      view.dive = 0;
+      sharpness(false);
+      dive = g < 0 ? null : { g: g, start: global.performance.now(), ms: RISE_MS, out: true, warm: 3, to: null };
+      if (dive) {
+        document.body.classList.add('is-rising');
+        // Its branch is still lit, then becomes one of five again.
+        for (var i = 0; i < GROUPS; i++) { hl[i] = i === g ? 1 : 0; vis[i] = i === g ? 1 : 0.32; }
+      }
+      if (raf !== null) { global.cancelAnimationFrame(raf); raf = null; }
+      frame(global.performance.now());
+    };
+
     /* What the scene layer (home/life.js) sees each frame: where the tree is,
        its segments, and how lit each part is. Read-only by convention. */
     var view = {
@@ -528,7 +828,8 @@
       buckets: buckets, box: box, hl: hl, vis: vis, prox: prox,
       hover: -1, ptr: ptr, items: items,
       SECTIONS: SECTIONS.length, TRUNK_G: TRUNK_G, ROOTS_G: ROOTS_G, STEM_G: STEM_G,
-      widthFor: function (len, g) { return widthFor(len, g); }
+      widthFor: function (len, g) { return widthFor(len, g); },
+      leaves: []  // where each leaf hangs, and how long it is: x, y, length, section
     };
 
     /* Lighting a part, and Family's label ---------------------------------- */
@@ -583,7 +884,7 @@
     function go(g, newTab) {
       if (g < 0 || !items[g] || !items[g].href) return;
       if (newTab) global.open(items[g].href, '_blank', 'noopener');
-      else global.location.href = items[g].href;
+      else enter(g);
     }
 
     /* Frame loop --------------------------------------------------------- */
@@ -595,14 +896,17 @@
     function frame(now) {
       raf = null;
       var started = global.performance ? performance.now() : 0;
-      var t = reduced ? 0 : now / 1000;
+      if (dive) { still += now - (last || now); last = now; } else last = 0;
+      var clock = (now - still) / 1000;
+      var t = reduced ? 0 : clock;
 
-      build(t);
+      if (!dive || !dive.to) build(t); // the tree holds still while you fly through it
+      if (dive && !dive.to) dive.to = gap(dive.g);
 
       var reach = Math.max(80, Math.min(W, H) * 0.13); // how far away a part starts to notice
       var mouse = ptr.inside && ptr.type === 'mouse';
       var g;
-      if (mouse) {
+      if (mouse && !dive) {
         var hit = measure(ptr.x, ptr.y, 10, reach);
         // A resting cursor shouldn't steal a part lit by keyboard focus.
         if (how !== 'anchor' || ptr.moved) setHover(hit, 'mouse');
@@ -640,9 +944,16 @@
       }
 
       view.W = W; view.H = H; view.scale = scale; view.ox = ox; view.oy = oy;
-      view.t = now / 1000; view.hover = hover;
+      view.t = clock; view.hover = hover;
       if (life) life.update(view);
-      draw();
+      if (dive && dive.out && now - dive.start >= dive.ms) {
+        dive = null;
+        view.dive = 0;
+        view.away = 1;
+        sharpness(false);
+        document.body.classList.remove('is-rising');
+      }
+      if (dive) drawDive(now, t); else draw();
       placeTag();
 
       // If this device can't keep up, drop the finest twigs until it can.
@@ -685,9 +996,12 @@
       var touch = ptr.type === 'touch';
       var g = measure(p.x, p.y, touch ? 18 : 10, 20);
       if (g < 0) { setHover(-1); request(); return; }
+      // On a phone the first tap lights the branch, the second goes. The page
+      // starts loading on the first.
       if (touch && (g !== hover || how !== 'anchor')) {
         setHover(g, 'anchor');
         request();
+        if (items[g] && items[g].href) warm(g);
         return;
       }
       go(g, ev.metaKey || ev.ctrlKey);
@@ -708,6 +1022,12 @@
         if (ev.pointerType === 'mouse') { setHover(i, 'name'); request(); }
       });
       a.addEventListener('pointerleave', function () { off('name'); });
+      a.addEventListener('pointerdown', function () { if (items[i].href) warm(i); });
+      a.addEventListener('click', function (ev) {
+        if (!items[i].href || ev.metaKey || ev.ctrlKey || ev.shiftKey || ev.altKey) return;
+        ev.preventDefault();
+        enter(i);
+      });
       a.addEventListener('focus', function () { setHover(i, 'anchor'); request(); });
       a.addEventListener('blur', function () { off('anchor'); });
     });
@@ -715,6 +1035,7 @@
     // Coming back with the back button: start unlit, not stuck on the last tap.
     global.addEventListener('pageshow', function (ev) {
       if (!ev.persisted) return;
+      if (!('onpagereveal' in global)) this_.leave();
       if (document.activeElement && document.activeElement.blur) document.activeElement.blur();
       setHover(-1);
       request();

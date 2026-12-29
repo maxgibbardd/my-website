@@ -24,8 +24,10 @@ phone).
   note under the name. Family's name only shows on hover or tap.
 - Click goes there in the same tab. Cmd/Ctrl-click or middle-click opens a new
   tab, like a normal link.
-- On a phone, tapping a name goes there. On a branch, the first tap lights it,
-  the second goes.
+- Picking a section flies through its branch and out the far side, into the page;
+  coming back pulls out of it again ("The dive" in `grove.js`).
+- On a phone, tapping a name goes there. On a branch, the first tap lights it
+  and starts loading the page, the second goes.
 - The tree sways slightly, like a tree in a breeze. With `prefers-reduced-motion`
   it holds still (no sway, no lean); brightening and hover still work.
 - Keyboard: tabbing to a name lights its part; Enter follows it.

@@ -6,6 +6,7 @@ What more than one page uses.
     house.css   what every public page shares: colors, type, the masthead
     tree.js     the original Processing fractal tree, ported (shown on Projects)
     theme.js    the light/dark switch in every masthead; remembers the choice
+    arrive.js   lets a page show itself before its heavy scripts run
     icons/      the masthead's icons, from Font Awesome Free (CC BY 4.0)
 
 ## Light and dark
@@ -35,7 +36,9 @@ elsewhere), like an editor in dark mode. A new section should pick its own
 small twist the same way rather than restyle the house.
 
 Navigating between pages cross-fades in browsers that support view
-transitions (`@view-transition` in `house.css`).
+transitions (`@view-transition` in `house.css`). Between the homepage
+and a section, the tree flies into that section's branch and back out
+(`home/grove.js`, "The dive").
 
 ## The tree
 

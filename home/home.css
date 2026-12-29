@@ -219,6 +219,13 @@ body.home {
   }
 }
 
+/* While flying into a branch or out of one, the names are out of the way. */
+.is-diving .limbs a.is-placed,
+.is-rising .limbs a.is-placed {
+  opacity: 0;
+  pointer-events: none;
+}
+
 /* Family's hover label: no box, just the name settling in beside the trunk. -- */
 
 .tag {
