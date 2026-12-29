@@ -833,7 +833,7 @@ The crown shrank into a small tree beside the "tree" link and grew back. Max:
 code is in 1ee0140.
 
 ### X7. Fly through the branch
-Status: trying (v2)
+Status: on main (608c2b9), on the original tree shape
 
 What: every branch is a smaller copy of the whole tree, so picking a section
 flies into that section's branch. The other sections fall away, the branch
@@ -873,7 +873,7 @@ To port: all of the above. On main, tapping a branch the second time calls `go()
 so it works there as it is.
 
 ### X8. Pages show themselves first
-Status: trying
+Status: on main (608c2b9)
 
 What: the end of a flight looked frozen on a phone. Between two pages the browser
 holds the old one still until the new one's first frame, and every page did its
@@ -947,3 +947,4 @@ Depends on: nothing, except that the `grove.js` part belongs to X7.
 - 2026-12-28: Max found X6 kind of basic and asked for something that plays into the fractal maths. X7: fly into the branch, which is itself a whole tree. X6 dropped.
 - 2026-12-28: Max: likes zooming into infinite branches, but it lags, and the tree should zoom off the screen rather than fade. X7 v2.
 - 2026-12-29: Max: still freezes as the next page loads. Pages now show themselves before their heavy work (X8). Two taps on a branch are back (H12).
+- 2026-12-29: Max: push the animation to main. X7 and X8 ported (608c2b9) without H1, H12, H13, the pond or Music.
