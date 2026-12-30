@@ -47,13 +47,15 @@
     woodpecker: true,  // H6
     squirrel: true,    // H7
     bird: true,        // H8 the Library's bird visiting
+    feeder: true,      // H17 the hummingbird's feeder (needs arrival)
     arrival: true      // H13, H14 the five animals that arrive when the page opens
   };
   ((/[?&]off=([\w,]+)/.exec(global.location.search) || [])[1] || '').split(',').forEach(function (k) {
     if (k in FEATURES) FEATURES[k] = false;
   });
   if (!FEATURES.leaves) FEATURES.falling = false;
-  // For checking: ?visit=squirrel|bird|fall makes that happen right away and often.
+  if (!FEATURES.arrival) FEATURES.feeder = false;
+  // For checking: ?visit=squirrel|bird|fall|hummer makes that happen right away and often.
   var FORCE = (/[?&]visit=(\w+)/.exec(global.location.search) || [])[1] || '';
 
   function hash(a, b) {
@@ -161,6 +163,14 @@
     legs: P('M 0 -2.6 L 0 0 M 2 -3 L 2 0')
   };
 
+  // The feeder, hanging from (0, 0).
+  var FEEDER = P && {
+    cap: P('M -2 14 L 2 14 L 3.4 17 L -3.4 17 Z'),
+    glass: P('M -3.4 17 C -6 17.6 -6 19 -6 20.500 L -6 31 C -6 33 -4 33.500 -3.500 35 L 3.500 35 C 4 33.500 6 33 6 31 L 6 20.500 C 6 19 6 17.6 3.4 17 Z'),
+    water: P('M -5.6 23 L 5.6 23 L 5.6 31 C 5.6 32.8 3.8 33.400 3.300 35 L -3.300 35 C -3.8 33.400 -5.6 32.8 -5.6 31 Z'),
+    dish: P('M -9 34.6 L 9 34.6 C 11.6 35.6 11.6 41 8.6 43 C 5 45.4 -5 45.4 -8.6 43 C -11.6 41 -11.6 35.6 -9 34.6 Z')
+  };
+
   // The owl's spread wings, from its left shoulder; mirrored for the right.
   var OWLWING = P && {
     // Broad and rounded, each feather ending in a soft bulge.
@@ -178,6 +188,7 @@
     var hoverWas = -1, shiver = [0, 0, 0, 0, 0];
     var K = 1, L = 10;
     var owl = null, pecker = null, squirrel = null, bird = null;
+    var feeder = null; // hangs from Training's branches: where
     var flock = null; // who's arriving; made once per visit, kept through resizes
     var reduced = false;
 
@@ -275,6 +286,7 @@
       // arriving) re-anchors everything, so whoever is mid-visit carries on.
       if (!squirrel && FEATURES.squirrel) squirrel = { state: 'away', next: born + (FORCE === 'squirrel' ? 1.5 : FEATURES.arrival ? rand(45, 60) : rand(14, 24)), up: !FEATURES.arrival };
       if (!bird && FEATURES.bird) bird = { state: 'away', next: born + (FORCE === 'bird' ? 1 : FEATURES.arrival ? rand(34, 48) : rand(22, 34)) };
+      feeder = FEATURES.feeder ? placeFeeder(v) : null;
       if (FEATURES.arrival && !reduced) {
         if (!flock) flock = makeFlock();
         flock.forEach(function (b) { if (b.kind === 'tern' || b.kind === 'hummer') b.perch = perchFor(v, b.g); });
@@ -370,6 +382,44 @@
       return best;
     }
 
+    /* The feeder (H17): sugar water on a wire under one of Training's branches.
+       It hangs in the emptiest space there, big enough for it and the bird. */
+    var WIRE = 15; // from the branch to the bottle's cap
+    function placeFeeder(v) {
+      var best = null, score = -Infinity, z = feederSize(), s = startDepth(v, 1), segs = [];
+      v.buckets.forEach(function (b, g) {
+        if (g === v.ROOTS_G) return;
+        b.forEach(function (row) {
+          if (row.len < 7) return;
+          for (var o = 0; o < row.n * 4; o += 4) segs.push([row.xy[o], row.xy[o + 1], row.xy[o + 2], row.xy[o + 3]]);
+        });
+      });
+      for (var d = s + 1; d <= s + 5; d++) {
+        for (var i = 0; v.buckets[1][d] && i < v.buckets[1][d].n; i++) {
+          [0.55, 0.8, 1].forEach(function (u) {
+            var q = seg(v, 1, d, i), x = lerp(q[0], q[2], u), y = lerp(q[1], q[3], u), room = Infinity;
+            if (x < 44 * z || x > v.W - 30 * z) return;
+            [[0, 20], [-9, 32], [9, 32], [-32, 24], [-42, 42], [-24, 48], [0, 50], [17, 45]].forEach(function (p) {
+              segs.forEach(function (l) { room = Math.min(room, away(x + p[0] * z, y + p[1] * z, l)); });
+            });
+            var sc = Math.min(room / z, 14) - (d - s) * 0.8;
+            if (sc > score) { score = sc; best = { d: d, i: i, u: u }; }
+          });
+        }
+      }
+      return best;
+    }
+    function away(x, y, l) {
+      var dx = l[2] - l[0], dy = l[3] - l[1], k = clamp(((x - l[0]) * dx + (y - l[1]) * dy) / (dx * dx + dy * dy || 1), 0, 1);
+      return Math.hypot(x - l[0] - dx * k, y - l[1] - dy * k);
+    }
+    function feederSize() { return Math.max(0.84, K) * 0.82; }
+    // Where it hangs now, barely swinging.
+    function hanging(v) {
+      var q = feeder && seg(v, 1, feeder.d, feeder.i);
+      return q && { x: lerp(q[0], q[2], feeder.u), y: lerp(q[1], q[3], feeder.u), th: reduced ? 0 : 0.018 * Math.sin(v.t * 1.1) };
+    }
+
     function birdSize() { return Math.max(0.84, K) * 1.2; }
 
     // Where each one is headed right now.
@@ -382,6 +432,11 @@
       if (b.kind === 'pecker') {
         q = bark(v);
         return q && pecker && [lerp(q.x1, q.x2, pecker.at) + q.w / 2, lerp(q.y1, q.y2, pecker.at)];
+      }
+      if (b.kind === 'hummer' && feeder) {
+        // In the air beside it, with its bill just in the flower.
+        var h = hanging(v), z = feederSize(), sx = -28.4 * z, sy = 45.4 * z;
+        return h && [h.x + sx * Math.cos(h.th) - sy * Math.sin(h.th), h.y + sx * Math.sin(h.th) + sy * Math.cos(h.th)];
       }
       q = b.perch && seg(v, b.g, b.perch.d, b.perch.i);
       return q && [q[2], q[3]];
@@ -396,7 +451,8 @@
     function land(v, b, t) {
       b.state = 'perch'; b.fly = false; b.landed = t; b.tilt = 0; b.next2 = t + rand(0.5, 1.4);
       shiver[b.g] = 1;
-      v.greet(b.g);
+      if (!b.again) v.greet(b.g);
+      if (b.kind === 'hummer' && feeder) { b.fly = true; b.sips = true; b.sip = 1; b.nextSip = t + rand(1.4, 2.2); }
       if (b.kind === 'pecker') pecker.nextPeck = t + 0.12;   // straight to work
       if (b.kind === 'owl') owl.blinkAt = t + 0.35;
     }
@@ -409,6 +465,12 @@
         // The finest twigs can be dropped on a slow device; stay where it was.
         var to = spotFor(v, b);
         if (to) { b.px = to[0]; b.py = to[1]; }
+        if (b.state === 'away') {
+          // Back to the feeder now and then. Its later visits don't light the name.
+          b.x = null;
+          if (t > b.back && !document.hidden) { b.state = 'in'; b.again = true; b.t0 = t; b.fly = true; b.face = 1; b.stay = rand(7, 12); }
+          continue;
+        }
         if (b.px == null) { flock.splice(n, 1); continue; }
         if (b.state === 'in') {
           if (t < b.t0) { b.x = null; continue; }
@@ -424,7 +486,18 @@
           }
         } else if (b.state === 'perch') {
           b.x = b.px; b.y = b.py;
-          if (t > b.next2) {
+          if (b.kind === 'hummer' && feeder) {
+            // It never lands: it hovers, bill in for a drink, slips back to look
+            // round, and comes in again.
+            if (t > b.nextSip) { b.sips = !b.sips; b.nextSip = t + (b.sips ? rand(1.4, 2.6) : rand(0.6, 1.3)); }
+            b.sip += ((b.sips ? 1 : 0) - b.sip) * 0.14;
+            var off = 1 - b.sip;
+            b.face = 1;
+            b.tilt = lerp(-0.14, 0.12, b.sip);
+            b.x -= (11 * off + 0.5 * off * Math.sin(t * 9)) * K;
+            b.y -= (4 * off - (0.25 + 1.1 * off) * Math.sin(t * 6.5)) * K;
+            if (t > b.next2) { b.blink = t; b.next2 = t + rand(1.2, 3); }
+          } else if (t > b.next2) {
             if (Math.random() < 0.55) b.face = -b.face; else b.blink = t;
             b.next2 = t + rand(0.6, b.kind === 'hummer' ? 1.4 : 2.8);
           }
@@ -437,7 +510,10 @@
           b.x = lerp(b.fx, -70, away);
           b.y = lerp(b.fy, v.H * 0.16, away) - Math.sin(k * Math.PI) * 24 * K;
           b.wing = Math.sin(t * 9); b.tilt = -0.2;
-          if (k >= 1) flock.splice(n, 1);
+          if (k >= 1) {
+            if (b.kind === 'hummer' && feeder) { b.state = 'away'; b.x = null; b.dur = 1.75; b.back = t + (FORCE === 'hummer' ? 2 : rand(16, 32)); }
+            else flock.splice(n, 1);
+          }
         }
       }
     }
@@ -462,7 +538,7 @@
         b.x = lerp(stops[i - 1][0], stops[i][0], u) + Math.sin(t * 13) * 1.2 * K;
         b.y = lerp(stops[i - 1][1], stops[i][1], u) + Math.sin(t * 17) * 1.5 * K;
         b.face = i === 3 ? -1 : 1;
-        b.tilt = lerp(-0.15, -0.6, u);
+        b.tilt = i === 4 ? lerp(-0.6, feeder ? 0.12 : -0.24, u) : lerp(-0.15, -0.6, u);
       },
       // In from the right, the way woodpeckers fly: a burst of beats up, wings
       // shut, and a dip.
@@ -644,7 +720,7 @@
       var target = 0;
       if (v.ptr.inside && v.ptr.type === 'mouse') target = clamp((v.ptr.x - x) / 260, -1, 1);
       // Just landed, it looks along the tree at the others.
-      if (flock && flock.length && !target) target = -0.8;
+      if (flock && !target && flock.some(function (b) { return b.state !== 'away'; })) target = -0.8;
       owl.look += (target - owl.look) * 0.06;
       if (t > owl.blinkAt + 0.16 && Math.random() < 0.004) owl.blinkAt = t;
       if (t > owl.nextTilt) {
@@ -964,8 +1040,37 @@
       drawPecker(ctx, v, t);
       drawSquirrel(ctx, v, t);
       drawBird(ctx, v, t);
+      drawFeeder(ctx, v, t);
       if (flock) flock.forEach(function (b) { if (b.x != null) PAINT[b.kind](ctx, b, t); });
       ctx.globalAlpha = 1;
+    }
+
+    // A small glass bottle upside down in a red dish, with a yellow flower on
+    // each side to drink from. The sugar water is clear, as it should be.
+    function drawFeeder(ctx, v, t) {
+      var h = P && hanging(v);
+      if (!h) return;
+      var z = feederSize(), bird = flock && flock.filter(function (b) { return b.kind === 'hummer' && b.state === 'perch'; })[0];
+      ctx.save();
+      ctx.translate(h.x, h.y); ctx.rotate(h.th); ctx.scale(z, z);
+      ctx.lineCap = 'round'; ctx.lineJoin = 'round';
+      ctx.strokeStyle = '#94816c'; ctx.lineWidth = 0.9;
+      ctx.beginPath(); ctx.moveTo(0, 0); ctx.lineTo(0, WIRE - 1); ctx.stroke();
+      fill(ctx, FEEDER.glass, 'rgba(206, 220, 214, 0.26)');
+      fill(ctx, FEEDER.water, 'rgba(236, 228, 200, 0.34)');
+      if (bird && bird.sip > 0.6) {
+        // A bubble goes up as it drinks.
+        var u = (t * 0.8) % 1;
+        ctx.fillStyle = 'rgba(255, 255, 255, ' + (0.55 * (1 - u)).toFixed(2) + ')';
+        circle(ctx, 0.8 + Math.sin(u * 9) * 0.5, 33 - u * 10, 0.8);
+      }
+      ctx.strokeStyle = 'rgba(150, 164, 156, 0.85)'; ctx.lineWidth = 0.8; ctx.stroke(FEEDER.glass);
+      ctx.strokeStyle = 'rgba(255, 255, 255, 0.4)'; ctx.beginPath(); ctx.moveTo(-3.4, 20.5); ctx.lineTo(-3.4, 29); ctx.stroke();
+      fill(ctx, FEEDER.cap, '#a34a3b');
+      fill(ctx, FEEDER.dish, '#a34a3b');
+      ctx.fillStyle = 'rgba(0, 0, 0, 0.16)'; ctx.fillRect(-9.6, 38.6, 19.2, 0.9);
+      [-6.5, 6.5].forEach(function (x) { ctx.fillStyle = '#d9b25a'; circle(ctx, x, 34.6, 1.9); ctx.fillStyle = '#6d3a26'; circle(ctx, x, 34.4, 0.7); });
+      ctx.restore();
     }
 
     function drawOwl(ctx, v, t) {

@@ -108,3 +108,6 @@ Fraunces, unchanged.
   fanned clusters of plain ovals in three tones (H15). Section colors stay: they match the names.
 - 2026-12-30: Max: quieter birds, especially Travel's and Training's; no dark outline, smaller
   hummingbird. They're now sized to sit among the leaves (H16).
+- 2026-12-30: Max: the hummingbird gets a sugar water feeder to use now and then (H17). No perch:
+  hummingbirds hover to feed.
+  It's the one animal that keeps coming back, so later visits stay quiet: no name lighting up.

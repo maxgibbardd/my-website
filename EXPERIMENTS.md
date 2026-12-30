@@ -340,6 +340,25 @@ Depends on: H14, and `tone()` from H15.
 
 To port: with H14.
 
+### H17. A feeder for the hummingbird
+Status: trying
+
+What: a small sugar water feeder hangs on a wire from Training's branches, in
+the emptiest spot there. The hummingbird flies to it when the page opens,
+instead of to a twig, and never lands: it hovers with its bill in the flower,
+slips back, and comes in again, a bubble going up the bottle. It leaves after 8 to 10 seconds and comes back for 7 to 12
+every 16 to 32. Only the first visit lights Training's name. With reduced motion the feeder hangs
+still, without the bird. `?off=feeder` puts the bird back on its twig;
+`?visit=hummer` brings it back after 2 seconds.
+
+Where: `home/life.js`: `FEEDER`, `placeFeeder()`, `hanging()`, `drawFeeder()`,
+the hummer lines in `spotFor()`, `land()` and `updateFlock()` (including the
+'away' state).
+
+Depends on: H14, H16.
+
+To port: with H14.
+
 ### H-docs. Home design notes
 `home/DESIGN.md` (new) and the "Life around the tree" section of
 `home/README.md`. Port along with whatever H features go over, trimmed to
@@ -1001,3 +1020,5 @@ Depends on: nothing, except that the `grove.js` part belongs to X7.
 - 2026-12-30: Max: the Library's shelf should be more realistic and whole: multi-shelf furniture, plants, calm and warm, human factors like the other pages (L4). On the branch for a look first.
 - 2026-12-30: Max likes the leaves on the Library's small tree more than the homepage's. The homepage tree wears them now (H15), in the section colors.
 - 2026-12-30: Max: the birds should be more subtle, mainly Travel's and Training's; didn't like the hummingbird's size or the black outline (H16). The others are fine.
+- 2026-12-30: Max: give the hummingbird a sugar water feeder to land on and use periodically (H17).
+- 2026-12-30: Max: no perch; hummingbirds hover and feed (H17).
