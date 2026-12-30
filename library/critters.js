@@ -26,9 +26,8 @@
 
   var stage = document.querySelector('.stage');
   var shelfWrap = document.querySelector('.shelf-wrap');
-  var board = document.querySelector('.board');
   var desk = document.getElementById('desk');
-  if (!stage || !board) return;
+  if (!stage || !shelfWrap) return;
 
   var reduced = false;
   try { reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches; } catch (e) {}
@@ -122,12 +121,9 @@
   function perches() {
     var list = [];
     document.querySelectorAll('.spine').forEach(function (s) {
-      if (s.classList.contains('is-out') || s.classList.contains('is-next')) return;
+      if (s.classList.contains('is-out')) return;
       var r = local(s.getBoundingClientRect());
       if (r.w < 1) return;
-      // Keep perches the visitor can see (the shelf can scroll sideways).
-      var w = local(shelfWrap.getBoundingClientRect());
-      if (r.x + r.w / 2 < w.x + 10 || r.x + r.w / 2 > w.x + w.w - 10) return;
       list.push({ kind: 'book', el: s, x: r.x + r.w / 2, y: r.y });
     });
     if (desk) {
@@ -244,7 +240,7 @@
         .sort(function (a, b) { return Math.abs(a.x - at.x) - Math.abs(b.x - at.x); });
       var path = [], from = at, n = 1 + Math.floor(Math.random() * 3);
       for (var i = 0; i < books.length && path.length < n; i++) {
-        if (Math.abs(books[i].x - from.x) > 60) break;
+        if (Math.abs(books[i].x - from.x) > 60 || Math.abs(books[i].y - from.y) > 130) break;
         path.push(books[i]); from = books[i];
       }
       if (!path.length) { wander(); return; }
@@ -424,9 +420,13 @@
 
   var mice = 0;
   function mouse(spine) {
-    var r = local(spine.getBoundingClientRect());
-    var b = local(board.getBoundingClientRect());
-    var w = local(shelfWrap.getBoundingClientRect());
+    // It lives inside its own shelf, so it slips out of sight behind the side.
+    var opening = spine.closest('.opening');
+    var o = opening.getBoundingClientRect(), s = spine.getBoundingClientRect();
+    var r = { x: s.left - o.left, w: s.width }, b = { y: o.height - 3 }, w = { x: 0, w: o.width };
+    var run = document.createElement('div');
+    run.className = 'run';
+    run.setAttribute('aria-hidden', 'true');
     var m = document.createElement('div');
     m.className = 'mouse';
     m.innerHTML =
@@ -439,14 +439,15 @@
         '<circle cx="28" cy="10" r="0.9" fill="#d8a9a0"/>' +
         '<g class="m-feet" stroke="#7a7068" stroke-width="1.1" stroke-linecap="round"><path class="m-f1" d="M10 15 L10.6 15.6"/><path class="m-f2" d="M17 15 L17.6 15.6"/></g>' +
       '</svg>';
-    layer.appendChild(m);
+    run.appendChild(m);
+    opening.appendChild(run);
     // It sits right where the book stood, on the shelf.
     var x = r.x + r.w / 2, y = b.y;
     var dir = (x - w.x < w.x + w.w - x) ? -1 : 1;   // out the nearer end
     m.classList.toggle('left', dir < 0);
     function put(px) { m.style.transform = 'translate(' + (px - 13).toFixed(1) + 'px,' + (y - 12).toFixed(1) + 'px)'; }
     put(x);
-    var end = dir < 0 ? w.x - 6 : w.x + w.w + 6;
+    var end = dir < 0 ? w.x - 20 : w.x + w.w + 20;
     // A beat for the book to lift, then it startles, then it's gone.
     return wait(380).then(function () {
       m.classList.add('startle');
@@ -459,11 +460,8 @@
         var e = t * t * (3 - 2 * t) * 0.35 + t * 0.65;
         var px = from + (end - from) * e;
         put(px);
-        // Slip out of sight past the end of the shelf.
-        var left = dir < 0 ? px - w.x : w.x + w.w - px;
-        m.style.opacity = Math.max(0, Math.min(1, left / 14));
       });
-    }).then(function () { m.remove(); });
+    }).then(function () { run.remove(); });
   }
 
   /* What happens on the shelf ------------------------------------------------ */
@@ -471,7 +469,7 @@
   document.addEventListener('book:take', function (ev) {
     var spine = ev.detail && ev.detail.spine;
     if (!spine || reduced) return;
-    if ((forceMouse || (mice < 2 && Math.random() < 0.2)) && !spine.classList.contains('is-next')) { mice++; mouse(spine); }
+    if ((forceMouse || (mice < 2 && Math.random() < 0.2))) { mice++; mouse(spine); }
     if (busy) return;
     var onIt = at && at.el === spine;
     // Off it goes when its book is taken; otherwise it sometimes comes to look.

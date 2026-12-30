@@ -1,12 +1,14 @@
 # Library
 
-What I'm reading, at `/library/`. The books stand on a shelf in the order I read
-them, with a timeline underneath ("Summer 2026", "Now", "Up next"), and a desk
-beside the shelf (below it on a phone).
+What I'm reading, at `/library/`: a low wooden bookcase with a desk beside it
+(below it on a phone). The top shelf holds what I'm reading and what's up next,
+the shelf below what I've finished, each in order and labeled on the shelf's
+front edge. A shelf that fills up spills onto a new one. The plants and the
+bookends only take room the books leave, and go when it's needed.
 
 Books are drawn to scale: spine height from the book's height, thickness from
 its page count, and the cover on the desk to match. Click a spine and the book
-slides straight up out of its slot, then glides to the desk while turning, so
+slides out toward you, then glides to the desk while turning, so
 its spine rotates round to its cover like a real book in your hand. The flying
 book is a small 3D box (cover, spine, page edges) moved with transforms only.
 Choosing another book while one is out sends the first home and the second out
@@ -32,8 +34,8 @@ every time, for checking it.
 
     index.html    the page
     books.js      the books: edit this to add one or write a note
-    library.css   this room's look: colorful spines, a wooden shelf, the desk
-    library.js    builds the shelf and timeline from books.js, opens a book
+    library.css   this room's look: colorful spines, the bookcase, plants, the desk
+    library.js    builds the bookcase from books.js, opens a book
     critters.js   the bird on the shelf and the mouse behind the books
     DESIGN.md     the direction for this room's look
 
@@ -42,9 +44,9 @@ every time, for checking it.
 Everything lives in `books.js`, one object per book, in reading order. The fields
 are listed at the top of that file.
 
-- Books with the same `when` sit together on the shelf, under that label.
-- `status` is `read`, `reading` (gets a bookmark ribbon) or `next` (drawn as an
-  outline, not on the shelf yet).
+- `status` picks the shelf. Books on a shelf with the same `when` share a label.
+- `status` is `read`, `reading` (gets a bookmark ribbon) or `next` (still
+  wrapped in brown paper; its `color` shows once it's `reading`).
 - `note` is my own take, in my words. Once it has something in it, it shows in
   place of the `about` line, in quotes and signed "– Me" (the page adds both).
 - `height` (inches) and `pages` set the book's size on the shelf and desk.

@@ -694,6 +694,25 @@ Where: `library/library.css` only: `.spine.is-out` and `.close`.
 
 Depends on: nothing.
 
+### L4. A whole bookcase
+Status: trying
+
+What: the plank is now a low wooden bookcase with depth, legs, two plants and
+bookends. Top shelf: reading now and up next. Below: finished. Labels sit on
+the shelves' front edges. Full shelves spill onto new ones; plants give up
+their room first. Spines read top to bottom, with rounded hardcovers and flat
+paperbacks. Up next is wrapped in brown paper instead of a dashed outline.
+Books tip out on hover and slide toward you when taken. The mouse runs inside
+its shelf. The line under the heading says which shelf is which.
+
+Where: all in `library/`: `library.js` ("The bookcase" block, `letter()`,
+`pulled` in `fly()`), `library.css` ("The bookcase" block, covers, `.run`),
+`critters.js` (`perches()`, `wander()`, `mouse()`), `index.html`, both docs.
+
+Depends on: L1 to L3 (on main).
+
+To port: copy the `library/` folder.
+
 ---
 
 ## Travel
@@ -948,3 +967,4 @@ Depends on: nothing, except that the `grove.js` part belongs to X7.
 - 2026-12-28: Max: likes zooming into infinite branches, but it lags, and the tree should zoom off the screen rather than fade. X7 v2.
 - 2026-12-29: Max: still freezes as the next page loads. Pages now show themselves before their heavy work (X8). Two taps on a branch are back (H12).
 - 2026-12-29: Max: push the animation to main. X7 and X8 ported (608c2b9) without H1, H12, H13, the pond or Music.
+- 2026-12-30: Max: the Library's shelf should be more realistic and whole: multi-shelf furniture, plants, calm and warm, human factors like the other pages (L4). On the branch for a look first.

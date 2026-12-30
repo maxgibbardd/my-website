@@ -5,7 +5,7 @@ inside the house rules in shared/README.md: same masthead, name font and path ba
 the room keeps its own wooden shelf, colorful spines and desk. -->
 
 ## Feeling
-A quiet reading room: peaceful and calm, a shelf of books in the order I read them, my own words
+A quiet reading room: peaceful and calm, a warm wooden bookcase with a couple of plants, my own words
 about each one, and a small bird keeping the shelf company.
 
 ## Who and when
@@ -18,14 +18,14 @@ Someone curious what I'm reading, browsing slowly; my own takes are what they ca
   more than now and then. One soft chirp at most, never before the visitor has clicked.
 
 ## Signature
-**Books you can take off the shelf.** A book slides up out of its slot and turns in your hand as it
+**Books you can take off the shelf.** A book slides out toward you and turns in your hand as it
 glides to the desk (kept as it was, polished).
 
 **The shelf's quiet company** (added, Max's idea): a little bird perched on the books, and once in
 a while a mouse hiding behind one.
 
 Where it recurs:
-1. Taking a book: the book lifts out and flies to the desk; if the bird was on it, the bird
+1. Taking a book: the book slides out and flies to the desk; if the bird was on it, the bird
    flutters off with a soft chirp; sometimes a mouse behind it startles and runs.
 2. Sitting still: the bird is still most of the time, then does a few quick things in a row
    (darting head turns, tail flick, blink, preen, fluff, a tiny hop to turn round); every 16 to
@@ -65,6 +65,10 @@ Fraunces throughout (house). Notes a touch larger for reading: 17.5px at 1.7 lin
 - The bird moves like a real small bird: quick, then still. Head turns snap and hold; the body
   tips with the flight path; wings flare up and legs drop to brake before landing
 - Thin spines get a wider invisible hit area, borrowed from thicker neighbors; targets never overlap
+- One light, from the upper left: left walls in shade, right walls lit, shadows fall right
+- The bookcase is seen straight on, each shelf a box set back in one-point perspective
+- Spines read top to bottom; books 9 inches and up are rounded hardcovers, the rest flat paperbacks
+- Plants are drawn, never animated, and never cover a book or take a tap
 - An open book leaves a tinted slot with its title, never a blank gap
 
 ## Decisions log
@@ -86,3 +90,9 @@ Fraunces throughout (house). Notes a touch larger for reading: 17.5px at 1.7 lin
 - 2026-12-28: The homepage's human factors pass, applied here. Spine titles readable on a phone and
   a level title on hover (recognition over recall), the open book's place marked and "Put it back"
   drawn as a button (signifiers), 44px targets on touch (Fitts's law). One tap already opened a book.
+- 2026-12-30: Max: the shelf should be more realistic and whole, a multi-shelf piece of furniture
+  with plants, still peaceful, warm and welcoming, using the human factors principles; smooth,
+  simple, modern, intuitive. The plank became a low bookcase. The shelf a book is on now says what
+  it is (reading and next on top, finished below). Up next is a book in brown paper and string
+  instead of a dashed outline. Hovering tips a book out; taking one slides it toward you, since it
+  can't go up through the shelf above.

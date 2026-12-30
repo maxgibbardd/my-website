@@ -6,8 +6,16 @@ body.library {
   background:
     radial-gradient(ellipse 60% 45% at 50% 38%, var(--ground-glow), transparent 75%),
     var(--ground);
-  --wood: #5a3d27;
-  --wood-edge: #7a5536;
+  --wood: #7a5438;
+  --wood-edge: #94694a;
+  --wood-deep: #4b3222;
+  --back: #3a281c;
+  --on-wood: #f6ead8;
+  --inlay: #c9a878;
+  --now-line: #b5d896;
+  --pot: #d9cbb6;
+  --pot-b: #a4583f;
+  --kraft: #c4a27a;
   --card: rgba(43, 32, 24, 0.55);
   --divider: rgba(214, 200, 177, 0.18);
   --paper: #efe6d4;
@@ -16,8 +24,16 @@ body.library {
 
 /* Light mode: a sunny reading room, same books, lighter wood. */
 :root[data-theme="light"] body.library {
-  --wood: #a87a4f;
-  --wood-edge: #c4976a;
+  --wood: #d2a878;
+  --wood-edge: #e2bf95;
+  --wood-deep: #b1875a;
+  --back: #c39c70;
+  --on-wood: #38261a;
+  --inlay: #7d5a37;
+  --now-line: #3c6420;
+  --pot: #f4ecdf;
+  --pot-b: #b9674a;
+  --kraft: #cfae86;
   --card: rgba(255, 255, 255, 0.6);
   --divider: rgba(90, 70, 50, 0.22);
   --paper: #fbf6ea;
@@ -77,98 +93,170 @@ body.library {
   margin-top: 48px;
 }
 
-/* The shelf -------------------------------------------------------------- */
+/* The bookcase ------------------------------------------------------------ */
 
-/* Every book stands right beside the next, whenever I read it. The timeline
-   below says when. */
+/* A low, modern bookcase in warm wood, seen straight on with the light coming
+   from the upper left. Each shelf is a box you can see into: back, underside,
+   two walls and a floor, set back in one-point perspective. */
 
 .shelf-wrap {
   position: relative;
-  overflow-x: auto;
-  padding: 30px 4px 4px;
-  scrollbar-width: thin;
+  padding: 0 4px;
 }
 
 .shelf {
-  display: flex;
-  align-items: flex-end;
-  justify-content: center;
-  width: max-content;
-  min-width: 100%;
-  gap: 3px;
-  min-height: 270px;
-  padding: 0 12px;
-  box-sizing: border-box;
+  position: relative;
+  z-index: 1;
+  padding-top: 12px;
+  border-radius: 5px 5px 3px 3px;
+  background:
+    linear-gradient(to bottom, var(--wood-edge) 0 1.5px, transparent 1.5px),
+    linear-gradient(to right, var(--wood-edge) 0 1.5px, transparent 1.5px calc(100% - 2px), rgba(0, 0, 0, 0.22) calc(100% - 2px)),
+    linear-gradient(105deg, color-mix(in srgb, var(--wood) 88%, var(--wood-edge)), var(--wood) 60%, color-mix(in srgb, var(--wood) 88%, var(--wood-deep)));
 }
 
-.group {
+.bay {
+  position: relative;
+}
+
+.opening {
+  position: relative;
+  margin: 0 12px;
+  background: var(--back);
+}
+
+.opening > .back,
+.opening > .roof,
+.opening > .wall,
+.opening > .floor {
+  position: absolute;
+  pointer-events: none;
+}
+
+/* The back panel, with the shade the shelf above throws on it. */
+.back {
+  inset: 12px 13px 8px;
+  background:
+    linear-gradient(to bottom, rgba(0, 0, 0, 0.42), rgba(0, 0, 0, 0.1) 34%, transparent 60%),
+    linear-gradient(to right, rgba(0, 0, 0, 0.28), transparent 22% 88%, rgba(0, 0, 0, 0.12)),
+    var(--back);
+}
+
+.roof {
+  inset: 0 0 auto;
+  height: 12px;
+  background: color-mix(in srgb, var(--wood-deep) 62%, #120a05);
+  clip-path: polygon(0 0, 100% 0, calc(100% - 13px) 100%, 13px 100%);
+}
+
+.wall {
+  top: 0;
+  bottom: 0;
+  width: 13px;
+}
+
+/* The light comes from the left, so the left wall is in shade and the right
+   one catches it. */
+.wall.left {
+  left: 0;
+  background: linear-gradient(to bottom, rgba(0, 0, 0, 0.4), rgba(0, 0, 0, 0.12)), color-mix(in srgb, var(--wood-deep) 78%, #120a05);
+  clip-path: polygon(0 0, 100% 12px, 100% calc(100% - 8px), 0 100%);
+}
+
+.wall.right {
+  right: 0;
+  background: linear-gradient(to bottom, rgba(0, 0, 0, 0.36), transparent 55%), var(--wood-deep);
+  clip-path: polygon(100% 0, 0 12px, 0 calc(100% - 8px), 100% 100%);
+}
+
+.floor {
+  inset: auto 0 0;
+  height: 8px;
+  background: linear-gradient(to bottom, var(--wood-deep), var(--wood));
+  clip-path: polygon(13px 0, calc(100% - 13px) 0, 100% 100%, 0 100%);
+}
+
+.row {
+  position: absolute;
+  inset: 0 5px 2px;
   display: flex;
   align-items: flex-end;
-  justify-content: center;
-  gap: 3px;
+  gap: 1px;
+}
+
+.spine,
+.book3d .spine-face {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  box-sizing: border-box;
+  padding: 6px 0 8px;
+  border-radius: 1.5px 1.5px 1px 1px;
+  /* A flat paperback spine: a crease down each side, lit from the left. */
+  background:
+    linear-gradient(to right, rgba(0, 0, 0, 0.2) 0, rgba(255, 255, 255, 0.14) 1.5px, transparent 4px calc(100% - 5px), rgba(0, 0, 0, 0.16) calc(100% - 3px), rgba(0, 0, 0, 0.32)),
+    linear-gradient(to bottom, rgba(255, 255, 255, 0.07), transparent 20% 78%, rgba(0, 0, 0, 0.16)),
+    var(--c);
+  color: var(--k);
 }
 
 .spine {
   position: relative;
-  display: flex;
-  align-items: center;
-  justify-content: center;
   flex: none;
-  padding: 0;
   border: 0;
-  border-radius: 3px 3px 1px 1px;
-  background: var(--c);
-  color: var(--k);
-  box-shadow:
-    inset 2px 0 0 rgba(255, 255, 255, 0.16),
-    inset -3px 0 0 rgba(0, 0, 0, 0.16),
-    0 2px 0 rgba(0, 0, 0, 0.25);
+  box-shadow: 5px 0 9px -2px rgba(0, 0, 0, 0.42), 0 2px 3px rgba(0, 0, 0, 0.4);
   font: inherit;
   cursor: pointer;
-  transition: transform 260ms cubic-bezier(0.2, 0.7, 0.2, 1);
+  transform-origin: 50% 100%;
+  transition: transform 240ms cubic-bezier(0.2, 0.7, 0.2, 1), filter 200ms ease;
 }
 
-/* Two bands near the top and bottom, like a real binding. */
-.spine::before,
-.spine::after {
-  content: "";
-  position: absolute;
-  left: 0;
-  right: 0;
-  height: 2px;
-  background: rgba(0, 0, 0, 0.18);
+/* A hardcover's spine is rounded, with a band pressed in at each end. */
+.spine.hard,
+.book3d .spine-face.hard {
+  padding: 15px 0 14px;
+  border-radius: 3px 3px 2px 2px / 2px;
+  background:
+    linear-gradient(to bottom, transparent 9px, rgba(0, 0, 0, 0.2) 9px 10px, rgba(255, 255, 255, 0.14) 10px 11px, transparent 11px calc(100% - 11px), rgba(0, 0, 0, 0.2) calc(100% - 11px) calc(100% - 10px), rgba(255, 255, 255, 0.14) calc(100% - 10px) calc(100% - 9px), transparent calc(100% - 9px)),
+    linear-gradient(to right, rgba(0, 0, 0, 0.38), rgba(0, 0, 0, 0.08) 16%, rgba(255, 255, 255, 0.13) 32%, transparent 56%, rgba(0, 0, 0, 0.12) 82%, rgba(0, 0, 0, 0.42)),
+    var(--c);
 }
 
-.spine::before {
-  top: 12px;
-}
-
-.spine::after {
-  bottom: 12px;
+.spine-title,
+.spine-author {
+  writing-mode: vertical-rl;
+  line-height: 1;
+  white-space: nowrap;
 }
 
 .spine-title {
-  writing-mode: vertical-rl;
-  transform: rotate(180deg);
+  margin: auto 0;
+  overflow: hidden;
+  max-height: 100%;
   font-weight: 560;
   letter-spacing: 0.01em;
-  line-height: 1;
-  white-space: nowrap;
-  overflow: hidden;
   text-overflow: ellipsis;
-  max-height: calc(100% - 24px);
 }
 
-/* Hover: the book slides up a little in its slot, nothing more. Only with a
-   mouse: on a phone a tap would leave the book stuck half-lifted. */
+.spine-author {
+  font-size: 11px;
+  font-weight: 460;
+}
+
+/* Hover: the book tips out toward you, the way you'd hook a finger over its
+   top. Only with a mouse: on a phone a tap would leave it stuck half out. */
 @media (hover: hover) {
   .spine:hover {
-    transform: translateY(-8px);
+    transform: perspective(520px) rotateX(-9deg);
+    z-index: 2;
   }
 }
 
 .spine:focus-visible {
-  transform: translateY(-8px);
+  transform: perspective(520px) rotateX(-9deg);
+  z-index: 2;
+  outline: 2px solid var(--on-wood);
+  outline-offset: 2px;
 }
 
 /* The part of the shelf that picks this book. library.js sets its sides so
@@ -188,7 +276,7 @@ body.library {
 /* Choosing: the book under the cursor stands out, the rest step back (L2). */
 @media (hover: hover) {
   .shelf.is-choosing .spine:not(:hover):not(:focus-visible) {
-    filter: brightness(0.72) saturate(0.85);
+    filter: brightness(0.76) saturate(0.9);
   }
 }
 
@@ -197,13 +285,15 @@ body.library {
   top: 0;
   left: 0;
   z-index: 4;
-  font-size: 17px;
+  padding: 2px 9px;
+  border-radius: 4px;
+  background: var(--ground);
+  font-size: 15px;
   font-style: italic;
   font-weight: 500;
   line-height: 1.4;
   color: var(--ink);
   white-space: nowrap;
-  text-shadow: 0 0 8px var(--ground), 0 0 3px var(--ground);
   opacity: 0;
   pointer-events: none;
   transition: opacity 160ms ease;
@@ -213,88 +303,138 @@ body.library {
   opacity: 1;
 }
 
-/* While a book is out, its place on the shelf stays marked: a tint of the book
-   with its title, so you can see which one is open. Press it to put the book
-   back (L3). */
+/* While a book is out, its place on the shelf stays marked: a shaded gap with
+   its title, so you can see which one is open. Press it to put the book back (L3). */
 .spine.is-out,
 .spine.is-out:hover {
   transform: none;
   transition: none;
-  background: color-mix(in srgb, var(--c) 20%, transparent);
-  color: var(--ink-soft);
-  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--c) 65%, transparent);
-  outline: none;
+  background: linear-gradient(to right, rgba(0, 0, 0, 0.34), rgba(0, 0, 0, 0.08)), color-mix(in srgb, var(--c) 26%, #21160f);
+  color: #e9dcc8;
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--c) 60%, transparent);
 }
 
 .spine.is-out::before,
-.spine.is-out::after,
 .spine.is-out .ribbon {
   display: none;
 }
 
-.spine.is-out:focus-visible {
-  outline: 2px solid var(--accent);
-  outline-offset: 2px;
-}
-
-/* Up next: not on the shelf yet, just an outline waiting for it. */
-.spine.is-next {
-  background: transparent;
-  color: var(--c);
-  box-shadow: none;
-  outline: 2px dashed var(--c);
-  outline-offset: -2px;
+/* Up next: still wrapped in brown paper and string. */
+.is-next {
+  --c: var(--kraft) !important;
+  --k: #35230f !important;
 }
 
 .spine.is-next::before,
-.spine.is-next::after {
-  display: none;
+.book3d.is-next .spine-face::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 19%;
+  height: 2px;
+  background: repeating-linear-gradient(100deg, #f3e7d2 0 2px, #c9b48f 2px 3px);
+  box-shadow: 0 1px 1px rgba(0, 0, 0, 0.35);
 }
 
-/* A bookmark ribbon on the ones I'm reading now. */
+.is-next .spine-title {
+  margin-top: 16px;
+}
+
+.cover.is-next::after,
+.book3d.is-next .front::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background:
+    linear-gradient(#f0e3cc, #d3bf9c) 0 81% / 100% 2px no-repeat,
+    linear-gradient(to right, #f0e3cc, #d3bf9c) 84% 0 / 2px 100% no-repeat;
+  filter: drop-shadow(0 1px 1px rgba(0, 0, 0, 0.35));
+}
+
+/* A bookmark standing up out of the ones I'm reading now. */
 .ribbon {
   position: absolute;
-  top: -14px;
-  right: calc(50% - 4px);
-  width: 8px;
-  height: 26px;
-  background: var(--accent);
-  clip-path: polygon(0 0, 100% 0, 100% 100%, 50% 78%, 0 100%);
+  top: -11px;
+  right: 22%;
+  width: 7px;
+  height: 11px;
+  border-radius: 1px 1px 0 0;
+  background: linear-gradient(to bottom, transparent 55%, rgba(0, 0, 0, 0.3)), #a9cf87;
 }
 
+/* Plants and the bookend. */
+.decor {
+  position: relative;
+  flex: none;
+  pointer-events: none;
+}
+
+.decor svg {
+  display: block;
+  overflow: visible;
+}
+
+.decor.bookend {
+  margin-right: 6px;
+  filter: drop-shadow(4px 1px 4px rgba(0, 0, 0, 0.35));
+}
+
+.decor.sapling {
+  width: 76px;
+  margin: 0 1px 0 0;
+  filter: drop-shadow(4px 1px 4px rgba(0, 0, 0, 0.3));
+}
+
+.decor.pothos {
+  z-index: 3;
+  width: 76px;
+  margin-left: auto;
+  filter: drop-shadow(4px 2px 4px rgba(0, 0, 0, 0.32));
+}
+
+.stone { fill: #8b8b7c; }
+.stone-light { stroke: rgba(255, 255, 255, 0.3); stroke-width: 1.2; }
+.pot { fill: var(--pot); }
+.pot.b { fill: var(--pot-b); }
+.pot-rim { fill: color-mix(in srgb, var(--pot) 90%, #fff); }
+.pot-shade { fill: rgba(40, 20, 8, 0.16); }
+.stem { fill: none; stroke: #6d8a4b; stroke-width: 1.4; }
+.vein { fill: none; stroke: rgba(255, 255, 255, 0.22); stroke-width: 0.8; }
+.leaf.l0 { fill: #5f8a4a; }
+.leaf.l1 { fill: #74a057; }
+.leaf.l2 { fill: #4c763f; }
+.bark { fill: none; stroke: #8a6a4c; stroke-linecap: round; }
+
+/* A shelf's front edge, with the labels on it. */
 .board {
-  width: max-content;
-  min-width: 100%;
-  box-sizing: border-box;
-  height: 14px;
-  border-radius: 3px;
-  background: linear-gradient(to bottom, var(--wood-edge), var(--wood) 40%, color-mix(in srgb, var(--wood) 70%, #000));
-  box-shadow: 0 8px 18px rgba(0, 0, 0, 0.35);
+  height: 3px;
+  margin: 0 12px;
+  background: linear-gradient(to bottom, var(--wood-edge), var(--wood));
 }
 
-/* The timeline under the shelf: a bracket under each stretch of books, and a
-   line down to its label. library.js places the labels and draws the lines. */
 .timeline {
   position: relative;
-  height: 66px;
-  margin: 7px 0 0;
+  height: 42px;
+  margin: 0;
   padding: 0;
   list-style: none;
 }
 
 .timeline li {
   position: absolute;
-  top: 40px;
+  top: 17px;
   left: 0;
-  font-size: 15px;
+  font-size: 14.5px;
   font-style: italic;
+  font-weight: 460;
   line-height: 1.4;
-  color: var(--ink-mute);
+  color: var(--on-wood);
   white-space: nowrap;
 }
 
 .timeline li.is-now {
-  color: var(--ink);
+  font-weight: 640;
 }
 
 .links {
@@ -304,7 +444,7 @@ body.library {
   height: 100%;
   overflow: visible;
   fill: none;
-  stroke: var(--ink-faint);
+  stroke: var(--inlay);
   stroke-width: 1.2;
   stroke-linecap: round;
   stroke-linejoin: round;
@@ -312,8 +452,45 @@ body.library {
 }
 
 .links .is-now {
-  stroke: var(--accent);
-  stroke-width: 1.6;
+  stroke: var(--now-line);
+  stroke-width: 1.8;
+}
+
+/* Two short tapered legs, and the shade under the case. */
+.legs {
+  position: relative;
+  height: 30px;
+}
+
+.legs::before,
+.legs::after {
+  content: "";
+  position: absolute;
+  top: 0;
+  width: 20px;
+  height: 26px;
+  background: linear-gradient(to bottom, rgba(0, 0, 0, 0.5), transparent 45%), var(--wood-deep);
+}
+
+.legs::before {
+  left: 26px;
+  clip-path: polygon(30% 0, 100% 0, 35% 100%, 0 100%);
+}
+
+.legs::after {
+  right: 26px;
+  clip-path: polygon(0 0, 70% 0, 100% 100%, 65% 100%);
+}
+
+.shelf-wrap::after {
+  content: "";
+  position: absolute;
+  left: 3%;
+  right: 3%;
+  bottom: -4px;
+  height: 14px;
+  border-radius: 50%;
+  background: radial-gradient(closest-side, var(--lift-shadow), transparent);
 }
 
 /* The desk ---------------------------------------------------------------- */
@@ -372,29 +549,23 @@ body.library {
 }
 
 .cover {
+  position: relative;
   display: flex;
   flex-direction: column;
   justify-content: space-between;
   padding: 1em 0.9em;
-  border-radius: 2px 6px 6px 2px;
-  background: var(--c);
+  border-radius: 2px 4px 4px 2px;
+  background:
+    linear-gradient(to right, rgba(0, 0, 0, 0.2), rgba(255, 255, 255, 0.12) 3px, transparent 6px, rgba(0, 0, 0, 0.16) 9px, transparent 12px),
+    linear-gradient(120deg, rgba(255, 255, 255, 0.1), transparent 45%, rgba(0, 0, 0, 0.1)),
+    var(--c);
   color: var(--k);
   box-shadow:
-    inset 5px 0 0 rgba(0, 0, 0, 0.14),
     0 10px 24px var(--lift-shadow);
 }
 
 .cover.is-hidden {
   visibility: hidden;
-}
-
-.cover.is-next,
-.book3d.is-next .front {
-  background: var(--ground);
-  color: var(--c);
-  box-shadow: none;
-  outline: 2px dashed var(--c);
-  outline-offset: -2px;
 }
 
 .cover-title {
@@ -531,45 +702,19 @@ body.library {
   flex-direction: column;
   justify-content: space-between;
   padding: 1em 0.9em;
-  border-radius: 2px 6px 6px 2px;
-  background: var(--c);
+  border-radius: 2px 4px 4px 2px;
+  background:
+    linear-gradient(to right, rgba(0, 0, 0, 0.2), rgba(255, 255, 255, 0.12) 3px, transparent 6px, rgba(0, 0, 0, 0.16) 9px, transparent 12px),
+    linear-gradient(120deg, rgba(255, 255, 255, 0.1), transparent 45%, rgba(0, 0, 0, 0.1)),
+    var(--c);
   color: var(--k);
   box-shadow:
-    inset 5px 0 0 rgba(0, 0, 0, 0.14),
     0 18px 30px var(--lift-shadow);
 }
 
 .book3d .back {
   border-radius: 6px 2px 2px 6px;
   background: color-mix(in srgb, var(--c) 82%, #000);
-}
-
-.book3d .spine-face {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  border-radius: 3px 3px 1px 1px;
-  background: var(--c);
-  color: var(--k);
-  box-shadow: inset 2px 0 0 rgba(255, 255, 255, 0.16), inset -3px 0 0 rgba(0, 0, 0, 0.16);
-}
-
-.book3d .spine-face::before,
-.book3d .spine-face::after {
-  content: "";
-  position: absolute;
-  left: 0;
-  right: 0;
-  height: 2px;
-  background: rgba(0, 0, 0, 0.18);
-}
-
-.book3d .spine-face::before {
-  top: 12px;
-}
-
-.book3d .spine-face::after {
-  bottom: 12px;
 }
 
 /* Page edges: fine stripes in paper color. */
@@ -583,14 +728,6 @@ body.library {
   background:
     repeating-linear-gradient(0deg, rgba(0, 0, 0, 0.06) 0 1px, transparent 1px 3px),
     var(--paper);
-}
-
-.book3d.is-next .spine-face {
-  background: var(--ground);
-  color: var(--c);
-  box-shadow: none;
-  outline: 2px dashed var(--c);
-  outline-offset: -2px;
 }
 
 /* ------------------------------------------------------------------------- */
@@ -630,7 +767,7 @@ body.library {
   }
 
   .timeline li {
-    font-size: 13px;
+    font-size: 14px;
   }
 
   .desk {
@@ -776,6 +913,15 @@ body.library {
 @keyframes breathe {
   from { transform: scale(1, 1); }
   to { transform: scale(1.012, 1.025); }
+}
+
+/* The inside of a shelf, for the mouse to run along. */
+.run {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  z-index: 2;
+  pointer-events: none;
 }
 
 /* The mouse: ears up and a little jump when the book lifts, then it runs. */
