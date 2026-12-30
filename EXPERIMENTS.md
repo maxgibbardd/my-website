@@ -473,6 +473,36 @@ Depends on: H14, H18 (`beat()`, `between()`).
 
 To port: with H14.
 
+### H23. One at a time, and they stay where they were
+Status: trying
+
+What:
+- The five arrive one after another, left to right, landing about every 1.25
+  seconds (1.8 to 6.8 s) instead of all inside three and a half. The hummingbird
+  returns every 45 to 90 seconds instead of 16 to 32.
+- Going to a section and back leaves everything in place: who's where, the
+  acorn, the leaves. Nobody arrives twice. If you leave before someone has
+  arrived, they're there when you return. Time stops while you're away, also in
+  another tab. A reload, a new tab, or half an hour away starts over.
+- Resizing the window no longer makes the leaves bud again or resets the
+  woodpecker.
+- Faster: fixed wobble, sway and roots are remembered instead of worked out for
+  every branch every frame (the tree is identical, pixel for pixel); a twig's
+  leaves share their maths; four leaves to a cluster, was five.
+  Script per frame, desktop / phone size, in headless Chromium: main 4.1 / 1.3 ms,
+  before 7.5 / 3.5, now 4.0 / 1.3. Script and painting in software: main 9.8 / 3.1, before
+  18 to 28 / 9, now 13.3 / 5.7. What's left over main is painting the leaves.
+
+Where: `home/life.js`: times in `makeFlock()`, `keep()`, `restore()`, `shifted()`,
+`KEEP`, the `kept` lines in `anchor()`, `aim()`, `oval()`, `where()`.
+`home/grove.js`: `seen` in `frame()`, `jitter()`, `sway()`, `keepRoots` in
+`build()`, `gap()` asks `life.where()`.
+
+Depends on: H14 to H22. The `grove.js` caching stands alone and could go to
+`main` by itself.
+
+To port: with H14.
+
 ### H-docs. Home design notes
 `home/DESIGN.md` (new) and the "Life around the tree" section of
 `home/README.md`. Port along with whatever H features go over, trimmed to
@@ -1141,3 +1171,4 @@ Depends on: nothing, except that the `grove.js` part belongs to X7.
 - 2026-12-30: Max: have the squirrel pick an acorn off the tree and plant it under a little bump; click the bump and the acorn comes out, and the squirrel puts it back (H20).
 - 2026-12-30: Max: which woodpeckers live in eastern PA? Give the woodpecker the same realistic treatment (H21).
 - 2026-12-30: Max: now the owl too: from eastern PA, with quiet, smooth flight (H22).
+- 2026-12-30: Max: stagger the entrances; when you visit a page and come home, everyone should be where they were, not enter again; and don't slow the site down (H23).

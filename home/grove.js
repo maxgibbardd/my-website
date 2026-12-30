@@ -137,7 +137,17 @@
   }
 
   // Fixed per-branch wobble in [-JITTER, JITTER].
+  // It never changes, and the tree asks for thousands every frame, so each is
+  // worked out once and remembered (H23).
+  var wobbles = [];
   function jitter(d, p) {
+    if (p >= 4096) return wobble(d, p);
+    var row = wobbles[d];
+    if (!row) { row = wobbles[d] = new Float64Array(4096); row.fill(9); }
+    var j = row[p];
+    return j === 9 ? (row[p] = wobble(d, p)) : j;
+  }
+  function wobble(d, p) {
     var x = Math.sin(d * 127.1 + p * 311.7 + SEED * 74.7) * 43758.5453;
     return (x - Math.floor(x) - 0.5) * 2 * JITTER;
   }
@@ -259,18 +269,25 @@
     var hover = -1, how = 'none'; // 'mouse' is over a branch, 'name' over a section's name, 'anchor' tapped or focused
     var ptr = { x: 0, y: 0, inside: false, type: 'mouse', moved: false };
     var raf = null;
+    var seen = 0; // when the last frame was
     var still = 0, last = 0; // time spent flying, which the sway and the animals sit out
     var dive = null;        // { g, from, to, ... } while flying into or out of a branch (X7)
     var greeted = []; // when each section was last greeted by a landing bird (H13)
 
     function sway(t, d, node) {
       if (reduced) return 0;
+      // Only 61 different sways per generation, however many branches share them.
+      if (t !== swayAt) { swayAt = t; sways.fill(9); }
+      var i = d * 61 + node % 61, was = sways[i];
+      if (was !== 9 && was !== undefined) return was;
       var gust = 0.7 + 0.3 * Math.sin(t * 0.23 + 1.1);
       var bend = 0.009 * gust * Math.sin(t * 0.85 + d * 0.32);
       var k = Math.min(1, d / MAX_DEPTH);
       var flutter = 0.035 * k * k * Math.sin(t * 2.6 + (node % 61) * 1.9 + d);
+      if (i < sways.length) sways[i] = bend + flutter;
       return bend + flutter;
     }
+    var swayAt = null, sways = new Float64Array(61 * 40);
 
     /* Walk the whole tree once. emit(group, depth, x1, y1, x2, y2, len).
        pulls: per-section lean toward the cursor, or null.
@@ -316,7 +333,7 @@
           var tl = sh ? sh.l : TURN_L, tr = sh ? sh.r : TURN_R;
           // Curl pulls a branch back toward vertical, harder the further it has
           // turned, so the outer limbs arc over instead of curling under.
-          var wrapped = Math.atan2(Math.sin(ang), Math.cos(ang));
+          var wrapped = ang > -Math.PI && ang < Math.PI ? ang : Math.atan2(Math.sin(ang), Math.cos(ang));
           var c = sh ? -sh.curl * wrapped * Math.min(1, (d - 1) / 4) : 0;
           var nl = len * ratio * (1 + jitter(d + 40, p * 2) * LEN_JITTER / JITTER);
           var nr = len * ratio * (1 + jitter(d + 40, p * 2 + 1) * LEN_JITTER / JITTER);
@@ -325,7 +342,7 @@
         }
       })(x0, y0, TRUNK * s * TRUNK_SHOW, trunkAng, 0, 0, TRUNK_G);
 
-      if (walk) return;
+      if (walk || keepRoots) return;
       ROOTS.forEach(function (r, i) {
         (function root(x, y, len, ang, d, p) {
           var x2 = x + Math.sin(ang) * len;
@@ -458,9 +475,15 @@
       return Math.max(w, least || 0.6);
     }
 
+    var keepRoots = false, rootsFor = '';
     function build(t) {
       var g, d;
+      // The roots don't sway, so they only grow again when the tree changes size.
+      var key = scale + ',' + ox + ',' + oy + ',' + stop;
+      keepRoots = key === rootsFor;
+      rootsFor = key;
       for (g = 0; g < GROUPS; g++) {
+        if (keepRoots && g === ROOTS_G) continue;
         for (d = 0; d <= MAX_DEPTH; d++) buckets[g][d].n = 0;
         var b0 = box[g]; b0[0] = b0[1] = Infinity; b0[2] = b0[3] = -Infinity;
         cen[g][0] = cen[g][1] = cen[g][2] = 0;
@@ -481,6 +504,7 @@
           cen[g][0] += (x1 + x2) / 2; cen[g][1] += (y1 + y2) / 2; cen[g][2]++;
         }
       });
+      keepRoots = false;
     }
 
     /* Distance from a point to each group's nearest branch edge (into dist[]),
@@ -587,6 +611,7 @@
     // every side and just enough room to get through. Returns how far in the
     // camera has to go for the last of them to leave the screen.
     function gap(g) {
+      if (life && life.where) life.where(view, g);   // only this needs to know where the leaves are
       var b = box[g], half = Math.sqrt(W * W + H * H) / 2;
       var need = half / DIVE_ZOOM, best = null;
       var N = 31, i, j, n;
@@ -924,6 +949,10 @@
 
     function frame(now) {
       raf = null;
+      // Away in another tab, or in the browser's memory while you were on another
+      // page: nothing happened here meanwhile (H23).
+      if (seen && now - seen > 500 && !(dive && last)) still += now - seen;
+      seen = now;
       var started = global.performance ? performance.now() : 0;
       if (dive) { still += now - (last || now); last = now; } else last = 0;
       var clock = (now - still) / 1000;

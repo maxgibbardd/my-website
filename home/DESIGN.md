@@ -19,7 +19,7 @@ of the technical side and its own kind of creativity.
 - The animals are small, natural colors, and mostly still. One squirrel run every 30 to 55
   seconds, one bird visit every 35 to 70. They never cover a label. The one thing
   you can click is the squirrel's bump (H20).
-- One big moment, on opening: five animals arrive (H14). It happens once, takes about three seconds,
+- One big moment, on opening: five animals arrive (H14). It happens once a visit, one at a time, over about seven seconds,
   and every landing points at a section. Nothing waits for it.
 - After that, nothing loops loudly; the busiest thing is a leaf falling every 5 to 11 seconds.
 
@@ -121,3 +121,5 @@ Fraunces, unchanged.
   It gives up the Projects green; the leaves and the name still carry it.
 - 2026-12-30: Max: a local owl with quiet, smooth flight: a great horned (H22). Few beats, a long
   glide, a soft landing that hardly stirs the leaves.
+- 2026-12-30: Max: entrances one at a time, and only once: coming home from a section finds everyone
+  where you left them (H23). About seven seconds in all; the names work from the start.

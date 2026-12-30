@@ -216,6 +216,8 @@
     /* Place everything once the tree knows its size. -------------------- */
     function anchor(v) {
       need = false;
+      var t = v.t, first = !flock && !kept, wasOwl = owl, wasPecker = pecker;
+      if (kept) born = t - 60;   // back from another page: nothing buds or arrives again
       reduced = v.reduced;
       K = clamp(v.scale / 1.6, 0.72, 1.6);
       L = clamp(v.scale * 7.4, 10, 21);       // leaf length (H2 v2: was scale * 6, 8 to 17)
@@ -229,21 +231,25 @@
         for (var j = 0; j < want; j++) {
           var i = Math.min(n - 1, Math.floor((j + 0.15 + hash(g, j) * 0.7) * n / want));
           // A cluster, like the Library's little tree: three leaves fanned
-          // around the twig's tip and one to either side behind them (H15).
-          for (var m = 0; m < 5; m++) leaves.push({
+          // around the twig's tip and one behind them, to one side or the other (H15).
+          var twigAt = {};
+          for (var m = 0; m < 4; m++) leaves.push({
+            twig: twigAt,
             g: g, d: d, i: i,
             u: m < 3 ? 1 : 0.4,
-            fan: (m < 3 ? m - 1 : m === 3 ? -0.9 : 0.9) + (hash(j * 5 + m, g + 11) - 0.5) * 0.3,
+            fan: (m < 3 ? m - 1 : j % 2 ? -0.9 : 0.9) + (hash(j * 5 + m, g + 11) - 0.5) * 0.3,
             tone: (m + j) % 3,
-            size: 0.86 + hash(j * 5 + m, g + 7) * 0.28,
+            size: 0.86 + hash(j * 5 + m, g + 7) * 0.32,
             phase: hash(j, g * 3 + 1) * 6.283,
-            grow: reduced ? 1 : 0,
+            // Budding happens once, not again when the window changes size.
+            grow: reduced || t - born > 2.5 ? 1 : 0,
             budAt: reduced ? 0 : 0.35 + g * 0.18 + hash(j, g + 2) * 0.5,
             gone: false, regrowAt: 0
           });
         }
       }
 
+      leaves.forEach(function (lf) { lf.cos = Math.cos(lf.fan); lf.sin = Math.sin(lf.fan); });
       // Sorted once by section and tone, the way they're drawn.
       sorted = [0, 1, 2, 3, 4].map(function (g) {
         return [0, 1, 2].map(function (k) { return leaves.filter(function (lf) { return lf.g === g && lf.tone === k; }); });
@@ -277,18 +283,72 @@
       });
 
       owl = FEATURES.owl ? placeOwl(v) : null;
-      pecker = !FEATURES.woodpecker ? null : { at: 0.7, side: 1, act: '', from: 0, until: 0, next: born + rand(4, 9), up: true, hopFrom: 0.5, hopTo: 0.5, hopT: 1, landed: -9, phase: 0 };
+      if (owl && wasOwl) ['blinkAt', 'look', 'tilt', 'tiltTo', 'nextTilt', 'landed', 'from'].forEach(function (f) { owl[f] = wasOwl[f]; });
+      pecker = !FEATURES.woodpecker ? null : wasPecker || { at: 0.7, side: 1, act: '', from: 0, until: 0, next: born + rand(4, 9), up: true, hopFrom: 0.5, hopTo: 0.5, hopT: 1, landed: -9, phase: 0 };
       // With the arrival on, the squirrel's own visits start after it, and the
       // visiting bird waits until the others have gone. A resize (or the fonts
       // arriving) re-anchors everything, so whoever is mid-visit carries on.
       if (!squirrel && FEATURES.squirrel && !FEATURES.acorn) squirrel = { state: 'away', next: born + (FORCE === 'squirrel' ? 1.5 : FEATURES.arrival ? rand(45, 60) : rand(14, 24)), up: !FEATURES.arrival };
       if (!bird && FEATURES.bird) bird = { state: 'away', next: born + (FORCE === 'bird' ? 1 : FEATURES.arrival ? rand(34, 48) : rand(22, 34)) };
       feeder = FEATURES.feeder ? placeFeeder(v) : null;
+      if (kept) { restore(kept, v); kept = null; }
       if (FEATURES.arrival && !reduced) {
         if (!flock) flock = makeFlock();
         flock.forEach(function (b) { if (b.kind === 'tern' || b.kind === 'hummer') b.perch = perchFor(v, b.g); });
       }
-      nextFall = born + (FORCE === 'fall' ? 2 : rand(4, 7));
+      nextFall = (first ? born : t) + (FORCE === 'fall' ? 2 : rand(4, 7));
+    }
+
+    /* Leaving for a section and coming back (H23): where everyone is goes into
+       this tab's session storage as the page closes, and they're put back in the
+       same places when it opens again. Times are kept as "so long ago". A reload,
+       a new tab or half an hour away starts the day over. */
+    var KEEP = 'grove-life', STALE = 30 * 60e3;
+    var CLOCKS = ['t0', 't1', 'at', 'landed', 'next', 'next2', 'nextSip', 'nextHop', 'nextTilt', 'back', 'picked', 'blink', 'flick', 'blinkAt', 'from', 'until', 'nudge'];
+    var kept = null;
+    (function () {
+      try {
+        var nav = global.performance.getEntriesByType('navigation')[0];
+        var saved = JSON.parse(global.sessionStorage.getItem(KEEP) || 'null');
+        if (saved && Date.now() - saved.when < STALE && !(nav && nav.type === 'reload')) kept = saved;
+        global.sessionStorage.removeItem(KEEP);
+      } catch (e) {}
+    })();
+    function shifted(o, by, not) {
+      var c = {};
+      for (var f in o) c[f] = typeof o[f] === 'number' && f !== not && CLOCKS.indexOf(f) >= 0 ? o[f] + by : o[f];
+      return c;
+    }
+    function keep() {
+      if (!flock || reduced || need) return;
+      var t = last;
+      function pack(o) { return o && shifted(o, -t); }
+      try {
+        global.sessionStorage.setItem(KEEP, JSON.stringify({
+          when: Date.now(), flock: flock.map(pack), owl: pack(owl), pecker: pecker && shifted(pecker, -t, 'at'),
+          bird: pack(bird), squirrel: pack(squirrel), stash: pack(stash)
+        }));
+      } catch (e) {}
+    }
+    global.addEventListener('pagehide', keep);
+    function restore(was, v) {
+      var t = v.t;
+      function unpack(o) { return o && shifted(o, t); }
+      if (owl && was.owl) ['blinkAt', 'look', 'tilt', 'tiltTo', 'nextTilt', 'landed', 'from'].forEach(function (f) { owl[f] = f === 'blinkAt' || f === 'nextTilt' || f === 'landed' ? was.owl[f] + t : was.owl[f]; });
+      if (pecker && was.pecker) pecker = shifted(was.pecker, t, 'at');   // its 'at' is a place, not a time
+      if (bird && was.bird) bird = unpack(was.bird);
+      if (squirrel && was.squirrel) squirrel = unpack(was.squirrel);
+      if (FEATURES.acorn && was.stash) stash = unpack(was.stash);
+      flock = was.flock.map(unpack).filter(function (b) {
+        b.again = true;
+        if (b.state !== 'in') return true;
+        // Left before it got here? Then it's here by now.
+        if (b.kind === 'owl' || b.kind === 'pecker') return false;
+        b.fly = b.kind === 'hummer'; b.landed = t - 1; b.next2 = t + 1; b.tilt = 0; b.x = null;
+        if (b.kind === 'squirrel') { b.state = 'pick'; b.t1 = t; b.dir = 1; b.has = false; }
+        else { b.state = 'perch'; b.sips = true; b.sip = 1; b.nextSip = t + 1; }
+        return true;
+      });
     }
 
     /* The arrival (H13, H14). One animal per section, landing left to right
@@ -296,11 +356,13 @@
        squirrel slips off into the leaves, and the owl and the woodpecker stay. */
     function makeFlock() {
       return [
-        { kind: 'tern', g: 0, t0: 0.1, dur: 1.6, stay: rand(13, 16) },
-        { kind: 'hummer', g: 1, t0: 0.35, dur: 1.75, stay: rand(8, 10) },
-        { kind: 'squirrel', g: 3, t0: 0.05, dur: 2.95, stay: rand(16, 20), on: 'squirrel' },
-        { kind: 'pecker', g: 2, t0: 0.75, dur: 1.8, on: 'woodpecker' },
-        { kind: 'owl', g: 4, t0: 1.25, dur: 2.7, on: 'owl' }
+        // One at a time (H23): each sets off as the one before is nearly down, and
+        // they land about every second and a quarter.
+        { kind: 'tern', g: 0, t0: 0.2, dur: 1.6, stay: rand(13, 16) },
+        { kind: 'hummer', g: 1, t0: 1.3, dur: 1.75, stay: rand(8, 10) },
+        { kind: 'squirrel', g: 3, t0: 2.55, dur: 2.95, stay: rand(16, 20), on: 'squirrel' },
+        { kind: 'pecker', g: 2, t0: 2.4, dur: 1.8, on: 'woodpecker' },
+        { kind: 'owl', g: 4, t0: 4.1, dur: 2.7, on: 'owl' }
       ].filter(function (b) { return !b.on || FEATURES[b.on]; }).map(function (b) {
         b.t0 += born; b.state = 'in'; b.fly = true; b.face = 1; b.wing = 0; b.tilt = 0;
         return b;
@@ -518,7 +580,7 @@
             beat(b, t, 0, go);
           }
           if (k >= 1) {
-            if (b.kind === 'hummer' && feeder) { b.state = 'away'; b.x = null; b.dur = 1.75; b.back = t + (FORCE === 'hummer' ? 2 : rand(16, 32)); }
+            if (b.kind === 'hummer' && feeder) { b.state = 'away'; b.x = null; b.dur = 1.75; b.back = t + (FORCE === 'hummer' ? 2 : rand(45, 90)); }
             else flock.splice(n, 1);
           }
         }
@@ -770,7 +832,7 @@
     /* Per-frame update. ------------------------------------------------- */
     function update(v) {
       var t = v.t;
-      if (!born) born = t;
+      if (!born) born = t || 0.001;
       if (need && v.W > 0) { born = born || t; anchor(v); }
       var dt = clamp(t - last, 0, 0.05);
       last = t;
@@ -1168,15 +1230,47 @@
       });
     }
 
+    // Where a twig is this frame and which way it points, rustle included.
+    var stamp = 0;
+    function aim(tw, row, lf, t) {
+      var o = lf.i * 4, xy = row.xy;
+      tw.seen = stamp;
+      tw.x0 = xy[o]; tw.y0 = xy[o + 1]; tw.ex = xy[o + 2] - xy[o]; tw.ey = xy[o + 3] - xy[o + 1];
+      var l = Math.sqrt(tw.ex * tw.ex + tw.ey * tw.ey) || 1, ux = tw.ex / l, uy = tw.ey / l;
+      var a = reduced ? 0 : 0.07 * Math.sin(t * 1.6 + lf.phase) + 0.03 * Math.sin(t * 3.7 + lf.phase * 2);
+      if (!reduced && shiver[lf.g] > 0.01) a += shiver[lf.g] * 0.3 * Math.sin(t * 17 + lf.phase);
+      var c = Math.cos(a), s = Math.sin(a);
+      tw.dx = ux * c - uy * s; tw.dy = uy * c + ux * s;
+    }
+
+    // Where one section's leaves are, for finding a way to fly between them.
+    // Worked out when it's asked for, not every frame.
+    function where(v, g) {
+      v.leaves.length = 0;
+      if (need) return;
+      stamp++;
+      leaves.forEach(function (lf) {
+        var row = v.buckets[g][lf.d], tw = lf.twig;
+        if (lf.g !== g || lf.gone || lf.grow <= 0 || !row || lf.i >= row.n) return;
+        if (tw.seen !== stamp) aim(tw, row, lf, reduced ? 0 : v.t);
+        var len = L * 0.66 * lf.size;
+        v.leaves.push(tw.x0 + tw.ex * lf.u + (tw.dx * lf.cos - tw.dy * lf.sin) * len * 0.36,
+          tw.y0 + tw.ey * lf.u + (tw.dy * lf.cos + tw.dx * lf.sin) * len * 0.36 - len / 2, len, g);
+      });
+    }
+
     // Three tones of the section's color: shaded, plain and lit.
     function tone(c, k) {
       return k === 1 ? c : k === 2 ? lighten(c, 0.09) : [c[0] * 0.7, c[1] * 0.7, c[2] * 0.7].map(Math.round);
     }
-    // A plump, plain oval, a little out from where it's attached.
-    function oval(ctx, x, y, th, len) {
-      var cx = x - Math.sin(th) * len * 0.36, cy = y + Math.cos(th) * len * 0.36;
-      ctx.moveTo(cx - Math.sin(th) * len / 2, cy + Math.cos(th) * len / 2);
-      ctx.ellipse(cx, cy, len / 2, len * 0.235, th + Math.PI / 2, 0, Math.PI * 2);
+    // A plump, plain oval, a little out from where it's attached. (dx, dy) is
+    // the way it points.
+    function oval(ctx, x, y, dx, dy, len) {
+      var ax = x - dx * len * 0.14, ay = y - dy * len * 0.14, bx = x + dx * len * 0.86, by = y + dy * len * 0.86;
+      var wx = -dy * len * 0.314, wy = dx * len * 0.314;
+      ctx.moveTo(ax, ay);
+      ctx.bezierCurveTo(ax + wx, ay + wy, bx + wx, by + wy, bx, by);
+      ctx.bezierCurveTo(bx - wx, by - wy, ax - wx, ay - wy, ax, ay);
     }
 
     function over(ctx, v) {
@@ -1187,7 +1281,7 @@
       // Leaves on the tree.
       // One path per section and tone, shaded ones underneath, so a full crown
       // costs fifteen fills a frame.
-      v.leaves.length = 0;
+      stamp++;
       for (var g = 0; g < v.SECTIONS; g++) {
         var near = Math.max(v.prox[g], v.hl[g]);
         var a = v.vis[g] * (0.88 + 0.12 * near) * (v.dive && g !== v.into ? v.away : 1);
@@ -1196,14 +1290,18 @@
         ctx.globalAlpha = a;
         for (var k = 0; k < 3; k++) {
           ctx.beginPath();
-          var some = sorted[g] ? sorted[g][k] : [];
+          var some = sorted[g] ? sorted[g][k] : [], size = L * 0.66 * (1 + 0.08 * v.hl[g]);
           for (var n = 0; n < some.length; n++) {
-            var lf = some[n], q = !lf.gone && lf.grow > 0 && seg(v, g, lf.d, lf.i);
-            if (!q) continue;
-            var len = L * 0.66 * lf.size * ease(lf.grow) * (1 + 0.08 * v.hl[g]);
-            var x = lerp(q[0], q[2], lf.u), y = lerp(q[1], q[3], lf.u), th = leafAngle(lf, t, q);
-            oval(ctx, x, y, th, len);
-            v.leaves.push(x - Math.sin(th) * len * 0.36, y + Math.cos(th) * len * 0.36 - len / 2, len, g);
+            var lf = some[n];
+            if (lf.gone || lf.grow <= 0) continue;
+            var tw = lf.twig, row = v.buckets[g][lf.d];
+            if (!row || lf.i >= row.n) continue;
+            if (tw.seen !== stamp) aim(tw, row, lf, t);
+            var len = size * lf.size * (lf.grow < 1 ? ease(lf.grow) : 1);
+            // The twig's direction turned by the leaf's place in the fan.
+            var dx = tw.dx * lf.cos - tw.dy * lf.sin, dy = tw.dy * lf.cos + tw.dx * lf.sin;
+            var x = tw.x0 + tw.ex * lf.u, y = tw.y0 + tw.ey * lf.u;
+            oval(ctx, x, y, dx, dy, len);
           }
           ctx.fillStyle = rgba(tone(c, k), 1);
           ctx.fill();
@@ -1215,7 +1313,7 @@
         ctx.globalAlpha = 0.92 * p.a;
         ctx.fillStyle = rgba(tone(col.leaf[p.g], p.tone), 1);
         ctx.beginPath();
-        oval(ctx, p.x, p.y, p.th, L * 0.72 * p.size);
+        oval(ctx, p.x, p.y, -Math.sin(p.th), Math.cos(p.th), L * 0.72 * p.size);
         ctx.fill();
       });
       ctx.globalAlpha = 1;
@@ -1836,6 +1934,7 @@
     this.update = update;
     this.under = under;
     this.over = over;
+    this.where = where;
     this.busy = function () { return false; };
   }
 
