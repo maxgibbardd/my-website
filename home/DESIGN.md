@@ -106,3 +106,5 @@ Fraunces, unchanged.
   screen to itself.
 - 2026-12-30: Max prefers the leaves on the Library's sapling. The homepage's hanging leaves became
   fanned clusters of plain ovals in three tones (H15). Section colors stay: they match the names.
+- 2026-12-30: Max: quieter birds, especially Travel's and Training's; no dark outline, smaller
+  hummingbird. They're now sized to sit among the leaves (H16).

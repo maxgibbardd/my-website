@@ -1152,30 +1152,25 @@
       if (since < 0.26) { var sq = 0.2 * Math.sin(since / 0.26 * Math.PI); ctx.scale(1 + sq * 0.6, 1 - sq); }
     }
 
-    // Among fine twigs, a rim of ground color lifts an animal off them.
-    function rim(ctx, paths) {
-      ctx.strokeStyle = rgba(col.ground, 0.9); ctx.lineWidth = 4.5; ctx.lineJoin = 'round';
-      paths.forEach(function (p) { ctx.stroke(p); });
-    }
-
+    // The two that land in the crown are small and muted, so they sit in the
+    // leaves instead of on top of them (H16).
     var PAINT = {
       tern: function (ctx, b, t) {
         if (!TERN) return;
-        var bill = '#d8602f', edge = 'rgba(70, 86, 94, 0.55)';
+        var bill = '#b8643f', edge = 'rgba(70, 86, 94, 0.35)';
         ctx.save();
-        stand(ctx, b, t, birdSize(), 10);
-        if (!b.fly) rim(ctx, [TERN.body, TERN.tail, TERN.folded, TERN.cap]);
-        if (b.fly) flap(-1.5, '#b7c3c8');
-        fill(ctx, TERN.tail, '#e6eaea');
+        stand(ctx, b, t, birdSize() * 0.74, 10);
+        if (b.fly) flap(-1.5, '#a3a8a6');
+        fill(ctx, TERN.tail, '#c9c8c0');
         if (!b.fly) { ctx.strokeStyle = bill; ctx.lineWidth = 1.2; ctx.lineCap = 'round'; ctx.stroke(TERN.legs); }
-        fill(ctx, TERN.body, '#eef0ee');
+        fill(ctx, TERN.body, '#d6d3c9');
         ctx.strokeStyle = edge; ctx.lineWidth = 0.5; ctx.stroke(TERN.body); ctx.stroke(TERN.tail);
-        ctx.fillStyle = '#eef0ee'; circle(ctx, 13.4, -15, 4.1);
-        fill(ctx, TERN.cap, '#1f2326');
+        ctx.fillStyle = '#d6d3c9'; circle(ctx, 13.4, -15, 4.1);
+        fill(ctx, TERN.cap, '#3d3b39');
         fill(ctx, TERN.bill, bill);
-        if (!(b.blink && t - b.blink < 0.12)) { ctx.fillStyle = '#f4f4f0'; circle(ctx, 14.9, -16.7, 0.45); }
-        if (b.fly) flap(1, '#c9d3d7');
-        else { fill(ctx, TERN.folded, '#b3c0c6'); fill(ctx, TERN.tip, '#4b565c'); }
+        if (!(b.blink && t - b.blink < 0.12)) { ctx.fillStyle = '#d6d3c9'; circle(ctx, 14.9, -16.7, 0.45); }
+        if (b.fly) flap(1, '#b4b8b5');
+        else { fill(ctx, TERN.folded, '#a0a5a3'); fill(ctx, TERN.tip, '#646766'); }
         ctx.restore();
         // A long wing, up when wing is 1 and down when it's -1.
         function flap(dx, c) {
@@ -1191,26 +1186,25 @@
       hummer: function (ctx, b, t) {
         if (!HUMMER) return;
         ctx.save();
-        stand(ctx, b, t, birdSize() * 1.2, 8);
-        if (!b.fly) rim(ctx, [HUMMER.body, HUMMER.tail, HUMMER.folded]);
-        fill(ctx, HUMMER.tail, '#2f5a4a');
+        stand(ctx, b, t, birdSize() * 0.66, 8);
+        fill(ctx, HUMMER.tail, '#3f5b4c');
         if (!b.fly) { ctx.strokeStyle = '#4a423a'; ctx.lineWidth = 0.8; ctx.stroke(HUMMER.legs); }
-        fill(ctx, HUMMER.body, '#3f8a6a');
-        fill(ctx, HUMMER.belly, '#e4e0cf');
-        ctx.fillStyle = '#3f8a6a'; circle(ctx, 7.6, -13.6, 3.7);
-        fill(ctx, HUMMER.throat, rgba(col.leaf[1], 1));   // its throat is Training's apricot
+        fill(ctx, HUMMER.body, '#5b8068');
+        fill(ctx, HUMMER.belly, '#cdc6b2');
+        ctx.fillStyle = '#5b8068'; circle(ctx, 7.6, -13.6, 3.7);
+        fill(ctx, HUMMER.throat, rgba(tone(col.leaf[1], 0), 1));   // its throat is Training's apricot
         ctx.strokeStyle = '#857565'; ctx.lineWidth = 1.1; ctx.lineCap = 'round';
         ctx.beginPath(); ctx.moveTo(10.8, -14); ctx.quadraticCurveTo(16, -15, 21.5, -14.2); ctx.stroke();
         if (!(b.blink && t - b.blink < 0.12)) { ctx.fillStyle = '#14100c'; circle(ctx, 8.8, -14.4, 0.85); }
         if (b.fly) {
           // Too fast to see: two soft fans, flickering.
           var fl = Math.sin(t * 70);
-          ctx.fillStyle = 'rgba(190, 214, 200, 0.5)';
+          ctx.fillStyle = 'rgba(190, 204, 192, 0.32)';
           ctx.save(); ctx.translate(2, -11); ctx.rotate(-1.15 + fl * 0.22);
           ctx.beginPath(); ctx.ellipse(9.5, 0, 10, 3.4, 0, 0, 6.283); ctx.fill(); ctx.restore();
           ctx.save(); ctx.translate(1, -11); ctx.rotate(-2.1 - fl * 0.22);
           ctx.beginPath(); ctx.ellipse(9.5, 0, 10, 3.4, 0, 0, 6.283); ctx.fill(); ctx.restore();
-        } else fill(ctx, HUMMER.folded, '#34493f');
+        } else fill(ctx, HUMMER.folded, '#435549');
         ctx.restore();
       },
 

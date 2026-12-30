@@ -327,6 +327,19 @@ Depends on: H0, H2, H3. Works without the animals or H1.
 
 To port: apply those pieces to `main`'s `life.js`.
 
+### H16. Quieter tern and hummingbird
+Status: trying
+
+What: Travel's tern is about a quarter smaller and Training's hummingbird a
+little over half its old size. Both lose the dark rim around them and wear softer,
+warmer colors. The other animals are unchanged.
+
+Where: `home/life.js`: `PAINT.tern`, `PAINT.hummer`; `rim()` is gone.
+
+Depends on: H14, and `tone()` from H15.
+
+To port: with H14.
+
 ### H-docs. Home design notes
 `home/DESIGN.md` (new) and the "Life around the tree" section of
 `home/README.md`. Port along with whatever H features go over, trimmed to
@@ -987,3 +1000,4 @@ Depends on: nothing, except that the `grove.js` part belongs to X7.
 - 2026-12-29: Max: push the animation to main. X7 and X8 ported (608c2b9) without H1, H12, H13, the pond or Music.
 - 2026-12-30: Max: the Library's shelf should be more realistic and whole: multi-shelf furniture, plants, calm and warm, human factors like the other pages (L4). On the branch for a look first.
 - 2026-12-30: Max likes the leaves on the Library's small tree more than the homepage's. The homepage tree wears them now (H15), in the section colors.
+- 2026-12-30: Max: the birds should be more subtle, mainly Travel's and Training's; didn't like the hummingbird's size or the black outline (H16). The others are fine.
