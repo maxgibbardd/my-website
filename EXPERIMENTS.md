@@ -878,7 +878,7 @@ Depends on: L1 to L3 (on main).
 To port: copy the `library/` folder.
 
 ### L5. Books tilt off the shelf
-Status: trying
+Status: on main (4f34d25)
 
 What: a hovered book leans off the shelf toward you on its bottom edge and shows
 the tops of its pages, instead of swelling. Taking one leans it further, then it
@@ -1158,3 +1158,4 @@ Depends on: nothing, except that the `grove.js` part belongs to X7.
 - 2026-12-30: Max: now the owl too: from eastern PA, with quiet, smooth flight (H22).
 - 2026-12-30: Max: push the Library changes to main. L4 on main (80f3509).
 - 2026-12-30: Max: instead of the books expanding, make them tilt slightly off the shelf toward you (L5).
+- 2026-12-30: Max: looks good, push it. L5 on main (4f34d25).
