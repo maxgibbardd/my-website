@@ -36,10 +36,13 @@ if (!files.length) { console.error('No Streaming_History_Audio_*.json files in',
 const fmt = new Intl.DateTimeFormat('en-US', { timeZone: tz, hourCycle: 'h23', year: 'numeric', month: 'numeric', day: 'numeric', hour: 'numeric' });
 const local = ms => Object.fromEntries(fmt.formatToParts(ms).map(p => [p.type, +p.value]));
 
+// "Wasted Time - 2013 Remaster" is still Wasted Time.
+const plain = s => s.replace(/\s+-\s+(\d{4}\s+)?(digital\s+)?remaster(ed)?(\s+\d{4})?$/i, '').replace(/\s+\((\d{4}\s+)?remaster(ed)?(\s+\d{4})?\)$/i, '');
+
 const seen = new Set();
 const rows = [];
 for (const f of files) for (const r of JSON.parse(readFileSync(f, 'utf8'))) {
-  const song = r.master_metadata_track_name, artist = r.master_metadata_album_artist_name;
+  const song = plain(r.master_metadata_track_name || ''), artist = r.master_metadata_album_artist_name;
   if (!song || !artist || r.incognito_mode) continue;      // podcasts, private sessions
   const id = `${r.ts}|${r.spotify_track_uri}|${r.ms_played}`;
   if (seen.has(id)) continue;
@@ -55,11 +58,14 @@ rows.sort((a, b) => a.start - b.start);
 const min = ms => Math.round(ms / 60000);
 const iso = d => new Date(d).toISOString().slice(0, 10);
 const top = (m, n) => [...m.values()].sort((a, b) => b.plays - a.plays || b.ms - a.ms).slice(0, n);
+const add = (m, k) => m.set(k, (m.get(k) || 0) + 1);
+const most = m => [...m].sort((a, b) => b[1] - a[1])[0]?.[0];       // the version played most, the length it usually ran
+const clock = s => `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`;
 const tally = (m, k, r) => {
   let e = m.get(k);
-  if (!e) m.set(k, e = { song: r.song, artist: r.artist, uri: r.uri, plays: 0, ms: 0, skips: 0, weeks: Array(WEEKS).fill(0) });
+  if (!e) m.set(k, e = { song: r.song, artist: r.artist, uri: r.uri, plays: 0, ms: 0, skips: 0, weeks: Array(WEEKS).fill(0), uris: new Map(), ends: new Map() });
   e.ms += r.ms; e.weeks[r.week] += r.ms;
-  if (r.play) e.plays++;
+  if (r.play) { e.plays++; add(e.uris, r.uri); add(e.ends, Math.round(r.ms / 1000)); }
   if (r.skipped) e.skips++;
 };
 
@@ -88,7 +94,7 @@ for (const y of years) {
   const binge = [...days.values()].sort((a, b) => b.plays - a.plays)[0];
 
   out[y] = {
-    through: iso(mine.at(-1).day),
+    through: rows.at(-1).year > y ? `${y}-12-31` : iso(mine.at(-1).day),
     minutes: min(mine.reduce((s, r) => s + r.ms, 0)),
     plays: mine.filter(r => r.play).length,
     songs: new Set(mine.filter(r => r.play).map(r => r.key)).size,
@@ -98,8 +104,8 @@ for (const y of years) {
       const t = top(m, 1)[0];
       return { minutes: min(grid[i].reduce((a, b) => a + b, 0)), song: t?.song, artist: t?.artist, plays: t?.plays || 0 };
     }),
-    topSongs: top(songs, 12).map(({ song, artist, plays, uri }) => ({ song, artist, plays, spotify: (/^spotify:track:(\w{22})$/.exec(uri || '') || [])[1] })),
-    topArtists: [...artists.values()].sort((a, b) => b.ms - a.ms).slice(0, 5).map(a => ({ artist: a.artist, minutes: min(a.ms), weeks: a.weeks.map(min) })),
+    topSongs: top(songs, 12).map(({ song, artist, plays, uris, ends }) => ({ song, artist, plays, length: clock(most(ends)), spotify: (/^spotify:track:(\w{22})$/.exec(most(uris) || '') || [])[1] })),
+    topArtists: [...artists.values()].sort((a, b) => b.ms - a.ms).slice(0, 5).map(a => ({ artist: a.artist, minutes: min(a.ms), songs: top(new Map([...songs].filter(([, s]) => s.artist === a.artist)), 2).map(s => s.song) })),
     skipped: skip?.skips ? { song: skip.song, artist: skip.artist, times: skip.skips } : null,
     binge: binge && { song: binge.song, artist: binge.artist, plays: binge.plays, day: iso(binge.day) },
     back: back && { song: back.song, artist: back.artist, days: back.days, day: iso(back.day) },

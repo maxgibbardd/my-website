@@ -1190,3 +1190,4 @@ Depends on: nothing, except that the `grove.js` part belongs to X7.
 - 2026-12-30: Max: instead of the books expanding, make them tilt slightly off the shelf toward you (L5).
 - 2026-12-30: Max: looks good, push it. L5 on main (4f34d25).
 - 2026-12-30: Max: stagger the entrances; when you visit a page and come home, everyone should be where they were, not enter again; and don't slow the site down (H23).
+- 2026-12-30: Music: my real Spotify history for 2025 and 2026 replaces the sample data (M1).
