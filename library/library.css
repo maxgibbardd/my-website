@@ -208,7 +208,7 @@ body.library {
   font: inherit;
   cursor: pointer;
   transform-origin: 50% 100%;
-  transition: transform 240ms cubic-bezier(0.2, 0.7, 0.2, 1), filter 200ms ease;
+  transition: transform 240ms cubic-bezier(0.2, 0.7, 0.2, 1), box-shadow 240ms ease, filter 200ms ease;
 }
 
 /* A hardcover's spine is rounded, with a band pressed in at each end. */
@@ -243,20 +243,53 @@ body.library {
   font-weight: 460;
 }
 
-/* Hover: the book tips out toward you, the way you'd hook a finger over its
-   top. Only with a mouse: on a phone a tap would leave it stuck half out. */
-@media (hover: hover) {
-  .spine:hover {
-    transform: perspective(520px) rotateX(-9deg);
-    z-index: 2;
-  }
+/* Hover: the book tilts off the shelf toward you, standing on its bottom edge,
+   the way you'd hook a finger over its top. It doesn't grow: what says "tilt" is
+   its top edge coming into view, the pages between two covers (L5). Only with
+   a mouse: on a phone a tap would leave it stuck half out. */
+.spine-top {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: calc(100% - 1px);
+  height: var(--tip);
+  background:
+    linear-gradient(to bottom, rgba(0, 0, 0, 0.5), rgba(0, 0, 0, 0.06) 75%, transparent),
+    linear-gradient(to right, var(--c) 2px, transparent 2px calc(100% - 2px), var(--c) calc(100% - 2px)),
+    repeating-linear-gradient(to right, rgba(60, 40, 20, 0.2) 0 1px, transparent 1px 3px),
+    var(--paper);
+  /* The far end is a little narrower, being further away. */
+  clip-path: polygon(4% 0, 96% 0, 100% 100%, 0 100%);
+  transform: scaleY(0);
+  transform-origin: 50% 100%;
+  transition: transform 240ms cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+
+.is-next .spine-top {
+  background: linear-gradient(to bottom, rgba(0, 0, 0, 0.5), rgba(0, 0, 0, 0.1)), var(--c);
 }
 
 .spine:focus-visible {
-  transform: perspective(520px) rotateX(-9deg);
+  transform: scaleY(0.985);
   z-index: 2;
   outline: 2px solid var(--on-wood);
   outline-offset: 2px;
+}
+
+.spine:focus-visible .spine-top {
+  transform: none;
+}
+
+@media (hover: hover) {
+  .spine:hover {
+    transform: scaleY(0.985);
+    z-index: 2;
+    box-shadow: 9px 0 14px -2px rgba(0, 0, 0, 0.55), 0 3px 5px rgba(0, 0, 0, 0.5);
+  }
+
+  .spine:hover .spine-top {
+    transform: none;
+  }
 }
 
 /* The part of the shelf that picks this book. library.js sets its sides so
@@ -315,7 +348,8 @@ body.library {
 }
 
 .spine.is-out::before,
-.spine.is-out .ribbon {
+.spine.is-out .ribbon,
+.spine.is-out .spine-top {
   display: none;
 }
 
@@ -754,6 +788,7 @@ body.library {
 
 @media (prefers-reduced-motion: reduce) {
   .spine,
+  .spine-top,
   .book-info > * {
     transition: none !important;
   }

@@ -18,14 +18,14 @@ Someone curious what I'm reading, browsing slowly; my own takes are what they ca
   more than now and then. One soft chirp at most, never before the visitor has clicked.
 
 ## Signature
-**Books you can take off the shelf.** A book slides out toward you and turns in your hand as it
+**Books you can take off the shelf.** A book tilts off the shelf toward you and turns in your hand as it
 glides to the desk (kept as it was, polished).
 
 **The shelf's quiet company** (added, Max's idea): a little bird perched on the books, and once in
 a while a mouse hiding behind one.
 
 Where it recurs:
-1. Taking a book: the book slides out and flies to the desk; if the bird was on it, the bird
+1. Taking a book: the book tilts out and flies to the desk; if the bird was on it, the bird
    flutters off with a soft chirp; sometimes a mouse behind it startles and runs.
 2. Sitting still: the bird is still most of the time, then does a few quick things in a row
    (darting head turns, tail flick, blink, preen, fluff, a tiny hop to turn round); every 16 to
@@ -96,3 +96,6 @@ Fraunces throughout (house). Notes a touch larger for reading: 17.5px at 1.7 lin
   it is (reading and next on top, finished below). Up next is a book in brown paper and string
   instead of a dashed outline. Hovering tips a book out; taking one slides it toward you, since it
   can't go up through the shelf above.
+- 2026-12-30: Max: the books looked like they were expanding; have them tilt slightly off the shelf
+  toward you instead. They keep their size now, and lean on their bottom edge so the tops of the
+  pages show.
