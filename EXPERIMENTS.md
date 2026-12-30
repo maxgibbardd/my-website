@@ -294,7 +294,7 @@ section, each moving its own way:
 - Travel: an Arctic tern, the longest migration of any animal. Long, easy wingbeats.
 - Training: a hummingbird, throat in Training's apricot. Darts, hovers, darts.
 - Projects: a green woodpecker. Bounds in, clings to the main limb and starts tapping.
-- Kitchen: a red squirrel carrying an acorn. Runs in, climbs up and sits nibbling it.
+- Kitchen: a squirrel carrying an acorn (red at first, black since H19). Runs in, climbs up and sits nibbling it.
 - Library: the owl, a little plum in its wings. Glides in and settles.
 
 They land left to right in about 3.4 seconds, each lighting its branch and
@@ -382,6 +382,44 @@ Where: `home/life.js`: `FLIGHT.tern`, `beat()`, `stroke()`, `between()`,
 `PAINT.tern`, the tern lines in `updateFlock()`, `b.reared` in `land()`.
 
 Depends on: H14, H16.
+
+To port: with H14.
+
+### H19. A black squirrel
+Status: trying
+
+What: the Kitchen's squirrel is now a southern Ontario black squirrel, which is
+an eastern gray squirrel in its black form. A bit bigger than the red one was,
+with a longer, fuller tail, rounded ears, a dark belly and rusty brown in the
+tail. On the dark theme the coat is a lighter brown-black with a soft sheen
+along the back and tail, or it would vanish; on the light theme it's near black.
+The tail streams out behind when it runs. The later visits use it too.
+
+Where: `home/life.js`: `SQUIRREL`, `paintSquirrel()`, its size and tail angle in
+`PAINT.squirrel` and `drawSquirrel()`.
+
+Depends on: H7, H14.
+
+To port: with H14.
+
+### H20. The squirrel buries an acorn, and you can dig it up
+Status: trying
+
+What: the squirrel runs in, climbs to the Kitchen's limb, tugs an acorn off its
+twig, nibbles it, carries it down head first, digs, drops it in and pats the
+soil into a little bump. Then it goes home to its limb and stays. Click, tap or
+press Enter on the bump and the acorn pops out; the squirrel comes down, picks
+it up and buries it again, as often as you like. A new acorn grows on the twig.
+The bump stirs when you point at it. This replaces the squirrel leaving after
+16 to 20 seconds, and the separate later visits (H7). It's a real button ("Dig up
+the acorn"), 52 by 44px. With reduced motion there's no squirrel or bump, as
+before. `?off=acorn` goes back to a visiting squirrel only.
+
+Where: `home/life.js`: `updateGatherer()`, `along()` (was `scamper()`),
+`throwSoil()`, `digUp()`, `updateBump()`, `drawTreeAcorn()`, `drawStash()`,
+`paintAcorn()`, `PAINT.squirrel`. `home/home.css`: `.bump`.
+
+Depends on: H14, H19.
 
 To port: with H14.
 
@@ -1049,3 +1087,5 @@ Depends on: nothing, except that the `grove.js` part belongs to X7.
 - 2026-12-30: Max: give the hummingbird a sugar water feeder to land on and use periodically (H17).
 - 2026-12-30: Max: no perch; hummingbirds hover and feed (H17).
 - 2026-12-30: Max: make the Arctic tern's movement realistic, with a scientifically accurate flight animation (H18).
+- 2026-12-30: Max: much better on the tern. Make the squirrel a black one, the southern Ontario kind (H19).
+- 2026-12-30: Max: have the squirrel pick an acorn off the tree and plant it under a little bump; click the bump and the acorn comes out, and the squirrel puts it back (H20).

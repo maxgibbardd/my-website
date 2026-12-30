@@ -322,3 +322,35 @@ body.home {
     animation: none;
   }
 }
+
+/* The bump where the squirrel buried its acorn (life.js, H20): a clear button
+   over the drawing, a full finger wide. */
+.bump {
+  position: fixed;
+  top: 0;
+  left: 0;
+  z-index: 1;
+  width: 52px;
+  height: 44px;
+  padding: 0;
+  border: 0;
+  border-radius: 10px;
+  background: none;
+  cursor: pointer;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.bump[aria-disabled="true"] {
+  cursor: default;
+}
+
+.bump:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+.is-diving .bump,
+.is-rising .bump {
+  visibility: hidden;
+}

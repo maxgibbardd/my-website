@@ -17,7 +17,8 @@ of the technical side and its own kind of creativity.
   no Family label, until you hover or tap.
 - No tagline, no intro paragraph. The name, the line under it, the tree.
 - The animals are small, natural colors, and mostly still. One squirrel run every 30 to 55
-  seconds, one bird visit every 35 to 70. They never take clicks or cover a label.
+  seconds, one bird visit every 35 to 70. They never cover a label. The one thing
+  you can click is the squirrel's bump (H20).
 - One big moment, on opening: five animals arrive (H14). It happens once, takes about three seconds,
   and every landing points at a section. Nothing waits for it.
 - After that, nothing loops loudly; the busiest thing is a leaf falling every 5 to 11 seconds.
@@ -113,3 +114,6 @@ Fraunces, unchanged.
   It's the one animal that keeps coming back, so later visits stay quiet: no name lighting up.
 - 2026-12-30: Max: the tern should fly the way terns do. Its wingbeat is a measured rate and its
   wing has a wrist; sources and what's by eye are in EXPERIMENTS.md, H18.
+- 2026-12-30: Max: a black squirrel instead of the red one, the kind in southern Ontario (H19).
+- 2026-12-30: Max: the squirrel buries an acorn and you can dig it up (H20). It's the page's one toy: no
+  words point to it, but it's a real button with a hand cursor, and it stirs when you point at it.

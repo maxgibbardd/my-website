@@ -13,7 +13,7 @@
  *     each one lights its section and name as it lands (H13, H14). Each is a
  *     quiet hint at what's there: an Arctic tern (Travel, the longest migration
  *     there is), a hummingbird (Training, all speed), a green woodpecker
- *     (Projects, always building), a red squirrel with an acorn (Kitchen, the
+ *     (Projects, always building), a black squirrel with an acorn (Kitchen, the
  *     gatherer) and an owl (Library).
  *   - A small pond by the roots, reeds at its edge, a few tufts of grass.
  *   - An owl on a low branch that watches the cursor and blinks; a woodpecker
@@ -47,6 +47,7 @@
     woodpecker: true,  // H6
     squirrel: true,    // H7
     bird: true,        // H8 the Library's bird visiting
+    acorn: true,       // H20 the squirrel buries an acorn you can dig up (needs arrival)
     feeder: true,      // H17 the hummingbird's feeder (needs arrival)
     arrival: true      // H13, H14 the five animals that arrive when the page opens
   };
@@ -54,7 +55,7 @@
     if (k in FEATURES) FEATURES[k] = false;
   });
   if (!FEATURES.leaves) FEATURES.falling = false;
-  if (!FEATURES.arrival) FEATURES.feeder = false;
+  if (!FEATURES.arrival) FEATURES.feeder = FEATURES.acorn = false;
   // For checking: ?visit=squirrel|bird|fall|hummer makes that happen right away and often.
   var FORCE = (/[?&]visit=(\w+)/.exec(global.location.search) || [])[1] || '';
 
@@ -118,15 +119,18 @@
 
   // Squirrel side-on, facing +x, feet at (0, 0). About 22 units long with tail.
   var SQUIRREL = P && {
-    tail: P('M -5 -3.4 C -13 -3 -16.4 -11 -12.6 -16.6 C -9.8 -20.8 -4.4 -19.6 -4.8 -15.8 C -5.2 -12.6 -9.4 -13.4 -9.2 -10 C -9 -7.4 -6.6 -6.2 -3.4 -5.8 Z'),
-    tailEdge: P('M -12.6 -16.6 C -9.8 -20.8 -4.4 -19.6 -4.8 -15.8'),
+    // An eastern gray's tail: as long as the rest of it, and full.
+    tail: P('M -4.4 -2.6 C -14 -1.400 -20 -9 -17 -17.5 C -14.6 -24 -5.4 -25 -4.2 -20 C -3.4 -16.2 -8.2 -15.8 -8.8 -11.8 C -9.2 -8.6 -6.4 -6.8 -3 -6.4 Z'),
+    tailCore: P('M -6 -4.2 C -12.600 -4.4 -16 -10 -14 -16.4 C -12.8 -20 -9.6 -21.8 -7.4 -20.8'),
+    tailEdge: P('M -14 -5 C -18.8 -9.6 -18.400 -13.6 -17 -17.5 C -14.6 -24 -5.4 -25 -4.2 -20'),
     body: P('M -6 -4.6 C -6 -8.6 -1 -9.8 3 -8.6 C 6 -7.8 6.4 -4.4 5 -2.4 C 3.6 -0.6 -1.4 -0.2 -4 -1 C -5.4 -1.6 -6 -3 -6 -4.6 Z'),
     belly: P('M -2 -1.4 C 0.4 -2.6 3 -2.6 4.6 -3 C 4.4 -1.6 2.6 -0.6 0.4 -0.6 C -0.8 -0.6 -1.6 -0.9 -2 -1.4 Z'),
     haunch: P('M -6 -3.6 C -6 -6.6 -2 -7.4 -1 -4.6 C -0.4 -2.6 -1.6 -0.8 -3.6 -0.8 C -5 -0.8 -6 -2 -6 -3.6 Z'),
     head: P('M 4.4 -10.4 C 7 -11.2 9.6 -9.6 10.6 -7.6 C 10.8 -6.6 10 -6 8.8 -5.8 C 7 -5.4 4.8 -5.6 4 -7 C 3.4 -8.2 3.6 -9.8 4.4 -10.4 Z'),
-    ear: P('M 5 -10.2 L 5.4 -12.8 L 6.8 -10.6 Z'),
+    ear: P('M 4.8 -10 C 4.4 -12.2 5.2 -13.2 6 -12.8 C 6.8 -12.4 7 -11.4 6.8 -10.4 Z'),
     legF: P('M 4 -3 L 5.2 0 M 2.6 -3 L 3.2 0'),
-    legB: P('M -3 -1.4 L -1.4 0 L 0.4 0')
+    legB: P('M -3 -1.4 L -1.4 0 L 0.4 0'),
+    back: P('M -4.8 -7 C -3 -8.8 0.4 -9.4 3 -8.6 M 4.8 -10.5 C 6.8 -11 9 -9.8 10 -8.2')
   };
 
   // The Library's bird (library/critters.js), same drawing: 40 x 31 box, feet at (20, 30).
@@ -186,6 +190,7 @@
     var hoverWas = -1, shiver = [0, 0, 0, 0, 0];
     var K = 1, L = 10;
     var owl = null, pecker = null, squirrel = null, bird = null;
+    var stash = { x: 0, h: 0, state: 'none', at: 0, a: 0, nudge: -9 }, soil = [], bump = null; // the buried acorn (H20)
     var feeder = null; // hangs from Training's branches: where
     var flock = null; // who's arriving; made once per visit, kept through resizes
     var reduced = false;
@@ -282,7 +287,7 @@
       // With the arrival on, the squirrel's own visits start after it, and the
       // visiting bird waits until the others have gone. A resize (or the fonts
       // arriving) re-anchors everything, so whoever is mid-visit carries on.
-      if (!squirrel && FEATURES.squirrel) squirrel = { state: 'away', next: born + (FORCE === 'squirrel' ? 1.5 : FEATURES.arrival ? rand(45, 60) : rand(14, 24)), up: !FEATURES.arrival };
+      if (!squirrel && FEATURES.squirrel && !FEATURES.acorn) squirrel = { state: 'away', next: born + (FORCE === 'squirrel' ? 1.5 : FEATURES.arrival ? rand(45, 60) : rand(14, 24)), up: !FEATURES.arrival };
       if (!bird && FEATURES.bird) bird = { state: 'away', next: born + (FORCE === 'bird' ? 1 : FEATURES.arrival ? rand(34, 48) : rand(22, 34)) };
       feeder = FEATURES.feeder ? placeFeeder(v) : null;
       if (FEATURES.arrival && !reduced) {
@@ -339,18 +344,19 @@
       return { pts: pts, from: from, on: [last[2], last[3]] };
     }
 
-    // Move the squirrel k of the way along its route.
-    function scamper(b, way, k) {
-      var p = way.pts, len = [], total = 0, i;
-      for (i = 1; i < p.length; i++) { len[i] = Math.hypot(p[i][0] - p[i - 1][0], p[i][1] - p[i - 1][1]); total += len[i]; }
-      var left = total * k;
+    // Put the squirrel this far along its route, feet on the bark.
+    function along(b, way, left) {
+      var p = way.pts, len = [], i;
+      for (i = 1; i < p.length; i++) len[i] = Math.hypot(p[i][0] - p[i - 1][0], p[i][1] - p[i - 1][1]);
       for (i = 1; i < p.length - 1 && left > len[i]; i++) left -= len[i];
       var f = clamp(left / (len[i] || 1), 0, 1), th = Math.atan2(p[i][1] - p[i - 1][1], p[i][0] - p[i - 1][0]);
-      // Feet on the bark: on the ground and the trunk it depends which side it
-      // came from; after that it's always on top of the limb.
+      // On the ground and the trunk, which side it's on depends on where it came
+      // from; after that it's always on top of the limb.
       var flip = way.from > 0 && i < 3 ? -1 : 1, off = i === 1 ? 0 : p[i][2] / 2;
       b.x = lerp(p[i - 1][0], p[i][0], f) + Math.sin(th) * off * flip;
       b.y = lerp(p[i - 1][1], p[i][1], f) - Math.cos(th) * off * flip;
+      // Coming back it faces the other way, feet still on the same side.
+      if (b.dir < 0) { th += Math.PI; flip = -flip; }
       // Turn smoothly from one stretch to the next.
       var turn = th - (b.th == null ? th : b.th);
       turn = Math.atan2(Math.sin(turn), Math.cos(turn));
@@ -609,29 +615,108 @@
       }
     };
 
-    // The squirrel runs in, climbs out to the Kitchen's limb and sits up with
-    // its acorn. False once it's gone.
+    // The squirrel runs in, climbs out to the Kitchen's limb, picks an acorn
+    // there, takes it down and buries it, then goes home to its limb. Dig the
+    // acorn up and it comes back down to bury it again (H20).
+    var PICK = 1.5, NIBBLE = 2, DIG = 2.4;
+    function squirrelSize() { return Math.max(0.84, K) * 1.42; }
+    function go(b, state, t) { b.state = state; b.t1 = t; }
     function updateGatherer(v, b, t, k) {
       var way = wayIn(v);
       if (!way) return false;
-      b.phase = t * 15;
+      if (!FEATURES.acorn) return true;
+      var dt = clamp(t - (b.at || t), 0, 0.05), size = squirrelSize(), len = [], total = 0, i, p = way.pts;
+      b.at = t;
+      for (i = 1; i < p.length; i++) { len[i] = Math.hypot(p[i][0] - p[i - 1][0], p[i][1] - p[i - 1][1]); total += len[i]; }
+      var tr = p[1], out = way.from;
+      stash.x = tr[0] + out * clamp(v.W * 0.13, 58, 165);
+      // It digs from the tree's side of the spot, facing away from the tree.
+      var spot = Math.abs(stash.x - out * 9.5 * size - p[0][0]), u = t - b.t1;
+      function run(to) {
+        var d = to - b.s, step = total / 2.7 * dt;
+        b.pose = 'run'; b.phase = t * 15;
+        b.dir = d < 0 ? -1 : 1;
+        if (Math.abs(d) <= step) { b.s = to; return true; }
+        b.s += b.dir * step;
+        return false;
+      }
       if (b.state === 'in') {
         if (t < b.t0) return true;
-        b.pose = 'run';
-        scamper(b, way, k);
-        if (k >= 1) { land(v, b, t); b.pose = 'sit'; b.t0 = t; }
-        return true;
+        b.pose = 'run'; b.dir = 1; b.s = total * k; b.phase = t * 15;
+        if (k >= 1) { land(v, b, t); go(b, 'pick', t); }
+      } else if (b.state === 'pick') {
+        b.s = total; b.pose = 'sit'; b.dir = 1;
+        if (u > PICK * 0.75 && !b.has) { b.has = true; b.picked = t; shiver[b.g] = 0.6; }
+        if (u > PICK + NIBBLE) go(b, 'down', t);
+      } else if (b.state === 'down') {
+        if (run(spot)) {
+          if (stash.state === 'out' && !b.has) { b.has = true; stash.state = 'none'; }
+          go(b, 'dig', t);
+        }
+      } else if (b.state === 'dig') {
+        // Scrabble a hole, drop it in, push the soil back and pat it down.
+        b.s = spot; b.dir = -1; b.pose = 'dig'; b.phase = t * 15;
+        if (u < DIG * 0.45) {
+          stash.h += (0.35 - stash.h) * 0.1;
+          if (Math.random() < dt * 26) throwSoil(stash.x, v.oy, -out, 1);
+        } else {
+          b.has = false; stash.state = 'buried';
+          stash.h += (1 - stash.h) * 0.07;
+        }
+        if (stash.state === 'out') go(b, 'look', t);
+        else if (u > DIG) { stash.h = 1; go(b, 'look', t); }
+      } else if (b.state === 'look') {
+        b.s = spot; b.dir = -1; b.pose = 'sit';
+        if (stash.state === 'out') { if (t - stash.at > 1) go(b, 'down', t); } else if (u > 1.3) go(b, 'home', t);
+      } else if (b.state === 'home') {
+        if (stash.state === 'out') go(b, 'down', t);
+        else if (run(total)) go(b, 'rest', t);
+      } else {
+        // At home on its limb, keeping an eye out.
+        b.s = total; b.pose = 'sit'; b.dir = 1;
+        if (stash.state === 'out' && t - stash.at > 0.55) go(b, 'down', t);
       }
-      scamper(b, way, 1);
-      if (b.state === 'perch') {
-        if (t - b.landed > b.stay) { b.state = 'out'; b.t1 = t; b.pose = 'run'; }
-        return true;
+      along(b, way, b.s);
+      return true;
+    }
+
+    // Soil flying off to one side.
+    function throwSoil(x, y, side, n) {
+      for (var i = 0; i < n && soil.length < 40; i++) soil.push({ x: x + rand(-4, 4) * K, y: y - 2, vx: (side ? side * rand(20, 75) : rand(-60, 60)) * K, vy: -rand(50, 120) * K, r: rand(0.7, 1.7) * K, age: 0 });
+    }
+
+    // Out it pops. The squirrel does the rest.
+    function digUp() {
+      if (stash.state !== 'buried' || stash.h < 0.9 || reduced) return;
+      stash.state = 'out'; stash.at = last;
+      throwSoil(stash.x, stash.y, 0, 12);
+    }
+
+    // The bump is a real button, so it works by tap, click and keyboard. It has
+    // no words on it; the little mound under it is the drawing.
+    function updateBump(v, dt) {
+      stash.y = v.oy;
+      if (stash.state === 'out') stash.h += (0.4 - stash.h) * 0.25;
+      for (var i = soil.length - 1; i >= 0; i--) {
+        var c = soil[i];
+        c.age += dt; c.vy += 420 * K * dt; c.x += c.vx * dt; c.y += c.vy * dt;
+        if (c.y > v.oy) { c.y = v.oy; c.vx *= 0.5; c.vy = 0; }
+        if (c.age > 1.4) soil.splice(i, 1);
       }
-      // Off along the branch and into the leaves.
-      var u = (t - b.t1) / 0.6;
-      b.x = lerp(b.x, way.on[0], ease(u)); b.y = lerp(b.y, way.on[1], ease(u));
-      b.a = 1 - ease((u - 0.3) / 0.7);
-      return u < 1;
+      if (!bump) {
+        if (stash.state !== 'buried') return;
+        bump = document.createElement('button');
+        bump.type = 'button'; bump.className = 'bump';
+        bump.setAttribute('aria-label', 'Dig up the acorn');
+        bump.addEventListener('click', digUp);
+        bump.addEventListener('pointerenter', function (ev) { if (ev.pointerType === 'mouse') stash.nudge = last; });
+        bump.addEventListener('focus', function () { stash.nudge = last; });
+        document.body.appendChild(bump);
+      }
+      var ready = stash.state === 'buried' && stash.h > 0.9;
+      if (bump.ready !== ready) { bump.ready = ready; bump.setAttribute('aria-disabled', String(!ready)); }
+      var at = Math.round(stash.x) + ',' + Math.round(v.oy);
+      if (bump.at !== at) { bump.at = at; bump.style.transform = 'translate(' + Math.round(stash.x) + 'px,' + Math.round(v.oy) + 'px) translate(-50%,-70%)'; }
     }
 
     // The owl wants a fairly level branch low in an outer section, long enough to sit on.
@@ -746,6 +831,7 @@
       }
 
       updateFlock(v, t);
+      if (FEATURES.acorn && FEATURES.squirrel) updateBump(v, dt);
       updateOwl(v, t);
       updatePecker(v, t, dt);
       updateSquirrel(v, t, dt);
@@ -770,7 +856,7 @@
       var target = 0;
       if (v.ptr.inside && v.ptr.type === 'mouse') target = clamp((v.ptr.x - x) / 260, -1, 1);
       // Just landed, it looks along the tree at the others.
-      if (flock && !target && flock.some(function (b) { return b.state !== 'away'; })) target = -0.8;
+      if (flock && !target && flock.some(function (b) { return b.state !== 'away' && b.state !== 'rest'; })) target = -0.8;
       owl.look += (target - owl.look) * 0.06;
       if (t > owl.blinkAt + 0.16 && Math.random() < 0.004) owl.blinkAt = t;
       if (t > owl.nextTilt) {
@@ -1091,6 +1177,7 @@
       drawSquirrel(ctx, v, t);
       drawBird(ctx, v, t);
       drawFeeder(ctx, v, t);
+      if (FEATURES.acorn && FEATURES.squirrel && !reduced) { drawTreeAcorn(ctx, v, t); drawStash(ctx, v, t); }
       if (flock) flock.forEach(function (b) { if (b.x != null) PAINT[b.kind](ctx, b, t); });
       ctx.globalAlpha = 1;
     }
@@ -1214,19 +1301,19 @@
     function drawSquirrel(ctx, v, t) {
       var s = squirrel;
       if (!s || s.state === 'away' || !SQUIRREL) return;
-      var k = K * 1.05;
+      var k = K * 1.2;
       ctx.save();
       ctx.globalAlpha *= clamp(s.a == null ? 1 : s.a, 0, 1);
       ctx.translate(s.x, s.y);
       var bob = 0, stretch = 1, tailSw = 0;
-      if (s.pose === 'run') { bob = -Math.abs(Math.sin(s.phase)) * 2.2; stretch = 1 + 0.08 * Math.sin(s.phase * 2); tailSw = 0.12 * Math.sin(s.phase); }
+      if (s.pose === 'run') { bob = -Math.abs(Math.sin(s.phase)) * 2.2; stretch = 1 + 0.08 * Math.sin(s.phase * 2); tailSw = 0.14 * Math.sin(s.phase) - 0.7; }
       if (s.pose === 'climb') {
         // On the bark, belly in, head up (or down when descending).
         // Feet toward the trunk, nose up the bark (or down it).
         var side = pond ? -pond.side : -1, up = s.face < 0;
         ctx.rotate(side * Math.PI / 2);
         ctx.scale(k * (up ? -side : side), k);
-        bob = -Math.abs(Math.sin(s.phase)) * 1.6; tailSw = 0.1 * Math.sin(s.phase);
+        bob = -Math.abs(Math.sin(s.phase)) * 1.6; tailSw = 0.1 * Math.sin(s.phase) - 0.5;
       } else {
         ctx.scale(k * (s.face || 1), k);
       }
@@ -1239,24 +1326,36 @@
       ctx.restore();
     }
 
-    // The squirrel itself. With the arrival on it's a red one, for the Kitchen.
-    function paintSquirrel(ctx, bob, stretch, tailSw) {
-      var red = FEATURES.arrival, coat = red ? '#b5583a' : '#9c7a5c', dark = red ? '#96432b' : '#8a6c52';
+    // A black squirrel, the kind all over southern Ontario: an eastern gray in its
+    // black coat. No pale belly, no ear tufts, and in the light the black is
+    // really a very dark brown, rustier in the tail. By night the coat is drawn
+    // a little lighter, with a soft sheen, so it shows against the dark (H19).
+    function paintSquirrel(ctx, bob, stretch, tailSw, paw) {
+      var night = col.ground[0] + col.ground[1] + col.ground[2] < 380;
+      var coat = night ? '#51463f' : '#2c2623', dark = night ? '#463b34' : '#231e1b', rust = night ? '#5c4637' : '#3d2d25';
+      var sheen = night ? 'rgba(196, 176, 154, 0.5)' : 'rgba(150, 128, 108, 0.5)';
       ctx.save();
       ctx.translate(0, bob);
       ctx.scale(stretch, 1 / stretch);
+      ctx.lineCap = 'round';
       ctx.save(); ctx.translate(-4, -5); ctx.rotate(tailSw); ctx.translate(4, 5);
       fill(ctx, SQUIRREL.tail, dark);
-      ctx.strokeStyle = 'rgba(232,214,190,0.55)'; ctx.lineWidth = 0.9; ctx.stroke(SQUIRREL.tailEdge);
+      ctx.strokeStyle = rust; ctx.lineWidth = 2.2; ctx.stroke(SQUIRREL.tailCore);
+      ctx.strokeStyle = sheen; ctx.lineWidth = 0.6; ctx.stroke(SQUIRREL.tailEdge);
       ctx.restore();
       fill(ctx, SQUIRREL.body, coat);
-      fill(ctx, SQUIRREL.belly, red ? '#f0dcc0' : '#dcc6a6');
-      fill(ctx, SQUIRREL.haunch, red ? '#a54d32' : '#8f6f53');
-      fill(ctx, SQUIRREL.head, coat);
+      fill(ctx, SQUIRREL.belly, rust);
+      fill(ctx, SQUIRREL.haunch, dark);
       fill(ctx, SQUIRREL.ear, dark);
-      ctx.fillStyle = '#1a120c'; circle(ctx, 7.7, -8.5, 0.75); circle(ctx, 10.4, -7.1, 0.45);
-      ctx.strokeStyle = red ? '#84391f' : '#7a5d45'; ctx.lineWidth = 0.9; ctx.lineCap = 'round';
-      ctx.stroke(SQUIRREL.legF); ctx.stroke(SQUIRREL.legB);
+      fill(ctx, SQUIRREL.head, coat);
+      // Light along its back and brow.
+      ctx.strokeStyle = sheen; ctx.lineWidth = 0.6; ctx.stroke(SQUIRREL.back);
+      ctx.fillStyle = '#0d0907'; circle(ctx, 7.7, -8.5, 0.85); circle(ctx, 10.4, -7.1, 0.5);
+      ctx.fillStyle = 'rgba(255, 246, 230, 0.9)'; circle(ctx, 7.95, -8.8, 0.28);
+      ctx.strokeStyle = dark; ctx.lineWidth = 1;
+      ctx.stroke(SQUIRREL.legB);
+      if (paw) { ctx.translate(3.4, -3); ctx.rotate(paw - 0.5); ctx.translate(-3.4, 3); }
+      ctx.stroke(SQUIRREL.legF);
       ctx.restore();
     }
 
@@ -1447,30 +1546,93 @@
 
       squirrel: function (ctx, b, t) {
         if (!SQUIRREL) return;
-        var k = Math.max(0.84, K) * 1.3, sit = b.pose === 'sit';
+        var k = squirrelSize(), sit = b.pose === 'sit', u = t - (b.t1 || 0), picking = b.state === 'pick' && !b.has;
         ctx.save();
-        ctx.globalAlpha *= clamp(b.a == null ? 1 : b.a, 0, 1);
         ctx.translate(b.x, b.y);
+        ctx.rotate(sit && b.state !== 'look' ? 0 : b.th);
+        ctx.scale(k, k * b.flip);
         if (sit) {
-          ctx.scale(k, k);
-          ctx.rotate(-0.55); ctx.translate(2, 1);
-          paintSquirrel(ctx, 0, 1, 0.12 * Math.sin(t * 1.7));
+          // Up on its haunches. Picking, it leans in and tugs.
+          var tug = picking ? 0.2 * ease(u / 0.4) - (u > 0.5 ? 0.09 * Math.abs(Math.sin(u * 13)) : 0) : 0;
+          ctx.rotate(-0.55 + tug); ctx.translate(2, 1);
+          var flick = Math.sin(t * 0.9) > 0.93 ? 0.16 * Math.sin(t * 24) : 0;
+          paintSquirrel(ctx, 0, 1, 0.12 * Math.sin(t * 1.7) + flick);
+        } else if (b.pose === 'dig') {
+          var pat = u > DIG * 0.45;
+          ctx.rotate(pat ? 0.2 + 0.07 * Math.sin(t * 15) : 0.32);
+          paintSquirrel(ctx, 0, 1, 0.1 * Math.sin(t * 9) + 0.1, pat ? 0 : 0.7 * Math.sin(t * 34));
         } else {
-          ctx.rotate(b.th);
-          ctx.scale(k, k * b.flip);
-          paintSquirrel(ctx, -Math.abs(Math.sin(b.phase)) * 2.2, 1 + 0.08 * Math.sin(b.phase * 2), 0.12 * Math.sin(b.phase));
+          paintSquirrel(ctx, -Math.abs(Math.sin(b.phase)) * 2.2, 1 + 0.08 * Math.sin(b.phase * 2), 0.14 * Math.sin(b.phase) - 0.7);   // tail out behind
         }
-        // The acorn: in its mouth on the run, in its paws once it sits,
-        // nibbled now and then.
-        var nib = sit && t % 3 < 1.1 ? Math.abs(Math.sin(t * 14)) * 0.7 : 0;
-        ctx.translate(sit ? 9.6 - nib * 0.3 : 11.8, sit ? -3.6 - nib : -6.2);
-        ctx.rotate(sit ? 0.75 : 1.3);
-        ctx.fillStyle = '#c98f45'; ctx.beginPath(); ctx.ellipse(0, 1.3, 2, 2.7, 0, 0, 6.283); ctx.fill();
-        ctx.fillStyle = '#6d4a2a'; ctx.beginPath(); ctx.ellipse(0, -0.5, 2.5, 1.5, 0, 0, 6.283); ctx.fill();
-        ctx.fillRect(-0.35, -3, 0.7, 1.6);
+        // The acorn: in its paws when it sits, nibbled now and then, otherwise in its mouth.
+        if (b.has) {
+          var nib = sit && t % 3 < 1.1 ? Math.abs(Math.sin(t * 14)) * 0.7 : 0;
+          ctx.translate(sit ? 9.6 - nib * 0.3 : 11.8, sit ? -3.6 - nib : -6.2);
+          ctx.rotate(sit ? 0.75 : 1.3);
+          paintAcorn(ctx);
+        }
         ctx.restore();
       }
     };
+
+    function paintAcorn(ctx) {
+      ctx.fillStyle = '#c98f45'; ctx.beginPath(); ctx.ellipse(0, 1.3, 2, 2.7, 0, 0, 6.283); ctx.fill();
+      ctx.fillStyle = '#6d4a2a'; ctx.beginPath(); ctx.ellipse(0, -0.5, 2.5, 1.5, 0, 0, 6.283); ctx.fill();
+      ctx.fillRect(-0.35, -3, 0.7, 1.6);
+    }
+
+    // The acorn on its twig, waiting to be picked; another grows in later.
+    function drawTreeAcorn(ctx, v, t) {
+      var b = flock && flock.filter(function (o) { return o.kind === 'squirrel'; })[0], way = b && wayIn(v);
+      if (!way || !SQUIRREL) return;
+      var grown = b.picked ? ease((t - b.picked - 14) / 5) : 1;
+      if (!grown) return;
+      // Just where its paws will be when it sits up and leans in.
+      var at = way.pts[way.pts.length - 1], z = squirrelSize(), lean = -0.35;
+      var th = Math.atan2(way.on[1] - at[1], way.on[0] - at[0]), off = at[2] / 2;
+      var x = at[0] + Math.sin(th) * off + (Math.cos(lean) * 13 + Math.sin(-lean) * -3) * z;
+      var y = at[1] - Math.cos(th) * off + (Math.sin(lean) * 13 + Math.cos(lean) * -3) * z;
+      // A short stalk from the branch, bending over with the weight.
+      var len = Math.hypot(way.on[0] - at[0], way.on[1] - at[1]) || 1, f = clamp((x - at[0]) / (way.on[0] - at[0] || 1), 0, 1.05);
+      var rx = lerp(at[0], way.on[0], f), ry = lerp(at[1], way.on[1], f);
+      ctx.save();
+      ctx.strokeStyle = rgba(col.leaf[2], 1); ctx.lineWidth = 1.1 * K; ctx.lineCap = 'round';
+      ctx.beginPath(); ctx.moveTo(rx, ry); ctx.quadraticCurveTo(rx + 3 * K, Math.min(ry, y) - 9 * K, x, y - 3 * z); ctx.stroke();
+      ctx.translate(x, y); ctx.rotate(0.06 * Math.sin(t * 1.4)); ctx.scale(z * grown, z * grown);
+      paintAcorn(ctx);
+      ctx.restore();
+    }
+
+    // The bump, its soil, and the acorn when it's been dug up.
+    function drawStash(ctx, v, t) {
+      var night = col.ground[0] + col.ground[1] + col.ground[2] < 380, c = night ? '#6b4e38' : '#9a7450', z = Math.max(0.84, K);
+      var h = stash.h, x = stash.x, y = v.oy, since = t - stash.nudge;
+      if (h > 0.02) {
+        // Something under there: it stirs when you point at it.
+        var stir = since < 0.7 && stash.state === 'buried' ? (1 - since / 0.7) * Math.sin(since * 26) : 0;
+        var w = 13.5 * z * (0.75 + 0.25 * h), top = 6.4 * z * h * (1 + 0.16 * Math.abs(stir));
+        ctx.save();
+        ctx.translate(x + stir * 1.2 * z, y + 0.5);
+        ctx.fillStyle = c;
+        ctx.beginPath(); ctx.moveTo(-w, 0); ctx.bezierCurveTo(-w * 0.55, -1, -w * 0.5, -top * 1.3, 0, -top * 1.3); ctx.bezierCurveTo(w * 0.5, -top * 1.3, w * 0.55, -1, w, 0); ctx.closePath(); ctx.fill();
+        ctx.fillStyle = night ? 'rgba(214, 184, 150, 0.4)' : 'rgba(70, 44, 24, 0.35)';
+        [[-6, 0.35], [1.5, 0.8], [6.5, 0.3], [-1.5, 0.3]].forEach(function (d) { circle(ctx, d[0] * z, -top * d[1], 0.75 * z); });
+        ctx.restore();
+      }
+      ctx.fillStyle = c;
+      soil.forEach(function (s) { ctx.globalAlpha = 1 - ease((s.age - 0.9) / 0.5); circle(ctx, s.x, s.y, s.r); });
+      ctx.globalAlpha = 1;
+      if (stash.state === 'out') {
+        // Up, over, a small bounce, and still.
+        var u = t - stash.at, k = squirrelSize(), up = u < 0.62 ? 4 * 46 * (u / 0.62) * (1 - u / 0.62) : u < 0.86 ? 4 * 7 * ((u - 0.62) / 0.24) * (1 - (u - 0.62) / 0.24) : 0;
+        var side = v.ox > x ? 1 : -1, go = Math.min(1, u / 0.86);
+        ctx.save();
+        ctx.translate(x + side * 5 * z * go, y - up * z - lerp(2, 4.4, go) * k * 0.8);
+        ctx.rotate(side * (6.283 * ease(u / 0.62) + 1.25 * ease(u / 0.86)));
+        ctx.scale(k, k); paintAcorn(ctx);
+        ctx.restore();
+      }
+    }
 
     function fill(ctx, path, c) { ctx.fillStyle = c; ctx.fill(path); }
     function circle(ctx, x, y, r) { ctx.beginPath(); ctx.arc(x, y, r, 0, 6.283); ctx.fill(); }
