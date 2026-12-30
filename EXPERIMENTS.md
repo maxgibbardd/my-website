@@ -987,6 +987,26 @@ Depends on: nothing. Uses `shared/` as it is.
 To port: copy the folder and those two lines. Before it goes live: real data,
 a place on the tree, a line in `sitemap.xml`, a row in the README.
 
+### M2. Music page: the stereo
+Status: trying
+
+What: the Music page as one hi-fi cabinet. The turntable is real 3D, seen from
+the front at an angle, with working light and shadows; a record slides out of
+its cover, flies over, tilts and lands. The receiver holds the year as a lit
+tuner dial (drag it, turn the knob, or use the arrow keys), two meters with real
+numbers, and Spotify's player in a drawer. Totals are a tape counter, top
+artists are level meters. With a song on, the dial lights the weeks it was
+played. Changing the year dips the lamp and trades the records. Light mode is
+the silver-faced version.
+
+Where: `music/`: `deck.js` (new), `index.html`, `music.css`, `music.js`,
+`needle.js` (takes its camera from `deck.js`), `tools/build-music.mjs` and
+`data.js` (songs per week; weeks per top song).
+
+Depends on: M1.
+
+To port: with M1, the whole folder.
+
 ---
 
 ## Shared
@@ -1236,3 +1256,4 @@ To port: all of the above without `music/`, then run
 - 2026-12-30: Music: my real Spotify history for 2025 and 2026 replaces the sample data (M1).
 - 2026-12-30: Music: 2022, 2023 and 2024 join the year dropdown (M1).
 - 2026-12-30: Max: skeleton screens across the whole site (X9). On the branch for a look first.
+- 2026-12-30: Music: the page is a stereo now, with the turntable in 3D (M2).

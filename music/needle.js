@@ -1,14 +1,14 @@
 /*
  * needle.js: the record in 3D, for the view from the side.
  *
- * One fragment shader and no library. At u.t = 0 the camera sits straight above
- * and matches the flat drawing in music.js; at 1 it is down beside the needle,
- * looking along the grooves toward the arm's pivot. Units: the record's radius
- * is 1, x is right, z is toward the viewer, y is up.
+ * One fragment shader and no library, for the last stretch down to the needle.
+ * It takes its camera from deck.js, whose turntable it fades in over, so the
+ * record and arm are the same size and in the same place. Units: the record's
+ * radius is 1, x is right, z is toward the viewer, y is up.
  *
  *   var view = NeedleView(canvas);          null without WebGL 2
  *   view.face(canvas, isSong);              the record's top, as a picture
- *   view.draw({ t, spin, needle, week, hop });  needle = radius from the flat view;
+ *   view.draw({ camera, spin, needle, week, hop });  needle = radius from the flat view;
  *                                           week = the year's groove, null for a song; hop = 1 clear of the vinyl
  */
 window.NeedleView = function (canvas) {
@@ -17,7 +17,7 @@ window.NeedleView = function (canvas) {
   if (!gl) return null;
   var STEP = (0.955 - 0.42) / 51, R_OUT = 0.955, P = { x: 1.12, z: -0.87 }, ARM = 1.5;
   var REACH = Math.hypot(P.x, P.z), HOME = Math.atan2(-P.z, -P.x);
-  var FOV = 0.2867, TOP = 1.16 / FOV;       // half-height of the view at distance 1, and the matching height
+  var FOV = 0.2867;       // half-height of the view at distance 1
 
   var VS = '#version 300 es\nin vec2 a;out vec2 q;void main(){q=a;gl_Position=vec4(a,0.,1.);}';
   var FS = `#version 300 es
@@ -183,27 +183,19 @@ void main(){
   function deep(n, a) { return 0.0046 * (0.86 + 0.14 * Math.sin(97 * a + n * 3.1)); }
   function armAngle(r) { return HOME - Math.acos((REACH * REACH + ARM * ARM - r * r) / (2 * REACH * ARM)); }
   function mix(a, b, k) { return a + (b - a) * k; }
-  function ease(k) { k = Math.min(1, Math.max(0, k)); return k * k * k * (k * (k * 6 - 15) + 10); }
 
   var song = 0;
   return {
     face: function (c, isSong) { song = isSong ? 1 : 0; gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, c); gl.generateMipmap(gl.TEXTURE_2D); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE); },
     size: function (w, h) { if (canvas.width !== w || canvas.height !== h) { canvas.width = w; canvas.height = h; } },
     draw: function (u) {
-      var W = canvas.width, H = canvas.height, k = u.t, near = ease(k * 1.05), year = u.week !== null, GR = year ? u.week : 18, r = mix(u.needle, year ? R_OUT - GR * STEP : u.needle, ease(k * 3)), a = armAngle(r);
-      var tx = P.x + ARM * Math.cos(a), tz = P.z + ARM * Math.sin(a), th = Math.atan2(tz, tx) - u.spin;
-      var w = wig(Math.round(GR), th) * ease(k * 3), rr = Math.hypot(tx, tz);
-      // Down the zoom, then over: distance leads, the tilt follows.
-      var dist = Math.exp(mix(Math.log(TOP), Math.log(0.155), near)), el = mix(Math.PI / 2, 0.25, ease((k - 0.12) / 0.88)), yaw = (Math.atan2(Math.cos(a), Math.sin(a)) - 0.42) * ease((k - 0.1) / 0.9);
-      var pan = 1 - (dist - 0.155) / (TOP - 0.155), hold = ease(k * 1.9);
-      var gx = mix(0.07, tx, Math.max(pan * 0.6, hold)), gy = 0.0125 * near, gz = mix(-0.01, tz, Math.max(pan * 0.6, hold));
-      var F = [-Math.cos(el) * Math.sin(yaw), -Math.sin(el), -Math.cos(el) * Math.cos(yaw)], R = [Math.cos(yaw), 0, -Math.sin(yaw)];
-      var U = [R[1] * F[2] - R[2] * F[1], R[2] * F[0] - R[0] * F[2], R[0] * F[1] - R[1] * F[0]];
+      var W = canvas.width, H = canvas.height, C = u.camera, F = C.F, R = C.R, U = C.U, year = u.week !== null, GR = year ? u.week : 18, r = year ? R_OUT - GR * STEP : u.needle, a = armAngle(r);
+      var tx = P.x + ARM * Math.cos(a), tz = P.z + ARM * Math.sin(a), th = Math.atan2(tz, tx) - u.spin, w = wig(Math.round(GR), th), rr = Math.hypot(tx, tz);
       gl.viewport(0, 0, W, H); gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT);
-      gl.uniform3f(at.cam, gx - F[0] * dist, gy - F[1] * dist, gz - F[2] * dist); gl.uniform3fv(at.R, R); gl.uniform3fv(at.U, U); gl.uniform3fv(at.F, F);
+      gl.uniform3fv(at.cam, C.cam); gl.uniform3fv(at.R, R); gl.uniform3fv(at.U, U); gl.uniform3fv(at.F, F);
       // Down in the V: the round tip touches both walls, so it rides just clear of the bottom.
-      gl.uniform3f(at.tip, tx, (mix(-deep(Math.round(GR), th) + 0.0006, 0.002, year ? u.hop : 0)) * ease(k * 3), tz); gl.uniform2f(at.ax, -Math.cos(a), -Math.sin(a)); gl.uniform2f(at.off, tx / rr * w, tz / rr * w); gl.uniform2f(at.piv, P.x, P.z);
-      gl.uniform3f(at.bg, 0.0105, 0.0042, 0.0058); gl.uniform1f(at.asp, W / H); gl.uniform1f(at.t, ease(k * 1.6)); gl.uniform1f(at.spin, u.spin); gl.uniform1f(at.px, 2 * FOV / H); gl.uniform1f(at.song, song); gl.uniform1f(at.run, year ? 0 : (R_OUT - r) / STEP - GR); gl.uniform1f(at.done, u.needle);
+      gl.uniform3f(at.tip, tx, mix(-deep(Math.round(GR), th) + 0.0006, 0.002, year ? u.hop : 0), tz); gl.uniform2f(at.ax, -Math.cos(a), -Math.sin(a)); gl.uniform2f(at.off, tx / rr * w, tz / rr * w); gl.uniform2f(at.piv, P.x, P.z);
+      gl.uniform3f(at.bg, 0.0105, 0.0042, 0.0058); gl.uniform1f(at.asp, W / H); gl.uniform1f(at.t, 1); gl.uniform1f(at.spin, u.spin); gl.uniform1f(at.px, 2 * FOV / H); gl.uniform1f(at.song, song); gl.uniform1f(at.run, year ? 0 : (R_OUT - r) / STEP - GR); gl.uniform1f(at.done, u.needle);
       gl.drawArrays(gl.TRIANGLES, 0, 3);
     }
   };

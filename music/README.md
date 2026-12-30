@@ -1,11 +1,12 @@
 # Music
 
-A turntable and a crate of six records: the year, and the top five songs. Look
+A stereo: a turntable, a receiver and a shelf of six records, the year and the top five songs. Look
 and reasons: `DESIGN.md`.
 
     index.html, music.css      the page
-    music.js                   the deck, the crate, the line of notes, the melody
-    needle.js                  the 3D view from the side (a WebGL shader, no library)
+    music.js                   the player, the shelf, the dial, the meters, the melody
+    deck.js                    the turntable in 3D (WebGL 2, no library), and a flat one where that's missing
+    needle.js                  the last stretch down to the needle, from deck.js's camera
     spotify.js                 plays songs through Spotify's embed player
     data.js                    totals per year, made by the script below
     tools/build-music.mjs      Spotify export in, data.js out

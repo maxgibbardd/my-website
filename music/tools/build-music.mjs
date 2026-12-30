@@ -64,9 +64,9 @@ const most = m => [...m].sort((a, b) => b[1] - a[1])[0]?.[0];       // the versi
 const clock = s => `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`;
 const tally = (m, k, r) => {
   let e = m.get(k);
-  if (!e) m.set(k, e = { song: r.song, artist: r.artist, uri: r.uri, plays: 0, ms: 0, skips: 0, weeks: Array(WEEKS).fill(0), uris: new Map(), ends: new Map() });
-  e.ms += r.ms; e.weeks[r.week] += r.ms;
-  if (r.play) { e.plays++; add(e.uris, r.uri); add(e.ends, Math.round(r.ms / 1000)); }
+  if (!e) m.set(k, e = { song: r.song, artist: r.artist, uri: r.uri, plays: 0, ms: 0, skips: 0, by: Array(WEEKS).fill(0), uris: new Map(), ends: new Map() });
+  e.ms += r.ms;
+  if (r.play) { e.plays++; e.by[r.week]++; add(e.uris, r.uri); add(e.ends, Math.round(r.ms / 1000)); }
   if (r.skipped) e.skips++;
 };
 
@@ -103,9 +103,9 @@ for (const y of years) {
     grid: grid.map(w => w.map(min)),
     weeks: wk.map((m, i) => {
       const t = top(m, 1)[0];
-      return { minutes: min(grid[i].reduce((a, b) => a + b, 0)), song: t?.song, artist: t?.artist, plays: t?.plays || 0 };
+      return { minutes: min(grid[i].reduce((a, b) => a + b, 0)), song: t?.song, artist: t?.artist, plays: t?.plays || 0, songs: [...m.values()].filter(e => e.plays).length };
     }),
-    topSongs: top(songs, 12).map(({ song, artist, plays, uris, ends }) => ({ song, artist, plays, length: clock(most(ends)), spotify: (/^spotify:track:(\w{22})$/.exec(most(uris) || '') || [])[1] })),
+    topSongs: top(songs, 12).map(({ song, artist, plays, by, uris, ends }, i) => ({ song, artist, plays, weeks: i < 5 ? by : undefined, length: clock(most(ends)), spotify: (/^spotify:track:(\w{22})$/.exec(most(uris) || '') || [])[1] })),
     topArtists: [...artists.values()].sort((a, b) => b.ms - a.ms).slice(0, 5).map(a => ({ artist: a.artist, minutes: min(a.ms), songs: top(new Map([...songs].filter(([, s]) => s.artist === a.artist)), 2).map(s => s.song) })),
     skipped: skip?.skips ? { song: skip.song, artist: skip.artist, times: skip.skips } : null,
     binge: binge && { song: binge.song, artist: binge.artist, plays: binge.plays, day: iso(binge.day) },

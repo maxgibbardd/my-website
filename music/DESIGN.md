@@ -4,37 +4,50 @@
 inside the house rules in shared/README.md. -->
 
 ## Feeling
-Late evening, a dark room, a small crate of records and one on the deck: warm, close and precise.
+Late evening, a dark room, a hi-fi cabinet with its lamps on: warm, weighty and precise.
 
 ## Who and when
 Someone curious about Max, or someone who builds music products for a living, giving it a minute.
 
 ## Restraint: what we leave out
 - No story slides, share cards, confetti or slogans. That's Spotify's Wrapped; this is one object.
-- The page isn't themed. The music is in the objects: record, crate, stave, player symbols.
-- The year's record holds still seen from above: the angle is the time of day. Song records spin.
+- Every part of the stereo does its real job or isn't there. No volume knob (Spotify's player has its own
+  volume), no speakers pretending to move, no meter that isn't showing a number.
 - No real cover art and no audio files. Covers are trees; songs stream from Spotify.
 - No genres, moods, location or play-by-play. Only totals leave the build script.
 
 ## Signature
-**A year pressed onto a record.** 52 grooves, one a week, January at the edge. Around a groove is
-24 hours, midnight at the top. Brighter is more listening. It also reads as tree rings.
+**A year pressed onto a record, on a turntable you could reach out and touch.** 52 grooves, one a week,
+January at the edge. Around a groove is 24 hours, midnight at the back. Brighter is more listening.
 
 **Where it recurs (loud to quiet):**
-1. The record on the deck, and the same record up close from the side.
-2. The crate: five more records, each in a cover with a fractal tree grown from the song's length
-   (minutes turn one side of every fork, seconds the other), which ties back to the home page.
-3. The year as a line of notes, which you can drag and hear.
+1. The turntable, in real 3D, from above at an angle; and the same record up close by the needle.
+2. The shelf: six records in covers, five with a fractal tree grown from the song's length (minutes turn
+   one side of every fork, seconds the other), which ties back to the home page. They slide out of the
+   cover, fly over, tilt and land.
+3. The tuner dial: the year as notes on lamplit glass, a note a week.
 4. The favicon.
+
+## The parts, and what each one is for
+| Part | Its job |
+|---|---|
+| Turntable | What's on and how far in it is. Its start button works. The record turns whenever something plays |
+| Shelf | Choosing: click, or drag onto the deck |
+| Tuner dial and knob | The year, to tune through. With a song on, it lights the weeks that song was played |
+| Meters | Minutes and songs that week; with a song on, its plays and the weeks it was played in |
+| Drawer | Spotify's own player, which opens downward so nothing above it moves |
+| Tape counter | The year's totals. The wheels roll when the year changes |
+| Level meters | Top artists. A segment is 50 minutes in every year, so years compare |
 
 ## Focus
 | Screen | The person's main thing | How it survives |
 |---|---|---|
-| Music | What's playing | Scrolling and the side view don't stop it; pausing in Spotify's own player pauses the record |
+| Music | What's playing | Scrolling, the close-up and changing records don't break it. Past the receiver, a small pause button follows |
 
 ## Palette
-Oxblood velvet #210f14 under the house's espresso; grooves run vinyl, coral #ff8a86, pale peach;
-labels take their cover's color. Light: blush paper #f3dfd8, wine ink. Records stay black in both.
+Oxblood #210f14 under the house's espresso. Walnut #6a4632, a dark metal face #30211f, glass #13080a lit
+from below, lamp peach #ffcdb0, coral #ff8a86 for what's live. Light mode: pale wood and a silver face, as
+those receivers were sold; the glass and the records stay dark.
 
 ## Type
 Fraunces throughout (house). Noto Music for the clef.
@@ -42,16 +55,19 @@ Fraunces throughout (house). Noto Music for the clef.
 ## Motion vocabulary
 | Name | Used for | Duration | Easing |
 |---|---|---|---|
+| arrive | from overhead down to standing height, lamps up, arm to January | 1.5s | ease out |
 | swing | the arm to a groove | 200 to 700ms by distance | ease in-out |
-| trade | the old record home to its cover, the new one down | 420 and 480ms, overlapping | ease in-out |
-| swoop | from above down to the needle, and back | 1.9s | ease in-out |
+| trade | the old record home behind its cover, the new one out and down | 560 and 640ms, overlapping | ease in-out |
+| needle | the meters | 420ms | a slight overshoot, like a real one |
+| retune | a new year: the lamp dips, the records trade, the counter rolls | about 1.5s | ease in-out |
+| swoop | down to the needle, and back | 1.9s | ease in-out |
 
-Dragging follows the hand with no easing. Records turn at 33 1/3, and in slow motion up close.
-Reduced motion: things jump and nothing spins.
+Dragging follows the hand with no easing. Records turn at 33 1/3, and in slow motion up close. The year
+rolls to a stop with midnight at the back, where it's read. Reduced motion: things jump, nothing spins.
 
 ## Detail language
-Hairline rules, no cards. Shadows only under things that lie on something: record, arm, covers. The
-arm turns only on its pivot and its needle always sits in a groove.
+One light, from the upper left, on everything: the 3D deck, the ledges, the metal. The gaps between the
+bays are the cabinet's boards. A flying record is drawn in the deck's own perspective, so it lands exactly.
 
 ## Decisions log
 - 2026-12-26: Max asked for something as good as a Spotify Wrapped, but more his own, without
@@ -90,3 +106,8 @@ arm turns only on its pivot and its needle always sits in a groove.
   melody's top note is the third-highest week, because one January week is far above the rest.
 - 2026-12-30: 2022, 2023 and 2024 added, at Max's yes. 2018 to 2021 left out: most weeks would be empty.
 - 2026-12-30: Skips count the next button in every year, so the years compare; Spotify's own mark starts in October 2022.
+- 2026-12-30: Max: a turntable seen from a slight angle, so you can tell it's 3D; a stereo theme through the whole
+  page; smoother and more dynamic. The page became one hi-fi cabinet. The deck is real geometry with one light and
+  its shadows (deck.js), and the needle view takes over from the same camera. The notes he liked became the tuner dial.
+  This replaces "the page isn't themed" from the 26th. The year's record now turns while it plays.
+- 2026-12-30: While it loads, the cabinet stands there switched off (the site's skeletons, X9).

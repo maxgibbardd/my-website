@@ -1,10 +1,14 @@
 /*
- * music.js: a turntable and a crate of six records.
+ * music.js: a stereo. A turntable (deck.js), a receiver with a tuner dial and
+ * meters, and a shelf of six records.
  *
  * The first record is the year: 52 still grooves, one a week; the angle is the
  * hour of day. Playing it plays the year as a melody: one note a week, higher
  * for more listening. The other five are the top songs. Pick one (or drag it
  * onto the deck) and the records trade places.
+ *
+ * The dial is the year: a note a week, higher for more listening. It tunes to a
+ * week, and with a song on it lights the weeks that song was played.
  *
  * Songs stream through Spotify's embed player (spotify.js), and the needle
  * follows its position. Where that can't load, there is a link to the song.
@@ -30,14 +34,13 @@
   /* on = the record on the deck (YEAR or a song), or null mid-swap; want = the one asked for last.
      pos = how far into the song, or into the week's beat ------------------------- */
   var on = YEAR, want = YEAR, week = 0, pos = 0, fresh = true;
-  var needle = 1, lift = 0, spin = 0, speed = 0, job = 0, looping = false, lastT = 0, hot = false;
+  var needle = 1.13, lift = 0, near = false, zoom = 0, shown = 0, seen = true, spin = 0, speed = 0, job = 0, looping = false, lastT = 0, hot = false;
 
   /* Geometry: the record's radius is 1 ------------------------------------------ */
-  var cv = $('deck'), g = cv.getContext('2d'), X0 = -1.17, Y0 = -1.17, VW = 2.48, S = 0, dpr = 1;
+  var cv = $('deck'), deck = window.DeckView && DeckView(cv), flat = !deck, S = 0, dpr = 1;
+  if (flat) { var fresh_ = cv.cloneNode(); cv.replaceWith(fresh_); cv = fresh_; deck = FlatDeck(cv); }
   var R_OUT = 0.955, R_IN = 0.42, STEP = (R_OUT - R_IN) / (WEEKS - 1), R_LABEL = 0.33, REST = 1.13;
-  var P = { x: 1.12, y: -0.87 }, ARM = 1.5, REACH = Math.hypot(P.x, P.y), HOME = Math.atan2(-P.y, -P.x);
   var radius = function (w) { return R_OUT - w * STEP; };
-  function armAngle(r) { return HOME - Math.acos((REACH * REACH + ARM * ARM - r * r) / (2 * REACH * ARM)); }
   var target = function () { return on === YEAR ? radius(week) : R_OUT - (R_OUT - R_IN) * pos; };
 
   var STOPS = [[0, 48, 34, 38], [0.3, 128, 48, 58], [0.68, 255, 124, 118], [1, 255, 226, 205]];
@@ -103,41 +106,24 @@
   }
 
   /* Drawing the deck ---------------------------------------------------------------- */
-  function arm(c, a, ox, oy, shadow) {
-    var metal = shadow || '#d9cbc2', dark = shadow || '#8d7d78';
-    c.save(); c.translate(P.x + ox, P.y + oy); c.rotate(a); c.strokeStyle = metal; c.fillStyle = dark;
-    c.fillRect(-0.2, -0.042, 0.11, 0.084); c.lineWidth = 0.024; c.beginPath(); c.moveTo(-0.1, 0); c.lineTo(ARM - 0.13, 0); c.stroke();
-    c.fillStyle = metal; c.beginPath(); c.moveTo(ARM - 0.15, -0.02); c.lineTo(ARM - 0.12, -0.036); c.lineTo(ARM, -0.026); c.lineTo(ARM, 0.026); c.lineTo(ARM - 0.12, 0.036); c.lineTo(ARM - 0.15, 0.02); c.fill();
-    if (!shadow) { c.fillStyle = '#ff8a86'; c.fillRect(ARM - 0.02, -0.026, 0.02, 0.052); }
-    c.restore();
-  }
+  var inked = null, settle_ = 0, lamp = 0;
+  function pic(n) { return faces[n] || (faces[n] = press(n)); }
   function draw() {
-    if (!S) return;
-    g.setTransform(1, 0, 0, 1, 0, 0); g.clearRect(0, 0, cv.width, cv.height); g.setTransform(S, 0, 0, S, -X0 * S, -Y0 * S);
-    g.save(); g.shadowColor = 'rgba(20,4,8,.45)'; g.shadowBlur = 0.09 * S; g.shadowOffsetY = 0.03 * S; circle(g, 0, 0, 1, '#3a2d2c'); g.restore();
-    circle(g, 0, 0, 0.955, '#241a1b'); circle(g, 0, 0, R_LABEL, '#2d2122'); circle(g, 0, 0, 0.018, '#d9cbc2');   // the platter, under the record
-    if (on !== null) {
-      g.save(); if (on !== YEAR) g.rotate(spin); g.drawImage(faces[on], -1.01, -1.01, 2.02, 2.02); g.restore();
-      if (on !== YEAR && pos > 0 && needle < R_OUT) { g.beginPath(); g.arc(0, 0, R_OUT, 0, 7); g.arc(0, 0, Math.max(R_IN, needle), 7, 0, true); g.fillStyle = 'rgba(255,138,134,.2)'; g.fill('evenodd'); }   // played so far
-      if (on === YEAR) groove(g, Math.round((R_OUT - Math.min(R_OUT, Math.max(R_IN, needle))) / STEP), true);
-      else if (g.createConicGradient) {        // light stays put while the record turns
-        var s = g.createConicGradient(-0.5, 0, 0);
-        [[0, .15], [.09, 0], [.41, 0], [.5, .15], [.59, 0], [.91, 0], [1, .15]].forEach(function (q) { s.addColorStop(q[0], 'rgba(255,240,230,' + q[1] + ')'); });
-        g.beginPath(); g.arc(0, 0, 0.985, 0, 7); g.arc(0, 0, R_LABEL, 7, 0, true); g.fillStyle = s; g.fill('evenodd');
-      }
-    }
-    if (hot) { g.strokeStyle = '#ff8a86'; g.lineWidth = 0.014; g.beginPath(); g.arc(0, 0, 1.03, 0, 7); g.stroke(); }
-    if (on === YEAR) {
-      var px = Math.max(13, Math.min(16, cv.clientWidth * 0.022)) * dpr / S;
-      g.fillStyle = getComputedStyle(document.body).getPropertyValue('--ink-mute'); g.textAlign = 'center'; g.textBaseline = 'middle'; g.font = '400 ' + px + 'px Fraunces, Georgia, serif';
-      g.fillText('midnight', 0, -1.08); g.fillText('noon', 0, 1.075);
-      g.save(); g.translate(1.075, 0); g.rotate(Math.PI / 2); g.fillText('6 am', 0, 0); g.restore();
-      g.save(); g.translate(-1.075, 0); g.rotate(-Math.PI / 2); g.fillText('6 pm', 0, 0); g.restore();
-    }
-    var a = armAngle(needle), h = lift * 0.03;
-    circle(g, P.x, P.y + 0.015, 0.105, 'rgba(20,4,8,.35)'); circle(g, P.x, P.y, 0.1, '#5b4a48');
-    arm(g, a, 0.008 + h * 0.5, 0.028 + h, 'rgba(10,3,5,' + (0.42 - 0.14 * lift) + ')'); arm(g, a, 0, 0);
-    circle(g, P.x, P.y, 0.05, '#f0e4db'); circle(g, P.x, P.y, 0.02, '#8d7d78');
+    if (!S || !seen) return;
+    if (on !== null && inked !== year + ':' + on) { inked = year + ':' + on; deck.face(pic(on), on !== YEAR); }
+    deck.draw(scene()); if (!near) hours();
+  }
+  function scene() {
+    var far = needle; if (near && on === YEAR) far += (radius(shown) - needle) * Math.min(1, zoom * 3);
+    return { t: zoom, el: settle_, spin: spin, needle: far, lift: lift, record: on !== null, year: on === YEAR, played: on !== YEAR && pos > 0, power: lamp, hot: hot, light: document.documentElement.getAttribute('data-theme') === 'light', unseen: zoom > 0.86 };
+  }
+  // The hours round the year's record, printed on the wood. They only hold while it's still.
+  function hours() {
+    var h = $('hours'), up = on === YEAR && !spin && state !== 'changing'; h.classList.toggle('up', up); if (!up) return;
+    [[0, -1.3], [1.33, 0], [0, 1.17], [-1.18, 0]].forEach(function (q, i) {
+      var a = deck.project([q[0], -0.115, q[1]]), b = deck.project([q[0], -0.115, q[1] + 0.2]), turn = i % 2 ? Math.atan2(b[1] - a[1], b[0] - a[0]) + (i === 3 ? Math.PI : 0) : 0;
+      h.children[i].style.transform = 'translate(-50%,' + (i ? -50 : -125) + '%) translate(' + a[0].toFixed(1) + 'px,' + a[1].toFixed(1) + 'px) rotate(' + turn.toFixed(3) + 'rad)';
+    });
   }
 
   /* Movement --------------------------------------------------------------------------- */
@@ -155,19 +141,41 @@
   function raise(id, to) { var a = lift; return a === to ? Promise.resolve() : tween(id, 110, function (k) { lift = a + (to - a) * k; }); }
 
   var cell = function (n) { return $('crate').children[n + 1]; };
-  function deckBox() { var b = cv.getBoundingClientRect(), k = b.width / VW; return { x: b.left - X0 * k - 1.01 * k, y: b.top - Y0 * k - 1.01 * k, w: 2.02 * k }; }
-  function slotBox(n) { var b = cell(n).querySelector('.lp').getBoundingClientRect(); return { x: b.left, y: b.top, w: b.width }; }
-  function copy(n) { var c = document.createElement('canvas'), f = faces[n]; c.width = c.height = f.width; c.getContext('2d').drawImage(f, 0, 0); c.className = 'flying'; var w = deckBox().w; c.style.width = c.style.height = w + 'px'; c.base = w; return c; }
-  function place(c, b, turn) { var h = c.base / 2; return 'translate(' + b.x + 'px,' + b.y + 'px) scale(' + b.w / c.base + ') translate(' + h + 'px,' + h + 'px) rotate(' + (turn || 0) + 'rad) translate(' + -h + 'px,' + -h + 'px)'; }
-  function put(c, b) { c.style.transform = place(c, b); }
-  function fly(n, from, to, ms, held, turn) {
-    var c = held || copy(n);
-    if (document.hidden) { c.remove(); return Promise.resolve(); }
-    if (!held) document.body.append(c);
-    var an = c.animate([{ transform: place(c, from, turn) }, { transform: place(c, to) }], { duration: still.matches ? 0 : ms, easing: 'cubic-bezier(.45,0,.2,1)', fill: 'forwards' });
-    return an.finished.then(function () { c.remove(); }, function () { c.remove(); });
+  function slotBox(n) {
+    var lp = cell(n).querySelector('.lp'), b = (lp || cell(n).querySelector('.sleeve')).getBoundingClientRect(), w = b.width * 0.94;
+    return lp ? { x: b.left, y: b.top, w: b.width } : { x: b.left + b.width * 0.38 + w * 0.67, y: b.top + b.width * 0.05, w: w };    // its cover is still being made
   }
-  function slots() { [].forEach.call($('crate').children, function (li, i) { li.classList.toggle('out', on === i - 1 || (on === null && want === i - 1)); li.firstChild.setAttribute('aria-pressed', want === i - 1); }); }
+  function copy(n) { var c = document.createElement('canvas'), f = pic(n); c.width = c.height = f.width; c.getContext('2d').drawImage(f, 0, 0); c.className = 'flying'; c.style.width = c.style.height = '480px'; return c; }
+  // A flying record is a flat picture pulled to four corners: square on at the shelf, tilted like the
+  // platter when it gets there, so it lands without a seam.
+  var CORNERS = [[-1.01, -1.01], [1.01, -1.01], [1.01, 1.01], [-1.01, 1.01]];
+  function flatQuad(b, turn) { var h = b.w / 2.02, C = Math.cos(turn || 0), Z = Math.sin(turn || 0); return CORNERS.map(function (q) { return [b.x + b.w / 2 + (C * q[0] - Z * q[1]) * h, b.y + b.w / 2 + (Z * q[0] + C * q[1]) * h]; }); }
+  function deckQuad(up, turn) { var b = cv.getBoundingClientRect(), C = Math.cos(turn), Z = Math.sin(turn); return CORNERS.map(function (q) { var p = deck.project([C * q[0] - Z * q[1], up, Z * q[0] + C * q[1]]); return [p[0] + b.left, p[1] + b.top]; }); }
+  function pull(c, q) {
+    var W = 480, a = q[0], b = q[1], d = q[2], e = q[3], x1 = b[0] - d[0], x2 = e[0] - d[0], x3 = a[0] - b[0] + d[0] - e[0], y1 = b[1] - d[1], y2 = e[1] - d[1], y3 = a[1] - b[1] + d[1] - e[1], k = x1 * y2 - x2 * y1;
+    var g_ = (x3 * y2 - x2 * y3) / k, h = (x1 * y3 - x3 * y1) / k;
+    c.style.transform = 'matrix3d(' + [(b[0] - a[0] + g_ * b[0]) / W, (b[1] - a[1] + g_ * b[1]) / W, 0, g_ / W, (e[0] - a[0] + h * e[0]) / W, (e[1] - a[1] + h * e[1]) / W, 0, h / W, 0, 0, 1, 0, a[0], a[1], 0, 1].map(function (v) { return Math.abs(v) < 1e-9 ? 0 : v; }).join(',') + ')';
+  }
+  function put(c, b) { pull(c, flatQuad(b)); }
+  var soft = function (k) { k = Math.min(1, Math.max(0, k)); return k * k * (3 - 2 * k); };
+  // way 1: from the shelf onto the deck. way -1: off the deck and home.
+  function fly(c, n, way, ms, from, turn) {
+    if (document.hidden || still.matches) { c.remove(); return Promise.resolve(); }
+    if (!c.isConnected) document.body.append(c);
+    return new Promise(function (done) {
+      var t0 = performance.now();
+      (function step(now) {
+        var k = Math.min(1, Math.max(0, (now - t0) / ms)), p = way > 0 ? k : 1 - k, s = soft(p / 0.86), up = 0.5 * soft((1 - p) / 0.34);
+        var A = flatQuad(from || slotBox(n), (turn || 0) * s), B = deckQuad(up, (turn || 0) * s);
+        pull(c, A.map(function (q, i) { return [q[0] + (B[i][0] - q[0]) * s, q[1] + (B[i][1] - q[1]) * s]; }));
+        if (k < 1 && !document.hidden) requestAnimationFrame(step);
+        else { done(); if (way > 0) { c.style.opacity = 0; setTimeout(function () { c.remove(); }, 160); } else c.remove(); }
+      })(t0);
+    });
+  }
+  // A record slides clear of its cover before it flies, and back in behind it when it's home.
+  var homing = null, leaving = null;
+  function slots() { [].forEach.call($('crate').children, function (li, i) { li.classList.toggle('out', on === i - 1 || homing === i - 1 || (on === null && leaving === i - 1)); li.classList.toggle('pull', homing === i - 1 || leaving === i - 1); li.firstChild.setAttribute('aria-pressed', want === i - 1); }); }
 
   /* The player --------------------------------------------------------------------------
      One state at a time, and the only ways out of each. "go" is what the button says:
@@ -211,7 +219,7 @@
 
   // Trade records until the one on the deck is the one asked for last: arm up and
   // away, the old one home to its cover, the new one down.
-  var swapping = null;
+  var swapping = null, turnTo = null;       // turnTo: a year picked, not yet on the page
   function swap(held, from) {
     if (swapping) { if (held) held.remove(); return; }
     var id = ++job;
@@ -219,29 +227,33 @@
       if (near) await leave(false, 700);
       do {
         await raise(id, 1); await armTo(id, REST);
-        while (on !== want) {
-          var old = on, next = want, start = held ? from : slotBox(next), carried = held, turn = Math.atan2(Math.sin(spin), Math.cos(spin)); held = null;
-          on = null; slots(); draw();
-          var back = old === null ? null : fly(old, deckBox(), slotBox(old), 420, null, old === YEAR ? 0 : turn);
-          cell(next).classList.add('out');
-          await Promise.all([back, new Promise(function (r) { setTimeout(r, old === null || still.matches ? 0 : 120); }).then(function () { return fly(next, start, deckBox(), carried ? 220 : 480, carried); })]);
-          on = next; spin = speed = 0; slots(); draw();
+        while (on !== want || turnTo) {
+          var old = on, turn = Math.atan2(Math.sin(spin), Math.cos(spin)), off = old === null ? null : copy(old);
+          on = null; if (off) { document.body.append(off); pull(off, deckQuad(0, turn)); }
+          if (turnTo) { var y = turnTo; turnTo = null; show(y); }
+          var next = want, carried = held, start = held ? from : null; held = null;
+          homing = old; slots(); draw(); if (carried) cell(next).classList.add('out'); else cell(next).classList.add('pull');
+          var back = off && fly(off, old, -1, 560, null, turn).then(function () { homing = null; slots(); if (leaving === null) cell(next).classList.toggle('pull', !carried); });
+          await Promise.all([back, new Promise(function (r) { setTimeout(r, still.matches ? 0 : 180); }).then(function () { leaving = next; slots(); return fly(carried || copy(next), next, 1, carried ? 380 : 640, start); })]);
+          homing = leaving = null; on = next; spin = speed = 0; slots(); draw();
         }
         await armTo(id, target);
-      } while (on !== want);
+      } while (on !== want || turnTo);
       if (held) held.remove();
       await raise(id, 0);
     })();
-    swapping.then(function () { swapping = null; if (on !== want) swap(); else if (go) start(); else to('paused'); });
+    swapping.then(function () { swapping = null; if (on !== want || turnTo) swap(); else if (go) start(); else to('paused'); });
   }
 
   function run(now) {
     if (!looping) return;
     var dt = Math.min(0.1, (now - lastT) / 1000), turning = state === 'playing' || state === 'waiting'; lastT = now;
-    // Down by the needle the record turns in slow motion. The year only turns there.
-    var top = turning && on !== YEAR ? 200 * Math.PI / 180 : 0, low = turning ? 0.075 : 0;
+    // Down by the needle the record turns in slow motion. The year stops the way it's read, midnight at the back.
+    var top = turning ? 200 * Math.PI / 180 : 0, low = turning ? 0.075 : 0, home = false;
     speed += (top + (low - top) * Math.min(1, zoom * 1.7) - speed) * Math.min(1, dt * 5);
+    if (on === YEAR && !turning && spin && !near) { var left = Math.PI * 2 - spin; speed = Math.max(0.3, Math.min(Math.max(speed, 2.6), left * 3)); home = true; if (speed * dt >= left - 0.004) spin = speed = 0; }
     if (!still.matches) spin = (spin + speed * dt) % (Math.PI * 2);
+    var glow = (go ? 1 : 0) - lamp; lamp = Math.abs(glow) < 0.02 ? (go ? 1 : 0) : lamp + glow * Math.min(1, dt * 14);
     if (state === 'playing') {
       if (on === YEAR) {
         pos += dt / BEAT;
@@ -257,7 +269,7 @@
     var gap = on === null || state === 'changing' || on === YEAR ? 0 : target() - needle; needle += gap * Math.min(1, dt * 9);
     var far = near && follow(dt);
     if (!near) draw(); else if (!moving) drawNear(now);
-    if (turning || far || Math.abs(gap) > 0.0005 || speed > (near ? 0.002 : 0.02)) requestAnimationFrame(run); else { looping = false; speed = 0; }
+    if (turning || far || home || Math.abs(glow) >= 0.02 || Math.abs(gap) > 0.0005 || speed > (near ? 0.002 : 0.02)) requestAnimationFrame(run); else { looping = false; speed = 0; }
   }
   function loop() { if (!looping) { looping = true; lastT = performance.now(); requestAnimationFrame(run); } }
   function next() { if (on < songs().length - 1) play(on + 1); else { pos = 1; pause(); } }
@@ -273,17 +285,19 @@
   }
 
   /* The view from the side ------------------------------------------------------------- */
-  var view = window.NeedleView && NeedleView($('close')), near = false, moving = false, zoom = 0, shown = 0, seen = true, trip = 0, sharp = 1, slow = 0, lastNear = 0;
+  var view = window.NeedleView && NeedleView($('close')), moving = false, trip = 0, sharp = 1, slow = 0, lastNear = 0;
   // Which groove the needle is in. A song's grooves run inward with the arm, like a real record's
   // spiral. The year's are its weeks, so there the needle hops from one to the next.
   function follow(dt) { var d = on === YEAR ? week - shown : 0; shown = on === YEAR ? (Math.abs(d) < 0.004 ? week : shown + d * Math.min(1, dt * 16)) : 0; return shown !== (on === YEAR ? week : 0); }
   function drawNear(now) {
     if (!moving && (!seen || now - lastNear < 12)) return;       // off the screen, or a screen faster than 60 a second
+    draw(); if (zoom < 0.5) { $('close').style.opacity = 0; lastNear = now; return; }
     var b = $('close'), q = Math.min(2, Math.max(2, window.devicePixelRatio || 1)) * sharp;
     // If this machine can't keep up, draw fewer pixels.
     var ms = now - lastNear; lastNear = now; slow = ms > 34 && ms < 400 ? slow + 1 : Math.max(0, slow - 0.5); if (slow > 8 && sharp > 0.4) { sharp *= 0.78; slow = 0; }
     view.size(Math.round(b.clientWidth * q), Math.round(b.clientHeight * q));
-    view.draw({ t: zoom, spin: spin, needle: needle, week: on === YEAR ? shown : null, hop: Math.min(1, Math.abs(week - shown) * 2.5) });
+    $('close').style.opacity = Math.min(1, Math.max(0, (zoom - 0.56) / 0.24));
+    view.draw({ camera: deck.camera, spin: spin, needle: needle, week: on === YEAR ? shown : null, hop: Math.min(1, Math.abs(week - shown) * 2.5) });
   }
   function viewButton() {
     $('view-text').textContent = near ? 'Back up' : 'Down to the needle';
@@ -303,21 +317,20 @@
   function approach() {
     if (state === 'changing' || near) return;
     near = true; shown = on === YEAR ? week : 0; sharp = 1; slow = 0; lastNear = performance.now();
-    view.face(press(on, 2048 / 2.02), on !== YEAR); moving = true; drawNear(lastNear); viewButton(); loop(); travel(1);
+    view.face(press(on, 2048 / 2.02), on !== YEAR); moving = true; $('hours').classList.remove('up'); viewButton(); loop(); travel(1);
   }
   function leave(now, ms) {
     if (!near) return Promise.resolve();
-    function end() { near = moving = false; zoom = 0; if (on === YEAR) { spin = 0; speed = 0; } viewButton(); draw(); }
+    function end() { near = moving = false; zoom = 0; $('close').style.opacity = 0; viewButton(); draw(); loop(); }
     if (now) { trip++; end(); return Promise.resolve(); }
-    // The year has to come back the way it's read, midnight at the top.
-    var s0 = spin, z0 = zoom; if (on === YEAR) { var turnBack = function () { if (near && moving) { spin = s0 * Math.min(1, zoom / z0); speed = 0; requestAnimationFrame(turnBack); } }; requestAnimationFrame(turnBack); }
     return travel(0, ms).then(end);
   }
-  if (view) {
+  if (window.IntersectionObserver) new IntersectionObserver(function (e) { var was = seen; seen = e[e.length - 1].isIntersecting; if (seen && !was) { if (near) loop(); else draw(); } }).observe($('deckbox'));
+  deck.again = function () { inked = null; draw(); };
+  if (view && !flat) {
     $('view').hidden = false; viewButton();
     $('view').addEventListener('click', function () { if (near) leave(); else approach(); });
     document.addEventListener('keydown', function (ev) { if (ev.key === 'Escape' && near) leave(); });
-    if (window.IntersectionObserver) new IntersectionObserver(function (e) { seen = e[e.length - 1].isIntersecting; }).observe($('deckbox'));
     $('close').addEventListener('webglcontextlost', function () { leave(true); $('view').hidden = true; });
   }
 
@@ -371,7 +384,7 @@
   function offline() {
     var s = want === YEAR ? null : songs()[want], off = !!(s && s.spotify && sp && sp.state === 'blocked');
     $('offline').hidden = !off; if (off) $('open-song').href = 'https://open.spotify.com/track/' + s.spotify;
-    if (s && s.spotify && !off) $('player').hidden = false; else if (off) $('player').hidden = true;
+    $('player').hidden = off; $('drawer').classList.toggle('open', !!(s && s.spotify));
   }
   function hush() { if (sp) sp.pause(); quiet(); }
   function quiet() { if (ac) crackle.gain.setTargetAtTime(0, ac.currentTime, 0.05); }
@@ -382,17 +395,51 @@
     return fmtDate(a) + ' to ' + (new Date(a).getUTCMonth() === new Date(b).getUTCMonth() ? new Date(b).getUTCDate() : fmtDate(b));
   }
   function icon() {
-    var p = go; $('play-icon').setAttribute('d', p ? 'M6 5h4.500v14H6zM13.500 5H18v14h-4.500z' : 'M8 4.500v15L20.500 12z');
+    var p = go; mini(); $('play-icon').setAttribute('d', p ? 'M6 5h4.500v14H6zM13.500 5H18v14h-4.500z' : 'M8 4.500v15L20.500 12z');
     $('play').setAttribute('aria-label', p ? 'Pause' : want === YEAR ? 'Play the year' : 'Play ' + songs()[want].song);
   }
   var marks = [], cursor;
+  function MONTH(s) { var m = MONTHS.map(function () { return 0; }); s.weeks.forEach(function (n, w) { m[monthOf(w)] += n; }); return new Date(Date.UTC(2000, m.indexOf(Math.max.apply(null, m)), 1)).toLocaleDateString('en-US', { timeZone: 'UTC', month: 'long' }); }
+
+  /* The meters: real numbers on a needle. A scale tops out at the year's third biggest week, so one
+     huge week pins the needle, and the number underneath still says how far past it went. ------- */
+  var third = function (y, k) { return y.weeks.map(function (w) { return w[k]; }).sort(function (a, b) { return b - a; })[2]; };
+  var nice = function (v) { var p = Math.pow(10, Math.floor(Math.log10(v))); return [1, 1.5, 2, 3, 4, 5, 6, 8, 10].filter(function (k) { return k * p >= v; })[0] * p; };
+  function gauge(i, label, value, top) {
+    var m = $('meters').children[i];
+    if (!m) {
+      m = el('div', null, 'meter'); var G = svg('svg', { viewBox: '-22 0 204 92', 'aria-hidden': 'true' }), at_ = function (k, r) { var a = (k * 96 - 48) * Math.PI / 180; return (80 + Math.sin(a) * r).toFixed(1) + ' ' + (112 - Math.cos(a) * r).toFixed(1); };
+      G.append(svg('path', { class: 'arc', d: 'M' + at_(0, 82) + 'A82 82 0 0 1 ' + at_(0.8, 82) }), svg('path', { class: 'arc hi', d: 'M' + at_(0.8, 82) + 'A82 82 0 0 1 ' + at_(1, 82) }));
+      for (var k = 0; k <= 20; k++) G.append(svg('path', { class: 'tick' + (k > 16 ? ' hi' : ''), d: 'M' + at_(k / 20, 82) + 'L' + at_(k / 20, k % 5 ? 87 : 91) }));
+      [0, 0.5, 1].forEach(function (q) { var p = at_(q, q === 0.5 ? 97 : 93).split(' '); G.append(svg('text', { x: p[0], y: p[1], class: 'num', 'text-anchor': q === 0.5 ? 'middle' : q ? 'start' : 'end' })); });
+      G.append(svg('path', { class: 'hand', d: 'M80 92V27' }));
+      m.append(G, el('p')); m.lastChild.append(el('b'), document.createTextNode(' '), el('span')); $('meters').append(m);
+    }
+    m.querySelectorAll('.num').forEach(function (t, j) { t.textContent = num(top * j / 2); });
+    m.querySelector('.hand').style.transform = 'rotate(' + (Math.min(1.04, value / top) * 96 - 48).toFixed(1) + 'deg)';
+    m.querySelector('b').textContent = num(value); m.querySelector('span').textContent = label.toLowerCase();
+  }
+
+  /* The tape counter: a wheel for every digit, and it rolls when the year changes. ------------- */
+  function reels(list) {
+    var dl = $('numbers');
+    if (!dl.firstChild) list.forEach(function (p) { var d = el('div'), dd = el('dd'), box = el('span', null, 'reel'); box.setAttribute('aria-hidden', 'true'); for (var i = 0; i < 5; i++) { var w = el('span', null, 'wheel'), s = el('span'); for (var k = 0; k < 10; k++) s.append(el('i', k)); w.append(s); box.append(w); } dd.append(el('span', null, 'sr'), box); d.append(el('dt', p[0]), dd); dl.append(d); });
+    list.forEach(function (p, i) { var dd = dl.children[i].lastChild, t = String(p[1]).padStart(5, '0'), lead = 5 - String(p[1]).length; dd.firstChild.textContent = num(p[1]); [].forEach.call(dd.lastChild.children, function (w, k) { w.classList.toggle('lead', k < lead); w.firstChild.style.transform = 'translateY(' + -t[k] * 10 + '%)'; w.firstChild.style.transitionDelay = (4 - k) * 60 + 'ms'; }); });
+  }
   function words() {
     var y = D.years[year];
-    if (want === YEAR) { var w = y.weeks[week]; $('when').textContent = span(week) + ', ' + plural(w.minutes, 'minute'); $('song').textContent = w.plays ? w.song : 'Nothing played'; $('artist').textContent = w.plays ? w.artist : ''; }
-    else { var s = songs()[want]; $('when').textContent = 'Number ' + (want + 1) + ', ' + (s.plays ? plural(s.plays, 'play') : s.length); $('song').textContent = s.song; $('artist').textContent = s.artist; }
+    if (want === YEAR) { var w = y.weeks[week]; $('when').textContent = span(week); $('song').textContent = w.plays ? w.song : 'Nothing played'; $('artist').textContent = w.plays ? w.artist : ''; }
+    else { var s = songs()[want]; $('when').textContent = 'Number ' + (want + 1) + ', most in ' + MONTH(s); $('song').textContent = s.song; $('artist').textContent = s.artist; }
     $('week').value = week; $('week').setAttribute('aria-valuetext', span(week));
-    marks.forEach(function (m, i) { m.g.classList.toggle('on', want === YEAR && i === week); });
-    if (cursor) { cursor.setAttribute('visibility', want === YEAR ? 'visible' : 'hidden'); cursor.setAttribute('d', 'M' + marks[week].x + ' 0V' + cursor.h); }
+    var tune = want === YEAR ? null : songs()[want].weeks, most = tune && Math.max.apply(null, tune);
+    $('staff').classList.toggle('tune', !!tune);
+    marks.forEach(function (m, i) { m.g.classList.toggle('on', !tune && i === week); m.g.classList.toggle('lit', !!(tune && tune[i])); m.g.style.setProperty('--much', tune ? (tune[i] / most).toFixed(2) : 0); });
+    if (cursor) cursor.style.transform = 'translateX(' + marks[week].x + 'px)';
+    $('stave').classList.toggle('sweep', state === 'playing' && want === YEAR);
+    $('knob').style.transform = 'rotate(' + (week / (WEEKS - 1) * 300 - 150) + 'deg)';
+    if (tune) { var s1 = songs()[want]; gauge(0, 'Plays', s1.plays, nice(songs()[0].plays)); gauge(1, 'Weeks played', tune.filter(Boolean).length, WEEKS); }
+    else { var w1 = y.weeks[week]; gauge(0, 'Minutes', w1.minutes, nice(third(y, 'minutes'))); gauge(1, 'Songs', w1.songs, nice(third(y, 'songs'))); }
+    if (go) $('mini-song').textContent = $('song').textContent;
     cv.setAttribute('aria-label', want === YEAR ? 'The year as a record: a groove a week, January at the edge. Once around is a day, and brighter is more listening.' : 'A record: ' + $('song').textContent);
     slots(); icon(); offline();
   }
@@ -401,12 +448,12 @@
   var NS = 'http://www.w3.org/2000/svg', x0, step;
   function svg(tag, at, text) { var e = document.createElementNS(NS, tag); for (var k in at) e.setAttribute(k, at[k]); if (text) e.textContent = text; return e; }
   function engrave() {
-    var s = $('staff'), W = $('stave').clientWidth, small = W < 700, gap = small ? 7 : 10, top = small ? 34 : 46, base = top + gap * 4, H = base + (small ? 38 : 46), rx = small ? 2.7 : 5.9;
+    var s = $('staff'), W = $('stave').clientWidth, small = W < 600, gap = small ? 7 : 10, top = small ? 34 : 46, base = top + gap * 4, H = base + (small ? 38 : 46), rx = small ? 2.7 : 5.9;
     if (!W) return; s.replaceChildren(); marks = []; s.setAttribute('viewBox', '0 0 ' + W + ' ' + H); s.style.height = H + 'px';
     for (var i = 0; i < 5; i++) s.append(svg('path', { class: 'l', d: 'M0 ' + (top + i * gap + .5) + 'H' + W }));
     s.append(svg('text', { class: 'c', x: 2, y: base - gap, 'font-size': gap * 4 }, '\uD834\uDD1E'), svg('rect', { class: 'g', x: W - 4, y: top, width: 4, height: gap * 4 + 1 }), svg('path', { class: 'l', d: 'M' + (W - 8) + ' ' + top + 'V' + base }));
     x0 = small ? 26 : 58; step = (W - 12 - x0) / WEEKS;
-    cursor = svg('path', { class: 'cursor' }); cursor.h = base + gap * 1.4; s.append(cursor);
+    cursor = svg('path', { class: 'cursor', d: 'M0 2V' + (base + gap * 1.4) });
     var groups = MONTHS.map(function () { return []; });
     for (var w = 0; w < WEEKS; w++) groups[monthOf(w)].push({ w: w, x: x0 + (w + 0.5) * step, y: base + gap / 2 - Math.round(level(w) * 9) * gap / 2 });
     groups.forEach(function (gr, mo) {
@@ -420,6 +467,7 @@
         s.append(e); marks[n.w] = { g: e, x: n.x };
       });
     });
+    s.append(cursor);
   }
 
   /* The rest of the page --------------------------------------------------------------------- */
@@ -444,14 +492,14 @@
       var li = el('li'), b = el('button'), n = i - 1; b.type = 'button';
       b.append(el('span', null, 'sleeve'), el('b', s.song), el('small', s.artist)); li.append(b);
       var down = null, held = null, at0 = null;
-      b.addEventListener('pointerdown', function (ev) { if (ev.pointerType === 'mouse' && ev.button === 0 && want !== n) down = [ev.clientX, ev.clientY]; });
+      b.addEventListener('pointerdown', function (ev) { if (ev.pointerType === 'mouse' && ev.button === 0 && want !== n) { down = [ev.clientX, ev.clientY]; b.setPointerCapture(ev.pointerId); } });
       b.addEventListener('pointermove', function (ev) {
         if (!down) return;
-        if (!held && Math.hypot(ev.clientX - down[0], ev.clientY - down[1]) > 7) { b.setPointerCapture(ev.pointerId); held = copy(n); document.body.append(held); li.classList.add('out'); }
-        if (held) { var w = Math.min(300, held.base * 0.5), dk = deckBox(); at0 = { x: ev.clientX - w / 2, y: ev.clientY - w / 2, w: w }; put(held, at0); hot = Math.hypot(ev.clientX - dk.x - dk.w / 2, ev.clientY - dk.y - dk.w / 2) < dk.w * 0.56; draw(); }
+        if (!held && Math.hypot(ev.clientX - down[0], ev.clientY - down[1]) > 7) { held = copy(n); document.body.append(held); li.classList.add('out'); }
+        if (held) { var w = 200, b0 = cv.getBoundingClientRect(); at0 = { x: ev.clientX - w / 2, y: ev.clientY - w / 2, w: w }; put(held, at0); hot = deck.pick(ev.clientX - b0.left, ev.clientY - b0.top).r < 1.15; draw(); }
       });
       function drop() {
-        if (held) { b.dropped = true; setTimeout(function () { b.dropped = false; }, 0); var c = held; held = null; if (hot) { hot = false; play(n, c, at0); } else fly(n, at0, slotBox(n), 260, c).then(slots); draw(); }
+        if (held) { b.dropped = true; setTimeout(function () { b.dropped = false; }, 0); var c = held; held = null; if (hot) { hot = false; play(n, c, at0); } else c.animate([{ opacity: 1 }, { opacity: 0 }], 200).finished.then(function () { c.remove(); slots(); }); draw(); }
         down = null;
       }
       b.addEventListener('pointerup', drop); b.addEventListener('pointercancel', function () { hot = false; drop(); });
@@ -459,31 +507,32 @@
       return li;
     }));
   }
+  // The faces are pressed one after another, so the page never holds its breath for all six.
+  var pressing = 0;
   function repress() {
-    if (!S) return;
-    for (var n = YEAR; n < 5; n++) { faces[n] = press(n); fill(n, cell(n)); }
-    slots(); draw();
+    if (!S) return; var id = ++pressing; faces = {}; inked = null; slots(); draw();
+    (function one(n) { if (id !== pressing) return; pic(n); fill(n, cell(n)); if (n < 4) setTimeout(one, 30, n + 1); })(YEAR);
   }
   function rows(dl, list) { dl.replaceChildren.apply(dl, list.map(function (p) { var d = el('div'), dd = el('dd', p[1]); if (p[2]) dd.append(el('small', p[2])); d.append(el('dt', p[0]), dd); if (p[3]) d.insertAdjacentHTML('afterbegin', '<svg viewBox="0 0 24 24" aria-hidden="true">' + ICON[p[3]] + '</svg>'); return d; })); }
 
   function show(y) {
-    leave(true); year = y; var d = D.years[y], by = function (o) { return o.song + ', ' + o.artist; };
+    year = y; var d = D.years[y], by = function (o) { return o.song + ', ' + o.artist; };
     $('years').value = y;
     $('sample').hidden = !D.sample; $('sample').textContent = 'Sample data.';
-    rows($('numbers'), [['minutes', num(d.minutes)], ['songs', num(d.songs)], ['artists', num(d.artists)]]);
-    $('artists').replaceChildren.apply($('artists'), d.topArtists.slice(0, 5).map(function (a) { var made = a.songs || d.topSongs.filter(function (s) { return s.artist === a.artist; }).map(function (s) { return s.song; }), li = el('li', a.artist); li.append(el('small', made.join(' / '))); return li; }));
+    reels([['minutes', d.minutes], ['songs', d.songs], ['artists', d.artists]]);
+    $('artists').replaceChildren.apply($('artists'), d.topArtists.slice(0, 5).map(function (a) { var made = a.songs || d.topSongs.filter(function (s) { return s.artist === a.artist; }).map(function (s) { return s.song; }), li = el('li'), bar = el('i'); bar.style.setProperty('--of', Math.min(1, a.minutes / 2600)); li.append(el('b', a.artist), el('small', made.join(' / ')), bar, el('em', plural(a.minutes, 'minute'))); return li; }));
     rows($('facts'), [['Skipped the most', by(d.skipped), plural(d.skipped.times, 'time'), 'skip'], ['Most plays in one day', by(d.binge), plural(d.binge.plays, 'time') + ' on ' + fmtDate(d.binge.day), 'again'], ['Longest away, then back on repeat', by(d.back), plural(d.back.days, 'day') + ' without it', 'back'], ['Skipped', d.skipRate + '%', 'of everything I put on', 'stop']]);
     $('through').textContent = 'Through ' + fmtDate(d.through) + ', ' + y;
-    crate(); engrave(); words(); repress();
+    crate(); engrave(); repress(); words(); $('system').classList.add('lit');
   }
   function size() {
     var w = cv.clientWidth; if (!w) return; dpr = Math.min(2, window.devicePixelRatio || 1);
-    var cw = Math.round(w * dpr); if (cw === cv.width && S) return;
-    cv.width = cw; cv.height = Math.round(cv.clientHeight * dpr); S = cw / VW; repress();
+    var cw = Math.round(w * dpr), ch = Math.round(cv.clientHeight * dpr); if (cw === cv.width && ch === cv.height && S) return;
+    var was = S; cv.width = cw; cv.height = ch; S = Math.min(560, Math.max(280, cw / 2.5)); if (Math.abs(S - was) > 40) repress(); else draw();
   }
 
   /* Input ------------------------------------------------------------------------------------- */
-  function hitAt(ev) { var b = cv.getBoundingClientRect(), k = VW / b.width, r = Math.hypot((ev.clientX - b.left) * k + X0, (ev.clientY - b.top) * k + Y0); return r > 1.02 || r < R_LABEL ? null : r; }
+  function hitAt(ev) { var b = cv.getBoundingClientRect(), p = near ? {} : deck.pick(ev.clientX - b.left, ev.clientY - b.top), r = p.r; cv.classList.toggle('press', !!p.button); return p.button || r === undefined || r > 1.02 || r < R_LABEL ? null : r; }
   function scrub(node, weekAt, touch) {
     var live = false;
     node.addEventListener('pointerdown', function (ev) { var w = weekAt(ev); if (w === null || (ev.pointerType === 'touch' && !touch)) return; live = true; node.setPointerCapture(ev.pointerId); if (go) pause(); goWeek(w, true); });
@@ -492,21 +541,43 @@
   }
   scrub(cv, function (ev) { var r = hitAt(ev); return r === null || want !== YEAR ? null : (R_OUT - r) / STEP; });
   scrub($('stave'), function (ev) { return (ev.clientX - $('stave').getBoundingClientRect().left - x0) / step - 0.5; }, true);
-  cv.addEventListener('click', function (ev) { var r = hitAt(ev); if (r === null) return; if (want === YEAR) goWeek((R_OUT - r) / STEP, true); else if (state === 'playing' || state === 'paused') { var k = Math.min(0.99, Math.max(0, (R_OUT - r) / (R_OUT - R_IN))); if (!songs()[on].spotify || (!fresh && sp.seek(k))) { pos = k; loop(); } } });
+  function toggle() { if (go) pause(); else play(want); }
+  cv.addEventListener('click', function (ev) { var r = hitAt(ev); if (cv.classList.contains('press')) { toggle(); return; } if (r === null) return; if (want === YEAR) goWeek((R_OUT - r) / STEP, true); else if (state === 'playing' || state === 'paused') { var k = Math.min(0.99, Math.max(0, (R_OUT - r) / (R_OUT - R_IN))); if (!songs()[on].spotify || (!fresh && sp.seek(k))) { pos = k; loop(); } } });
   ['pointerover', 'focusin'].forEach(function (n) { $('crate').addEventListener(n, function (ev) { var b = ev.target.closest('li'); if (b && b !== $('crate').firstChild && sp && songs()[0].spotify) sp.warm(); }); });
   $('week').addEventListener('input', function () { if (go) pause(); goWeek(+this.value, true); });
-  $('play').addEventListener('click', function () { if (go) pause(); else play(want); });
+  $('play').addEventListener('click', toggle);
+
+  // The tuning knob: turn it, or drag along the dial, or use the arrow keys on the dial.
+  (function () {
+    for (var i = 0; i <= 30; i++) { var a = (i * 10 - 150) * Math.PI / 180, r1 = i % 5 ? 53 : 51; $('ticks').append(svg('path', { d: 'M' + (60 + Math.sin(a) * r1).toFixed(1) + ' ' + (60 - Math.cos(a) * r1).toFixed(1) + 'L' + (60 + Math.sin(a) * 58).toFixed(1) + ' ' + (60 - Math.cos(a) * 58).toFixed(1) })); }
+    var k = $('tuning'), last = null, turned = 0;
+    function angle(ev) { var b = $('knob').getBoundingClientRect(); return Math.atan2(ev.clientY - b.top - b.height / 2, ev.clientX - b.left - b.width / 2); }
+    k.addEventListener('pointerdown', function (ev) { last = angle(ev); turned = week; k.setPointerCapture(ev.pointerId); ev.preventDefault(); });
+    k.addEventListener('pointermove', function (ev) { if (last === null) return; var a = angle(ev), d = a - last; if (d > Math.PI) d -= Math.PI * 2; if (d < -Math.PI) d += Math.PI * 2; last = a; turned = Math.max(0, Math.min(WEEKS - 1, turned + d / (Math.PI * 5 / 3) * (WEEKS - 1))); if (Math.round(turned) !== week || want !== YEAR) goWeek(turned, true); });
+    ['pointerup', 'pointercancel'].forEach(function (n) { k.addEventListener(n, function () { last = null; }); });
+  })();
+
+  // Scrolled past the receiver with something playing: a small way to stop it.
+  var away = false;
+  function mini() { $('mini').hidden = !(go && away); if (go) $('mini-song').textContent = $('song').textContent; }
+  if (window.IntersectionObserver) new IntersectionObserver(function (e) { away = !e[e.length - 1].isIntersecting; mini(); }).observe($('play'));
+  $('mini-play').addEventListener('click', pause);
 
   yearKeys.forEach(function (y) { $('years').append(el('option', y)); });
-  $('years').addEventListener('change', async function () {
+  $('years').addEventListener('change', function () {
+    var y = this.value; if (y === (turnTo || year)) return;
     if (go) pause();
-    while (swapping) await swapping;     // let a record land before every face changes
-    var y = this.value; if (y === year) return;
-    pos = 0; fresh = true; show(y); needle = target(); draw(); $('live').textContent = y + ', ' + num(D.years[y].minutes) + ' minutes';
+    turnTo = y; want = YEAR; week = 0; pos = 0; fresh = true; to('changing'); $('system').classList.remove('lit'); swap();
+    $('live').textContent = y + ', ' + num(D.years[y].minutes) + ' minutes';
   });
-  show(year); needle = radius(week = 0); words();
-  new ResizeObserver(function () { size(); }).observe(cv);
+  show(year);
+  // Arriving: the lamps come on, you come down from overhead to where you'd stand, and the arm goes to January.
+  if (!still.matches && !document.hidden && !flat) (function () {
+    var t0 = performance.now(); settle_ = 0.62;
+    (function step(now) { var k = Math.min(1, Math.max(0, (now - t0) / 1500)); settle_ = 0.62 * Math.pow(1 - k, 3); if (!near) draw(); if (k < 1) requestAnimationFrame(step); else settle_ = 0; })(t0);
+  })();
+  new ResizeObserver(function () { var first = !S; size(); if (first && S) { to('changing'); settle(++job); } }).observe(cv);
   new ResizeObserver(function () { engrave(); words(); }).observe($('stave'));
-  document.addEventListener('themechange', draw);
+  document.addEventListener('themechange', function () { if (near) drawNear(performance.now()); else draw(); });
   if (document.fonts) Promise.all([document.fonts.load('600 20px Fraunces'), document.fonts.load('20px "Noto Music"', '\uD834\uDD1E')]).then(repress, repress);
 })();
