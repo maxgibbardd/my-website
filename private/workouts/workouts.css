@@ -1312,3 +1312,22 @@
     bottom: calc(92px + env(safe-area-inset-bottom));
   }
 }
+
+/* Before the log is in (shared/skeleton.css). The strip at the top has its own
+   grid, so its tiles are written straight into it rather than in a .skel. */
+.heat-bone {
+  --h: 124px;
+}
+
+.skel .row::before {
+  background: var(--rule-strong);
+}
+
+.skel .row-title .bone,
+.skel .row-chip .bone {
+  flex: none;
+}
+
+.skel .row-nums .bone {
+  justify-self: end;
+}

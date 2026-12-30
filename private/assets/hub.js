@@ -15,7 +15,9 @@ api('workouts')
     const d = new Date(last.date + 'T00:00:00');
     el.textContent = n + (n === 1 ? ' session' : ' sessions') + ' · last ' + d.toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
   })
-  .catch(function () {});
+  .catch(function () {
+    document.getElementById('log-status').textContent = '';
+  });
 
 // When the books were last touched. No amounts here: this page is one glance over a shoulder from public.
 api('finance')
@@ -30,4 +32,6 @@ api('finance')
     const last = dates.length ? new Date(dates[dates.length - 1] + 'T00:00:00') : null;
     el.textContent = n + (n === 1 ? ' account' : ' accounts') + (last ? ' · updated ' + last.toLocaleDateString('en-US', { month: 'short', day: 'numeric' }) : '');
   })
-  .catch(function () {});
+  .catch(function () {
+    document.getElementById('fin-status').textContent = '';
+  });

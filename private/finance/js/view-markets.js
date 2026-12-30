@@ -5,6 +5,7 @@
  */
 
 import { h, mount, icon, toast } from '/private/assets/dom.js';
+import { waitIn } from '/private/assets/skeleton.js';
 import { spark, quarterBars } from './charts.js';
 import { removeCompany } from './store.js';
 import { valuation } from '../lib/compute.js';
@@ -132,12 +133,13 @@ function status(state, values, year) {
 }
 
 export function renderMarkets(el, state, actions) {
-  mount(el);
   const m = state.market;
   if (!m) {
-    el.appendChild(h('p', { class: 'loading' }, state.marketError || 'Loading the watchlist…'));
+    if (state.marketError) mount(el, h('p', { class: 'loading' }, state.marketError));
+    else waitIn(el, 'markets');
     return;
   }
+  mount(el);
   const year = Number(state.today.slice(0, 4));
   const values = m.items.map(valuation);
   const maxCap = Math.max(0, ...values.map((v) => v.cap || 0));

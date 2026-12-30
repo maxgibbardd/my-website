@@ -13,6 +13,7 @@
 <meta name="theme-color" content="#1b140f">
 <link rel="stylesheet" href="../shared/base.css">
 <link rel="stylesheet" href="../shared/house.css">
+<link rel="stylesheet" href="../shared/skeleton.css">
 <link rel="stylesheet" href="library.css">
 <script src="../shared/theme.js"></script>
 <script src="../shared/arrive.js"></script>
@@ -41,6 +42,39 @@
 
   <h1>Library</h1>
   <p class="lede">What I'm reading up top, what I've finished below. Pull a book off the shelf to open it.</p>
+
+  <!-- The bookcase and the desk before the books are in (shared/skeleton.css). -->
+  <div class="skel" aria-hidden="true">
+    <div class="stage">
+      <div class="shelf-wrap">
+        <div class="shelf">
+          <div class="bay">
+            <div class="opening"><div class="back"></div><div class="roof"></div><div class="wall left"></div><div class="wall right"></div><div class="floor"></div>
+              <div class="row"><i class="bone" style="--t:17;--h:161px"></i><i class="bone" style="--t:41;--h:219px"></i><i class="bone" style="--t:41;--h:190px"></i><i class="bone" style="--t:54;--h:219px"></i></div>
+            </div>
+            <div class="board"></div>
+            <div class="timeline"></div>
+          </div>
+          <div class="bay">
+            <div class="opening"><div class="back"></div><div class="roof"></div><div class="wall left"></div><div class="wall right"></div><div class="floor"></div>
+              <div class="row"><i class="bone is-pot"></i><i class="bone" style="--t:34;--h:213px"></i><i class="bone" style="--t:45;--h:184px"></i></div>
+            </div>
+            <div class="board"></div>
+            <div class="timeline"></div>
+          </div>
+        </div>
+        <div class="legs"></div>
+      </div>
+      <div class="desk">
+        <div class="slot"><i class="bone"></i></div>
+        <div>
+          <i class="bone is-line" style="--w:92%;font-size:25px"></i><i class="bone is-line" style="--w:55%;font-size:25px"></i><i class="bone is-line" style="--w:70%"></i>
+          <i class="bone is-pill"></i>
+          <i class="bone is-line" style="--w:100%;--line:1.86em"></i><i class="bone is-line" style="--w:94%;--line:1.86em"></i><i class="bone is-line" style="--w:100%;--line:1.86em"></i><i class="bone is-line" style="--w:88%;--line:1.86em"></i><i class="bone is-line" style="--w:60%;--line:1.86em"></i>
+        </div>
+      </div>
+    </div>
+  </div>
 
   <div class="stage" data-late>
     <section class="shelf-wrap" aria-label="Bookshelf">

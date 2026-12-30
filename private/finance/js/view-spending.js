@@ -8,6 +8,7 @@
  */
 
 import { h, mount, icon, toast } from '/private/assets/dom.js';
+import { waitIn } from '/private/assets/skeleton.js';
 import { monthly, coverageOf, byCategory, subscriptions, categoryOf, merchantName } from '../lib/spending.js';
 import { dollars, day, month as monthName, percent } from '../lib/money.js';
 import { spendChart } from './charts.js';
@@ -45,7 +46,7 @@ export function renderSpending(el, state, actions) {
   if (state.spendingError && !state.spending) {
     return mount(el, h('div', { class: 'empty' }, h('h3', null, 'Could not load spending'), h('p', null, state.spendingError), h('button', { class: 'primary', type: 'button', onclick: actions.reloadSpending }, 'Try again')));
   }
-  if (!state.spending) return mount(el, h('p', { class: 'loading' }, 'Loading…'));
+  if (!state.spending) return waitIn(el, 'spending');
   if (!state.spending.transactions.length) return mount(el, emptyState(actions));
 
   const w = workOut(state.spending);

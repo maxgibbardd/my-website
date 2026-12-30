@@ -13,6 +13,7 @@
 <meta name="theme-color" content="#1b140f">
 <link rel="stylesheet" href="../shared/base.css">
 <link rel="stylesheet" href="../shared/house.css">
+<link rel="stylesheet" href="../shared/skeleton.css">
 <link rel="stylesheet" href="travel.css">
 <script src="../shared/theme.js"></script>
 <script src="../shared/arrive.js"></script>
@@ -44,7 +45,24 @@
       <h1>Travel</h1>
       <p class="lede">Where I've been, newest first.</p>
     </div>
-    <dl class="tally" id="tally" data-late></dl>
+    <dl class="tally" id="tally"><div><dt>countries</dt><dd><i class="bone is-late" style="--w:2ch"></i></dd></div><div><dt>places</dt><dd><i class="bone is-late" style="--w:2ch"></i></dd></div><div><dt>flights mapped</dt><dd><i class="bone is-late" style="--w:2ch"></i></dd></div><div><dt>miles by air</dt><dd><i class="bone is-late" style="--w:6ch"></i></dd></div></dl>
+  </div>
+
+  <!-- The globe and the trips before they're drawn (shared/skeleton.css). -->
+  <div class="skel" aria-hidden="true">
+    <div class="story">
+      <div class="atlas"><div class="map-wrap"><i class="ball"></i></div></div>
+      <div class="pane">
+        <div class="chapter"><div class="ch-head"><i class="bone is-line" style="--w:104px;font-size:12px;--line:1.2em"></i><i class="bone is-line" style="--w:38%;font-size:23px;--line:1.15em"></i></div></div>
+        <div class="chapter"><div class="ch-head"><i class="bone is-line" style="--w:104px;font-size:12px;--line:1.2em"></i><i class="bone is-line" style="--w:24%;font-size:23px;--line:1.15em"></i><i class="bone is-line" style="--w:18%;font-size:15px;--line:1.5em"></i></div></div>
+        <div class="chapter"><div class="ch-head"><i class="bone is-line" style="--w:104px;font-size:12px;--line:1.2em"></i><i class="bone is-line" style="--w:28%;font-size:23px;--line:1.15em"></i><i class="bone is-line" style="--w:46%;font-size:15px;--line:1.5em"></i><i class="bone is-line" style="--w:40%;font-size:15px;--line:1.5em"></i></div></div>
+        <div class="chapter"><div class="ch-head"><i class="bone is-line" style="--w:104px;font-size:12px;--line:1.2em"></i><i class="bone is-line" style="--w:74%;font-size:23px;--line:1.15em"></i><i class="bone is-line" style="--w:78%;font-size:15px;--line:1.5em"></i><i class="bone is-line" style="--w:52%;font-size:15px;--line:1.5em"></i><i class="bone is-line" style="--w:42%;font-size:15px;--line:1.5em"></i></div></div>
+        <div class="chapter"><div class="ch-head"><i class="bone is-line" style="--w:104px;font-size:12px;--line:1.2em"></i><i class="bone is-line" style="--w:62%;font-size:23px;--line:1.15em"></i><i class="bone is-line" style="--w:56%;font-size:15px;--line:1.5em"></i></div></div>
+        <div class="chapter"><div class="ch-head"><i class="bone is-line" style="--w:104px;font-size:12px;--line:1.2em"></i><i class="bone is-line" style="--w:34%;font-size:23px;--line:1.15em"></i></div></div>
+        <div class="chapter"><div class="ch-head"><i class="bone is-line" style="--w:104px;font-size:12px;--line:1.2em"></i><i class="bone is-line" style="--w:25%;font-size:23px;--line:1.15em"></i><i class="bone is-line" style="--w:38%;font-size:15px;--line:1.5em"></i></div></div>
+        <div class="chapter"><div class="ch-head"><i class="bone is-line" style="--w:104px;font-size:12px;--line:1.2em"></i><i class="bone is-line" style="--w:25%;font-size:23px;--line:1.15em"></i><i class="bone is-line" style="--w:38%;font-size:15px;--line:1.5em"></i></div></div>
+      </div>
+    </div>
   </div>
 
   <div class="story" id="story" data-late>

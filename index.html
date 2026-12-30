@@ -59,6 +59,7 @@
 <meta name="theme-color" content="#1b140f">
 <link rel="stylesheet" href="shared/base.css">
 <link rel="stylesheet" href="shared/house.css">
+<link rel="stylesheet" href="shared/skeleton.css">
 <link rel="stylesheet" href="home/home.css">
 <script src="shared/theme.js"></script>
 <script src="shared/arrive.js"></script>
@@ -68,6 +69,9 @@
 </head>
 <body class="house home">
 
+<!-- The bare tree until the real one has grown (shared/skeleton.css). Drawn by
+     home/tools/skeleton-tree.mjs; run that again if the tree changes shape. -->
+<div class="skel" aria-hidden="true"><div><!-- skeleton-tree --><svg viewBox="0 0 1054 978" style="--ratio:1.0777"><path class="earth" d="M-9999 768H9999"/><g class="roots"><path stroke-width="7.4" d="M541 767l84 24M541 767l44 51M541 767l8 77M541 767l-31 54M541 767l-77 30"/><path stroke-width="4.6" d="M625 791l42 39M625 791l56 10M585 818l10 44M585 818l41 18M549 844l-14 50M549 844l22 47M510 821l-37 16M510 821l7 40M464 797l-54 9M464 797l-39 39"/></g><path stroke-width="7.9" d="M422 481l-124 -45"/><path stroke-width="5.4" d="M298 436l-96 4M298 436l-70 -65M759 398l52 -69M759 398l94 -22"/><path stroke-width="3.5" d="M202 440l-64 22M202 440l-53 -38M228 371l-57 -24M228 371l-21 -61"/><path stroke-width="2.3" d="M138 462l-43 16M138 462l-41 -22M149 402l-40 -13M149 402l-17 -42M171 347l-44 -8M171 347l-21 -39M207 310l-28 -37M207 310l4 -45M818 266l-15 -42M818 266l21 -35M861 302l15 -33M861 302l37 -11M904 331l16 -47M904 331l39 -22M921 378l37 -31M921 378l45 10"/><path stroke-width="8.5" d="M422 481l-74 -119"/><path stroke-width="5.3" d="M348 362l-77 -67M348 362l-22 -92"/><path stroke-width="3.2" d="M271 295l-65 -34M271 295l-30 -65M326 270l-40 -53M326 270l9 -60"/><path stroke-width="1.9" d="M206 261l-48 -16M206 261l-27 -44M241 230l-34 -30M241 230l0 -51M286 217l-33 -29M286 217l-11 -45M335 210l-14 -41M335 210l17 -34"/><path stroke-width="12.5" d="M541 636l-9 -197"/><path stroke-width="7.8" d="M532 439l-54 -121M532 439l50 -121M648 468l111 -70"/><path stroke-width="4.8" d="M478 318l-72 -60M478 318l-2 -96M582 318l-7 -91M582 318l63 -59"/><path stroke-width="2.9" d="M406 258l-64 -27M406 258l-32 -61M476 222l-31 -61M476 222l28 -63M575 227l-26 -59M575 227l16 -58M645 259l20 -60M645 259l51 -19"/><path stroke-width="8.2" d="M648 468l45 -129"/><path stroke-width="5.0" d="M693 339l-8 -93M693 339l60 -65"/><path stroke-width="3.1" d="M685 246l-30 -55M685 246l20 -57M753 274l22 -57M753 274l53 -25"/><path stroke-width="3.7" d="M811 329l7 -63M811 329l50 -27M853 376l51 -45M853 376l68 2"/><path stroke-width="7.7" d="M541 767l0 -131"/><path stroke-width="12.4" d="M541 636l-119 -155"/><path stroke-width="12.7" d="M541 636l107 -168"/></svg><!-- /skeleton-tree --></div></div>
 <canvas id="grove" data-trunk="Family" aria-hidden="true"></canvas>
 
 <header class="masthead">

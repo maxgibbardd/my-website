@@ -1125,6 +1125,48 @@ Where:
 
 Depends on: nothing, except that the `grove.js` part belongs to X7.
 
+### X9. Skeleton screens
+Status: trying
+
+What: while a page is still being built, its shape is already there: the empty
+bookcase, the bare globe and trip list, the turntable and crate, the cookbook's
+sheet (a recipe's page when the link names one), the bare tree on the homepage,
+and the log, books and watchlist on the private side. Each uses the page's own
+containers, so nothing moves when the real thing fades in over it. Only the
+placeholders breathe, slowly; nothing with reduced motion. It waits 140ms before
+showing, so a fast load never flashes one. Flying home (X7) skips the bare tree.
+Projects has no skeleton: its words are in the HTML and show at once, so only
+its screenshots get a tinted place. Photos in the Kitchen and Travel's album
+hold their place too.
+
+To look at one: add `?skeleton` to any public page to hold it, or
+`?skeleton=2000` for two seconds.
+
+Also fixed: a private app that couldn't load could sit on "Loading" for good;
+every tab now says so.
+
+Where:
+- `shared/skeleton.css` (new), linked after `house.css` (private: after `app.css`
+  or `base.css`); the `hold`, `filled()`, `aria-busy` and `is-arriving` parts of
+  `shared/arrive.js`.
+- A `.skel` block in `index.html`, `library/`, `travel/`, `music/` and
+  `kitchen/index.html`, and a "Before the ... in" block at the end of each
+  stylesheet. Travel's `#tally` holds its labels from the start.
+- `home/tools/skeleton-tree.mjs` (new) draws the homepage's bare tree from
+  `grove.js`. Run it again whenever the tree changes shape.
+- `library/critters.js`, and the `#main` selectors in `kitchen/index.html`: so
+  they find the real page, not the skeleton. In `music.css`, `#artists` rules
+  became `.acts` ones so both can use them.
+- Private: `private/assets/skeleton.js` (new); `data-skeleton` blocks in the two
+  apps' `index.html`; `waitIn()` and `waitingRows()` in `finance/js/`; the catch
+  blocks in `hub.js` and both `app.js` files.
+
+Depends on: X8. The Music part needs M1.
+
+To port: all of the above without `music/`, then run
+`node home/tools/skeleton-tree.mjs` on `main`, whose tree has its original shape
+(H1 stays here). Add `home/tools` to `.vercelignore`.
+
 ## Log
 
 - 2026-12-17: Branch created. H0, H1 v1, H2 to H8; P1 to P7.
@@ -1193,3 +1235,4 @@ Depends on: nothing, except that the `grove.js` part belongs to X7.
 - 2026-12-30: Max: put just the animals on the live site. H14 and H16 to H23 on main (e06683e), with main's own leaves and tree shape; the pond (H4), tree shape (H1), new leaves (H15) and 44px targets (H12) stay here.
 - 2026-12-30: Music: my real Spotify history for 2025 and 2026 replaces the sample data (M1).
 - 2026-12-30: Music: 2022, 2023 and 2024 join the year dropdown (M1).
+- 2026-12-30: Max: skeleton screens across the whole site (X9). On the branch for a look first.

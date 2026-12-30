@@ -996,3 +996,64 @@ body.library {
     animation: none;
   }
 }
+
+/* Before the books are in (shared/skeleton.css) ----------------------------- */
+
+.skel .opening {
+  height: 267px; /* the tallest book and room to tilt, as library.js works out */
+}
+
+.skel .row .bone {
+  flex: none;
+  width: calc(var(--t) * 1px);
+  border-radius: 1.5px 1.5px 1px 1px;
+}
+
+.skel .row .is-pot {
+  width: 34px;
+  height: 34px;
+  margin: 0 21px;
+  border-radius: 1px 1px 5px 5px;
+}
+
+.skel .desk {
+  min-height: 400px;
+}
+
+.skel .slot {
+  width: 150px;
+  height: 228px;
+}
+
+.skel .slot .bone {
+  width: 111px;
+  height: 168px;
+  border-radius: 2px 4px 4px 2px;
+}
+
+.skel .is-pill {
+  width: 89px;
+  height: 22px;
+  margin: 12px 0 14px;
+  border-radius: 999px;
+}
+
+@media (max-width: 720px) {
+  .skel .row .bone:not(.is-pot) {
+    width: calc(var(--t) * 1.35px); /* the same extra thickness as library.js */
+  }
+
+  .skel .desk {
+    min-height: 352px;
+  }
+
+  .skel .slot {
+    width: 107px;
+    height: 162px;
+  }
+
+  .skel .slot .bone {
+    width: 79px;
+    height: 119px;
+  }
+}

@@ -696,6 +696,7 @@
       if (t.ahead) return;
       t.out.concat(t.legs, t.back).forEach(function (lg) { if (lg.fly) { flights++; miles += lg.miles; } });
     });
+    $('tally').textContent = '';   // the same labels, waiting for their numbers
     [[countries.length, 'countries'], [seen.length, 'places'], [flights, 'flights mapped'],
       [(Math.round(miles / 100) * 100).toLocaleString('en-US'), 'miles by air']].forEach(function (n) {
       var d = document.createElement('div'), dt = document.createElement('dt'), dd = document.createElement('dd');
@@ -1244,6 +1245,11 @@
         pic.alt = words;
         pic.decoding = 'async';
         if (i > 1) pic.loading = 'lazy';
+        // Holds a photo's shape until it's here (travel.css).
+        if (!pic.complete || !pic.naturalWidth) {
+          f.classList.add('is-coming');
+          pic.onload = pic.onerror = function () { f.classList.remove('is-coming'); };
+        }
       }
       f.appendChild(pic);
       if (ph.caption) f.appendChild(el('figcaption', null, ph.caption));

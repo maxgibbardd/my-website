@@ -678,6 +678,7 @@ body.is-focus::before {
 }
 
 .ba img {
+  background: color-mix(in srgb, var(--ink) 12%, transparent);
   display: block;
   width: 100%;
   height: auto;
@@ -1010,6 +1011,7 @@ body.pro {
 }
 
 .d-shot img {
+  background: color-mix(in srgb, var(--ink) 12%, transparent); /* its place, until it arrives (X9) */
   display: block;
   width: 100%;
   height: 100%;

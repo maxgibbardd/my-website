@@ -10,6 +10,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@400..900&family=IBM+Plex+Mono:wght@400;500;600&display=swap">
 <link rel="stylesheet" href="/private/assets/app.css">
+<link rel="stylesheet" href="/shared/skeleton.css">
 <link rel="stylesheet" href="/private/workouts/workouts.css">
 </head>
 <body>
@@ -24,7 +25,11 @@
 </header>
 
 <main class="page">
-  <section class="dash" id="dash" aria-label="Where the week stands"></section>
+  <section class="dash" id="dash" aria-label="Where the week stands">
+      <div class="tile tile-week is-late" aria-hidden="true"><p class="tile-label">This week</p><p class="hero"><i class="bone" style="--w:78px;--h:72px;margin:13px 0 14px"></i></p><ol class="week-dots"><li class="week-dot"><i class="bone" style="--h:8px"></i><i class="bone is-line" style="--w:9px;font-size:11px"></i></li><li class="week-dot"><i class="bone" style="--h:8px"></i><i class="bone is-line" style="--w:9px;font-size:11px"></i></li><li class="week-dot"><i class="bone" style="--h:8px"></i><i class="bone is-line" style="--w:9px;font-size:11px"></i></li><li class="week-dot"><i class="bone" style="--h:8px"></i><i class="bone is-line" style="--w:9px;font-size:11px"></i></li><li class="week-dot"><i class="bone" style="--h:8px"></i><i class="bone is-line" style="--w:9px;font-size:11px"></i></li><li class="week-dot"><i class="bone" style="--h:8px"></i><i class="bone is-line" style="--w:9px;font-size:11px"></i></li><li class="week-dot"><i class="bone" style="--h:8px"></i><i class="bone is-line" style="--w:9px;font-size:11px"></i></li></ol><p class="verdict"><i class="bone is-line" style="--w:78%;--line:1.45em"></i></p></div>
+      <div class="tile-row is-late" aria-hidden="true"><div class="tile"><p class="tile-label">Streak</p><div class="tile-value"><i class="bone is-line" style="--w:60%;--line:1.05em"></i></div><div class="tile-sub"><i class="bone is-line" style="--w:84%"></i></div></div><div class="tile"><p class="tile-label">Last session</p><div class="tile-value"><i class="bone is-line" style="--w:72%;--line:1.05em"></i></div><div class="tile-sub"><i class="bone is-line" style="--w:80%"></i></div></div><div class="tile"><p class="tile-label">Last 28 days</p><div class="tile-value"><i class="bone is-line" style="--w:66%;--line:1.05em"></i></div><div class="tile-sub"><i class="bone is-line" style="--w:88%"></i></div></div></div>
+      <div class="tile tile-heat is-late" aria-hidden="true"><div class="heat-head"><p class="tile-label">Consistency</p></div><div class="bone heat-bone"></div></div>
+  </section>
 
   <div class="toolbar">
     <div class="tabs" role="tablist" aria-label="View">
@@ -35,7 +40,13 @@
   </div>
 
   <section id="view-log" role="tabpanel" aria-labelledby="tab-log">
-    <p class="loading">Loading the log&hellip;</p>
+    <div data-skeleton="log">
+      <p class="sr" role="status">Loading the log</p>
+      <div class="skel is-held" aria-hidden="true"><div>
+        <div class="week"><div class="week-head"><i class="bone is-line" style="--w:104px;font-size:12px"></i><i class="bone is-line" style="--w:84px;font-size:12px"></i></div><ul class="rows"><li class="row"><div class="row-head"><span class="row-date"><i class="bone is-line" style="--w:46px;font-size:16px"></i></span><span class="row-chip"><i class="bone" style="--w:72px;--h:20px"></i></span><span class="row-title"><i class="bone is-line" style="--w:46%;font-size:16px"></i></span><span class="row-nums"><i class="bone is-line" style="--w:54px"></i><i class="bone is-line" style="--w:48px"></i><i class="bone is-line" style="--w:76px"></i></span><span></span></div></li><li class="row"><div class="row-head"><span class="row-date"><i class="bone is-line" style="--w:46px;font-size:16px"></i></span><span class="row-chip"><i class="bone" style="--w:72px;--h:20px"></i></span><span class="row-title"><i class="bone is-line" style="--w:62%;font-size:16px"></i></span><span class="row-nums"><i class="bone is-line" style="--w:54px"></i><i class="bone is-line" style="--w:48px"></i><i class="bone is-line" style="--w:76px"></i></span><span></span></div></li><li class="row"><div class="row-head"><span class="row-date"><i class="bone is-line" style="--w:46px;font-size:16px"></i></span><span class="row-chip"><i class="bone" style="--w:72px;--h:20px"></i></span><span class="row-title"><i class="bone is-line" style="--w:38%;font-size:16px"></i></span><span class="row-nums"><i class="bone is-line" style="--w:54px"></i><i class="bone is-line" style="--w:48px"></i><i class="bone is-line" style="--w:76px"></i></span><span></span></div></li></ul></div>
+        <div class="week"><div class="week-head"><i class="bone is-line" style="--w:104px;font-size:12px"></i><i class="bone is-line" style="--w:84px;font-size:12px"></i></div><ul class="rows"><li class="row"><div class="row-head"><span class="row-date"><i class="bone is-line" style="--w:46px;font-size:16px"></i></span><span class="row-chip"><i class="bone" style="--w:72px;--h:20px"></i></span><span class="row-title"><i class="bone is-line" style="--w:54%;font-size:16px"></i></span><span class="row-nums"><i class="bone is-line" style="--w:54px"></i><i class="bone is-line" style="--w:48px"></i><i class="bone is-line" style="--w:76px"></i></span><span></span></div></li><li class="row"><div class="row-head"><span class="row-date"><i class="bone is-line" style="--w:46px;font-size:16px"></i></span><span class="row-chip"><i class="bone" style="--w:72px;--h:20px"></i></span><span class="row-title"><i class="bone is-line" style="--w:42%;font-size:16px"></i></span><span class="row-nums"><i class="bone is-line" style="--w:54px"></i><i class="bone is-line" style="--w:48px"></i><i class="bone is-line" style="--w:76px"></i></span><span></span></div></li><li class="row"><div class="row-head"><span class="row-date"><i class="bone is-line" style="--w:46px;font-size:16px"></i></span><span class="row-chip"><i class="bone" style="--w:72px;--h:20px"></i></span><span class="row-title"><i class="bone is-line" style="--w:58%;font-size:16px"></i></span><span class="row-nums"><i class="bone is-line" style="--w:54px"></i><i class="bone is-line" style="--w:48px"></i><i class="bone is-line" style="--w:76px"></i></span><span></span></div></li><li class="row"><div class="row-head"><span class="row-date"><i class="bone is-line" style="--w:46px;font-size:16px"></i></span><span class="row-chip"><i class="bone" style="--w:72px;--h:20px"></i></span><span class="row-title"><i class="bone is-line" style="--w:48%;font-size:16px"></i></span><span class="row-nums"><i class="bone is-line" style="--w:54px"></i><i class="bone is-line" style="--w:48px"></i><i class="bone is-line" style="--w:76px"></i></span><span></span></div></li></ul></div>
+      </div></div>
+    </div>
   </section>
   <section id="view-progress" role="tabpanel" aria-labelledby="tab-progress" hidden></section>
 </main>

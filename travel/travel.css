@@ -1029,3 +1029,46 @@ html:has(.viewer[open]) {
     transition: none;
   }
 }
+
+/* Before the globe and the trips are in (shared/skeleton.css) --------------- */
+
+.tally .bone {
+  height: 1.1em;
+}
+
+:root:not(.is-filling) .tally .bone {
+  visibility: hidden;
+}
+
+.skel .map-wrap {
+  display: grid;
+  place-items: center;
+  container-type: size;
+}
+
+/* The same size as the globe all the way out: 0.95 of the box's short side. */
+.skel .ball {
+  width: 95cqmin;
+  height: 95cqmin;
+  border: 1px solid var(--rim);
+  border-radius: 50%;
+  background: radial-gradient(circle at 40% 36%, var(--sea), var(--sea-edge));
+}
+
+.skel .ch-head::after {
+  display: none;
+}
+
+/* A photo in the album while it downloads. */
+.v-shot.is-coming img {
+  width: min(100%, 720px);
+  aspect-ratio: 3 / 2;
+  background: color-mix(in srgb, var(--ink) 12%, transparent);
+  animation: skel-breathe 1.5s ease-in-out infinite alternate;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .v-shot.is-coming img {
+    animation: none;
+  }
+}

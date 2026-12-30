@@ -13,6 +13,7 @@
 <meta name="theme-color" content="#1b140f">
 <link rel="stylesheet" href="../shared/base.css">
 <link rel="stylesheet" href="../shared/house.css">
+<link rel="stylesheet" href="../shared/skeleton.css">
 <link rel="stylesheet" href="music.css">
 <script src="../shared/theme.js"></script>
 <script src="../shared/arrive.js"></script>
@@ -39,9 +40,26 @@
   <nav class="path" aria-label="Breadcrumb"><a href="../">tree</a><span aria-hidden="true">/</span>music</nav>
   <div class="top">
     <h1>Music</h1>
+    <div class="skel is-year" aria-hidden="true"><i class="bone"></i></div>
     <label class="year" data-late><select id="years" aria-label="Year"></select><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4 6.500l4 4 4-4"/></svg></label>
   </div>
   <p class="sample" id="sample"></p>
+
+  <!-- The page before the records are in (shared/skeleton.css). -->
+  <div class="skel" aria-hidden="true">
+    <div>
+      <div class="stage">
+        <div class="deck"><div class="turntable"><i class="bone is-round"></i></div></div>
+        <div class="side">
+          <div class="now"><i class="bone is-round" style="--w:64px;--h:64px"></i><div><i class="bone is-line" style="--w:62%;--line:1.15em"></i><i class="bone is-line" style="--w:80%;font-size:32px;--line:1.2em"></i><i class="bone is-line" style="--w:38%;font-size:18px"></i></div></div>
+          <ul class="crate"><li><span class="sleeve"><i class="bone"></i></span><i class="bone is-line" style="--w:70%;margin-top:10px;--line:1.2em"></i><i class="bone is-line" style="--w:50%;font-size:14px;--line:1.3em"></i></li><li><span class="sleeve"><i class="bone"></i></span><i class="bone is-line" style="--w:70%;margin-top:10px;--line:1.2em"></i><i class="bone is-line" style="--w:50%;font-size:14px;--line:1.3em"></i></li><li><span class="sleeve"><i class="bone"></i></span><i class="bone is-line" style="--w:70%;margin-top:10px;--line:1.2em"></i><i class="bone is-line" style="--w:50%;font-size:14px;--line:1.3em"></i></li><li><span class="sleeve"><i class="bone"></i></span><i class="bone is-line" style="--w:70%;margin-top:10px;--line:1.2em"></i><i class="bone is-line" style="--w:50%;font-size:14px;--line:1.3em"></i></li><li><span class="sleeve"><i class="bone"></i></span><i class="bone is-line" style="--w:70%;margin-top:10px;--line:1.2em"></i><i class="bone is-line" style="--w:50%;font-size:14px;--line:1.3em"></i></li><li><span class="sleeve"><i class="bone"></i></span><i class="bone is-line" style="--w:70%;margin-top:10px;--line:1.2em"></i><i class="bone is-line" style="--w:50%;font-size:14px;--line:1.3em"></i></li></ul>
+        </div>
+      </div>
+      <div class="stave"><i></i><i></i><i></i><i></i><i></i></div>
+      <div class="numbers"><dl><div><dt>minutes</dt><dd><i class="bone is-line" style="--w:5.5ch;--line:1.1em"></i></dd></div><div><dt>songs</dt><dd><i class="bone is-line" style="--w:4.5ch;--line:1.1em"></i></dd></div><div><dt>artists</dt><dd><i class="bone is-line" style="--w:4.5ch;--line:1.1em"></i></dd></div></dl></div>
+      <div class="acts"><h2>Top artists</h2><ol><li><i class="bone is-line" style="--w:46%;--line:1.2em"></i><i class="bone is-line" style="--w:40%;font-size:16px"></i></li><li><i class="bone is-line" style="--w:44%;--line:1.2em"></i><i class="bone is-line" style="--w:56%;font-size:16px"></i></li><li><i class="bone is-line" style="--w:38%;--line:1.2em"></i><i class="bone is-line" style="--w:42%;font-size:16px"></i></li><li><i class="bone is-line" style="--w:36%;--line:1.2em"></i><i class="bone is-line" style="--w:44%;font-size:16px"></i></li><li><i class="bone is-line" style="--w:52%;--line:1.2em"></i><i class="bone is-line" style="--w:36%;font-size:16px"></i></li></ol></div>
+    </div>
+  </div>
 
   <section class="stage" aria-label="Record player" data-late>
     <div class="deck" id="deckbox">

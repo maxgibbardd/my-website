@@ -354,3 +354,60 @@ body.home {
 .is-rising .bump {
   visibility: hidden;
 }
+
+/* The bare tree before the real one has grown (shared/skeleton.css). Placed by
+   the same rules as fit() in grove.js. Not shown while flying back out of a
+   section (X7), when the tree starts from inside a branch. */
+.home .skel {
+  position: fixed;
+  inset: 0;
+  z-index: auto;
+  height: auto;
+  overflow: hidden;
+}
+
+.is-arriving .home .skel {
+  display: none;
+}
+
+.home .skel > div {
+  inset: 0;
+  animation: skel-breathe 1.5s 300ms ease-in-out infinite alternate;
+}
+
+.home .skel svg {
+  --top: max(116px, 15vh);
+  --low: max(18px, 3.5vh);
+  position: absolute;
+  left: 50%;
+  bottom: var(--low);
+  width: min((100vh - var(--top) - var(--low)) * var(--ratio), (100vw - 2 * max(12px, 4vw)) * 1.1);
+  aspect-ratio: var(--ratio);
+  overflow: visible;
+  transform: translateX(-50%);
+  fill: none;
+  stroke: color-mix(in srgb, var(--tree-rest) 34%, var(--ground));
+  stroke-linecap: round;
+}
+
+.home .skel .earth {
+  stroke: var(--ground-line);
+  stroke-width: 1;
+  vector-effect: non-scaling-stroke;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .home .skel > div { animation: none; }
+}
+
+.home .skel .roots {
+  opacity: 0.6;
+}
+
+@supports (height: 100dvh) {
+  .home .skel svg {
+    --top: max(116px, 15dvh);
+    --low: max(18px, 3.5dvh);
+    width: min((100dvh - var(--top) - var(--low)) * var(--ratio), (100vw - 2 * max(12px, 4vw)) * 1.1);
+  }
+}

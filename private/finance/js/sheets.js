@@ -5,6 +5,7 @@
  */
 
 import { h, mount, icon, toast } from '/private/assets/dom.js';
+import { waitingRows } from '/private/assets/skeleton.js';
 import { signOut } from '/private/assets/session.js';
 import { state, addAccount, saveAccount, removeAccount, saveBalances, saveMonth, removeMonth, addCompany, connectBank, syncBank, disconnectBank, trackAgain, foldTogether, monthTransactions, overrule } from './store.js';
 import { parseMoney, dollars, editable, day, month as monthName, percent, ago } from '../lib/money.js';
@@ -407,7 +408,7 @@ function transactionList(month, box, changed) {
       rest.length ? h('details', { class: 'tx-more' }, h('summary', null, rest.length + ' not counted (transfers and the like)'), h('ul', { class: 'txs' }, rest.map(row))) : null
     );
   }
-  mount(box, h('p', { class: 'loading' }, 'Loading transactions…'));
+  mount(box, waitingRows('Loading transactions', 5));
   monthTransactions(month)
     .then(draw)
     .catch((err) => mount(box, h('p', { class: 'fld-hint is-bad' }, err.message)));

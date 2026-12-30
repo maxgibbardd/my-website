@@ -1808,3 +1808,34 @@ input.is-bad {
     grid-area: act;
   }
 }
+
+/* Before the books are in (shared/skeleton.css) ----------------------------- */
+
+.skel .bars {
+  display: flex;
+  align-items: flex-end;
+  gap: 14px;
+  height: 190px;
+}
+
+.skel .bars .bone {
+  flex: 1;
+  border-radius: 2px 2px 0 0;
+}
+
+.ghost-accounts {
+  margin: 0;
+  padding: 6px 20px 12px;
+  list-style: none;
+}
+
+.ghost-accounts li {
+  display: flex;
+  justify-content: space-between;
+}
+
+/* Red means money going out; nothing has gone anywhere yet. */
+.skel .cat-bar .bone {
+  background: color-mix(in srgb, var(--ink) 13%, transparent);
+  opacity: 1;
+}

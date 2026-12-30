@@ -3,6 +3,7 @@ test
 scripts
 .data
 README.md
+home/tools
 kitchen/tools
 travel/tools
 music/tools

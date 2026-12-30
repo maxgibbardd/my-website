@@ -12,6 +12,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght,SOFT@0,9..144,300..700,0..100;1,9..144,300..700,0..100&family=Hanken+Grotesk:ital,wght@0,300..700;1,300..700&family=IBM+Plex+Mono:wght@400;500&display=swap">
 <link rel="stylesheet" href="../shared/house.css">
+<link rel="stylesheet" href="../shared/skeleton.css">
 <script src="../shared/theme.js"></script>
 <script src="../shared/arrive.js"></script>
 <meta name="theme-color" content="#1b140f">
@@ -127,7 +128,7 @@ h1 > .pencil.on path{transition-duration:900ms}
 
 /* Index */
 .head{display:flex;align-items:flex-end;justify-content:space-between;gap:18px 32px;flex-wrap:wrap}
-h1.title{position:relative;margin:0;font-family:var(--display);font-variation-settings:"SOFT" 100,"opsz" 96;font-weight:480;font-size:clamp(40px,6vw,58px);line-height:1;letter-spacing:-.02em}
+h1.title,.skel .title{position:relative;margin:0;font-family:var(--display);font-variation-settings:"SOFT" 100,"opsz" 96;font-weight:480;font-size:clamp(40px,6vw,58px);line-height:1;letter-spacing:-.02em}
 #search{flex:0 1 320px;min-width:0;background:transparent;border:0;border-bottom:1px solid var(--ink-2);border-radius:0;padding:10px 0;font-size:16px;outline:0;color:var(--ink)}
 #search::placeholder{color:var(--ink-2);opacity:1}
 #search:focus{border-bottom-color:var(--accent);box-shadow:0 1px 0 var(--accent)}
@@ -373,6 +374,17 @@ h1.title{position:relative;margin:0;font-family:var(--display);font-variation-se
 @keyframes ding{0%,100%{transform:rotate(-1.2deg)}25%{transform:rotate(2deg)}75%{transform:rotate(-3deg)}}
 
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+/* Before the recipes are in (shared/skeleton.css) */
+.skel .find{flex:0 1 320px;height:47px;border-bottom:1px solid var(--ink-2);opacity:.5}
+.skel .plates{overflow:hidden}
+.skel .plate-dish.bone{background:color-mix(in srgb,var(--ink) 12%,transparent);box-shadow:0 0 0 5px color-mix(in srgb,var(--ink) 7%,transparent);transform:none}
+.skel .r-hero .bone{height:auto;aspect-ratio:1;border-radius:2px}
+.skel .margin .bone{margin-left:auto;width:42px}
+@media (max-width:760px){.skel .tools{min-height:92px}.skel .dish{min-height:117px}}
+.at-recipe .for-index,html:not(.at-recipe) .for-recipe{display:none}
+.is-filling body{min-height:100vh}
+/* Photos keep their place in the same tone until they arrive */
+.r-thumb,.step-photo button{background:var(--line)}
 </style>
 
 <header class="masthead">
@@ -389,6 +401,30 @@ h1.title{position:relative;margin:0;font-family:var(--display);font-variation-se
 </header>
 
 <nav class="path" id="path" aria-label="Breadcrumb"><a href="../">tree</a><span aria-hidden="true">/</span>kitchen</nav>
+<!-- The notebook before the recipes are in (shared/skeleton.css): the index, or a recipe's
+     page when the address names one. -->
+<script>if (location.hash.length > 1) document.documentElement.classList.add("at-recipe");</script>
+<div class="skel" aria-hidden="true">
+  <div class="desk">
+    <div class="sheet for-index">
+      <div class="head"><span class="title">Max's Cookbook</span><i class="find"></i></div>
+      <div class="plates"><ul><li class="plate"><i class="bone is-round plate-dish"></i><span class="pin-cap">&nbsp;</span></li><li class="plate"><i class="bone is-round plate-dish"></i><span class="pin-cap">&nbsp;</span></li><li class="plate"><i class="bone is-round plate-dish"></i><span class="pin-cap">&nbsp;</span></li><li class="plate"><i class="bone is-round plate-dish"></i><span class="pin-cap">&nbsp;</span></li><li class="plate"><i class="bone is-round plate-dish"></i><span class="pin-cap">&nbsp;</span></li><li class="plate"><i class="bone is-round plate-dish"></i><span class="pin-cap">&nbsp;</span></li><li class="plate"><i class="bone is-round plate-dish"></i><span class="pin-cap">&nbsp;</span></li></ul></div>
+      <div class="tools"><div class="courses"><i class="bone is-line" style="--w:25px;--line:44px;font-size:13.5px"></i><i class="bone is-line" style="--w:42px;--line:44px;font-size:13.5px"></i><i class="bone is-line" style="--w:42px;--line:44px;font-size:13.5px"></i><i class="bone is-line" style="--w:42px;--line:44px;font-size:13.5px"></i><i class="bone is-line" style="--w:75px;--line:44px;font-size:13.5px"></i></div></div>
+      <div class="course"><i class="bone is-line" style="--w:72px;font-size:22px;--line:1.2em;margin-bottom:12px"></i><ul class="dishes"><li><i class="margin"><i class="bone is-line"></i></i><div class="dish"><i class="bone thumb"></i><div class="dish-text"><i class="bone is-line" style="--w:44%;font-size:21px;--line:1.25em"></i><i class="bone is-line" style="--w:82%;font-size:14.5px;--line:1.45em"></i></div></div></li><li><i class="margin"><i class="bone is-line"></i></i><div class="dish"><i class="bone thumb"></i><div class="dish-text"><i class="bone is-line" style="--w:40%;font-size:21px;--line:1.25em"></i><i class="bone is-line" style="--w:88%;font-size:14.5px;--line:1.45em"></i></div></div></li></ul></div><div class="course"><i class="bone is-line" style="--w:72px;font-size:22px;--line:1.2em;margin-bottom:12px"></i><ul class="dishes"><li><i class="margin"><i class="bone is-line"></i></i><div class="dish"><i class="bone thumb"></i><div class="dish-text"><i class="bone is-line" style="--w:62%;font-size:21px;--line:1.25em"></i><i class="bone is-line" style="--w:90%;font-size:14.5px;--line:1.45em"></i></div></div></li></ul></div><div class="course"><i class="bone is-line" style="--w:72px;font-size:22px;--line:1.2em;margin-bottom:12px"></i><ul class="dishes"><li><i class="margin"><i class="bone is-line"></i></i><div class="dish"><i class="bone thumb"></i><div class="dish-text"><i class="bone is-line" style="--w:66%;font-size:21px;--line:1.25em"></i><i class="bone is-line" style="--w:84%;font-size:14.5px;--line:1.45em"></i></div></div></li><li><i class="margin"><i class="bone is-line"></i></i><div class="dish"><i class="bone thumb"></i><div class="dish-text"><i class="bone is-line" style="--w:54%;font-size:21px;--line:1.25em"></i><i class="bone is-line" style="--w:86%;font-size:14.5px;--line:1.45em"></i></div></div></li></ul></div>
+    </div>
+    <div class="sheet for-recipe">
+      <div class="crumb-bar"><i class="bone is-line" style="--w:96px"></i></div>
+      <div class="r-top">
+        <div class="r-hero"><i class="bone"></i></div>
+        <div class="r-head"><i class="bone is-line" style="--w:56px;font-size:13.5px;--line:22px"></i><div class="r-title"><i class="bone is-line" style="--w:88%;--line:1.02em"></i><i class="bone is-line" style="--w:74%;--line:1.02em"></i><i class="bone is-line" style="--w:52%;--line:1.02em"></i></div><i class="bone is-line" style="--w:100%;font-size:18px;--line:1.55em"></i><i class="bone is-line" style="--w:92%;font-size:18px;--line:1.55em"></i><i class="bone is-line" style="--w:48%;font-size:18px;--line:1.55em"></i><div class="facts"><i class="bone" style="--w:64%;--h:26px;margin:22px 0"></i></div></div>
+      </div>
+      <div class="r-grid">
+        <div><i class="bone is-line" style="--w:60%;font-size:30px;--line:1.1em;margin-bottom:26px"></i><i class="bone is-line" style="--w:78%;--line:45px"></i><i class="bone is-line" style="--w:66%;--line:45px"></i><i class="bone is-line" style="--w:84%;--line:45px"></i><i class="bone is-line" style="--w:58%;--line:45px"></i><i class="bone is-line" style="--w:72%;--line:45px"></i></div>
+        <div><i class="bone is-line" style="--w:34%;font-size:30px;--line:1.1em;margin-bottom:26px"></i><i class="bone is-line" style="--w:46%;--line:27px"></i><i class="bone is-line" style="--w:96%;--line:27px"></i><i class="bone is-line" style="--w:92%;--line:27px"></i><i class="bone is-line" style="--w:98%;--line:27px"></i><i class="bone is-line" style="--w:64%;--line:27px"></i></div>
+      </div>
+    </div>
+  </div>
+</div>
 <main class="desk" id="main" data-late></main>
 <footer class="end" data-late>
   <span>Updated December 2026</span>
@@ -728,7 +764,7 @@ const DRIFT = true;
 const DRIFT_SPEED = 0.008; // pixels per millisecond: about 8px a second, a plate every 25 seconds or so
 function plateRow(){
   if (S.plateStop) S.plateStop();
-  const box = $(".plates"); if (!box) return;
+  const box = $("#main .plates"); if (!box) return;
   const ul = box.firstChild, n = ul.children.length / 3; // plates per set
   const setW = () => ul.children[n].offsetLeft - ul.children[0].offsetLeft;
   let w = setW(), held = false, idleUntil = 0, raf = 0, last = 0, x = 0, vis = true, focusIn = false;
@@ -1058,10 +1094,10 @@ function viewPlan(){
 /* After a view is in the page: draw the marks that need real text measurements. */
 function afterRender(){
   if (S.view === "home"){
-    const sheet = $(".sheet.home");
+    const sheet = $("#main .sheet.home");
     // The title line and the sprig are made once and moved into each fresh render, so a re-render
     // (data arriving, edit rights resolving) never restarts or cuts short their first drawing.
-    const t = $(".title");
+    const t = $("#main .title");
     if (t){ if (S.titleLine) t.append(S.titleLine); else { S.titleLine = pencil(t, 11)[0]; drawOn(S.titleLine, grewOnce); } }
     if (sheet && recipes.length){
       if (!S.heroSprig) S.heroSprig = grow(sprig("hero-sprig", 176, 17, 7, 6), grewOnce);
@@ -1096,7 +1132,7 @@ document.addEventListener("focusout", e => {
 // Lines are measured in pixels, so redraw the steady ones when the layout width changes.
 let lastW = innerWidth;
 addEventListener("resize", () => { if (Math.abs(innerWidth - lastW) < 2) return; lastW = innerWidth; clearTimeout(S.rz); S.rz = setTimeout(() => {
-  const t = $(".title"); if (t && S.titleLine){ S.titleLine = pencil(t, 11)[0]; drawOn(S.titleLine, true); }
+  const t = $("#main .title"); if (t && S.titleLine){ S.titleLine = pencil(t, 11)[0]; drawOn(S.titleLine, true); }
   markCourses(true);
   document.querySelectorAll(".step.done .step-t").forEach((t, k) => drawOn(pencil(t, k + 3, "strike"), true));
 }, 150); });

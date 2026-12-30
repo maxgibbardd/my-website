@@ -1,0 +1,103 @@
+/*
+ * skeleton.css: the shape of a page while the rest of it is on the way (X9).
+ *
+ * Public pages: a .skel sits just before what it stands in for, takes no room of
+ * its own, and shows only while shared/arrive.js is filling the page. It uses
+ * the page's own containers (the bookcase, the sheet, the crate), so it lines up
+ * with the real thing by itself; only the .bone parts are placeholders.
+ *
+ *   <div class="skel" aria-hidden="true"><div> ...shapes... </div></div>
+ *
+ * Private pages: .skel.is-held sits inside the box the script fills, and goes
+ * when the script draws over it.
+ *
+ * Nothing shows for the first 140ms, so a page that's ready by then never
+ * flashes one. Everything that moves is opacity, which browsers keep moving
+ * while a script is busy. Add ?skeleton to a public page's address to hold its
+ * skeleton on screen, or ?skeleton=2000 for two seconds.
+ */
+
+.skel {
+  display: none;
+  position: relative;
+  z-index: 1;
+  height: 0;
+  pointer-events: none;
+  animation: skel-in 160ms 140ms ease-out both; /* arrive.js knows these two numbers */
+}
+
+.is-filling .skel,
+.is-leaving-skel .skel {
+  display: block;
+}
+
+.is-leaving-skel .skel {
+  animation: skel-out 240ms ease-in both;
+}
+
+.skel > * {
+  position: absolute;
+  inset: 0 0 auto;
+}
+
+.skel.is-held {
+  display: block;
+  height: auto;
+}
+
+.skel.is-held > * {
+  position: static;
+}
+
+/* A placeholder: --w and --h are its size. It breathes; the furniture around it
+   holds still. */
+.bone {
+  display: block;
+  width: var(--w, 100%);
+  height: var(--h, 1em);
+  max-width: 100%;
+  border-radius: 4px;
+  background: color-mix(in srgb, var(--ink) 13%, transparent);
+  animation: skel-breathe 1.5s 300ms ease-in-out infinite alternate;
+}
+
+.bone.is-round {
+  border-radius: 50%;
+}
+
+/* A line of words: as tall as the letters, in a line as tall as --line. */
+.bone.is-line {
+  --line: 1.4em;
+  height: 0.62em;
+  margin-block: calc((var(--line) - 0.62em) / 2);
+}
+
+/* On its own, outside a .skel: the same wait before it shows. */
+.is-late {
+  animation: skel-in 160ms 140ms ease-out both;
+}
+
+.bone.is-late {
+  animation: skel-in 160ms 140ms ease-out backwards, skel-breathe 1.5s 300ms ease-in-out infinite alternate;
+}
+
+@keyframes skel-in {
+  from { opacity: 0; }
+}
+
+@keyframes skel-out {
+  from { opacity: var(--skel-from, 1); }
+  to { opacity: 0; }
+}
+
+@keyframes skel-breathe {
+  to { opacity: 0.5; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .skel,
+  .is-late,
+  .bone {
+    animation: none !important;
+  }
+}

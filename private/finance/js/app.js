@@ -122,7 +122,7 @@ load()
   })
   .catch(function (err) {
     if (err.status === 401 || err.status === 503) return; // already on the way to the login page
-    if (tab === 'spending') return toast(err.message, 'error'); // the Spending tab loads on its own and says so itself
-    mount(el('view-money'), h('div', { class: 'empty' }, h('h3', null, 'Could not load your finances'), h('p', null, err.message), h('button', { class: 'primary', type: 'button', onclick: () => location.reload() }, 'Try again')));
+    // Every tab waits for this, so none is left showing its skeleton for good.
+    if (!state.ready) for (const t of TABS) mount(el('view-' + t), h('div', { class: 'empty' }, h('h3', null, 'Could not load your finances'), h('p', null, err.message), h('button', { class: 'primary', type: 'button', onclick: () => location.reload() }, 'Try again')));
     toast(err.message, 'error');
   });

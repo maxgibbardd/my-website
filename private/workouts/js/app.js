@@ -129,6 +129,7 @@ load()
   })
   .catch(function (err) {
     if (err.status === 401 || err.status === 503) return; // already on the way to the login page
+    if (!state.ready) el('dash').hidden = true; // nothing to show there, so no skeleton either
     if (!state.ready) mount(el('view-log'), h('div', { class: 'empty' }, h('h3', null, 'Could not load the log'), h('p', null, err.message), h('button', { class: 'primary', type: 'button', onclick: () => location.reload() }, 'Try again')));
     else toast('Showing the last copy saved on this device. ' + err.message, 'error');
   });

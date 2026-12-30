@@ -296,3 +296,8 @@
     height: 56px;
   }
 }
+
+/* The two live lines, until they're here (shared/skeleton.css). */
+.pending .bone {
+  --w: 21ch;
+}

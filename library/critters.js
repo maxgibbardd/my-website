@@ -24,8 +24,8 @@
 (function () {
   'use strict';
 
-  var stage = document.querySelector('.stage');
-  var shelfWrap = document.querySelector('.shelf-wrap');
+  var stage = document.querySelector('.stage[data-late]');
+  var shelfWrap = stage && stage.querySelector('.shelf-wrap');
   var desk = document.getElementById('desk');
   if (!stage || !shelfWrap) return;
 

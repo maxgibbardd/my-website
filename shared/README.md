@@ -7,6 +7,7 @@ What more than one page uses.
     tree.js     the original Processing fractal tree, ported (shown on Projects)
     theme.js    the light/dark switch in every masthead; remembers the choice
     arrive.js   lets a page show itself before its heavy scripts run (X8)
+    skeleton.css  a page's shape while the rest is on the way (X9)
     icons/      the masthead's icons, from Font Awesome Free (CC BY 4.0)
 
 ## Light and dark
@@ -39,6 +40,14 @@ Navigating between pages cross-fades in browsers that support view
 transitions (`@view-transition` in `house.css`). Between the homepage
 and a section, the tree flies into that section's branch and back out
 (`home/grove.js`, "The dive").
+
+## Skeletons
+
+A page whose content is drawn by script shows its shape until that's ready. Put a
+`.skel` just before the `data-late` part, built from the page's own containers
+with `.bone` placeholders inside; `arrive.js` shows and removes it. Words that
+never change (a title, a label) go in as they are. If the page's layout changes,
+change its skeleton with it. `?skeleton` in the address holds it on screen.
 
 ## The tree
 
