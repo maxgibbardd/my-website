@@ -111,3 +111,5 @@ Fraunces, unchanged.
 - 2026-12-30: Max: the hummingbird gets a sugar water feeder to use now and then (H17). No perch:
   hummingbirds hover to feed.
   It's the one animal that keeps coming back, so later visits stay quiet: no name lighting up.
+- 2026-12-30: Max: the tern should fly the way terns do. Its wingbeat is a measured rate and its
+  wing has a wrist; sources and what's by eye are in EXPERIMENTS.md, H18.

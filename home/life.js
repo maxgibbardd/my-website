@@ -143,13 +143,11 @@
 
   // Arctic tern, facing +x, feet at (0, 0). Long wings, forked tail, black cap.
   var TERN = P && {
-    tail: P('M -9 -9.5 L -31 -13 L -17 -8.8 L -29 -5 L -8 -6 Z'),
     body: P('M -13 -8.5 C -7 -15 7 -17 13 -15.5 C 14.500 -9 3 -3.6 -5 -4.8 C -8.6 -5.4 -11 -7 -13 -8.5 Z'),
     cap: P('M 9.400 -16.4 C 10 -20 16.6 -20.6 17.5 -15.900 C 14.6 -16.4 12 -15.6 9.400 -16.4 Z'),
     bill: P('M 17 -16 L 25.5 -13.8 L 16.6 -13.4 Z'),
     folded: P('M 8 -13.5 C 0 -15.6 -13 -12.4 -26 -8.4 C -13 -6.6 2 -6.4 8 -13.5 Z'),
     tip: P('M -10 -11.9 C -16 -10.900 -21 -9.900 -26 -8.4 C -20 -7.500 -14 -7.3 -9 -7.6 Z'),
-    wing: P('M 7 0 C 6 -10 -1 -24 -14 -37 C -12 -24 -9 -10 -6 0 Z'),
     legs: P('M 0 -5 L 0 0 M 3.5 -5 L 3.500 0')
   };
 
@@ -449,7 +447,7 @@
     }
 
     function land(v, b, t) {
-      b.state = 'perch'; b.fly = false; b.landed = t; b.tilt = 0; b.next2 = t + rand(0.5, 1.4);
+      b.state = 'perch'; b.fly = false; b.landed = t; b.reared = b.tilt; b.tilt = 0; b.next2 = t + rand(0.5, 1.4);
       shiver[b.g] = 1;
       if (!b.again) v.greet(b.g);
       if (b.kind === 'hummer' && feeder) { b.fly = true; b.sips = true; b.sip = 1; b.nextSip = t + rand(1.4, 2.2); }
@@ -475,7 +473,11 @@
         if (b.state === 'in') {
           if (t < b.t0) { b.x = null; continue; }
           FLIGHT[b.kind](v, b, t, k);
-          if (b.kind === 'tern' || b.kind === 'pecker') {
+          if (b.kind === 'tern') {
+            // The body follows the path, then rears back to brake.
+            var climb = was == null ? 0 : Math.atan2(b.y - wasY, Math.max(1, b.x - was));
+            b.tilt = lerp(b.tilt, clamp(climb, -0.5, 0.4) * 0.7 * (1 - b.brake) - 0.06 - 0.72 * b.brake, 0.2);
+          } else if (b.kind === 'pecker') {
             var dx = b.x - was, dy = b.y - wasY, flare = ease((k - 0.82) / 0.14);
             if (was != null && dx * dx + dy * dy > 0.01) b.tilt = lerp(b.tilt, clamp(Math.atan2(dy, Math.abs(dx)), -0.6, 0.5) * (1 - flare) - 0.4 * flare, 0.22);
           }
@@ -503,13 +505,21 @@
           }
           if (t - b.landed > b.stay) {
             b.state = 'out'; b.t0 = t; b.dur = b.kind === 'hummer' ? 0.8 : 2.1; b.fly = true;
-            b.fx = b.x; b.fy = b.y; b.face = -1;
+            b.fx = b.x; b.fy = b.y; b.face = -1; b.phase = -0.5;
           }
         } else {
           var away = k * k;
           b.x = lerp(b.fx, -70, away);
           b.y = lerp(b.fy, v.H * 0.16, away) - Math.sin(k * Math.PI) * 24 * K;
           b.wing = Math.sin(t * 9); b.tilt = -0.2;
+          if (b.kind === 'tern') {
+            // Off the twig with quick, deep beats, easing into its cruising stroke.
+            var go = 1 - ease(k / 0.55);
+            b.x = lerp(b.fx, -80, Math.pow(k, 1.7));
+            b.y = lerp(b.fy, Math.min(v.H * 0.16, b.fy - 120 * K), 1 - Math.pow(1 - k, 1.9));
+            b.tilt = lerp(-0.16, -0.55, go) * ease(k / 0.07);
+            beat(b, t, 0, go);
+          }
           if (k >= 1) {
             if (b.kind === 'hummer' && feeder) { b.state = 'away'; b.x = null; b.dur = 1.75; b.back = t + (FORCE === 'hummer' ? 2 : rand(16, 32)); }
             else flock.splice(n, 1);
@@ -518,14 +528,54 @@
       }
     }
 
+    /* The tern's wingbeat (H18). Rates are measured ones: a common tern, near
+       enough the same bird, beats 3.7 times a second (Wakeling & Hodgson 1992).
+       Quickest at take-off, as in pigeons (Berg & Biewener 2010).
+       beat() moves it on; phase 0 is the top of the stroke, the first half is
+       the downstroke. brake and push run 0 to 1 for landing and taking off. */
+    function beat(b, t, brake, push) {
+      var dt = clamp(t - (b.at || t), 0, 0.05);
+      b.at = t;
+      b.phase = (b.phase || 0) + dt * 6.283 * (3.7 + 0.9 * push);
+      b.brake = brake; b.push = push;
+    }
+
+    // Where the wing is in its stroke: how high the arm and the hand are, and
+    // how far each is swept back, in radians.
+    function stroke(b) {
+      var p = b.phase || 0, size = 1 + 0.3 * b.push + 0.15 * b.brake;
+      // On the way up the wrist folds and the hand trails, so the wing meets
+      // less air; on the way down it's spread flat out.
+      var up = Math.pow(Math.max(0, -Math.sin(p - 0.25)), 1.3);
+      return {
+        arm: 0.16 + 0.22 * b.brake + 0.5 * size * Math.cos(p),
+        hand: 0.08 + 0.2 * b.brake + 0.66 * size * Math.cos(p - 0.5) - 0.5 * up,
+        armBack: -0.2 + 0.25 * up - 0.15 * b.brake,
+        handBack: 0.34 + 0.75 * up - 0.12 * b.brake,
+        // The leading edge tips down on the downstroke, which is what pulls it along.
+        twist: -0.42 * Math.sin(p - 0.3)
+      };
+    }
+
+    var RAISED = { arm: 1.05, hand: 1.2, armBack: -0.1, handBack: 0.4, twist: 0 };
+    var SHUT = { arm: 0.1, hand: 0, armBack: 0.9, handBack: 1.5, twist: 0 };
+    function between(a, b, k) {
+      var o = {};
+      for (var key in a) o[key] = lerp(a[key], b[key], k);
+      return o;
+    }
+
     // How each one flies in. All of them set x, y, wing and face.
     var FLIGHT = {
-      // Long, easy wingbeats and one wide arc over the crown.
+      // In fast and level, a shallow dip, then up to the perch, trading speed for
+      // height the way birds do to land softly (H18).
       tern: function (v, b, t, k) {
-        var e = 1 - Math.pow(1 - k, 1.6), sy = v.H * 0.4, top = Math.min(sy, b.py);
-        b.x = curve(-50, b.px * 0.35, b.px - 40 * K, b.px, e);
-        b.y = curve(sy, top - 90 * K, b.py - 120 * K, b.py, e);
-        b.wing = lerp(Math.sin(t * 11), 0.95 + 0.1 * Math.sin(t * 30), ease((k - 0.8) / 0.14));
+        var e = 1 - Math.pow(1 - k, 1.75);
+        b.x = curve(-60, b.px * 0.4 - 20, b.px - 62 * K, b.px, e);
+        // Under the name where that hangs beside the branch, over it where it's below.
+        var tag = v.names[0], low = !tag || (tag[1] + tag[3]) / 2 < b.py + 34 * K, floor = low && tag ? Math.max(58 * K, tag[3] - b.py + 66 * K) : 58 * K;
+        b.y = low ? curve(b.py + floor * 0.55, b.py + floor * 1.25, b.py + floor * 1.2, b.py, e) : curve(b.py - 60 * K, b.py - 40 * K, b.py + 20 * K, b.py, e);
+        beat(b, t, ease((k - 0.62) / 0.3), 0);
       },
       // Dart, hang in the air, dart again; a moment at a leaf, then it settles.
       hummer: function (v, b, t, k) {
@@ -1263,28 +1313,88 @@
       tern: function (ctx, b, t) {
         if (!TERN) return;
         var bill = '#b8643f', edge = 'rgba(70, 86, 94, 0.35)';
+        var since = b.fly ? 0 : t - b.landed, shut = b.fly ? 0 : ease((since - 0.3) / 0.35), open = b.fly || shut < 1;
+        var w = null, bob = 0, fan = b.fly ? 0.25 * b.push + b.brake : 1 - ease(since / 0.4);
+        if (b.fly) {
+          w = stroke(b);
+          if (b.state === 'out') w = between(SHUT, w, ease((t - b.t0) / 0.16));   // opening as it springs off
+          // The wings only hold it up on the way down, so the body sinks and
+          // rises a little with each beat: about g over the square of the rate.
+          bob = 2.6 * Math.sin(b.phase) * (1 - 0.5 * b.brake);
+        } else if (open) {
+          // Wings held high for a moment after it lands, then folded away.
+          w = shut > 0 ? between(RAISED, SHUT, shut) : between(stroke(b), RAISED, ease(since / 0.2));
+        }
         ctx.save();
         stand(ctx, b, t, birdSize() * 0.74, 10);
-        if (b.fly) flap(-1.5, '#a3a8a6');
-        fill(ctx, TERN.tail, '#c9c8c0');
-        if (!b.fly) { ctx.strokeStyle = bill; ctx.lineWidth = 1.2; ctx.lineCap = 'round'; ctx.stroke(TERN.legs); }
+        ctx.translate(0, bob);
+        // Still reared back as its feet touch, then it levels out.
+        if (open && !b.fly) { ctx.translate(0, -10); ctx.rotate((b.reared || 0) * (1 - ease(since / 0.32))); ctx.translate(0, 10); }
+        if (open) wing(-1);
+        // The tail: closed to two streamers in flight, fanned to brake.
+        ctx.beginPath();
+        ctx.moveTo(-8, -9.6); ctx.lineTo(-31 + 4 * fan, -11.4 - 5 * fan);
+        ctx.quadraticCurveTo(-20, -9, -17 - 5 * fan, -8);
+        ctx.quadraticCurveTo(-20, -6.8, -30 + 4 * fan, -5.6 + 4 * fan);
+        ctx.lineTo(-8, -6); ctx.closePath();
+        ctx.fillStyle = '#c9c8c0'; ctx.fill();
+        ctx.strokeStyle = edge; ctx.lineWidth = 0.5; ctx.stroke();
+        // Legs tucked away in flight, reaching for the twig to land.
+        if (!b.fly || b.brake > 0.5) {
+          ctx.save();
+          if (b.fly) { ctx.translate(1, -5); ctx.rotate(-b.tilt * 0.7); ctx.scale(1, (b.brake - 0.5) * 2); ctx.translate(-1, 5); }
+          ctx.strokeStyle = bill; ctx.lineWidth = 1.2; ctx.lineCap = 'round'; ctx.stroke(TERN.legs);
+          ctx.restore();
+        }
         fill(ctx, TERN.body, '#d6d3c9');
-        ctx.strokeStyle = edge; ctx.lineWidth = 0.5; ctx.stroke(TERN.body); ctx.stroke(TERN.tail);
+        ctx.strokeStyle = edge; ctx.lineWidth = 0.5; ctx.stroke(TERN.body);
+        // The head stays level and steady while the body moves under it.
+        ctx.save();
+        ctx.translate(12, -14 - bob * 0.7);
+        if (b.fly) ctx.rotate(-b.tilt * 0.6);
+        ctx.translate(-12, 14);
         ctx.fillStyle = '#d6d3c9'; circle(ctx, 13.4, -15, 4.1);
         fill(ctx, TERN.cap, '#3d3b39');
         fill(ctx, TERN.bill, bill);
         if (!(b.blink && t - b.blink < 0.12)) { ctx.fillStyle = '#d6d3c9'; circle(ctx, 14.9, -16.7, 0.45); }
-        if (b.fly) flap(1, '#b4b8b5');
+        ctx.restore();
+        if (open) wing(1);
         else { fill(ctx, TERN.folded, '#a0a5a3'); fill(ctx, TERN.tip, '#646766'); }
         ctx.restore();
-        // A long wing, up when wing is 1 and down when it's -1.
-        function flap(dx, c) {
-          ctx.save();
-          ctx.translate(2 + dx, -12);
-          ctx.scale(1, b.wing > 0 ? 0.12 + b.wing * 0.88 : -0.12 + b.wing * 0.75);
-          fill(ctx, TERN.wing, c);
-          ctx.strokeStyle = edge; ctx.lineWidth = 0.5; ctx.stroke(TERN.wing);
-          ctx.restore();
+
+        // One wing in three dimensions, side 1 nearer you and -1 beyond: an arm
+        // from the shoulder to the wrist and a longer hand out to the tip. To
+        // scale with the body, a tern's wings span more than twice its length.
+        // Seen from the side, a touch from in front and above.
+        function wing(side) {
+          var ARM = 24, HAND = 37, CA = 0.955, SA = 0.296, CE = 0.976, SE = 0.218;
+          function see(x, y, z) {
+            z *= side;
+            var toward = x * SA + z * CA;
+            return [3 + x * CA - z * SA, -12.5 - (y * CE - toward * SE)];
+          }
+          function reach(from, len, high, back) {
+            return [from[0] - Math.sin(back) * len, from[1] + Math.cos(back) * Math.sin(high) * len, from[2] + Math.cos(back) * Math.cos(high) * len];
+          }
+          function behind(p, chord, turn) { return [p[0] - Math.cos(turn) * chord, p[1] - Math.sin(turn) * chord, p[2]]; }
+          var S = [4, 0, 2], W = reach(S, ARM, w.arm, w.armBack), T = reach(W, HAND, w.hand, w.handBack);
+          var M = [(W[0] + T[0]) / 2 + 1.4, (W[1] + T[1]) / 2, (W[2] + T[2]) / 2];
+          var s0 = see.apply(0, S), w0 = see.apply(0, W), t0 = see.apply(0, T), m0 = see.apply(0, M);
+          var s1 = see.apply(0, behind(S, 13, w.twist * 0.2)), w1 = see.apply(0, behind(W, 11, w.twist * 0.6)), m1 = see.apply(0, behind(M, 8, w.twist));
+          // Gray above, pale below, depending on which side of it faces you.
+          var tint = function (high) { return Math.sin(0.218 - side * high) > 0 ? (side > 0 ? '#adb2af' : '#9ca19f') : (side > 0 ? '#cfcfc7' : '#bdbeb7'); };
+          ctx.lineJoin = 'round';
+          ctx.beginPath();
+          ctx.moveTo(w0[0], w0[1]); ctx.quadraticCurveTo(m0[0], m0[1], t0[0], t0[1]);
+          ctx.quadraticCurveTo(m1[0], m1[1], w1[0], w1[1]); ctx.closePath();
+          ctx.fillStyle = tint(w.hand); ctx.fill();
+          ctx.strokeStyle = edge; ctx.lineWidth = 0.5; ctx.stroke();
+          // The thin dark line along the back of the flight feathers.
+          ctx.beginPath(); ctx.moveTo(t0[0], t0[1]); ctx.quadraticCurveTo(m1[0], m1[1], w1[0], w1[1]);
+          ctx.strokeStyle = 'rgba(72, 76, 76, 0.7)'; ctx.lineWidth = 1; ctx.stroke();
+          ctx.beginPath();
+          ctx.moveTo(s0[0], s0[1]); ctx.lineTo(w0[0], w0[1]); ctx.lineTo(w1[0], w1[1]); ctx.lineTo(s1[0], s1[1]); ctx.closePath();
+          ctx.fillStyle = tint(w.arm); ctx.fill();
         }
       },
 

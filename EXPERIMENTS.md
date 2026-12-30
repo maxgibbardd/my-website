@@ -359,6 +359,32 @@ Depends on: H14, H16.
 
 To port: with H14.
 
+### H18. The tern flies like a tern
+Status: trying
+
+What: a jointed wing (arm and longer hand) worked out in three dimensions, in
+place of one flat shape stretched up and down. Near true proportion: the span is
+over twice the body. What's from measurements:
+- 3.7 wingbeats a second: common tern, 3.7 +/- 0.7 (Wakeling & Hodgson 1992, J Exp
+  Biol 169). No measured rate for the Arctic tern turned up; it's close in size.
+  Pennycuick's 1996 formula gives about 4 for an Arctic tern.
+- Steady flapping, not gliding: what Hedenstrom & Akesson 2016 tracked (9.8 m/s).
+- Fastest beats at take-off, body and tail near upright to brake for landing:
+  pigeons (Berg & Biewener 2010, J Exp Biol).
+The body bobs about 2 px a beat, from gravity over the beat rate squared. By eye:
+how far the wrist folds and the hand lags on the upstroke, the raised wings after
+landing. Not to scale: its speed. At 9.8 m/s it would cross the page in under a
+second, so it flies in slower.
+It comes in under the name (over it on a phone), swings up to the twig, rears
+back, fans its tail, reaches with its feet, holds its wings up, then folds them.
+
+Where: `home/life.js`: `FLIGHT.tern`, `beat()`, `stroke()`, `between()`,
+`PAINT.tern`, the tern lines in `updateFlock()`, `b.reared` in `land()`.
+
+Depends on: H14, H16.
+
+To port: with H14.
+
 ### H-docs. Home design notes
 `home/DESIGN.md` (new) and the "Life around the tree" section of
 `home/README.md`. Port along with whatever H features go over, trimmed to
@@ -1022,3 +1048,4 @@ Depends on: nothing, except that the `grove.js` part belongs to X7.
 - 2026-12-30: Max: the birds should be more subtle, mainly Travel's and Training's; didn't like the hummingbird's size or the black outline (H16). The others are fine.
 - 2026-12-30: Max: give the hummingbird a sugar water feeder to land on and use periodically (H17).
 - 2026-12-30: Max: no perch; hummingbirds hover and feed (H17).
+- 2026-12-30: Max: make the Arctic tern's movement realistic, with a scientifically accurate flight animation (H18).
