@@ -8,7 +8,7 @@
  * country on every play, so keep it out of the repo.
  *
  * Options: --tz=America/New_York   the clock used for hours and dates
- *          --years=2025,2026       which years to press
+ *          --years=2022,2023,2024,2025,2026   which years to press
  *          --sample                marks the page as sample data
  */
 import { readdirSync, readFileSync, statSync, writeFileSync } from 'node:fs';
@@ -20,8 +20,9 @@ const opt = (k, d) => (args.find(a => a.startsWith(`--${k}=`)) || `=${d}`).split
 const src = args.find(a => !a.startsWith('--'));
 if (!src) { console.error('Usage: node build-music.mjs <export folder>'); process.exit(1); }
 const tz = opt('tz', 'America/New_York');
-const years = opt('years', '2025,2026').split(',').map(Number);
+const years = opt('years', '2022,2023,2024,2025,2026').split(',').map(Number);
 
+// A skip is the next button. Spotify's own "skipped" mark is missing before October 2022.
 const PLAY_MS = 30000;   // Spotify counts a play at 30 seconds
 const WEEKS = 52;        // the last week takes the year's spare day or two
 const DAY = 86400000;
@@ -51,7 +52,7 @@ for (const f of files) for (const r of JSON.parse(readFileSync(f, 'utf8'))) {
   const t = local(start);
   const day = Date.UTC(t.year, t.month - 1, t.day);
   rows.push({ song, artist, uri: r.spotify_track_uri, key: `${song}\u0000${artist}`, ms: r.ms_played, start, day, year: t.year, hour: t.hour,
-    week: Math.min(WEEKS - 1, Math.floor((day - Date.UTC(t.year, 0, 1)) / DAY / 7)), skipped: r.skipped === true, play: r.ms_played >= PLAY_MS });
+    week: Math.min(WEEKS - 1, Math.floor((day - Date.UTC(t.year, 0, 1)) / DAY / 7)), skipped: r.reason_end === 'fwdbtn', play: r.ms_played >= PLAY_MS });
 }
 rows.sort((a, b) => a.start - b.start);
 

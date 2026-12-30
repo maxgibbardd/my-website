@@ -472,7 +472,7 @@
     $('sample').hidden = !D.sample; $('sample').textContent = 'Sample data.';
     rows($('numbers'), [['minutes', num(d.minutes)], ['songs', num(d.songs)], ['artists', num(d.artists)]]);
     $('artists').replaceChildren.apply($('artists'), d.topArtists.slice(0, 5).map(function (a) { var made = a.songs || d.topSongs.filter(function (s) { return s.artist === a.artist; }).map(function (s) { return s.song; }), li = el('li', a.artist); li.append(el('small', made.join(' / '))); return li; }));
-    rows($('facts'), [['Skipped the most', by(d.skipped), plural(d.skipped.times, 'time'), 'skip'], ['Most plays in one day', by(d.binge), plural(d.binge.plays, 'time') + ' on ' + fmtDate(d.binge.day), 'again'], ['Longest away, then back on repeat', by(d.back), plural(d.back.days, 'day') + ' without it', 'back'], ['Stopped before the end', d.skipRate + '%', 'of everything I put on', 'stop']]);
+    rows($('facts'), [['Skipped the most', by(d.skipped), plural(d.skipped.times, 'time'), 'skip'], ['Most plays in one day', by(d.binge), plural(d.binge.plays, 'time') + ' on ' + fmtDate(d.binge.day), 'again'], ['Longest away, then back on repeat', by(d.back), plural(d.back.days, 'day') + ' without it', 'back'], ['Skipped', d.skipRate + '%', 'of everything I put on', 'stop']]);
     $('through').textContent = 'Through ' + fmtDate(d.through) + ', ' + y;
     crate(); engrave(); words(); repress();
   }
