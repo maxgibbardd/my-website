@@ -67,6 +67,18 @@ window.BOOKS = [
     ink: '#f7eaf2'
   },
   {
+    title: 'Outliers',
+    author: 'Malcolm Gladwell',
+    when: 'Now',
+    status: 'reading',
+    about: 'Why some people end up so successful, and how much of it comes down to timing, culture and practice.',
+    note: "A new author to me that's been recommended by friends and family. Bonus points that he's Canadian too.",
+    height: 8.25,
+    pages: 336,
+    color: '#cf2f36',
+    ink: '#fff3f0'
+  },
+  {
     title: 'Project Hail Mary',
     author: 'Andy Weir',
     when: 'Up next',
