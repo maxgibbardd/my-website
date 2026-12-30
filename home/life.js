@@ -35,7 +35,7 @@
   'use strict';
 
   var NAMES = ['travel', 'training', 'projects', 'kitchen', 'library'];
-  var PER_SECTION = [24, 21, 30, 24, 22]; // twigs carrying leaves, per section (H2 v2)
+  var PER_SECTION = [56, 56, 76, 56, 56]; // twigs carrying a cluster of leaves, per section (H15)
   // Each piece can be switched off on its own, here or with ?off=owl,squirrel
   // in the URL to see the page without them. Keys match EXPERIMENTS.md (H2 to H8).
   var FEATURES = {
@@ -169,7 +169,7 @@
   };
 
   function Life() {
-    var leaves = [], fallers = [], ripples = [];
+    var leaves = [], sorted = [], fallers = [], ripples = [];
     var pond = null, tufts = [], reeds = [], stones = [];
     var col = {};
     var need = true;
@@ -216,17 +216,18 @@
 
       for (var g = 0; g < v.SECTIONS && FEATURES.leaves; g++) {
         var s = startDepth(v, g), d = s + 3;
-        while (d < 12 && v.buckets[g][d + 1].n && v.buckets[g][d].len > twig * 2.2) d++;
+        while (d < 12 && v.buckets[g][d + 1].n && v.buckets[g][d].len > twig * 0.9) d++;
         var n = v.buckets[g][d].n, want = Math.min(PER_SECTION[g], n);
         for (var j = 0; j < want; j++) {
           var i = Math.min(n - 1, Math.floor((j + 0.15 + hash(g, j) * 0.7) * n / want));
-          // One or two leaves per twig, hanging at different angles.
-          var two = hash(j, g + 21) < 0.55;
-          for (var m = 0; m < (two ? 2 : 1); m++) leaves.push({
+          // A cluster, like the Library's little tree: three leaves fanned
+          // around the twig's tip and one to either side behind them (H15).
+          for (var m = 0; m < 5; m++) leaves.push({
             g: g, d: d, i: i,
-            size: (0.82 + hash(j, g + 7) * 0.4) * (m ? 0.82 : 1),
-            aspect: [0.42, 0.5, 0.36, 0.58, 0.3][g] * (0.9 + hash(j + 3, g) * 0.2),
-            hang: (hash(g + 11, j) - 0.5) * 1.1 + (m ? (hash(j, g + 5) < 0.5 ? -0.9 : 0.9) : 0),
+            u: m < 3 ? 1 : 0.4,
+            fan: (m < 3 ? m - 1 : m === 3 ? -0.9 : 0.9) + (hash(j * 5 + m, g + 11) - 0.5) * 0.3,
+            tone: (m + j) % 3,
+            size: 0.86 + hash(j * 5 + m, g + 7) * 0.28,
             phase: hash(j, g * 3 + 1) * 6.283,
             grow: reduced ? 1 : 0,
             budAt: reduced ? 0 : 0.35 + g * 0.18 + hash(j, g + 2) * 0.5,
@@ -234,6 +235,11 @@
           });
         }
       }
+
+      // Sorted once by section and tone, the way they're drawn.
+      sorted = [0, 1, 2, 3, 4].map(function (g) {
+        return [0, 1, 2].map(function (k) { return leaves.filter(function (lf) { return lf.g === g && lf.tone === k; }); });
+      });
 
       // The pond sits on the ground beside the roots, on whichever side has room.
       var rb = v.box[v.ROOTS_G], W = v.W, oy = v.oy;
@@ -556,9 +562,11 @@
           var q = seg(v, lf.g, lf.d, lf.i);
           if (q) {
             lf.gone = true; lf.regrowAt = t + rand(16, 28);
-            var th = leafAngle(lf, t);
+            var th = leafAngle(lf, t, q);
+            th = Math.atan2(Math.sin(th), Math.cos(th));
+            var fx = lerp(q[0], q[2], lf.u);
             fallers.push({
-              x: q[2], y: q[3], x0: q[2], th0: th, th: th, g: lf.g, size: lf.size, aspect: lf.aspect,
+              x: fx, y: lerp(q[1], q[3], lf.u), x0: fx, th0: th, th: th, g: lf.g, tone: lf.tone, size: lf.size,
               age: 0, state: 'fall', w: rand(1.3, 1.9), ph: rand(0, 6.28),
               amp: rand(12, 24) * K, drift: (pond ? pond.side * rand(3, 16) : rand(-10, 10)) * K, vy: rand(20, 30) * K, a: 1
             });
@@ -618,14 +626,13 @@
       updateBird(v, t, dt);
     }
 
-    function leafAngle(lf, t) {
-      if (reduced) return lf.hang * 0.6;
-      var gust = 0.75 + 0.25 * Math.sin(t * 0.23 + 1.1);
-      var sh = shiver[lf.g];
-      return lf.hang * 0.6 +
-        (0.16 + 0.1 * gust) * Math.sin(t * 1.6 + lf.phase) +
-        0.05 * Math.sin(t * 3.7 + lf.phase * 2) +
-        sh * 0.45 * Math.sin(t * 17 + lf.phase);
+    // Leaves point out along their twig, fanned to either side, and rustle.
+    // 0 hangs straight down.
+    function leafAngle(lf, t, q) {
+      var out = Math.atan2(q[0] - q[2], q[3] - q[1]) + lf.fan;
+      if (reduced) return out;
+      return out + 0.07 * Math.sin(t * 1.6 + lf.phase) + 0.03 * Math.sin(t * 3.7 + lf.phase * 2) +
+        shiver[lf.g] * 0.3 * Math.sin(t * 17 + lf.phase);
     }
 
     /* Owl: blinks, watches the cursor, tilts its head now and then. */
@@ -897,26 +904,15 @@
       });
     }
 
-    function drawLeaf(ctx, x, y, th, len, aspect, c, a) {
-      var p = len * 0.24, w = len * aspect * 0.5;
-      ctx.save();
-      ctx.translate(x, y);
-      ctx.rotate(th);
-      ctx.globalAlpha = a;
-      ctx.strokeStyle = rgba(c, 1);
-      ctx.lineWidth = Math.max(0.7, len * 0.06);
-      ctx.beginPath(); ctx.moveTo(0, 0); ctx.lineTo(0, p); ctx.stroke();
-      ctx.fillStyle = rgba(c, 1);
-      ctx.beginPath();
-      ctx.moveTo(0, p);
-      ctx.bezierCurveTo(w * 1.25, p + len * 0.18, w * 0.9, p + len * 0.78, 0, p + len);
-      ctx.bezierCurveTo(-w * 0.9, p + len * 0.78, -w * 1.25, p + len * 0.18, 0, p);
-      ctx.fill();
-      // Midrib, a shade darker.
-      ctx.strokeStyle = 'rgba(0,0,0,0.22)';
-      ctx.lineWidth = Math.max(0.5, len * 0.045);
-      ctx.beginPath(); ctx.moveTo(0, p + len * 0.08); ctx.lineTo(0, p + len * 0.86); ctx.stroke();
-      ctx.restore();
+    // Three tones of the section's color: shaded, plain and lit.
+    function tone(c, k) {
+      return k === 1 ? c : k === 2 ? lighten(c, 0.09) : [c[0] * 0.7, c[1] * 0.7, c[2] * 0.7].map(Math.round);
+    }
+    // A plump, plain oval, a little out from where it's attached.
+    function oval(ctx, x, y, th, len) {
+      var cx = x - Math.sin(th) * len * 0.36, cy = y + Math.cos(th) * len * 0.36;
+      ctx.moveTo(cx - Math.sin(th) * len / 2, cy + Math.cos(th) * len / 2);
+      ctx.ellipse(cx, cy, len / 2, len * 0.235, th + Math.PI / 2, 0, Math.PI * 2);
     }
 
     function over(ctx, v) {
@@ -925,26 +921,40 @@
       var anyHover = v.hover >= 0;
 
       // Leaves on the tree.
+      // One path per section and tone, shaded ones underneath, so a full crown
+      // costs fifteen fills a frame.
       v.leaves.length = 0;
-      leaves.forEach(function (lf) {
-        if (lf.gone || lf.grow <= 0) return;
-        var q = seg(v, lf.g, lf.d, lf.i);
-        if (!q) return;
-        var near = Math.max(v.prox[lf.g], v.hl[lf.g]);
-        var c = lighten(col.leaf[lf.g], 0.14 * near + 0.1 * v.hl[lf.g]);
-        var a = v.vis[lf.g] * (0.78 + 0.22 * near) * (v.dive && lf.g !== v.into ? v.away : 1);
-        if (!a) return;
-        var g = ease(lf.grow);
-        var len = L * lf.size * (0.3 + 0.7 * g) * (1 + 0.08 * v.hl[lf.g]);
-        var th = leafAngle(lf, t);
-        drawLeaf(ctx, q[2], q[3], th, len, lf.aspect, c, a * g);
-        v.leaves.push(q[2], q[3], len, lf.g);
-      });
+      for (var g = 0; g < v.SECTIONS; g++) {
+        var near = Math.max(v.prox[g], v.hl[g]);
+        var a = v.vis[g] * (0.88 + 0.12 * near) * (v.dive && g !== v.into ? v.away : 1);
+        if (!a) continue;
+        var c = lighten(col.leaf[g], 0.14 * near + 0.1 * v.hl[g]);
+        ctx.globalAlpha = a;
+        for (var k = 0; k < 3; k++) {
+          ctx.beginPath();
+          var some = sorted[g] ? sorted[g][k] : [];
+          for (var n = 0; n < some.length; n++) {
+            var lf = some[n], q = !lf.gone && lf.grow > 0 && seg(v, g, lf.d, lf.i);
+            if (!q) continue;
+            var len = L * 0.66 * lf.size * ease(lf.grow) * (1 + 0.08 * v.hl[g]);
+            var x = lerp(q[0], q[2], lf.u), y = lerp(q[1], q[3], lf.u), th = leafAngle(lf, t, q);
+            oval(ctx, x, y, th, len);
+            v.leaves.push(x - Math.sin(th) * len * 0.36, y + Math.cos(th) * len * 0.36 - len / 2, len, g);
+          }
+          ctx.fillStyle = rgba(tone(c, k), 1);
+          ctx.fill();
+        }
+      }
 
       // Falling and fallen leaves.
       if (!v.dive) fallers.forEach(function (p) {
-        drawLeaf(ctx, p.x, p.y, p.th, L * p.size, p.aspect, col.leaf[p.g], 0.92 * p.a);
+        ctx.globalAlpha = 0.92 * p.a;
+        ctx.fillStyle = rgba(tone(col.leaf[p.g], p.tone), 1);
+        ctx.beginPath();
+        oval(ctx, p.x, p.y, p.th, L * 0.72 * p.size);
+        ctx.fill();
       });
+      ctx.globalAlpha = 1;
 
       // Flying into a branch (X7): the leaves come along, the animals don't.
       var here = 1 - (v.dive || 0) / 0.7;

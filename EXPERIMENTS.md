@@ -309,6 +309,24 @@ Where: `home/life.js`: `TERN`, `HUMMER`, `OWLWING`; `makeFlock()`, `arriving()`,
 
 Depends on: H0, H2, H5, H6, H7, H11, and H13's lines in `grove.js` and `home.css`.
 
+### H15. Leaves like the Library's little tree
+Status: trying
+
+What: the leaves are the ones on the sapling in the Library's bookcase (L4).
+Each twig ends in a cluster of five small, plain ovals fanned along the way it
+grows, in three tones of the section's color, so the crown reads as foliage.
+They used to hang one or two to a twig. Still tinted by section, still bud in,
+rustle, shiver on hover, and fall one at a time.
+
+Where: `home/life.js` only: `PER_SECTION`, the leaf setup in `anchor()` and
+`sorted`, `leafAngle()`, `tone()` and `oval()` (replace `drawLeaf()`), the
+"Leaves on the tree" and "Falling and fallen leaves" blocks in `over()`, and
+where a falling leaf starts in `update()`.
+
+Depends on: H0, H2, H3. Works without the animals or H1.
+
+To port: apply those pieces to `main`'s `life.js`.
+
 ### H-docs. Home design notes
 `home/DESIGN.md` (new) and the "Life around the tree" section of
 `home/README.md`. Port along with whatever H features go over, trimmed to
@@ -968,3 +986,4 @@ Depends on: nothing, except that the `grove.js` part belongs to X7.
 - 2026-12-29: Max: still freezes as the next page loads. Pages now show themselves before their heavy work (X8). Two taps on a branch are back (H12).
 - 2026-12-29: Max: push the animation to main. X7 and X8 ported (608c2b9) without H1, H12, H13, the pond or Music.
 - 2026-12-30: Max: the Library's shelf should be more realistic and whole: multi-shelf furniture, plants, calm and warm, human factors like the other pages (L4). On the branch for a look first.
+- 2026-12-30: Max likes the leaves on the Library's small tree more than the homepage's. The homepage tree wears them now (H15), in the section colors.

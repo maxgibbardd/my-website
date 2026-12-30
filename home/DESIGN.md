@@ -104,3 +104,5 @@ Fraunces, unchanged.
 - 2026-12-28: Max: the tree should zoom off the screen, not fade. The camera now goes through a gap
   between the twigs instead of at one, so the tree leaves by the edges and the next page has the
   screen to itself.
+- 2026-12-30: Max prefers the leaves on the Library's sapling. The homepage's hanging leaves became
+  fanned clusters of plain ovals in three tones (H15). Section colors stay: they match the names.
