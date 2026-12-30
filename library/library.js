@@ -8,8 +8,9 @@
  * for what I've finished. When a shelf fills up another is added. Plants stand
  * where there's room and give it up as books arrive.
  *
- * Taking a book: it slides out toward you, then glides to the desk while turning, so its spine rotates round to its cover the way a real book
- * does in your hand. The flying book is a small 3D box (cover, spine, page
+ * Taking a book: it tilts off the shelf toward you, then glides to the desk while
+ * turning, so its spine rotates round to its cover the way a real book does in
+ * your hand. The flying book is a small 3D box (cover, spine, page
  * edges) moved with transforms only, and it's placed in page coordinates, so
  * the page can scroll mid-flight without throwing it off.
  *
@@ -40,6 +41,11 @@
   // Pixels per inch of book: on the shelf, and on the desk.
   var SPINE = 23;
   var COVER = narrow ? 17 : 24;
+
+  // How far a book leans off the shelf, in degrees: under the cursor, and as
+  // it's taken (L5).
+  // LIFTED is the lean in the flight's 3D that looks the same as TILT on the shelf.
+  var TILT = 7, LIFTED = 11, TAKEN = 16;
 
   var STATE = { read: 'Read', reading: 'Reading now', next: 'Up next' };
 
@@ -130,6 +136,9 @@
     s.setAttribute('aria-label', b.title + ' by ' + b.author + ', ' + STATE[b.status].toLowerCase());
     s.setAttribute('aria-pressed', 'false');
     s.appendChild(el('span', 'hit'));
+    // Its top edge, seen when it tilts: as deep as the cover is wide.
+    s.style.setProperty('--tip', Math.round(d.W * Math.sin(TILT * Math.PI / 180)) + 'px');
+    s.appendChild(el('span', 'spine-top'));
     letter(s, i);
     if (b.status === 'reading') s.appendChild(el('span', 'ribbon'));
     s.addEventListener('click', function () { choose(i); });
@@ -138,7 +147,7 @@
 
   var NS = 'http://www.w3.org/2000/svg';
   var GAP = 1, PAD = 5, BOOKEND = 40, PLANT = 78;
-  var OPENING = Math.max.apply(null, dims.map(function (d) { return d.H; })) + 34;
+  var OPENING = Math.max.apply(null, dims.map(function (d) { return d.H; })) + 48;   // room to tilt under the name
   var bays = [], shape = '';
 
   // Books to shelves: on top what I'm reading and what's next, below that what
@@ -306,7 +315,7 @@
     var w = wrap.getBoundingClientRect(), o = s.parentNode.getBoundingClientRect();
     var x = o.left + s.offsetLeft + s.offsetWidth / 2 - w.left - name.offsetWidth / 2;
     name.style.left = Math.max(16, Math.min(wrap.clientWidth - name.offsetWidth - 16, x)) + 'px';
-    name.style.top = (o.top - w.top + 5) + 'px';
+    name.style.top = (o.top - w.top + 2) + 'px';
     name.classList.add('shown');
     shelf.classList.add('is-choosing');
   }
@@ -484,18 +493,20 @@
 
   // The visible face is kept in the screen plane (depth z) so the book is
   // exactly spine-sized on the shelf and cover-sized on the desk.
-  function pose(x, y, z, turn, scale) {
-    return 'translate(' + x + 'px,' + y + 'px) perspective(1600px) translateZ(' + (-z) + 'px) rotateY(' + turn + 'deg) scale(' + scale + ')';
+  // The lean is around its bottom front edge, foot px below the middle.
+  function pose(x, y, z, turn, scale, lean, foot) {
+    return 'translate(' + x + 'px,' + y + 'px) perspective(1600px) translateY(' + foot + 'px) rotateX(' + (-lean) + 'deg) translateY(' + (-foot) + 'px) translateZ(' + (-z) + 'px) rotateY(' + turn + 'deg) scale(' + scale + ')';
   }
 
   // Shelf to desk, or with home=true, desk back to shelf.
-  function fly(box, i, shelfPt, deskPt, home) {
+  function fly(box, i, shelfPt, deskPt, home, leaning) {
     var d = dims[i];
     var s = d.cH / d.H;
-    var onShelf = pose(shelfPt.x, shelfPt.y, d.W / 2, 90, 1);
-    // Out toward you by most of its depth, clear of its neighbors, before it turns.
-    var pulled = pose(shelfPt.x, shelfPt.y, -d.W * 0.7, 90, 1);
-    var onDesk = pose(deskPt.x, deskPt.y, d.T * s / 2, 0, s);
+    var foot = d.H / 2;
+    var onShelf = pose(shelfPt.x, shelfPt.y, d.W / 2, 90, 1, leaning || 0, foot);
+    // Tilted off the shelf toward you, still standing in its place, before it turns.
+    var pulled = pose(shelfPt.x, shelfPt.y, d.W / 2, 90, 1, TAKEN, foot);
+    var onDesk = pose(deskPt.x, deskPt.y, d.T * s / 2, 0, s, 0, foot);
     var frames = home
       ? [
           { transform: onDesk, offset: 0, easing: 'cubic-bezier(0.45, 0, 0.25, 1)' },
@@ -529,10 +540,13 @@
     }
 
     cover.classList.add('is-hidden');
+    // A book under the cursor is already leaning, so it carries on from there.
+    var leaning = 0;
+    try { if (s.matches(':focus-visible') || (s.matches(':hover') && window.matchMedia('(hover: hover)').matches)) leaning = LIFTED; } catch (e) {}
+    s.classList.add('is-out');   // stands its slot up straight, to measure
     var from = center(s);
     var to = center(cover);
     var box = book3d(i);
-    s.classList.add('is-out');
     flying++;
 
     // On a phone the desk can be below the fold: scroll it in while the book flies.
@@ -541,7 +555,7 @@
       window.scrollBy({ top: r.bottom - window.innerHeight + 24, behavior: 'smooth' });
     }
 
-    fly(box, i, from, to, false).then(function () {
+    fly(box, i, from, to, false, leaning).then(function () {
       box.remove();
       landed();
       if (open !== i) return;

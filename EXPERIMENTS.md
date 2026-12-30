@@ -877,6 +877,21 @@ Depends on: L1 to L3 (on main).
 
 To port: copy the `library/` folder.
 
+### L5. Books tilt off the shelf
+Status: trying
+
+What: a hovered book leans off the shelf toward you on its bottom edge and shows
+the tops of its pages, instead of swelling. Taking one leans it further, then it
+glides to the desk; putting it back does the reverse. The shelves are 14px
+taller so a leaning book clears its name.
+
+Where: `library/library.css`: `.spine-top`, `.spine:hover`, `:focus-visible`.
+`library/library.js`: `TILT`, `LIFTED`, `TAKEN`, `pose()`, `fly()`, `take()`, `OPENING`.
+
+Depends on: L4 (on main).
+
+To port: copy the `library/` folder.
+
 ---
 
 ## Travel
@@ -1142,3 +1157,4 @@ Depends on: nothing, except that the `grove.js` part belongs to X7.
 - 2026-12-30: Max: which woodpeckers live in eastern PA? Give the woodpecker the same realistic treatment (H21).
 - 2026-12-30: Max: now the owl too: from eastern PA, with quiet, smooth flight (H22).
 - 2026-12-30: Max: push the Library changes to main. L4 on main (80f3509).
+- 2026-12-30: Max: instead of the books expanding, make them tilt slightly off the shelf toward you (L5).
