@@ -134,7 +134,7 @@ Depends on: H0.
 Commit: 2f3b210
 
 ### H5. Owl
-Status: trying
+Status: replaced by H22, which is on main (e06683e)
 
 What: an owl on a fairly level low branch on the left or right of the crown.
 It watches the cursor, blinks, and tilts its head now and then.
@@ -147,7 +147,7 @@ Depends on: H0.
 Commit: 2f3b210
 
 ### H6. Woodpecker
-Status: trying
+Status: replaced by H21, which is on main (e06683e)
 
 What: a downy woodpecker clinging to the trunk; pecks in short bursts every
 6 to 14 seconds and sometimes hitches up or down the bark.
@@ -160,7 +160,7 @@ Depends on: H0.
 Commit: 2f3b210
 
 ### H7. Squirrel
-Status: trying
+Status: replaced by H19 and H20, which are on main (e06683e)
 
 What: every 30 to 55 seconds a squirrel runs in from the side away from the
 pond, sits up by the trunk, and climbs into the crown; next time it comes back
@@ -287,7 +287,7 @@ Depends on: H0, H2 (leaf colors), H11 (the names that light up). The squirrel
 part needs H7 and the owl part H5; without them the birds still work.
 
 ### H14. A different animal for each section
-Status: trying
+Status: on main (e06683e), on main's tree shape and hanging leaves (without H1, H4, H15)
 
 What: H13's five matching birds are now five animals, each a quiet hint at its
 section, each moving its own way:
@@ -328,7 +328,7 @@ Depends on: H0, H2, H3. Works without the animals or H1.
 To port: apply those pieces to `main`'s `life.js`.
 
 ### H16. Quieter tern and hummingbird
-Status: trying
+Status: on main (e06683e), on main's tree shape and hanging leaves (without H1, H4, H15)
 
 What: Travel's tern is about a quarter smaller and Training's hummingbird a
 little over half its old size. Both lose the dark rim around them and wear softer,
@@ -341,7 +341,7 @@ Depends on: H14, and `tone()` from H15.
 To port: with H14.
 
 ### H17. A feeder for the hummingbird
-Status: trying
+Status: on main (e06683e), on main's tree shape and hanging leaves (without H1, H4, H15)
 
 What: a small sugar water feeder hangs on a wire from Training's branches, in
 the emptiest spot there. The hummingbird flies to it when the page opens,
@@ -360,7 +360,7 @@ Depends on: H14, H16.
 To port: with H14.
 
 ### H18. The tern flies like a tern
-Status: trying
+Status: on main (e06683e), on main's tree shape and hanging leaves (without H1, H4, H15)
 
 What: a jointed wing (arm and longer hand) worked out in three dimensions, in
 place of one flat shape stretched up and down. Near true proportion: the span is
@@ -386,7 +386,7 @@ Depends on: H14, H16.
 To port: with H14.
 
 ### H19. A black squirrel
-Status: trying
+Status: on main (e06683e), on main's tree shape and hanging leaves (without H1, H4, H15)
 
 What: the Kitchen's squirrel is now a southern Ontario black squirrel, which is
 an eastern gray squirrel in its black form. A bit bigger than the red one was,
@@ -403,7 +403,7 @@ Depends on: H7, H14.
 To port: with H14.
 
 ### H20. The squirrel buries an acorn, and you can dig it up
-Status: trying
+Status: on main (e06683e), on main's tree shape and hanging leaves (without H1, H4, H15)
 
 What: the squirrel runs in, climbs to the Kitchen's limb, tugs an acorn off its
 twig, nibbles it, carries it down head first, digs, drops it in and pats the
@@ -424,7 +424,7 @@ Depends on: H14, H19.
 To port: with H14.
 
 ### H21. A red-bellied woodpecker that moves like one
-Status: trying
+Status: on main (e06683e), on main's tree shape and hanging leaves (without H1, H4, H15)
 
 What: the green woodpecker was a European bird. It's now a male red-bellied
 woodpecker, a year-round bird around Philadelphia: red from bill to nape, zebra
@@ -450,7 +450,7 @@ Depends on: H14, H18 (`stroke()`, `between()`).
 To port: with H14.
 
 ### H22. A great horned owl, flying quietly
-Status: trying
+Status: on main (e06683e), on main's tree shape and hanging leaves (without H1, H4, H15)
 
 What: the owl is now a great horned owl, Pennsylvania's most common and largest:
 barred belly, white bib, rusty face with a dark edge, yellow eyes. It used to
@@ -474,7 +474,7 @@ Depends on: H14, H18 (`beat()`, `between()`).
 To port: with H14.
 
 ### H23. One at a time, and they stay where they were
-Status: trying
+Status: on main (e06683e), on main's tree shape and hanging leaves (without H1, H4, H15)
 
 What:
 - The five arrive one after another, left to right, landing about every 1.25
@@ -1190,3 +1190,4 @@ Depends on: nothing, except that the `grove.js` part belongs to X7.
 - 2026-12-30: Max: instead of the books expanding, make them tilt slightly off the shelf toward you (L5).
 - 2026-12-30: Max: looks good, push it. L5 on main (4f34d25).
 - 2026-12-30: Max: stagger the entrances; when you visit a page and come home, everyone should be where they were, not enter again; and don't slow the site down (H23).
+- 2026-12-30: Max: put just the animals on the live site. H14 and H16 to H23 on main (e06683e), with main's own leaves and tree shape; the pond (H4), tree shape (H1), new leaves (H15) and 44px targets (H12) stay here.
