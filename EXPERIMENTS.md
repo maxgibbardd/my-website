@@ -889,7 +889,7 @@ Where: `library/library.css` only: `.spine.is-out` and `.close`.
 Depends on: nothing.
 
 ### L4. A whole bookcase
-Status: trying
+Status: on main (80f3509)
 
 What: the plank is now a low wooden bookcase with depth, legs, two plants and
 bookends. Top shelf: reading now and up next. Below: finished. Labels sit on
@@ -904,6 +904,21 @@ Where: all in `library/`: `library.js` ("The bookcase" block, `letter()`,
 `critters.js` (`perches()`, `wander()`, `mouse()`), `index.html`, both docs.
 
 Depends on: L1 to L3 (on main).
+
+To port: copy the `library/` folder.
+
+### L5. Books tilt off the shelf
+Status: on main (4f34d25)
+
+What: a hovered book leans off the shelf toward you on its bottom edge and shows
+the tops of its pages, instead of swelling. Taking one leans it further, then it
+glides to the desk; putting it back does the reverse. The shelves are 14px
+taller so a leaning book clears its name.
+
+Where: `library/library.css`: `.spine-top`, `.spine:hover`, `:focus-visible`.
+`library/library.js`: `TILT`, `LIFTED`, `TAKEN`, `pose()`, `fly()`, `take()`, `OPENING`.
+
+Depends on: L4 (on main).
 
 To port: copy the `library/` folder.
 
@@ -1171,4 +1186,7 @@ Depends on: nothing, except that the `grove.js` part belongs to X7.
 - 2026-12-30: Max: have the squirrel pick an acorn off the tree and plant it under a little bump; click the bump and the acorn comes out, and the squirrel puts it back (H20).
 - 2026-12-30: Max: which woodpeckers live in eastern PA? Give the woodpecker the same realistic treatment (H21).
 - 2026-12-30: Max: now the owl too: from eastern PA, with quiet, smooth flight (H22).
+- 2026-12-30: Max: push the Library changes to main. L4 on main (80f3509).
+- 2026-12-30: Max: instead of the books expanding, make them tilt slightly off the shelf toward you (L5).
+- 2026-12-30: Max: looks good, push it. L5 on main (4f34d25).
 - 2026-12-30: Max: stagger the entrances; when you visit a page and come home, everyone should be where they were, not enter again; and don't slow the site down (H23).

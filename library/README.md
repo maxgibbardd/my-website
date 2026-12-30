@@ -8,7 +8,7 @@ bookends only take room the books leave, and go when it's needed.
 
 Books are drawn to scale: spine height from the book's height, thickness from
 its page count, and the cover on the desk to match. Click a spine and the book
-slides out toward you, then glides to the desk while turning, so
+tilts off the shelf toward you, then glides to the desk while turning, so
 its spine rotates round to its cover like a real book in your hand. The flying
 book is a small 3D box (cover, spine, page edges) moved with transforms only.
 Choosing another book while one is out sends the first home and the second out
