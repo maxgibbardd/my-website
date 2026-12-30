@@ -859,7 +859,7 @@ Where: `library/library.css` only: `.spine.is-out` and `.close`.
 Depends on: nothing.
 
 ### L4. A whole bookcase
-Status: trying
+Status: on main (80f3509)
 
 What: the plank is now a low wooden bookcase with depth, legs, two plants and
 bookends. Top shelf: reading now and up next. Below: finished. Labels sit on
@@ -1141,3 +1141,4 @@ Depends on: nothing, except that the `grove.js` part belongs to X7.
 - 2026-12-30: Max: have the squirrel pick an acorn off the tree and plant it under a little bump; click the bump and the acorn comes out, and the squirrel puts it back (H20).
 - 2026-12-30: Max: which woodpeckers live in eastern PA? Give the woodpecker the same realistic treatment (H21).
 - 2026-12-30: Max: now the owl too: from eastern PA, with quiet, smooth flight (H22).
+- 2026-12-30: Max: push the Library changes to main. L4 on main (80f3509).
