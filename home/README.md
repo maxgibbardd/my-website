@@ -4,6 +4,7 @@ The front page: one fractal tree that is also the navigation. The page itself is
 
     home.css    the tree's colors, the warm glow, the section names
     grove.js    draws the tree, handles the lean, hover, taps and keyboard
+    life.js     the leaves, and the animals that live in the tree
 
 The tree's own colors (`--tree`, `--tree-rest`, `--ground-line`) are at the
 top of `home.css`; `grove.js` reads those plus `--accent` from CSS, so
@@ -70,3 +71,21 @@ In `grove.js`:
 
 Every frame is drawn as one batched path per section per generation. If a frame
 takes over 18ms the finest twigs drop out until there is headroom.
+
+## The animals
+
+`life.js` draws on the same canvas, over the tree. When the page opens an animal
+arrives on each section, one at a time, and lights its name as it lands:
+
+- Travel: an Arctic tern. It leaves after about 15 seconds.
+- Training: a hummingbird, hovering at a feeder. It comes and goes.
+- Projects: a red-bellied woodpecker. It drums, taps and climbs.
+- Kitchen: a black squirrel. It picks an acorn and buries it; click the bump to
+  dig it up, and it buries it again.
+- Library: a great horned owl, which watches the cursor.
+
+They arrive once a visit. Going to a section and back finds them where they
+were (kept in the tab's session storage); a reload starts over. With
+`prefers-reduced-motion` only the owl, the woodpecker and the feeder are there, still.
+`?off=arrival` in the URL leaves them out, and `?off=owl` or any other name in
+`FEATURES` leaves out one.

@@ -94,6 +94,7 @@
   var ROOT_DEPTH = 6;
   var ROOT_LIMIT = 1.4;
 
+  var GREET_MS = 1100;   // how long a part stays lit when a bird lands on it
 
   // The dive: picking a section flies through its branch and out the far side.
   var DIVE_MS = 620;     // click to clear, then the next page
@@ -120,7 +121,17 @@
   }
 
   // Fixed per-branch wobble in [-JITTER, JITTER].
+  // It never changes, and the tree asks for thousands every frame, so each is
+  // worked out once and remembered.
+  var wobbles = [];
   function jitter(d, p) {
+    if (p >= 4096) return wobble(d, p);
+    var row = wobbles[d];
+    if (!row) { row = wobbles[d] = new Float64Array(4096); row.fill(9); }
+    var j = row[p];
+    return j === 9 ? (row[p] = wobble(d, p)) : j;
+  }
+  function wobble(d, p) {
     var x = Math.sin(d * 127.1 + p * 311.7 + SEED * 74.7) * 43758.5453;
     return (x - Math.floor(x) - 0.5) * 2 * JITTER;
   }
@@ -242,17 +253,25 @@
     var hover = -1, how = 'none'; // 'mouse' is over a branch, 'name' over a section's name, 'anchor' tapped or focused
     var ptr = { x: 0, y: 0, inside: false, type: 'mouse', moved: false };
     var raf = null;
+    var seen = 0; // when the last frame was
     var still = 0, last = 0; // time spent flying, which the sway and the animals sit out
     var dive = null;        // { g, from, to, ... } while flying into or out of a branch
+    var greeted = []; // when each section was last greeted by a landing bird
 
     function sway(t, d, node) {
       if (reduced) return 0;
+      // Only 61 different sways per generation, however many branches share them.
+      if (t !== swayAt) { swayAt = t; sways.fill(9); }
+      var i = d * 61 + node % 61, was = sways[i];
+      if (was !== 9 && was !== undefined) return was;
       var gust = 0.7 + 0.3 * Math.sin(t * 0.23 + 1.1);
       var bend = 0.009 * gust * Math.sin(t * 0.85 + d * 0.32);
       var k = Math.min(1, d / MAX_DEPTH);
       var flutter = 0.035 * k * k * Math.sin(t * 2.6 + (node % 61) * 1.9 + d);
+      if (i < sways.length) sways[i] = bend + flutter;
       return bend + flutter;
     }
+    var swayAt = null, sways = new Float64Array(61 * 40);
 
     /* Walk the whole tree once. emit(group, depth, x1, y1, x2, y2, len).
        pulls: per-section lean toward the cursor, or null.
@@ -299,7 +318,7 @@
         }
       })(x0, y0, TRUNK * s * TRUNK_SHOW, trunkAng, 0, 0, TRUNK_G);
 
-      if (walk) return;
+      if (walk || keepRoots) return;
       ROOTS.forEach(function (r, i) {
         (function root(x, y, len, ang, d, p) {
           var x2 = x + Math.sin(ang) * len;
@@ -414,6 +433,7 @@
           y = hit[3] + 5;
         }
         taken.push([x, y, x + w, y + h]);
+        view.names[i] = [x, y, x + w, y + h];
         a.style.transform = 'translate(' + Math.round(x) + 'px,' + Math.round(y) + 'px)';
         // Keep the note under it on screen.
         var half = a.querySelector('.limb-note').offsetWidth / 2, mid = x + w / 2;
@@ -431,9 +451,15 @@
       return Math.max(w, least || 0.6);
     }
 
+    var keepRoots = false, rootsFor = '';
     function build(t) {
       var g, d;
+      // The roots don't sway, so they only grow again when the tree changes size.
+      var key = scale + ',' + ox + ',' + oy + ',' + stop;
+      keepRoots = key === rootsFor;
+      rootsFor = key;
       for (g = 0; g < GROUPS; g++) {
+        if (keepRoots && g === ROOTS_G) continue;
         for (d = 0; d <= MAX_DEPTH; d++) buckets[g][d].n = 0;
         var b0 = box[g]; b0[0] = b0[1] = Infinity; b0[2] = b0[3] = -Infinity;
         cen[g][0] = cen[g][1] = cen[g][2] = 0;
@@ -454,6 +480,7 @@
           cen[g][0] += (x1 + x2) / 2; cen[g][1] += (y1 + y2) / 2; cen[g][2]++;
         }
       });
+      keepRoots = false;
     }
 
     /* Distance from a point to each group's nearest branch edge (into dist[]),
@@ -829,7 +856,9 @@
       hover: -1, ptr: ptr, items: items,
       SECTIONS: SECTIONS.length, TRUNK_G: TRUNK_G, ROOTS_G: ROOTS_G, STEM_G: STEM_G,
       widthFor: function (len, g) { return widthFor(len, g); },
-      leaves: []  // where each leaf hangs, and how long it is: x, y, length, section
+      leaves: [], // where each leaf hangs, and how long it is: x, y, length, section
+      names: [],  // where each section's name sits: [left, top, right, bottom]
+      greet: function (g) { greeted[g] = global.performance.now(); }
     };
 
     /* Lighting a part, and Family's label ---------------------------------- */
@@ -895,6 +924,10 @@
 
     function frame(now) {
       raf = null;
+      // Away in another tab, or in the browser's memory while you were on another
+      // page: nothing happened here meanwhile.
+      if (seen && now - seen > 500 && !(dive && last)) still += now - seen;
+      seen = now;
       var started = global.performance ? performance.now() : 0;
       if (dive) { still += now - (last || now); last = now; } else last = 0;
       var clock = (now - still) / 1000;
@@ -925,6 +958,10 @@
         var tProx = clamp(1 - dist[g] / reach, 0, 1);
         tProx = tProx * tProx * (3 - 2 * tProx); // smoothstep, so it fades in gently
         var tHl = g === hover ? 1 : 0;
+        // A bird just landed here: light it for a moment, unless someone is choosing.
+        var greetedNow = hover < 0 && greeted[g] && now - greeted[g] < GREET_MS;
+        if (greetedNow) tHl = 0.75;
+        if (links[g]) links[g].classList.toggle('is-greeted', !!greetedNow);
         var tVis = hover < 0 || g === hover ? 1 : 0.32;
 
         var tPull = 0;
