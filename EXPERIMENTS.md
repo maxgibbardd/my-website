@@ -1191,3 +1191,5 @@ Depends on: nothing, except that the `grove.js` part belongs to X7.
 - 2026-12-30: Max: looks good, push it. L5 on main (4f34d25).
 - 2026-12-30: Max: stagger the entrances; when you visit a page and come home, everyone should be where they were, not enter again; and don't slow the site down (H23).
 - 2026-12-30: Max: put just the animals on the live site. H14 and H16 to H23 on main (e06683e), with main's own leaves and tree shape; the pond (H4), tree shape (H1), new leaves (H15) and 44px targets (H12) stay here.
+- 2026-12-30: Music: my real Spotify history for 2025 and 2026 replaces the sample data (M1).
+- 2026-12-30: Music: 2022, 2023 and 2024 join the year dropdown (M1).

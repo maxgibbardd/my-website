@@ -85,3 +85,8 @@ arm turns only on its pivot and its needle always sits in a groove.
 - 2026-12-26: The needle view follows the arm (Max asked for it to match), and grooves already played are lit, in
   both views: that's its job, showing how far into the song you are. In the year the needle hops a groove a week.
   Going down to the needle no longer starts the music by itself.
+- 2026-12-30: The real history is in: 2025 and 2026, from Spotify's extended export. The sample note is gone. Private
+  sessions stay out, which moves 2026's fifth record to Alameda. A song's line shows its plays, not its length. The
+  melody's top note is the third-highest week, because one January week is far above the rest.
+- 2026-12-30: 2022, 2023 and 2024 added, at Max's yes. 2018 to 2021 left out: most weeks would be empty.
+- 2026-12-30: Skips count the next button in every year, so the years compare; Spotify's own mark starts in October 2022.

@@ -36,7 +36,11 @@ play button to a message from Spotify, goes through `to(state)`.
 
 Keep the export itself out of the repo: every play in it carries an IP address.
 
-A play is 30 seconds or more. Podcasts and private sessions are left out. Hours use Philadelphia
+A song's versions count as one when only a "Remaster" note tells them apart, and the version played most is
+the one that streams.
+
+A play is 30 seconds or more. A skip is the next button (Spotify's own "skipped" mark is missing before
+October 2022). Podcasts and private sessions are left out. Hours use Philadelphia
 time, including while traveling (`--tz=` changes it).
 
 ## Songs

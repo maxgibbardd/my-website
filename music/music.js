@@ -86,7 +86,7 @@
     var cn = el('canvas', null, 'cover'), Z = 320, c = cn.getContext('2d'), k = ink(n); cn.width = cn.height = Z; c.fillStyle = k[0]; c.fillRect(0, 0, Z, Z);
     if (n === YEAR) {
       c.fillStyle = '#5d1f2b'; c.fillRect(0, 0, Z, Z); c.strokeStyle = '#ff8a86';
-      D.years[year].weeks.forEach(function (w, i) { c.lineWidth = 0.6 + 3.4 * w.minutes / 900; c.globalAlpha = 0.85; c.beginPath(); c.arc(0, Z, 26 + i * 7.6, -Math.PI / 2, 0); c.stroke(); });
+      D.years[year].weeks.forEach(function (w, i) { c.lineWidth = 0.6 + 3.4 * Math.min(1.2, w.minutes / 900); c.globalAlpha = 0.85; c.beginPath(); c.arc(0, Z, 26 + i * 7.6, -Math.PI / 2, 0); c.stroke(); });
       c.globalAlpha = 1; c.fillStyle = '#f6e9df'; c.font = '600 74px Fraunces, Georgia, serif'; c.fillText(year, 18, 76);
       return cn;
     }
@@ -347,7 +347,8 @@
       o.connect(a).connect(ac.bus); o.start(t); o.stop(t + long + 0.05);
     });
   }
-  var level = function (w) { var m = D.years[year].weeks.map(function (x) { return x.minutes; }), hi = Math.max.apply(null, m), lo = Math.min.apply(null, m); return (m[w] - lo) / (hi - lo || 1); };
+  // The top three weeks share the top note, so one huge week doesn't press the rest of the tune flat.
+  var level = function (w) { var m = D.years[year].weeks.map(function (x) { return x.minutes; }), up = m.slice().sort(function (a, b) { return a - b; }), lo = up[0], hi = up[WEEKS - 3]; return Math.min(1, (m[w] - lo) / (hi - lo || 1)); };
   var monthOf = function (w) { return new Date(Date.UTC(+year, 0, 1 + w * 7)).getUTCMonth(); };
   function note(w, vol) {            // pentatonic, so any year sounds like a tune; a low note opens each month
     if (!ac) return;
@@ -388,7 +389,7 @@
   function words() {
     var y = D.years[year];
     if (want === YEAR) { var w = y.weeks[week]; $('when').textContent = span(week) + ', ' + plural(w.minutes, 'minute'); $('song').textContent = w.plays ? w.song : 'Nothing played'; $('artist').textContent = w.plays ? w.artist : ''; }
-    else { var s = songs()[want]; $('when').textContent = 'Number ' + (want + 1) + (s.length ? ', ' + s.length : ', ' + plural(s.plays, 'play')); $('song').textContent = s.song; $('artist').textContent = s.artist; }
+    else { var s = songs()[want]; $('when').textContent = 'Number ' + (want + 1) + ', ' + (s.plays ? plural(s.plays, 'play') : s.length); $('song').textContent = s.song; $('artist').textContent = s.artist; }
     $('week').value = week; $('week').setAttribute('aria-valuetext', span(week));
     marks.forEach(function (m, i) { m.g.classList.toggle('on', want === YEAR && i === week); });
     if (cursor) { cursor.setAttribute('visibility', want === YEAR ? 'visible' : 'hidden'); cursor.setAttribute('d', 'M' + marks[week].x + ' 0V' + cursor.h); }
@@ -468,10 +469,10 @@
   function show(y) {
     leave(true); year = y; var d = D.years[y], by = function (o) { return o.song + ', ' + o.artist; };
     $('years').value = y;
-    $('sample').textContent = d.real ? 'The top songs and artists are real. Everything else is sample data until my Spotify history arrives.' : 'Sample data until my Spotify history arrives.';
+    $('sample').hidden = !D.sample; $('sample').textContent = 'Sample data.';
     rows($('numbers'), [['minutes', num(d.minutes)], ['songs', num(d.songs)], ['artists', num(d.artists)]]);
-    $('artists').replaceChildren.apply($('artists'), d.topArtists.slice(0, 5).map(function (a) { var made = d.topSongs.filter(function (s) { return s.artist === a.artist; }).map(function (s) { return s.song; }), li = el('li', a.artist); li.append(el('small', made.join(' / '))); return li; }));
-    rows($('facts'), [['Skipped the most', by(d.skipped), plural(d.skipped.times, 'time'), 'skip'], ['Most plays in one day', by(d.binge), plural(d.binge.plays, 'time') + ' on ' + fmtDate(d.binge.day), 'again'], ['Longest away, then back on repeat', by(d.back), plural(d.back.days, 'day') + ' without it', 'back'], ['Stopped before the end', d.skipRate + '%', 'of everything I put on', 'stop']]);
+    $('artists').replaceChildren.apply($('artists'), d.topArtists.slice(0, 5).map(function (a) { var made = a.songs || d.topSongs.filter(function (s) { return s.artist === a.artist; }).map(function (s) { return s.song; }), li = el('li', a.artist); li.append(el('small', made.join(' / '))); return li; }));
+    rows($('facts'), [['Skipped the most', by(d.skipped), plural(d.skipped.times, 'time'), 'skip'], ['Most plays in one day', by(d.binge), plural(d.binge.plays, 'time') + ' on ' + fmtDate(d.binge.day), 'again'], ['Longest away, then back on repeat', by(d.back), plural(d.back.days, 'day') + ' without it', 'back'], ['Skipped', d.skipRate + '%', 'of everything I put on', 'stop']]);
     $('through').textContent = 'Through ' + fmtDate(d.through) + ', ' + y;
     crate(); engrave(); words(); repress();
   }
