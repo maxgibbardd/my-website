@@ -12,7 +12,7 @@
  *   - When the page opens, five animals arrive on the tree, one per section, and
  *     each one lights its section and name as it lands (H13, H14). Each is a
  *     quiet hint at what's there: an Arctic tern (Travel, the longest migration
- *     there is), a hummingbird (Training, all speed), a green woodpecker
+ *     there is), a hummingbird (Training, all speed), a red-bellied woodpecker
  *     (Projects, always building), a black squirrel with an acorn (Kitchen, the
  *     gatherer) and an owl (Library).
  *   - A small pond by the roots, reeds at its edge, a few tufts of grass.
@@ -102,19 +102,18 @@
     feet: P('M -3.6 -0.6 L -3.6 1.2 M -2.4 -0.6 L -2.2 1.4 M 2.4 -0.6 L 2.2 1.4 M 3.6 -0.6 L 3.6 1.2')
   };
 
-  // Downy woodpecker clinging to the trunk: feet at (0, 0) on the bark, the
-  // trunk to its left (-x), head up (-y). About 22 units tall.
+  // Red-bellied woodpecker, head up, belly to the bark, feet at (0, 0) on it.
+  // Turned on its side with its head swung forward, it's the bird in flight.
   var PECKER = P && {
-    tail: P('M 1.2 1 L 0.4 9.5 L 2 9.2 L 3.6 1.4 Z'),
-    body: P('M 2.2 -10 C 5.8 -10.4 7.6 -6.6 7.2 -2.8 C 6.8 0.8 4.4 2.4 2 1.8 C 0.6 1.4 0.2 -2 0.4 -5 C 0.6 -7.8 1 -9.8 2.2 -10 Z'),
-    belly: P('M 1.4 -9 C 2.6 -8.4 2.8 -3 2.4 1.2 C 1.2 1.4 0.6 0.2 0.5 -3 C 0.5 -6 0.8 -8.4 1.4 -9 Z'),
-    back: P('M 4.6 -8.8 C 5.6 -7 5.6 -4 5 -1.4 L 4.2 -1.4 C 4.6 -4 4.6 -7 4 -8.6 Z'),
-    head: P('M 3.4 -15.6 C 5.6 -15.6 6.6 -13.8 6.4 -12 C 6.2 -10.2 4.8 -9.4 3.2 -9.4 C 1.6 -9.4 0.6 -10.8 0.8 -12.6 C 1 -14.4 2 -15.6 3.4 -15.6 Z'),
-    cheek: P('M 1.2 -12 C 2.6 -11.4 4.4 -11.4 5.8 -12.4 C 5.4 -10.6 3.4 -10 1.6 -10.6 Z'),
-    brow: P('M 1.8 -13.6 C 3 -14.2 4.6 -14.2 5.8 -13.4 L 5.6 -12.9 C 4.4 -13.5 3 -13.5 1.9 -13.1 Z'),
-    cap: P('M 5.4 -14.6 C 6.4 -13.8 6.6 -12.8 6.3 -12.2 L 5.2 -12.8 Z'),
-    beak: P('M 1.1 -12.9 L -2.4 -12.5 L 1.1 -11.8 Z'),
-    feet: P('M 1.4 -0.6 L -0.6 -0.2 M 1.4 0.6 L -0.6 1')
+    tail: P('M 2 1.4 L 0.6 10.2 L 2 9.4 L 2.6 10 L 4.6 2 Z'),
+    tailBars: P('M 1.4 5.6 L 2.9 5.9 M 1.2 7.2 L 2.6 7.5'),
+    body: P('M 2.2 -10.4 C 5.8 -10.8 7.6 -6.6 7.2 -2.8 C 6.8 0.8 5 3 2.8 2.6 C 0.8 2.2 0.2 -2 0.4 -5 C 0.6 -7.8 1 -10.2 2.2 -10.4 Z'),
+    blush: P('M 0.8 -2.4 C 1.8 -1.8 2.2 0.2 2.2 1.8 C 1.2 1.6 0.7 -0.4 0.8 -2.4 Z'),
+    mantle: P('M 4 -10.2 C 6.800 -9.4 7.7 -6 7.3 -2.4 C 7 0.8 5.2 4.6 3.4 6.8 C 3 3.6 3.100 0 3.300 -3.4 C 3.4 -6 3.4 -8.4 4 -10.2 Z'),
+    head: P('M 3.4 -15.6 C 5.6 -15.6 6.6 -13.8 6.4 -12 C 6.2 -10.2 5 -9 3.2 -9 C 1.6 -9 0.6 -10.6 0.8 -12.6 C 1 -14.4 2 -15.6 3.4 -15.6 Z'),
+    cap: P('M 0.9 -13.1 C 1.100 -15 2.4 -15.900 3.8 -15.8 C 6.2 -15.6 7 -13.4 6.8 -11.4 C 6.7 -10.2 6.300 -9.2 5.700 -8.6 L 4.3 -9.2 C 5 -10.8 5 -12.6 3.9 -13.2 C 3 -13.7 2 -13.4 0.9 -13.1 Z'),
+    beak: P('M 1.1 -13 L -3 -12.2 L 1.1 -11.500 Z'),
+    feet: P('M 1.6 -0.8 L -0.4 -1.4 M 1.6 -0.8 L -0.4 -0.2 M 1.6 0.6 L -0.4 0.4 M 1.6 0.6 L -0.3 1.6')
   };
 
   // Squirrel side-on, facing +x, feet at (0, 0). About 22 units long with tail.
@@ -283,7 +282,7 @@
       });
 
       owl = FEATURES.owl ? placeOwl(v) : null;
-      pecker = !FEATURES.woodpecker ? null : { at: 0.5, side: 1, peckUntil: 0, nextPeck: born + rand(4, 9), hop: 0, hopFrom: 0.5, hopTo: 0.5, hopT: 1 };
+      pecker = !FEATURES.woodpecker ? null : { at: 0.7, side: 1, act: '', from: 0, until: 0, next: born + rand(4, 9), up: true, hopFrom: 0.5, hopTo: 0.5, hopT: 1, landed: -9, phase: 0 };
       // With the arrival on, the squirrel's own visits start after it, and the
       // visiting bird waits until the others have gone. A resize (or the fonts
       // arriving) re-anchors everything, so whoever is mid-visit carries on.
@@ -304,8 +303,8 @@
       return [
         { kind: 'tern', g: 0, t0: 0.1, dur: 1.6, stay: rand(13, 16) },
         { kind: 'hummer', g: 1, t0: 0.35, dur: 1.75, stay: rand(8, 10) },
-        { kind: 'pecker', g: 2, t0: 0.75, dur: 1.8, on: 'woodpecker' },
         { kind: 'squirrel', g: 3, t0: 0.05, dur: 2.95, stay: rand(16, 20), on: 'squirrel' },
+        { kind: 'pecker', g: 2, t0: 0.75, dur: 1.8, on: 'woodpecker' },
         { kind: 'owl', g: 4, t0: 0.95, dur: 2.45, on: 'owl' }
       ].filter(function (b) { return !b.on || FEATURES[b.on]; }).map(function (b) {
         b.t0 += born; b.state = 'in'; b.fly = true; b.face = 1; b.wing = 0; b.tilt = 0;
@@ -457,7 +456,7 @@
       shiver[b.g] = 1;
       if (!b.again) v.greet(b.g);
       if (b.kind === 'hummer' && feeder) { b.fly = true; b.sips = true; b.sip = 1; b.nextSip = t + rand(1.4, 2.2); }
-      if (b.kind === 'pecker') pecker.nextPeck = t + 0.12;   // straight to work
+      if (b.kind === 'pecker') { pecker.landed = t; pecker.phase = b.phase; pecker.next = t + 0.55; pecker.want = 'drum'; }
       if (b.kind === 'owl') owl.blinkAt = t + 0.35;
     }
 
@@ -483,9 +482,6 @@
             // The body follows the path, then rears back to brake.
             var climb = was == null ? 0 : Math.atan2(b.y - wasY, Math.max(1, b.x - was));
             b.tilt = lerp(b.tilt, clamp(climb, -0.5, 0.4) * 0.7 * (1 - b.brake) - 0.06 - 0.72 * b.brake, 0.2);
-          } else if (b.kind === 'pecker') {
-            var dx = b.x - was, dy = b.y - wasY, flare = ease((k - 0.82) / 0.14);
-            if (was != null && dx * dx + dy * dy > 0.01) b.tilt = lerp(b.tilt, clamp(Math.atan2(dy, Math.abs(dx)), -0.6, 0.5) * (1 - flare) - 0.4 * flare, 0.22);
           }
           if (k >= 1) {
             land(v, b, t);
@@ -539,10 +535,10 @@
        Quickest at take-off, as in pigeons (Berg & Biewener 2010).
        beat() moves it on; phase 0 is the top of the stroke, the first half is
        the downstroke. brake and push run 0 to 1 for landing and taking off. */
-    function beat(b, t, brake, push) {
+    function beat(b, t, brake, push, rate) {
       var dt = clamp(t - (b.at || t), 0, 0.05);
       b.at = t;
-      b.phase = (b.phase || 0) + dt * 6.283 * (3.7 + 0.9 * push);
+      b.phase = (b.phase || 0) + dt * 6.283 * ((rate || 3.7) + 0.9 * push);
       b.brake = brake; b.push = push;
     }
 
@@ -596,14 +592,25 @@
         b.face = i === 3 ? -1 : 1;
         b.tilt = i === 4 ? lerp(-0.6, feeder ? 0.12 : -0.24, u) : lerp(-0.15, -0.6, u);
       },
-      // In from the right, the way woodpeckers fly: a burst of beats up, wings
-      // shut, and a dip.
+      // In from the right the way woodpeckers fly (H21): five or so quick beats,
+      // then wings shut and a coast through the air like a thrown ball, and
+      // again; then up from below to meet the bark. Timings are a hairy
+      // woodpecker's, the same weight: 12.2 beats a second, 0.44 s flapping,
+      // 0.42 s coasting (Tobalske 1996).
       pecker: function (v, b, t, k) {
-        var e = 1 - Math.pow(1 - k, 1.5), sx = v.W + 40, sy = v.H * 0.3, swing = Math.sin(k * Math.PI * 6);
-        b.face = -1;
-        b.x = curve(sx, lerp(sx, b.px, 0.4), b.px + 70 * K, b.px, e);
-        b.y = curve(sy, sy - 20 * K, b.py - 10 * K, b.py, e) - swing * 15 * K * (1 - e);
-        b.wing = k > 0.86 ? 1 : Math.cos(k * Math.PI * 6) > 0 ? Math.sin(t * 48) : -1;
+        var FLAP = 0.44, COAST = 0.42, s = k * b.dur, e = 1 - Math.pow(1 - k, 1.45), wasX = b.x, wasY = b.y;
+        var turn = s < FLAP ? [s / FLAP, 1] : s < FLAP + COAST ? [(s - FLAP) / COAST, -1] : s < 2 * FLAP + COAST ? [(s - FLAP - COAST) / FLAP, 1] : [0, 0];
+        b.x = curve(v.W + 40, lerp(v.W, b.px, 0.4), b.px + 74 * K, b.px, e);
+        b.y = curve(b.py - 44 * K, b.py - 40 * K, b.py + 74 * K, b.py, e) + turn[1] * 24 * K * 4 * turn[0] * (1 - turn[0]);
+        // Shut while it coasts, opening and closing in a twentieth of a second.
+        b.fold = turn[1] < 0 ? Math.min(1, Math.min(turn[0], 1 - turn[0]) * COAST / 0.05) : 0;
+        var brake = ease((k - 0.76) / 0.2);
+        beat(b, t, brake, 0, 12.2);
+        // Level in the air, then rearing up until its feet meet the bark.
+        var climb = wasX == null ? 0 : Math.atan2(wasY - b.y, Math.max(1, wasX - b.x));
+        var to = lerp(-1.5 + clamp(climb, -0.6, 0.9) * 0.6, LEAN, brake);
+        b.roll = b.roll == null ? to : lerp(b.roll, to, 0.35);
+        if (k >= 1) b.roll = LEAN;
       },
       // Straight at you out of the dark: slow, deep beats and a long glide.
       owl: function (v, b, t, k) {
@@ -866,20 +873,47 @@
       owl.tilt += ((owl.tiltTo || 0) - owl.tilt) * 0.08;
     }
 
-    /* Woodpecker: short bursts of pecking, and the odd hitch up or down the bark. */
+    /* Woodpecker (H21). It drums in one-second rolls of 18 or 19 strikes, taps
+       slowly at the bark for food, and hitches up the limb: both feet let go at
+       once, and it lands propped on its tail. */
+    var LEAN = 0.3, DRUM_RATE = 18.5, TAP = 0.36;
     function updatePecker(v, t, dt) {
       var p = pecker;
       if (!p || arriving('pecker')) return;
-      if (t > p.nextPeck) {
-        p.peckFrom = t;
-        p.peckUntil = t + Math.floor(rand(4, 8)) * 0.095;
-        p.nextPeck = t + rand(6, 14);
-        if (Math.random() < 0.35) { p.hopFrom = p.at; p.hopTo = clamp(p.at + rand(-0.08, 0.08), 0.36, 0.7); p.hopT = 0; }
-      }
       if (p.hopT < 1) {
-        p.hopT = Math.min(1, p.hopT + dt / 0.18);
+        p.hopT = Math.min(1, p.hopT + dt / 0.2);
         p.at = lerp(p.hopFrom, p.hopTo, ease(p.hopT));
       }
+      if (p.act === 'hitch' && p.hopT >= 1 && t > p.nextHop && t < p.until) {
+        // Up, with pauses. At the top it backs down the same way, tail first.
+        if (p.at > 0.83) p.up = false;
+        if (p.at < 0.58) p.up = true;
+        p.hopFrom = p.at; p.hopTo = p.at + (p.up ? 0.05 : -0.035); p.hopT = 0;
+        p.nextHop = t + rand(0.32, 0.6);
+      }
+      if (p.act && t > p.until) { p.act = ''; p.next = t + rand(1.8, 5); }
+      if (!p.act && t > p.next) {
+        var dice = Math.random();
+        p.act = p.want || (dice < 0.3 ? 'drum' : dice < 0.65 ? 'tap' : 'hitch');
+        p.want = ''; p.from = t; p.nextHop = t;
+        p.until = t + (p.act === 'drum' ? 0.22 + rand(0.8, 1.05) : p.act === 'tap' ? TAP * Math.floor(rand(3, 7)) : rand(1, 2));
+      }
+    }
+
+    // How far it's leaning back from the bark. At 0.2 its bill touches.
+    function peckerLean(p, t) {
+      var u = t - p.from;
+      if (p.act === 'drum') {
+        // A short draw back, then a blur of small strikes.
+        if (u < 0.22) return lerp(LEAN, 0.36, ease(u / 0.22));
+        return 0.2 + 0.075 * Math.abs(Math.sin((u - 0.22) * Math.PI * DRUM_RATE));
+      }
+      if (p.act === 'tap') {
+        // The whole body swings from the hips: slow back, quick in.
+        var c = (u % TAP) / TAP;
+        return c < 0.6 ? lerp(0.24, 0.46, ease(c / 0.6)) : c < 0.76 ? lerp(0.46, 0.2, (c - 0.6) / 0.16) : lerp(0.2, 0.24, (c - 0.76) / 0.24);
+      }
+      return LEAN + (p.hopT < 1 ? -0.12 * Math.sin(p.hopT * Math.PI) : 0);
     }
 
     /* Squirrel: in from the side, a pause, up the trunk into the crown; next
@@ -1173,12 +1207,12 @@
       if (here <= 0) return;
       ctx.globalAlpha = (anyHover ? 0.55 : 1) * here;
       drawOwl(ctx, v, t);
-      drawPecker(ctx, v, t);
       drawSquirrel(ctx, v, t);
       drawBird(ctx, v, t);
       drawFeeder(ctx, v, t);
       if (FEATURES.acorn && FEATURES.squirrel && !reduced) { drawTreeAcorn(ctx, v, t); drawStash(ctx, v, t); }
       if (flock) flock.forEach(function (b) { if (b.x != null) PAINT[b.kind](ctx, b, t); });
+      drawPecker(ctx, v, t);
       ctx.globalAlpha = 1;
     }
 
@@ -1266,36 +1300,87 @@
       if (!pecker || !PECKER || arriving('pecker')) return;
       var tr = bark(v);
       if (!tr) return;
-      var p = pecker;
+      var p = pecker, z = peckerSize();
       var x = lerp(tr.x1, tr.x2, p.at) + tr.w / 2 * p.side, y = lerp(tr.y1, tr.y2, p.at);
-      var ang = Math.atan2(tr.x2 - tr.x1, tr.y1 - tr.y2);
-      var peck = 0;
-      if (t < p.peckUntil) peck = Math.max(0, Math.sin((t - p.peckFrom) / 0.095 * Math.PI * 2));
-      // The arrival's is a green woodpecker, in the Projects color.
-      var green = FEATURES.arrival, s = green ? Math.max(0.84, K) * 1.75 : K * 1.35;
-      var coat = green ? '#5f8544' : '#24211e', pale = green ? '#dfe3bd' : '#e6dfd2';
+      var hop = p.hopT < 1 ? Math.sin(p.hopT * Math.PI) : 0, since = t - p.landed;
       ctx.save();
       ctx.translate(x, y);
-      ctx.rotate(ang);
-      ctx.scale(s * p.side, s);
-      fill(ctx, PECKER.tail, green ? '#4a6636' : '#1f1c19');
+      ctx.rotate(Math.atan2(tr.x2 - tr.x1, tr.y1 - tr.y2));
+      ctx.scale(z * p.side, z);
+      ctx.translate(hop * 1.5, 0);
+      // Between jobs it looks about.
+      var look = p.act || reduced ? 0 : 0.22 * Math.sin(t * 0.8) * ease((Math.sin(t * 0.53) - 0.2) / 0.3);
+      paintPecker(ctx, reduced ? LEAN : peckerLean(p, t), look, since < 0.2 ? between(stroke({ phase: p.phase, brake: 1, push: 0 }), SHUT, ease(since / 0.2)) : null, true);
+      ctx.restore();
+    }
+
+    function peckerSize() { return Math.max(0.84, K) * 1.75; }
+
+    // A male red-bellied woodpecker: red from bill to nape, a zebra back, pale
+    // below. lean tips the whole bird back from the bark, head turns the head
+    // (1.4 points the bill straight on, for flying), w opens the wings.
+    function paintPecker(ctx, lean, head, w, feet) {
+      var pale = '#cdc2b0', dark = '#2a2623', white = '#ece4d6';
       ctx.save();
-      ctx.rotate(-0.05 * peck);
-      fill(ctx, PECKER.body, coat);
-      fill(ctx, PECKER.belly, pale);
-      fill(ctx, PECKER.back, pale);
-      ctx.fillStyle = pale; circle(ctx, 5.6, -5.6, 0.45); circle(ctx, 6, -3.6, 0.45); circle(ctx, 5.4, -1.8, 0.45);
-      ctx.translate(-1.4 * peck, 0.3 * peck);
-      fill(ctx, PECKER.head, coat);
-      fill(ctx, PECKER.cheek, pale);
-      fill(ctx, PECKER.brow, pale);
-      fill(ctx, PECKER.cap, '#c8392b');
-      if (green) { ctx.fillStyle = '#c8392b'; ctx.beginPath(); ctx.ellipse(3.6, -14.9, 2.6, 1.1, 0.15, 0, 6.283); ctx.fill(); }
-      fill(ctx, PECKER.beak, '#4a423a');
-      ctx.fillStyle = '#0e0c0a'; circle(ctx, 2.9, -12.7, 0.6);
+      if (feet) { ctx.strokeStyle = '#7d7468'; ctx.lineWidth = 0.55; ctx.lineCap = 'round'; ctx.stroke(PECKER.feet); }
+      ctx.rotate(lean);
+      if (w) wing(-1);
+      // The stiff tail stays put against the bark while the body swings.
+      ctx.save();
+      if (feet) { ctx.translate(3, 1.6); ctx.rotate((LEAN - lean) * 0.8); ctx.translate(-3, -1.6); }
+      fill(ctx, PECKER.tail, dark);
+      ctx.strokeStyle = white; ctx.lineWidth = 0.5; ctx.stroke(PECKER.tailBars);
       ctx.restore();
-      ctx.strokeStyle = '#4a423a'; ctx.lineWidth = 0.6; ctx.stroke(PECKER.feet);
+      fill(ctx, PECKER.body, pale);
+      fill(ctx, PECKER.blush, 'rgba(190, 92, 70, 0.45)');   // the red belly, such as it is
+      ctx.save();
+      ctx.clip(PECKER.mantle);
+      ctx.fillStyle = dark; ctx.fillRect(0, -12, 10, 22);
+      ctx.strokeStyle = white; ctx.lineWidth = 0.62; ctx.lineCap = 'butt';
+      ctx.beginPath();
+      for (var y = -9.4; y < 6; y += 1.5) { ctx.moveTo(2.6, y + 0.5); ctx.quadraticCurveTo(5.4, y - 0.3, 8.2, y + 0.9); }
+      ctx.stroke();
       ctx.restore();
+      ctx.save();
+      ctx.translate(3.8, -10.2); ctx.rotate(head); ctx.translate(-3.8, 10.2);
+      fill(ctx, PECKER.beak, '#5a5148');
+      fill(ctx, PECKER.head, pale);
+      fill(ctx, PECKER.cap, '#c63f2c');
+      ctx.fillStyle = '#1a100c'; circle(ctx, 2.7, -12.3, 0.6);
+      ctx.restore();
+      if (w) wing(1);
+      ctx.restore();
+
+      // The same jointed wing as the tern's, but short, broad and round-ended.
+      function wing(side) {
+        var CA = 0.955, SA = 0.296, CE = 0.976, SE = 0.218;
+        function see(q) {
+          var z = q[2] * side, toward = q[0] * SA + z * CA;
+          return [4.6 + q[1] * CE - toward * SE, -7.4 - (q[0] * CA - z * SA)];
+        }
+        function reach(from, len, high, back) {
+          return [from[0] - Math.sin(back) * len, from[1] + Math.cos(back) * Math.sin(high) * len, from[2] + Math.cos(back) * Math.cos(high) * len];
+        }
+        function behind(q, chord, turn) { return [q[0] - Math.cos(turn) * chord, q[1] - Math.sin(turn) * chord, q[2]]; }
+        function mix(a, b, k) { return [lerp(a[0], b[0], k), lerp(a[1], b[1], k)]; }
+        var S = [0.5, 0, 1], W = reach(S, 8.5, w.arm, w.armBack), T = reach(W, 11.5, w.hand, w.handBack);
+        var a = see(S), b = see(W), c = see(T), a2 = see(behind(S, 7.4, w.twist * 0.2)), b2 = see(behind(W, 7.6, w.twist * 0.6)), c2 = see(behind(T, 4.4, w.twist));
+        var top = Math.sin(0.218 - side * w.hand) > 0;
+        ctx.beginPath();
+        ctx.moveTo(a[0], a[1]); ctx.lineTo(b[0], b[1]);
+        ctx.bezierCurveTo(lerp(b[0], c[0], 0.6), lerp(b[1], c[1], 0.6), c[0], c[1], lerp(c[0], c2[0], 0.5), lerp(c[1], c2[1], 0.5));
+        ctx.bezierCurveTo(c2[0], c2[1], lerp(c2[0], b2[0], 0.4), lerp(c2[1], b2[1], 0.4), b2[0], b2[1]);
+        ctx.lineTo(a2[0], a2[1]); ctx.closePath();
+        ctx.fillStyle = top ? dark : '#8f8678'; ctx.fill();
+        // Barred across, inside and out.
+        ctx.strokeStyle = top ? white : '#c9beac'; ctx.lineWidth = 0.55; ctx.lineCap = 'round';
+        ctx.beginPath();
+        [[a, a2, b, b2, 0.35], [a, a2, b, b2, 0.7], [b, b2, c, c2, 0.05], [b, b2, c, c2, 0.36], [b, b2, c, c2, 0.66]].forEach(function (n) {
+          var f = mix(n[0], n[2], n[4]), g = mix(n[1], n[3], n[4]), h = mix(f, g, 0.18), i = mix(f, g, 0.88);
+          ctx.moveTo(h[0], h[1]); ctx.lineTo(i[0], i[1]);
+        });
+        ctx.stroke();
+      }
     }
 
     function drawSquirrel(ctx, v, t) {
@@ -1365,31 +1450,30 @@
       paintBird(ctx, b, t, K * 0.75, '#dccbb2');
     }
 
-    // The visitor, or in green the woodpecker on the wing.
-    function paintBird(ctx, b, t, k, breast, green) {
+    // The Library's bird, visiting.
+    function paintBird(ctx, b, t, k, breast) {
       if (!BIRD) return;
-      var back = green ? '#5f8544' : '#7d6450';
+      var back = '#7d6450';
       ctx.save();
       ctx.translate(b.x, b.y);
       ctx.scale(k * (b.face || 1), k);
       if (b.fly && b.tilt) { ctx.translate(0, -12); ctx.rotate(b.tilt); ctx.translate(0, 12); }
       ctx.translate(-20, -30);
       var flick = b.flick && t - b.flick < 0.18 ? -0.35 : 0;
-      ctx.save(); ctx.translate(10.5, 18); ctx.rotate(flick); ctx.translate(-10.5, -18); fill(ctx, BIRD.tail, green ? '#4a6636' : '#5e4a3a'); ctx.restore();
+      ctx.save(); ctx.translate(10.5, 18); ctx.rotate(flick); ctx.translate(-10.5, -18); fill(ctx, BIRD.tail, '#5e4a3a'); ctx.restore();
       if (!b.fly) { ctx.strokeStyle = '#6b5444'; ctx.lineWidth = 1.1; ctx.lineCap = 'round'; ctx.stroke(BIRD.legs); }
       ctx.fillStyle = back;
-      ctx.beginPath(); ctx.ellipse(19, 18, 10, green ? 5.8 : 7, 0, 0, 6.283); ctx.fill();
+      ctx.beginPath(); ctx.ellipse(19, 18, 10, 7, 0, 0, 6.283); ctx.fill();
       fill(ctx, BIRD.belly, breast);
       ctx.fillStyle = back; circle(ctx, 27.4, 11.6, 5.6);
-      fill(ctx, BIRD.cap, green ? '#c8392b' : '#4f3d30');
+      fill(ctx, BIRD.cap, '#4f3d30');
       fill(ctx, BIRD.throat, breast);
-      if (green) { ctx.fillStyle = '#4a423a'; ctx.beginPath(); ctx.moveTo(32.2, 10.4); ctx.lineTo(41.5, 12.2); ctx.lineTo(32.2, 13.8); ctx.closePath(); ctx.fill(); }
-      else fill(ctx, BIRD.beak, '#c9973f');
+      fill(ctx, BIRD.beak, '#c9973f');
       if (!(b.blink && t - b.blink < 0.12)) { ctx.fillStyle = '#1d1510'; circle(ctx, 29.6, 10.6, 1.15); }
       ctx.save();
-      if (b.fly) { ctx.translate(15, 15); ctx.rotate(green ? lerp(0.05, -1.25, (b.wing + 1) / 2) : b.wing > 0.5 ? -1.1 : -0.15); ctx.translate(-15, -15); }
-      fill(ctx, BIRD.wing, green ? '#4a6636' : '#614c3c');
-      ctx.strokeStyle = green ? '#c3cf98' : '#cdb79a'; ctx.lineWidth = 0.9; ctx.stroke(BIRD.bars);
+      if (b.fly) { ctx.translate(15, 15); ctx.rotate(b.wing > 0.5 ? -1.1 : -0.15); ctx.translate(-15, -15); }
+      fill(ctx, BIRD.wing, '#614c3c');
+      ctx.strokeStyle = '#cdb79a'; ctx.lineWidth = 0.9; ctx.stroke(BIRD.bars);
       ctx.restore();
       ctx.restore();
     }
@@ -1522,7 +1606,15 @@
         ctx.restore();
       },
 
-      pecker: function (ctx, b, t) { paintBird(ctx, b, t, birdSize() * 0.95, '#dfe3bd', true); },
+      pecker: function (ctx, b, t) {
+        if (!PECKER) return;
+        var z = peckerSize(), up = ease((b.roll + 1.5) / (1.5 + LEAN));   // 0 level, 1 upright
+        ctx.save();
+        ctx.translate(b.x, b.y);
+        ctx.scale(z, z);
+        paintPecker(ctx, b.roll, lerp(1.4, 0, up), b.fold > 0.95 ? null : between(stroke(b), SHUT, b.fold), b.brake > 0.7);
+        ctx.restore();
+      },
 
       owl: function (ctx, b, t) {
         if (!OWLWING || !owl) return;

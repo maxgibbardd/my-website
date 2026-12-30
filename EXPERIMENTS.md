@@ -293,7 +293,7 @@ What: H13's five matching birds are now five animals, each a quiet hint at its
 section, each moving its own way:
 - Travel: an Arctic tern, the longest migration of any animal. Long, easy wingbeats.
 - Training: a hummingbird, throat in Training's apricot. Darts, hovers, darts.
-- Projects: a green woodpecker. Bounds in, clings to the main limb and starts tapping.
+- Projects: a woodpecker (green at first, a red-bellied since H21). Bounds in, clings to the main limb and starts tapping.
 - Kitchen: a squirrel carrying an acorn (red at first, black since H19). Runs in, climbs up and sits nibbling it.
 - Library: the owl, a little plum in its wings. Glides in and settles.
 
@@ -420,6 +420,32 @@ Where: `home/life.js`: `updateGatherer()`, `along()` (was `scamper()`),
 `paintAcorn()`, `PAINT.squirrel`. `home/home.css`: `.bump`.
 
 Depends on: H14, H19.
+
+To port: with H14.
+
+### H21. A red-bellied woodpecker that moves like one
+Status: trying
+
+What: the green woodpecker was a European bird. It's now a male red-bellied
+woodpecker, a year-round bird around Philadelphia: red from bill to nape, zebra
+back, pale face, a blush on the belly. How it moves, from measurements:
+- Flight: bursts of flapping, then wings shut and a coast. 12.2 beats a second,
+  0.44 s flapping, 0.42 s coasting: a hairy woodpecker's (Tobalske 1996, Auk 113,
+  via Birds of the World). No figures for a red-bellied turned up; same weight.
+- Drumming: 18.5 strikes a second for about a second; reported 18 to 19.
+- Climbing: hitches, both feet letting go at once, propped on its stiff tail;
+  backs down tail first.
+- Pecking swings the whole body from the hips with the tail braced (Antonson et
+  al., J Exp Biol, on downy woodpeckers).
+By eye: how far it leans, the slow foraging taps (about 3 a second), how high it
+bounds, and the time between bouts. It lands higher on the limb than before, and
+is drawn in front of the squirrel climbing past.
+
+Where: `home/life.js`: `PECKER`, `FLIGHT.pecker`, `updatePecker()`,
+`peckerLean()`, `drawPecker()`, `paintPecker()`, `PAINT.pecker`. `beat()` takes a
+rate. `paintBird()` is only the Library's bird again.
+
+Depends on: H14, H18 (`stroke()`, `between()`).
 
 To port: with H14.
 
@@ -1089,3 +1115,4 @@ Depends on: nothing, except that the `grove.js` part belongs to X7.
 - 2026-12-30: Max: make the Arctic tern's movement realistic, with a scientifically accurate flight animation (H18).
 - 2026-12-30: Max: much better on the tern. Make the squirrel a black one, the southern Ontario kind (H19).
 - 2026-12-30: Max: have the squirrel pick an acorn off the tree and plant it under a little bump; click the bump and the acorn comes out, and the squirrel puts it back (H20).
+- 2026-12-30: Max: which woodpeckers live in eastern PA? Give the woodpecker the same realistic treatment (H21).

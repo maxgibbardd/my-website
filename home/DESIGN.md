@@ -117,3 +117,5 @@ Fraunces, unchanged.
 - 2026-12-30: Max: a black squirrel instead of the red one, the kind in southern Ontario (H19).
 - 2026-12-30: Max: the squirrel buries an acorn and you can dig it up (H20). It's the page's one toy: no
   words point to it, but it's a real button with a hand cursor, and it stirs when you point at it.
+- 2026-12-30: Max: a woodpecker from eastern Pennsylvania, moving realistically: a red-bellied (H21).
+  It gives up the Projects green; the leaves and the name still carry it.
