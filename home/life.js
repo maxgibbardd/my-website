@@ -91,14 +91,16 @@
 
   // Owl, facing us, feet at (0, 0) on the branch, about 35 units tall.
   var OWL = P && {
-    tail: P('M -3 -2 L 0 5.5 L 3 -2 Z'),
+    tail: P('M -3 -3 L -3.6 5 Q 0 7 3.6 5 L 3 -3 Z'),
     body: P('M 0 -22 C 7 -22 9.6 -14 9 -8.5 C 8.4 -2.6 4.8 0.2 0 0.2 C -4.8 0.2 -8.4 -2.6 -9 -8.5 C -9.6 -14 -7 -22 0 -22 Z'),
     belly: P('M 0 -17.5 C 4.6 -17.5 6.4 -11.5 6 -7.5 C 5.6 -3 3.4 -0.6 0 -0.6 C -3.4 -0.6 -5.6 -3 -6 -7.5 C -6.4 -11.5 -4.6 -17.5 0 -17.5 Z'),
-    marks: P('M -3.4 -12.6 L -2.4 -11.4 L -1.4 -12.6 M 1.4 -12.6 L 2.4 -11.4 L 3.4 -12.6 M -1 -9 L 0 -7.8 L 1 -9 M -3.4 -6 L -2.4 -4.8 L -1.4 -6 M 1.4 -6 L 2.4 -4.8 L 3.4 -6'),
+    // Fine bars across the belly, and the white bib under the chin.
+    marks: P('M -4.6 -13.4 Q 0 -12.2 4.6 -13.4 M -5.4 -11 Q 0 -9.8 5.4 -11 M -5.8 -8.6 Q 0 -7.4 5.8 -8.600 M -5.4 -6.2 Q 0 -5 5.4 -6.2 M -4.4 -3.8 Q 0 -2.8 4.4 -3.8'),
+    bib: P('M -4.6 -18.2 Q 0 -13.6 4.6 -18.2 Q 0 -16.6 -4.6 -18.2 Z'),
     wingL: P('M -8.4 -16.5 C -11.4 -11 -10.2 -4 -6.2 -0.8 C -7.6 -6 -7.8 -11.6 -8.4 -16.5 Z'),
     wingR: P('M 8.4 -16.5 C 11.4 -11 10.2 -4 6.2 -0.8 C 7.6 -6 7.8 -11.6 8.4 -16.5 Z'),
     head: P('M 0 -32 C 5.4 -32 8 -28.6 8 -25 C 8 -20.8 4.6 -18.4 0 -18.4 C -4.6 -18.4 -8 -20.8 -8 -25 C -8 -28.6 -5.4 -32 0 -32 Z'),
-    tufts: P('M -6.6 -29.4 L -7.6 -35 L -3.4 -31 Z M 6.6 -29.4 L 7.6 -35 L 3.4 -31 Z'),
+    tufts: P('M -7 -28.8 C -7.6 -31.6 -8 -33.6 -7.8 -36 C -5.8 -34.8 -4 -33 -2.8 -31 Z M 7 -28.8 C 7.6 -31.6 8 -33.6 7.8 -36 C 5.8 -34.8 4 -33 2.8 -31 Z'),
     feet: P('M -3.6 -0.6 L -3.6 1.2 M -2.4 -0.6 L -2.2 1.4 M 2.4 -0.6 L 2.2 1.4 M 3.6 -0.6 L 3.6 1.2')
   };
 
@@ -170,13 +172,6 @@
     glass: P('M -3.4 17 C -6 17.6 -6 19 -6 20.500 L -6 31 C -6 33 -4 33.500 -3.500 35 L 3.500 35 C 4 33.500 6 33 6 31 L 6 20.500 C 6 19 6 17.6 3.4 17 Z'),
     water: P('M -5.6 23 L 5.6 23 L 5.6 31 C 5.6 32.8 3.8 33.400 3.300 35 L -3.300 35 C -3.8 33.400 -5.6 32.8 -5.6 31 Z'),
     dish: P('M -9 34.6 L 9 34.6 C 11.6 35.6 11.6 41 8.6 43 C 5 45.4 -5 45.4 -8.6 43 C -11.6 41 -11.6 35.6 -9 34.6 Z')
-  };
-
-  // The owl's spread wings, from its left shoulder; mirrored for the right.
-  var OWLWING = P && {
-    // Broad and rounded, each feather ending in a soft bulge.
-    wing: P('M -5 -17 C -13 -23 -24 -24.5 -32 -20.5 Q -37.500 -18.5 -36.5 -15 Q -38 -11.5 -34 -10 Q -34.500 -6.5 -30 -6.2 Q -29 -3 -24.5 -3.8 Q -22 -1.4 -18 -2.8 Q -13 -1.5 -5 -4 Z'),
-    bars: P('M -35 -14.8 L -25 -16.5 M -32.5 -9.8 L -22.5 -13 M -28.5 -6.2 L -19 -10.5 M -23 -4 L -15 -9')
   };
 
   function Life() {
@@ -305,7 +300,7 @@
         { kind: 'hummer', g: 1, t0: 0.35, dur: 1.75, stay: rand(8, 10) },
         { kind: 'squirrel', g: 3, t0: 0.05, dur: 2.95, stay: rand(16, 20), on: 'squirrel' },
         { kind: 'pecker', g: 2, t0: 0.75, dur: 1.8, on: 'woodpecker' },
-        { kind: 'owl', g: 4, t0: 0.95, dur: 2.45, on: 'owl' }
+        { kind: 'owl', g: 4, t0: 1.25, dur: 2.7, on: 'owl' }
       ].filter(function (b) { return !b.on || FEATURES[b.on]; }).map(function (b) {
         b.t0 += born; b.state = 'in'; b.fly = true; b.face = 1; b.wing = 0; b.tilt = 0;
         return b;
@@ -453,11 +448,11 @@
 
     function land(v, b, t) {
       b.state = 'perch'; b.fly = false; b.landed = t; b.reared = b.tilt; b.tilt = 0; b.next2 = t + rand(0.5, 1.4);
-      shiver[b.g] = 1;
+      shiver[b.g] = b.kind === 'owl' ? 0.15 : 1;   // it hardly stirs a leaf
       if (!b.again) v.greet(b.g);
       if (b.kind === 'hummer' && feeder) { b.fly = true; b.sips = true; b.sip = 1; b.nextSip = t + rand(1.4, 2.2); }
       if (b.kind === 'pecker') { pecker.landed = t; pecker.phase = b.phase; pecker.next = t + 0.55; pecker.want = 'drum'; }
-      if (b.kind === 'owl') owl.blinkAt = t + 0.35;
+      if (b.kind === 'owl') { owl.blinkAt = t + 1.1; owl.landed = t; owl.from = b.wing; owl.look = 0; }
     }
 
     function updateFlock(v, t) {
@@ -559,6 +554,18 @@
       };
     }
 
+    // The owl's slower, shallower stroke: the wingtip travels about 0.4 of a wing's
+    // length each way, and coming up takes longer than going down.
+    var GLIDE = { arm: 0.16, hand: 0.12, armBack: -0.14, handBack: 0.1, twist: 0, len: 1 };
+    function owlPhase(p) {
+      var f = ((p / 6.283) % 1 + 1) % 1;
+      return f < 0.44 ? Math.PI * f / 0.44 : Math.PI * (1 + (f - 0.44) / 0.56);
+    }
+    function owlStroke(phase, size) {
+      var p = owlPhase(phase), up = Math.max(0, -Math.sin(p - 0.2));
+      return { arm: 0.1 + 0.36 * size * Math.cos(p), hand: 0.06 + 0.5 * size * Math.cos(p - 0.45) - 0.2 * up, armBack: -0.12 + 0.14 * up, handBack: 0.16 + 0.34 * up, twist: -0.3 * Math.sin(p - 0.3), len: 1 };
+    }
+
     var RAISED = { arm: 1.05, hand: 1.2, armBack: -0.1, handBack: 0.4, twist: 0 };
     var SHUT = { arm: 0.1, hand: 0, armBack: 0.9, handBack: 1.5, twist: 0 };
     function between(a, b, k) {
@@ -612,13 +619,24 @@
         b.roll = b.roll == null ? to : lerp(b.roll, to, 0.35);
         if (k >= 1) b.roll = LEAN;
       },
-      // Straight at you out of the dark: slow, deep beats and a long glide.
+      // Quietly (H22): three slow beats, a long glide on level wings, then up from
+      // below the branch, wings wide, to stop just as it gets there. The beat is
+      // a great horned owl's: 4 a second (Beratlis et al. 2020).
       owl: function (v, b, t, k) {
-        var e = 1 - Math.pow(1 - k, 1.7);
-        b.x = curve(v.W + 60, lerp(v.W, b.px, 0.35), b.px + 60 * K, b.px, e);
-        b.y = curve(v.H * 0.22, v.H * 0.3, b.py - 70 * K, b.py, e);
-        b.wing = k > 0.86 ? 0.9 : k > 0.45 && k < 0.72 ? 0.12 : Math.sin(t * 9.5);
-        b.tilt = 0.12 * (1 - e);
+        var s = k * b.dur, e = 1 - Math.pow(1 - k, 1.8), wasX = b.x, wasY = b.y;
+        b.x = curve(v.W + 70, lerp(v.W, b.px, 0.45), b.px + 84 * K, b.px, e);
+        b.y = curve(b.py + 8 * K, b.py + 44 * K, b.py + 84 * K, b.py, e);
+        beat(b, t, 0, 0, 4);
+        var brake = ease((k - 0.7) / 0.26), glide = ease((s - 0.72) / 0.3);
+        b.wing = between(owlStroke(b.phase, 1), GLIDE, glide);
+        // Two soft, deep beats as it rears up.
+        if (brake > 0) b.wing = between(b.wing, between(owlStroke(b.phase, 1.15), { arm: 0.5, hand: 0.6, armBack: -0.25, handBack: 0.05, twist: -0.3, len: 1 }, 0.45), brake);
+        b.bob = 1.6 * Math.sin(owlPhase(b.phase)) * (1 - glide);
+        var climb = wasX == null ? 0 : Math.atan2(wasY - b.y, Math.max(1, wasX - b.x));
+        var to = lerp(0.08 + clamp(climb, -0.4, 0.6) * 0.6, 1.2, brake);
+        b.pitch = b.pitch == null ? to : lerp(b.pitch, to, 0.18);
+        b.yaw = lerp(0.42, 0.75, brake); b.brake = brake;
+        b.wing.pitch = b.pitch;
       }
     };
 
@@ -1252,48 +1270,144 @@
       var bw = v.widthFor(q[4], owl.g);
       ctx.save();
       ctx.translate(x, y - bw * 0.42);
-      paintOwl(ctx, t);
+      var since = owl.landed ? t - owl.landed : 9, from = owl.from;
+      if (since < 1.4 && from) {
+        // Down, wings still wide; then it turns to face you, folds them away
+        // and shakes its feathers into place.
+        var turn = ease(since / 0.6), shut = ease((since - 0.12) / 0.55);
+        var shake = since > 0.85 ? 0.035 * Math.sin((since - 0.85) * 38) * (1 - ease((since - 0.85) / 0.5)) : 0;
+        ctx.rotate(shake);
+        paintOwl(ctx, t, { pitch: lerp(from.pitch, 1.571, ease(since / 0.45)), yaw: lerp(0.75, 1.571, turn), wing: shut < 1 ? between(from, { arm: 0, hand: -0.1, armBack: 1.25, handBack: 1.5, twist: 0, len: 0.42 }, shut) : null, shut: ease((since - 0.4) / 0.25), fan: 1 - shut, air: 1 - shut });
+      } else paintOwl(ctx, t);
       ctx.restore();
     }
 
     function owlSize() { return FEATURES.arrival ? Math.max(0.84, K) * 1.2 : K * 1.05; }
 
-    // The owl with its feet at the origin. Its wings carry a little of the
-    // Library's plum when it's the Library's owl.
-    function paintOwl(ctx, t) {
-      var s = owlSize(), wing = FEATURES.arrival ? '#5d4654' : '#574533';
+    // A great horned owl, feet at the origin. Sitting, it faces you. In the air
+    // (o) it has a pitch, 0 level to 1.57 upright, and a yaw, 0 side on to 1.57
+    // facing you, and its head stays level whatever the body does.
+    function paintOwl(ctx, t, o) {
+      var s = owlSize(), coat = '#6b5846', dark = '#4a3b2f', buff = '#b59d7e', rust = '#b0754a';
+      o = o || { pitch: 1.571, yaw: 1.571, shut: 1, fan: 0, air: 0 };
+      var roll = o.pitch - 1.571, side = -Math.cos(o.yaw), w = o.wing, front = o.yaw > 1;
       ctx.save();
       ctx.scale(s, s);
-      fill(ctx, OWL.tail, '#4f3f31');
-      fill(ctx, OWL.body, '#6e5843');
-      fill(ctx, OWL.belly, '#a8906f');
-      ctx.strokeStyle = '#6e5843'; ctx.lineWidth = 0.7; ctx.stroke(OWL.marks);
-      fill(ctx, OWL.wingL, wing);
-      fill(ctx, OWL.wingR, wing);
+      if (w) { wing(-1); if (front) wing(1); }
       ctx.save();
-      ctx.translate(0, -19);
-      ctx.rotate(owl.tilt);
-      ctx.translate(0, 19);
-      fill(ctx, OWL.tufts, wing);
-      fill(ctx, OWL.head, '#6e5843');
-      var hx = owl.look * 1.4;
-      ctx.translate(hx, 0);
-      ctx.fillStyle = '#b9a07c';
-      circle(ctx, -3.2, -25, 3.7); circle(ctx, 3.2, -25, 3.7);
-      var blink = t - owl.blinkAt < 0.14;
-      if (blink) {
-        ctx.strokeStyle = '#4f3f31'; ctx.lineWidth = 0.8;
+      ctx.translate(0, -11); ctx.rotate(roll); ctx.translate(0, 11);
+      // The tail: short, and fanned wide to brake.
+      ctx.save();
+      ctx.translate(0, -3); ctx.scale(1 + 0.9 * o.fan, 1 + 0.45 * o.air); ctx.translate(0, 3);
+      fill(ctx, OWL.tail, dark);
+      ctx.strokeStyle = buff; ctx.lineWidth = 0.5; ctx.beginPath(); ctx.moveTo(-3.3, 2.2); ctx.lineTo(3.3, 2.2); ctx.moveTo(-3.4, 4.2); ctx.lineTo(3.4, 4.2); ctx.stroke();
+      ctx.restore();
+      ctx.save();
+      ctx.scale(1 - 0.2 * o.air, 1);
+      fill(ctx, OWL.body, coat);
+      ctx.save();
+      ctx.clip(OWL.body);
+      ctx.translate(side * 5, 0);
+      fill(ctx, OWL.belly, buff);
+      ctx.strokeStyle = coat; ctx.lineWidth = 0.75; ctx.stroke(OWL.marks);
+      fill(ctx, OWL.bib, '#efe7d8');
+      ctx.restore();
+      if (o.shut > 0) {
+        var was = ctx.globalAlpha;
+        ctx.globalAlpha = was * o.shut;
+        fill(ctx, OWL.wingL, dark); fill(ctx, OWL.wingR, dark);
+        ctx.globalAlpha = was;
+      }
+      ctx.restore();
+      // Feathered feet: tucked in the air, swung forward to land.
+      if (o.air < 1 || o.fan > 0.5) {
+        ctx.save();
+        if (o.fan > 0.5 && o.air === 1) { ctx.translate(0, -1); ctx.rotate(-roll); ctx.scale(1, (o.fan - 0.5) * 4); ctx.translate(-3 * o.fan, 1); }
+        ctx.strokeStyle = '#cdb793'; ctx.lineWidth = 1.1; ctx.lineCap = 'round'; ctx.stroke(OWL.feet);
+        ctx.restore();
+      }
+      ctx.restore();
+
+      ctx.save();
+      ctx.translate(14 * Math.sin(roll), -11 - 14 * Math.cos(roll));
+      ctx.rotate(owl.tilt * (1 - o.air));
+      ctx.translate(0, 25);
+      // The ear tufts lie back in flight.
+      ctx.save();
+      ctx.translate(0, -29.5); ctx.transform(1, 0, -0.5 * o.air, 1 - 0.6 * o.air, 0, 0); ctx.translate(0, 29.5);
+      fill(ctx, OWL.tufts, dark);
+      ctx.restore();
+      fill(ctx, OWL.head, coat);
+      ctx.save();
+      ctx.clip(OWL.head);
+      // The face, turned with the head: rusty discs with a dark edge.
+      var hx = side * 5 + owl.look * 1.4 * (1 + side), squash = 1 + side * 0.35;
+      ctx.translate(hx, 0); ctx.scale(squash, 1);
+      ctx.fillStyle = dark; circle(ctx, -3.3, -25, 4.3); circle(ctx, 3.3, -25, 4.3);
+      ctx.fillStyle = rust; circle(ctx, -3.2, -25, 3.6); circle(ctx, 3.2, -25, 3.6);
+      // Pale brows running down to the bill.
+      ctx.strokeStyle = '#e2d3b8'; ctx.lineWidth = 1; ctx.lineCap = 'round';
+      ctx.beginPath(); ctx.moveTo(-4.6, -28.8); ctx.quadraticCurveTo(-1.4, -27.4, -0.5, -23.6); ctx.moveTo(4.6, -28.8); ctx.quadraticCurveTo(1.4, -27.4, 0.5, -23.6); ctx.stroke();
+      if (t - owl.blinkAt >= 0 && t - owl.blinkAt < 0.16) {
+        ctx.strokeStyle = dark; ctx.lineWidth = 0.8;
         ctx.beginPath(); ctx.moveTo(-4.8, -25); ctx.lineTo(-1.6, -25); ctx.moveTo(1.6, -25); ctx.lineTo(4.8, -25); ctx.stroke();
       } else {
-        ctx.fillStyle = '#e8b64a'; circle(ctx, -3.2, -25, 2.15); circle(ctx, 3.2, -25, 2.15);
-        ctx.fillStyle = '#1a120c'; circle(ctx, -3.2 + owl.look * 0.7, -25, 1.15); circle(ctx, 3.2 + owl.look * 0.7, -25, 1.15);
-        ctx.fillStyle = 'rgba(255,255,255,0.8)'; circle(ctx, -3.6 + owl.look * 0.7, -25.5, 0.35); circle(ctx, 2.8 + owl.look * 0.7, -25.5, 0.35);
+        var gaze = owl.look * 0.7 * (1 + side) + side * 0.8;
+        ctx.fillStyle = '#eebc48'; circle(ctx, -3.2, -25, 2.15); circle(ctx, 3.2, -25, 2.15);
+        ctx.fillStyle = '#1a120c'; circle(ctx, -3.2 + gaze, -25, 1.15); circle(ctx, 3.2 + gaze, -25, 1.15);
+        ctx.fillStyle = 'rgba(255,255,255,0.8)'; circle(ctx, -3.6 + gaze, -25.5, 0.35); circle(ctx, 2.8 + gaze, -25.5, 0.35);
       }
-      ctx.fillStyle = '#c9a04a';
-      ctx.beginPath(); ctx.moveTo(-0.9, -23.2); ctx.lineTo(0.9, -23.2); ctx.lineTo(0, -20.8); ctx.closePath(); ctx.fill();
       ctx.restore();
-      ctx.strokeStyle = '#c9a04a'; ctx.lineWidth = 0.8; ctx.lineCap = 'round'; ctx.stroke(OWL.feet);
+      ctx.fillStyle = '#3b332c';
+      ctx.beginPath(); ctx.moveTo(side * 6.4 - 1 + owl.look * 1.4 * (1 + side), -23.8); ctx.lineTo(side * 6.4 + 1 + owl.look * 1.4 * (1 + side), -23.8); ctx.lineTo(side * 7.4 + owl.look * 1.4 * (1 + side), -20.8); ctx.closePath(); ctx.fill();
       ctx.restore();
+      if (w && !front) wing(1);
+      ctx.restore();
+
+      // A wing in the round, to scale: a spread of twice its length and very
+      // broad. World axes: x the way it's facing, y up, z toward you side on.
+      function wing(near) {
+        var cp = Math.cos(o.pitch), sp = Math.sin(o.pitch), cy = Math.cos(o.yaw), sy = Math.sin(o.yaw), SE = lerp(0.42, 0.15, ease((o.pitch - 0.3) / 1)), CE = Math.sqrt(1 - SE * SE);
+        function world(q) { return [q[0] * cp - q[1] * sp, q[0] * sp + q[1] * cp, q[2] * near]; }
+        function see(q) {
+          var g = world(q), toward = g[0] * sy + g[2] * cy;
+          return [-(g[0] * cy - g[2] * sy), -11 - (g[1] * CE - toward * SE)];
+        }
+        function reach(from, len, high, back) {
+          return [from[0] - Math.sin(back) * len, from[1] + Math.cos(back) * Math.sin(high) * len, from[2] + Math.cos(back) * Math.cos(high) * len];
+        }
+        function behind(q, chord, turn) { return [q[0] - Math.cos(turn) * chord, q[1] - Math.sin(turn) * chord, q[2]]; }
+        function mix(a, b, k) { return [lerp(a[0], b[0], k), lerp(a[1], b[1], k)]; }
+        var S = [6.5, 3, 4], W = reach(S, 16 * w.len, w.arm, w.armBack), T = reach(W, 21 * w.len, w.hand, w.handBack), H = [(W[0] + T[0]) / 2 + 1, (W[1] + T[1]) / 2, (W[2] + T[2]) / 2];
+        var a = see(S), b = see(W), h = see(H), c = see(T);
+        var a2 = see(behind(S, 13, w.twist * 0.2)), b2 = see(behind(W, 14, w.twist * 0.6)), h2 = see(behind(H, 13, w.twist * 0.8)), c2 = see(behind(T, 8, w.twist));
+        // Which side of it you see: brown above, pale below.
+        var u = world([W[0] - S[0] + (T[0] - W[0]) * 0.5, W[1] - S[1] + (T[1] - W[1]) * 0.5, W[2] - S[2] + (T[2] - W[2]) * 0.5]), f = [cp, sp, 0];
+        var n = [u[1] * f[2] - u[2] * f[1], u[2] * f[0] - u[0] * f[2], u[0] * f[1] - u[1] * f[0]];
+        var top = near * (n[0] * sy * CE + n[1] * SE + n[2] * cy * CE) > 0;
+        ctx.beginPath();
+        ctx.moveTo(a[0], a[1]);
+        ctx.quadraticCurveTo(lerp(a[0], b[0], 0.6), lerp(a[1], b[1], 0.6), b[0], b[1]);
+        ctx.quadraticCurveTo(h[0], h[1], c[0], c[1]);
+        // The round end, then soft bulges, a feather each, back to the body.
+        var edge = [mix(c, c2, 1), mix(c2, h2, 0.5), h2, mix(h2, b2, 0.5), b2, mix(b2, a2, 0.5), a2], last = c;
+        edge.forEach(function (q, i) {
+          var m = mix(last, q, 0.5), out = i ? 0.16 : 0.34, dx = q[0] - last[0], dy = q[1] - last[1], lead = i > 3 ? mix(a, b, 0.5) : h;
+          var sign = (dx * (lead[1] - last[1]) - dy * (lead[0] - last[0])) > 0 ? 1 : -1;
+          ctx.quadraticCurveTo(m[0] + dy * out * sign, m[1] - dx * out * sign, q[0], q[1]);
+          last = q;
+        });
+        ctx.closePath();
+        ctx.fillStyle = top ? (near > 0 ? '#665342' : '#594838') : (near > 0 ? '#a8927a' : '#97836c'); ctx.fill();
+        // Barred along its length, and a soft pale fringe behind.
+        ctx.strokeStyle = top ? 'rgba(181, 157, 126, 0.55)' : 'rgba(90, 72, 56, 0.55)'; ctx.lineWidth = 0.8; ctx.lineCap = 'round';
+        ctx.beginPath();
+        [0.42, 0.62, 0.82].forEach(function (d) {
+          var p0 = mix(a, a2, d), p1 = mix(b, b2, d), p2 = mix(h, h2, d), p3 = mix(c, c2, d);
+          ctx.moveTo(lerp(p0[0], p1[0], 0.35), lerp(p0[1], p1[1], 0.35)); ctx.lineTo(p1[0], p1[1]); ctx.quadraticCurveTo(p2[0], p2[1], lerp(p2[0], p3[0], 0.75), lerp(p2[1], p3[1], 0.75));
+        });
+        ctx.stroke();
+      }
     }
 
     function drawPecker(ctx, v, t) {
@@ -1617,22 +1731,10 @@
       },
 
       owl: function (ctx, b, t) {
-        if (!OWLWING || !owl) return;
-        var s = owlSize();
+        if (!owl || !OWL) return;
         ctx.save();
-        ctx.translate(b.x, b.y);
-        ctx.rotate(b.tilt);
-        [-1, 1].forEach(function (side) {
-          ctx.save();
-          ctx.scale(s * -side, s);
-          // Pivots at the shoulder: up on the stroke back, down and a bit
-          // shorter on the beat.
-          ctx.translate(-5, -14); ctx.rotate(b.wing * 0.62); ctx.scale(1 - 0.12 * Math.abs(b.wing), 1); ctx.translate(5, 14);
-          fill(ctx, OWLWING.wing, '#6a5150');
-          ctx.strokeStyle = '#8f7568'; ctx.lineCap = 'round'; ctx.lineWidth = 0.9; ctx.stroke(OWLWING.bars);
-          ctx.restore();
-        });
-        paintOwl(ctx, t);
+        ctx.translate(b.x, b.y + (b.bob || 0) * owlSize());
+        paintOwl(ctx, t, { pitch: b.pitch, yaw: b.yaw, wing: b.wing, shut: 0, fan: b.brake, air: 1 });
         ctx.restore();
       },
 

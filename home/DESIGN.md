@@ -119,3 +119,5 @@ Fraunces, unchanged.
   words point to it, but it's a real button with a hand cursor, and it stirs when you point at it.
 - 2026-12-30: Max: a woodpecker from eastern Pennsylvania, moving realistically: a red-bellied (H21).
   It gives up the Projects green; the leaves and the name still carry it.
+- 2026-12-30: Max: a local owl with quiet, smooth flight: a great horned (H22). Few beats, a long
+  glide, a soft landing that hardly stirs the leaves.

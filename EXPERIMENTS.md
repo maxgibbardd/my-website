@@ -449,6 +449,30 @@ Depends on: H14, H18 (`stroke()`, `between()`).
 
 To port: with H14.
 
+### H22. A great horned owl, flying quietly
+Status: trying
+
+What: the owl is now a great horned owl, Pennsylvania's most common and largest:
+barred belly, white bib, rusty face with a dark edge, yellow eyes. It used to
+slide in facing you; now it flies side on, seen a little from above, and turns to
+face you once it's down. From measurements of a great horned owl flying perch to
+perch (Beratlis et al. 2020, Integr Comp Biol): 4 beats a second, the wingtip
+moving about 0.4 of a wing's length each way, a longer upstroke than downstroke,
+wings of 57 cm with a 19 cm chord, drawn to scale with the body. Then a long
+glide, and it rears up to brake at the end of it, as other raptors do. It comes
+from below the branch, stops as it arrives, folds its wings and shakes its
+feathers down. By eye: the length of the glide, the split of the stroke (44% down),
+and the bob. Quiet: it barely moves the leaves when it lands, where the others
+shake them. Its speed is slower than the 5.2 m/s measured. It lands last.
+The plum in its wings is gone; it's the real bird's browns.
+
+Where: `home/life.js`: `OWL`, `FLIGHT.owl`, `owlStroke()`, `GLIDE`, `drawOwl()`,
+`paintOwl()`, `PAINT.owl`, the owl lines in `land()`, its times in `makeFlock()`.
+
+Depends on: H14, H18 (`beat()`, `between()`).
+
+To port: with H14.
+
 ### H-docs. Home design notes
 `home/DESIGN.md` (new) and the "Life around the tree" section of
 `home/README.md`. Port along with whatever H features go over, trimmed to
@@ -1116,3 +1140,4 @@ Depends on: nothing, except that the `grove.js` part belongs to X7.
 - 2026-12-30: Max: much better on the tern. Make the squirrel a black one, the southern Ontario kind (H19).
 - 2026-12-30: Max: have the squirrel pick an acorn off the tree and plant it under a little bump; click the bump and the acorn comes out, and the squirrel puts it back (H20).
 - 2026-12-30: Max: which woodpeckers live in eastern PA? Give the woodpecker the same realistic treatment (H21).
+- 2026-12-30: Max: now the owl too: from eastern PA, with quiet, smooth flight (H22).
