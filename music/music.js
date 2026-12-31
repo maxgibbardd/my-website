@@ -19,7 +19,7 @@
  */
 (function () {
   'use strict';
-  var D = window.MUSIC, WEEKS = 52, DAY = 86400000, YEAR = -1, BEAT = 0.3, SONG_SECONDS = 14;
+  var D = window.MUSIC, WEEKS = 52, DAY = 86400000, YEAR = -1, BEAT = 0.34, SONG_SECONDS = 14;
   var $ = function (id) { return document.getElementById(id); };
   var yearKeys = Object.keys(D.years).sort().reverse(), year = yearKeys[0];
   var still = matchMedia('(prefers-reduced-motion: reduce)');
@@ -33,7 +33,7 @@
 
   /* on = the record on the deck (YEAR or a song), or null mid-swap; want = the one asked for last.
      pos = how far into the song, or into the week's beat ------------------------- */
-  var on = YEAR, want = YEAR, week = 0, pos = 0, fresh = true;
+  var on = YEAR, want = YEAR, week = 0, pos = 0, behind = 0, fresh = true;
   var needle = 1.13, lift = 0, near = false, zoom = 0, shown = 0, seen = true, spin = 0, speed = 0, job = 0, looping = false, lastT = 0, hot = false;
 
   /* Geometry: the record's radius is 1 ------------------------------------------ */
@@ -64,9 +64,16 @@
   }
 
   /* Records and covers ------------------------------------------------------------ */
-  var INKS = [['#e2ae3e', '#3a1a10'], ['#8fb39a', '#16281f'], ['#2f4d68', '#f1dcb8'], ['#e9dfd0', '#a8322f'], ['#c98399', '#341019']];
+  // A cover's two colors come from the song's album (tools/cover-colors.py). Until they're in, each year has its own set.
+  var INKS = {
+    2022: [['#d9673f', '#2b120c'], ['#2c3e34', '#e7d9b0'], ['#e3c9a0', '#5a2a22'], ['#4b3a6b', '#f0c8a0'], ['#7fa3b5', '#18262f']],
+    2023: [['#e7b94c', '#57201a'], ['#7c2f35', '#f3cfae'], ['#9db08a', '#232c1c'], ['#ece4d6', '#3f4a56'], ['#e08a4b', '#3b1710']],
+    2024: [['#a98a5c', '#23170e'], ['#3a4550', '#e2b27c'], ['#c9593f', '#fbe3c8'], ['#dcdccf', '#2c3a3a'], ['#5f7f6a', '#f3ead2']],
+    2025: [['#6d4a7a', '#f2d3a4'], ['#c7a98a', '#3a231a'], ['#24344a', '#d98f6b'], ['#d8c7b0', '#6b2a28'], ['#4f8088', '#f5e6cf']],
+    2026: [['#e2ae3e', '#3a1a10'], ['#8fb39a', '#16281f'], ['#2f4d68', '#f1dcb8'], ['#e9dfd0', '#a8322f'], ['#c98399', '#341019']]
+  };
   var YEAR_INK = ['#f3dfcf', '#34151b'];
-  var ink = function (n) { return n === YEAR ? YEAR_INK : INKS[n]; };
+  var ink = function (n) { return n === YEAR ? YEAR_INK : songs()[n].ink || (INKS[year] || INKS[2026])[n]; };
   var faces = {};
   function fit(c, text, width, px, weight) { do { c.font = weight + ' ' + px + 'px Fraunces, Georgia, serif'; px *= 0.94; } while (c.measureText(text).width > width && px > 0.03); }
   function press(n, px) {
@@ -217,6 +224,36 @@
     if (go) start(); else to('paused');
   }
 
+  /* Changing the year. Its cover is the lid of a box set: the songs slide back in behind it, the
+     box goes, the next year's is pulled out in its place, the lid swings open and its songs come
+     out to their spots on the shelf. ---------------------------------------------------------- */
+  var wait = function (ms) { return new Promise(function (r) { setTimeout(r, still.matches || document.hidden ? 0 : ms); }); };
+  function move(e, frames, ms, delay, ease) {
+    if (!e || still.matches || document.hidden) return Promise.resolve();
+    var a = e.animate(frames, { duration: ms, delay: delay || 0, easing: ease || 'cubic-bezier(.45,0,.2,1)', fill: 'both' });
+    return Promise.race([a.finished.catch(function () {}), wait(ms + (delay || 0) + 400)]).then(function () { return a; });
+  }
+  var SHUT = 'perspective(560px) rotateY(0deg)', OPEN = 'perspective(560px) rotateY(-76deg)';
+  function lid(open, delay) { return move(cell(YEAR).querySelector('.cover'), open ? [{ transform: SHUT }, { transform: OPEN }] : [{ transform: OPEN }, { transform: SHUT }], open ? 240 : 210, delay); }
+  function inBox(li) { var a = cell(YEAR); return 'translate(' + (a.offsetLeft - li.offsetLeft) + 'px,' + (a.offsetTop - li.offsetTop) + 'px)'; }
+  function covers() { return [].slice.call($('crate').children, 1); }
+  async function gather() {
+    var ul = $('crate'), all = covers(); all.forEach(function (li) { li.classList.remove('there'); }); ul.classList.add('boxing', 'mute');
+    if (ul.scrollLeft > 2) { ul.scrollTo({ left: 0, behavior: still.matches ? 'auto' : 'smooth' }); await wait(260); }
+    lid(true); await wait(100);
+    await Promise.all(all.map(function (li, i) { return move(li.querySelector('.sleeve'), [{ transform: 'none' }, { transform: inBox(li) }], 380, (all.length - 1 - i) * 32); }));
+    await lid(false); ul.classList.add('boxed');       // shut: they're in it now
+  }
+  async function unbox() {
+    var ul = $('crate'), all = covers();
+    lid(true).then(function () { return wait(380); }).then(function () { return lid(false); });
+    await wait(120);
+    var out = all.map(function (li, i) { return move(li.querySelector('.sleeve'), [{ transform: inBox(li) }, { transform: 'none' }], 520, i * 70, 'cubic-bezier(.3,.7,.2,1)').then(function (a) { if (a) a.cancel(); li.classList.add('there'); }); });
+    ul.classList.remove('boxed');
+    Promise.all(out).then(function () { ul.classList.remove('boxing', 'mute'); });
+    await wait(180);
+  }
+
   // Trade records until the one on the deck is the one asked for last: arm up and
   // away, the old one home to its cover, the new one down.
   var swapping = null, turnTo = null;       // turnTo: a year picked, not yet on the page
@@ -224,13 +261,23 @@
     if (swapping) { if (held) held.remove(); return; }
     var id = ++job;
     swapping = (async function () {
+      var shut = null;
       if (near) await leave(false, 700);
       do {
+        if (turnTo) shut = gather();
         await raise(id, 1); await armTo(id, REST);
         while (on !== want || turnTo) {
           var old = on, turn = Math.atan2(Math.sin(spin), Math.cos(spin)), off = old === null ? null : copy(old);
           on = null; if (off) { document.body.append(off); pull(off, deckQuad(0, turn)); }
-          if (turnTo) { var y = turnTo; turnTo = null; show(y); }
+          if (turnTo) {
+            homing = old; slots(); draw();
+            shut = shut || gather(); if (off) await fly(off, old, -1, 560, null, turn);
+            homing = null; await shut; shut = null; slots();
+            await move(cell(YEAR).querySelector('.sleeve'), [{ transform: 'none' }, { transform: 'translateX(-170%)' }], 200, 0, 'cubic-bezier(.5,0,.8,.4)');
+            var y = turnTo; turnTo = null; old = off = null; show(y); $('crate').classList.add('boxing', 'mute', 'boxed');
+            await Promise.all([pressed, move(cell(YEAR).querySelector('.sleeve'), [{ transform: 'translateX(-170%)' }, { transform: 'none' }], 340, 0, 'cubic-bezier(.2,.8,.2,1)').then(function (a) { if (a) a.cancel(); })]);
+            await unbox();
+          }
           var next = want, carried = held, start = held ? from : null; held = null;
           homing = old; slots(); draw(); if (carried) cell(next).classList.add('out'); else cell(next).classList.add('pull');
           var back = off && fly(off, old, -1, 560, null, turn).then(function () { homing = null; slots(); if (leaving === null) cell(next).classList.toggle('pull', !carried); });
@@ -257,12 +304,14 @@
     if (state === 'playing') {
       if (on === YEAR) {
         pos += dt / BEAT;
-        if (pos >= 1) { pos = 0; if (week < WEEKS - 1) { week++; note(week, 1); words(); } else pause(); }
+        if (pos >= 1) { pos = 0; if (week < WEEKS - 1) { week++; note(week, 1); words(); } else { ending(); pause(); } }
         needle = radius(Math.min(WEEKS - 1, week + pos));
       } else {
         // Spotify says where the song is; between its updates, keep moving at the song's own pace.
         var s = songs()[on], real = s.spotify && sp;
-        pos = Math.min(real ? 0.999 : 1, pos + dt / (real ? (sp.length || 180000) / 1000 : SONG_SECONDS));
+        // A small difference is made up by running a touch fast or slow, never by stepping back.
+        var long = real ? (sp.length || 180000) / 1000 : SONG_SECONDS, catchUp = Math.max(-0.3, Math.min(0.3, behind * long * 0.8)) * dt / long;
+        behind -= catchUp; pos = Math.min(real ? 0.999 : 1, pos + dt / long + catchUp);
         if (pos >= 1) next();
       }
     }
@@ -341,8 +390,10 @@
       if (!ac) {
         ac = new (window.AudioContext || window.webkitAudioContext)();
         out = ac.createDynamicsCompressor(); out.connect(ac.destination);
-        var echo = ac.createDelay(1), fb = ac.createGain(), wet = ac.createGain(); echo.delayTime.value = BEAT * 1.5; fb.gain.value = 0.28; wet.gain.value = 0.22;
-        ac.bus = ac.createGain(); ac.bus.connect(out); ac.bus.connect(echo); echo.connect(fb).connect(echo); echo.connect(wet).connect(out);
+        // The room it's played in: half a second of soft early sound, then a tail.
+        var room = ac.createConvolver(), wet = ac.createGain(), len = ac.sampleRate * 2.6 | 0, ir = ac.createBuffer(2, len, ac.sampleRate);
+        [0, 1].forEach(function (ch) { var q = ir.getChannelData(ch), low = 0; for (var k = 0; k < len; k++) { var at_ = k / len, soft_ = 0.5 - 0.42 * at_; low += (Math.random() * 2 - 1 - low) * soft_; q[k] = low * Math.pow(1 - at_, 3.2) * Math.min(1, k / 500); } });
+        room.buffer = ir; wet.gain.value = 0.55; ac.bus = ac.createGain(); ac.bus.connect(out); ac.bus.connect(room); room.connect(wet).connect(out);
         var n = ac.sampleRate * 5, b = ac.createBuffer(1, n, ac.sampleRate), d = b.getChannelData(0), i, j;
         for (i = 0; i < n; i++) d[i] = (Math.random() * 2 - 1) * 0.05;
         for (i = 0; i < 70; i++) { var p = Math.random() * (n - 90) | 0, v = 0.3 + Math.random() * 0.7; for (j = 0; j < 80; j++) d[p + j] += (Math.random() * 2 - 1) * v * Math.exp(-j / 12); }
@@ -352,22 +403,30 @@
       ac.resume();
     } catch (e) { ac = null; }
   }
-  function tone(midi, vol, long, when) {
-    var f = 440 * Math.pow(2, (midi - 69) / 12), t = ac.currentTime + (when || 0);
-    [[1, 1, 'triangle'], [2, 0.22, 'sine'], [4, 0.07, 'sine']].forEach(function (h) {
-      var o = ac.createOscillator(), a = ac.createGain(); o.type = h[2]; o.frequency.value = f * h[0];
-      a.gain.setValueAtTime(0, t); a.gain.linearRampToValueAtTime(vol * h[1], t + 0.008); a.gain.exponentialRampToValueAtTime(0.0001, t + long / Math.sqrt(h[0]));
-      o.connect(a).connect(ac.bus); o.start(t); o.stop(t + long + 0.05);
+  // A soft piano: a felt hammer on a string, so the high partials are quiet and die first.
+  function piano(midi, vol, when) {
+    var f = 440 * Math.pow(2, (midi - 69) / 12), t = ac.currentTime + (when || 0), long = 3.4 * Math.pow(2, (57 - midi) / 24), body = ac.createBiquadFilter(), side = ac.createStereoPanner ? ac.createStereoPanner() : ac.createGain();
+    body.type = 'lowpass'; body.frequency.value = Math.min(4200, 900 + f * 2.6); body.Q.value = 0.2; if (side.pan) side.pan.value = Math.max(-0.35, Math.min(0.35, (midi - 66) / 40)); body.connect(side).connect(ac.bus);
+    [[1, 1], [2, 0.42], [3, 0.2], [4, 0.09], [5, 0.045], [6, 0.02]].forEach(function (h) {
+      var o = ac.createOscillator(), a = ac.createGain(), n = h[0], end = long / (0.55 + 0.45 * n);
+      o.frequency.value = f * n * Math.sqrt(1 + 0.0004 * n * n); o.detune.value = n === 1 ? 0 : (n % 2 ? 1.5 : -1.5);
+      a.gain.setValueAtTime(0, t); a.gain.linearRampToValueAtTime(vol * h[1], t + 0.012); a.gain.exponentialRampToValueAtTime(vol * h[1] * 0.38, t + 0.16 + end * 0.08); a.gain.exponentialRampToValueAtTime(0.0001, t + end);
+      o.connect(a).connect(body); o.start(t); o.stop(t + end + 0.05);
     });
   }
   // The top three weeks share the top note, so one huge week doesn't press the rest of the tune flat.
   var level = function (w) { var m = D.years[year].weeks.map(function (x) { return x.minutes; }), up = m.slice().sort(function (a, b) { return a - b; }), lo = up[0], hi = up[WEEKS - 3]; return Math.min(1, (m[w] - lo) / (hi - lo || 1)); };
   var monthOf = function (w) { return new Date(Date.UTC(+year, 0, 1 + w * 7)).getUTCMonth(); };
-  function note(w, vol) {            // pentatonic, so any year sounds like a tune; a low note opens each month
+  // A note a week: the more minutes, the higher. It keeps to five notes of A major, so any year is a tune, and
+  // a quiet rolled chord opens each month. The chords only use notes that sit under all five.
+  var CHORDS = [[45, 52, 61], [42, 49, 57], [38, 50, 57], [40, 52, 59]];      // A, F sharp minor, D, E without its third
+  function chord(c, vol) { c.forEach(function (m, i) { piano(m, vol, i * 0.045); }); }
+  function note(w, vol) {
     if (!ac) return;
-    var i = Math.round(level(w) * 10); tone(57 + Math.floor(i / 5) * 12 + SCALE[i % 5], 0.16 * vol, 1.1);
-    if (state === 'playing' && (w === 0 || monthOf(w) !== monthOf(w - 1))) tone([33, 40, 38, 31][monthOf(w) % 4] + 12, 0.17, 2);
+    var l = level(w), i = Math.round(l * 10); piano(57 + Math.floor(i / 5) * 12 + SCALE[i % 5], (0.15 + 0.07 * l) * vol);
+    if (state === 'playing' && (w === 0 || monthOf(w) !== monthOf(w - 1))) chord(CHORDS[monthOf(w) % 4], 0.075);
   }
+  function ending() { if (ac) { chord([45, 52, 57, 61, 64], 0.08); piano(69, 0.13, 0.24); } }      // home to A when December's over
   function crackleOn() { if (ac) crackle.gain.setTargetAtTime(0.09, ac.currentTime, 0.08); }
 
   // What Spotify reports, for the song that's on. The crackle is only ever for the wait.
@@ -378,7 +437,7 @@
     if (e.type === 'refused') { to('stuck'); return; }
     if (e.type === 'waiting') { if (state === 'playing') { clearTimeout(stall); stall = setTimeout(function () { to('waiting'); }, 700); } return; }
     clearTimeout(stall);
-    var off = e.at - pos; pos = Math.min(0.999, Math.abs(off) * sp.length > 1500 || state !== 'playing' ? e.at : pos + off * 0.2);
+    behind = e.at - pos; if (Math.abs(behind) * sp.length > 1500 || state !== 'playing') { pos = Math.min(0.999, e.at); behind = 0; }
     to(e.type); loop();
   });
   function offline() {
@@ -395,8 +454,8 @@
     return fmtDate(a) + ' to ' + (new Date(a).getUTCMonth() === new Date(b).getUTCMonth() ? new Date(b).getUTCDate() : fmtDate(b));
   }
   function icon() {
-    var p = go; mini(); $('play-icon').setAttribute('d', p ? 'M6 5h4.500v14H6zM13.500 5H18v14h-4.500z' : 'M8 4.500v15L20.500 12z');
-    $('play').setAttribute('aria-label', p ? 'Pause' : want === YEAR ? 'Play the year' : 'Play ' + songs()[want].song);
+    var p = go; $('play-icon').setAttribute('d', p ? 'M6 5h4.500v14H6zM13.500 5H18v14h-4.500z' : 'M8 4.500v15L20.500 12z');
+    $('play').setAttribute('aria-label', p ? 'Pause' : want === YEAR ? 'Play the year' : 'Play ' + songs()[want].song); mini();
   }
   var marks = [], cursor;
   function MONTH(s) { var m = MONTHS.map(function () { return 0; }); s.weeks.forEach(function (n, w) { m[monthOf(w)] += n; }); return new Date(Date.UTC(2000, m.indexOf(Math.max.apply(null, m)), 1)).toLocaleDateString('en-US', { timeZone: 'UTC', month: 'long' }); }
@@ -439,7 +498,6 @@
     $('knob').style.transform = 'rotate(' + (week / (WEEKS - 1) * 300 - 150) + 'deg)';
     if (tune) { var s1 = songs()[want]; gauge(0, 'Plays', s1.plays, nice(songs()[0].plays)); gauge(1, 'Weeks played', tune.filter(Boolean).length, WEEKS); }
     else { var w1 = y.weeks[week]; gauge(0, 'Minutes', w1.minutes, nice(third(y, 'minutes'))); gauge(1, 'Songs', w1.songs, nice(third(y, 'songs'))); }
-    if (go) $('mini-song').textContent = $('song').textContent;
     cv.setAttribute('aria-label', want === YEAR ? 'The year as a record: a groove a week, January at the edge. Once around is a day, and brighter is more listening.' : 'A record: ' + $('song').textContent);
     slots(); icon(); offline();
   }
@@ -490,7 +548,7 @@
     var list = [{ song: 'The year', artist: 'A note for every week' }].concat(songs());
     $('crate').replaceChildren.apply($('crate'), list.map(function (s, i) {
       var li = el('li'), b = el('button'), n = i - 1; b.type = 'button';
-      b.append(el('span', null, 'sleeve'), el('b', s.song), el('small', s.artist)); li.append(b);
+      var spot = el('span', null, 'spot'); spot.append(el('span', null, 'sleeve')); b.append(spot, el('b', s.song), el('small', s.artist)); li.append(b);
       var down = null, held = null, at0 = null;
       b.addEventListener('pointerdown', function (ev) { if (ev.pointerType === 'mouse' && ev.button === 0 && want !== n) { down = [ev.clientX, ev.clientY]; b.setPointerCapture(ev.pointerId); } });
       b.addEventListener('pointermove', function (ev) {
@@ -508,10 +566,10 @@
     }));
   }
   // The faces are pressed one after another, so the page never holds its breath for all six.
-  var pressing = 0;
+  var pressing = 0, pressed = Promise.resolve();
   function repress() {
     if (!S) return; var id = ++pressing; faces = {}; inked = null; slots(); draw();
-    (function one(n) { if (id !== pressing) return; pic(n); fill(n, cell(n)); if (n < 4) setTimeout(one, 30, n + 1); })(YEAR);
+    pressed = new Promise(function (done) { (function one(n) { if (id !== pressing) return done(); pic(n); fill(n, cell(n)); if (n < 4) setTimeout(one, 30, n + 1); else done(); })(YEAR); });
   }
   function rows(dl, list) { dl.replaceChildren.apply(dl, list.map(function (p) { var d = el('div'), dd = el('dd', p[1]); if (p[2]) dd.append(el('small', p[2])); d.append(el('dt', p[0]), dd); if (p[3]) d.insertAdjacentHTML('afterbegin', '<svg viewBox="0 0 24 24" aria-hidden="true">' + ICON[p[3]] + '</svg>'); return d; })); }
 
@@ -558,10 +616,13 @@
   })();
 
   // Scrolled past the receiver with something playing: a small way to stop it.
-  var away = false;
-  function mini() { $('mini').hidden = !(go && away); if (go) $('mini-song').textContent = $('song').textContent; }
+  var away = false, played = false;
+  function mini() {                  // it stays once something has been played, so it can start it again too
+    played = played || go; $('mini').hidden = !(played && away); $('mini-song').textContent = $('song').textContent;
+    $('mini-icon').setAttribute('d', $('play-icon').getAttribute('d')); $('mini-play').setAttribute('aria-label', $('play').getAttribute('aria-label'));
+  }
   if (window.IntersectionObserver) new IntersectionObserver(function (e) { away = !e[e.length - 1].isIntersecting; mini(); }).observe($('play'));
-  $('mini-play').addEventListener('click', pause);
+  $('mini-play').addEventListener('click', toggle);
 
   yearKeys.forEach(function (y) { $('years').append(el('option', y)); });
   $('years').addEventListener('change', function () {

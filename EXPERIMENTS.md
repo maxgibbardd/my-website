@@ -1257,3 +1257,4 @@ To port: all of the above without `music/`, then run
 - 2026-12-30: Music: 2022, 2023 and 2024 join the year dropdown (M1).
 - 2026-12-30: Max: skeleton screens across the whole site (X9). On the branch for a look first.
 - 2026-12-30: Music: the page is a stereo now, with the turntable in 3D (M2).
+- 2026-12-31: Music: a year opens like a box set, its melody is a soft piano, each year has its own cover colors, and the flicker by the needle and the vanishing pause button are fixed (M2).

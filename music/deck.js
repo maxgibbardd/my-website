@@ -166,7 +166,7 @@ void main(){
   else if(M==${EDGE}){ base=vec3(.012,.008,.009); rough=.25; }
   else if(M==${FACE}){
     vec3 b=texture(face,l.xz/2.02+.5).rgb; float grv=step(.335,r);
-    float on=song*smoothstep(needle-.004,needle+.004,r)*step(r,.955)*played; b=mix(b,vec3(1.,.541,.525),.2*on); b*=b;
+    float on=song*smoothstep(needle-.004,needle+.004,r)*(1.-smoothstep(.954-fwidth(r),.956+fwidth(r),r))*smoothstep(0.,.0105,.955-needle)*played; b=mix(b,vec3(1.,.541,.525),.2*on); b*=b;
     float here=year*(1.-smoothstep(.0045,.0075,abs(r-needle)))*step(.41,r); b=mix(b,b*1.7+vec3(.09,.035,.03),here);
     base=b; rough=.24; shine=mix(.35,.8,grv); glow=b*mix(.12,.55,year)*grv;
     // Light on grooves: a bright bow tie that stays put while the record turns under it.

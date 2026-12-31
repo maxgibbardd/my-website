@@ -33,7 +33,8 @@ vec2 loc(vec2 p){float c=cos(spin),s=sin(spin);return vec2(c*p.x+s*p.y,-s*p.x+c*
 float land(vec2 p,float k){
   float r=length(p); if(r<.41||r>.962) return 0.;
   vec2 l=loc(p); float a=atan(l.y,l.x), x=(ROUT-r)/STEP-run, n=clamp(floor(x+.5),ceil(-run),floor(51.-run));
-  float D=deep(n,a), d=abs((x-n)*STEP+wig(n,a)); d=sqrt(d*d+6e-8);
+  // A song's grooves rise out of the smooth rim and sink into the smooth middle, so none ever pops into being.
+  float c=n+run, D=deep(n,a)*mix(1.,smoothstep(0.,1.6,c)*smoothstep(51.,49.4,c),song), d=abs((x-n)*STEP+wig(n,a)); d=sqrt(d*d+6e-8);
   float h=1.-d/WID, e=.07; h=.5*(h+sqrt(h*h+e*e))-.5*e*exp(-abs(h)*6.);   // a clean V with a softened shoulder
   return -D*k*max(h,0.);
 }
@@ -138,7 +139,7 @@ void main(){
     if(rec){
       best=g; float e=max(.00016,foot*.9); vec2 h=vec2(e,0.);
       vec3 n=vec3(0.,1.,0.); if(k>0.) n=normalize(vec3(land(p.xz-h.xy,k)-land(p.xz+h.xy,k),2.*e,land(p.xz-h.yx,k)-land(p.xz+h.yx,k)));
-      vec2 l=loc(p.xz); float r=length(p.xz); vec3 b=texture(face,l/2.02+.5).rgb; float lit_=song*smoothstep(done-STEP*.3,done+STEP*.3,r)*step(r,ROUT)*step(done,ROUT-1e-4);
+      vec2 l=loc(p.xz); float r=length(p.xz); vec3 b=texture(face,l/2.02+.5).rgb; float lit_=song*smoothstep(done-STEP*.3,done+STEP*.3,r)*(1.-smoothstep(ROUT-.0012-foot,ROUT+.0012+foot,r))*smoothstep(0.,STEP,ROUT-done);
       b=mix(b,vec3(1.,.541,.525),.2*lit_); b*=b;                  // played so far
       float grv=step(.34,r); b=mix(b,mix(b,vec3(.012,.008,.009)+lit_*vec3(.075,.014,.013),song*t),grv);
       // Shadow of the needle and shell, soft with distance.
@@ -182,6 +183,7 @@ void main(){
   function wig(n, a) { return 0.0012 * (0.62 * Math.sin(61 * a + n * 1.7) + 0.3 * Math.sin(113 * a + n * 4.1) + 0.08 * Math.sin(197 * a + n * 2.3)); }
   function deep(n, a) { return 0.0046 * (0.86 + 0.14 * Math.sin(97 * a + n * 3.1)); }
   function armAngle(r) { return HOME - Math.acos((REACH * REACH + ARM * ARM - r * r) / (2 * REACH * ARM)); }
+  function step(a, b, x) { var k = Math.min(1, Math.max(0, (x - a) / (b - a))); return k * k * (3 - 2 * k); }
   function mix(a, b, k) { return a + (b - a) * k; }
 
   var song = 0;
@@ -191,10 +193,11 @@ void main(){
     draw: function (u) {
       var W = canvas.width, H = canvas.height, C = u.camera, F = C.F, R = C.R, U = C.U, year = u.week !== null, GR = year ? u.week : 18, r = year ? R_OUT - GR * STEP : u.needle, a = armAngle(r);
       var tx = P.x + ARM * Math.cos(a), tz = P.z + ARM * Math.sin(a), th = Math.atan2(tz, tx) - u.spin, w = wig(Math.round(GR), th), rr = Math.hypot(tx, tz);
+      var along = (R_OUT - r) / STEP, cut = year ? 1 : step(0, 1.6, along) * step(51, 49.4, along);     // how deep its groove is here
       gl.viewport(0, 0, W, H); gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT);
       gl.uniform3fv(at.cam, C.cam); gl.uniform3fv(at.R, R); gl.uniform3fv(at.U, U); gl.uniform3fv(at.F, F);
       // Down in the V: the round tip touches both walls, so it rides just clear of the bottom.
-      gl.uniform3f(at.tip, tx, mix(-deep(Math.round(GR), th) + 0.0006, 0.002, year ? u.hop : 0), tz); gl.uniform2f(at.ax, -Math.cos(a), -Math.sin(a)); gl.uniform2f(at.off, tx / rr * w, tz / rr * w); gl.uniform2f(at.piv, P.x, P.z);
+      gl.uniform3f(at.tip, tx, mix(-deep(Math.round(GR), th) * cut + 0.0006, 0.002, year ? u.hop : 0), tz); gl.uniform2f(at.ax, -Math.cos(a), -Math.sin(a)); gl.uniform2f(at.off, tx / rr * w, tz / rr * w); gl.uniform2f(at.piv, P.x, P.z);
       gl.uniform3f(at.bg, 0.0105, 0.0042, 0.0058); gl.uniform1f(at.asp, W / H); gl.uniform1f(at.t, 1); gl.uniform1f(at.spin, u.spin); gl.uniform1f(at.px, 2 * FOV / H); gl.uniform1f(at.song, song); gl.uniform1f(at.run, year ? 0 : (R_OUT - r) / STEP - GR); gl.uniform1f(at.done, u.needle);
       gl.drawArrays(gl.TRIANGLES, 0, 3);
     }

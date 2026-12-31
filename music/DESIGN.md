@@ -59,7 +59,7 @@ Fraunces throughout (house). Noto Music for the clef.
 | swing | the arm to a groove | 200 to 700ms by distance | ease in-out |
 | trade | the old record home behind its cover, the new one out and down | 560 and 640ms, overlapping | ease in-out |
 | needle | the meters | 420ms | a slight overshoot, like a real one |
-| retune | a new year: the lamp dips, the records trade, the counter rolls | about 1.5s | ease in-out |
+| retune | a new year: the songs slide into their box, the box is swapped, the lid opens, the new songs come out; the lamp dips and the counter rolls | about 3s | ease in-out |
 | swoop | down to the needle, and back | 1.9s | ease in-out |
 
 Dragging follows the hand with no easing. Records turn at 33 1/3, and in slow motion up close. The year
@@ -111,3 +111,10 @@ bays are the cabinet's boards. A flying record is drawn in the deck's own perspe
   its shadows (deck.js), and the needle view takes over from the same camera. The notes he liked became the tuner dial.
   This replaces "the page isn't themed" from the 26th. The year's record now turns while it plays.
 - 2026-12-30: While it loads, the cabinet stands there switched off (the site's skeletons, X9).
+- 2026-12-31: Max: the year change should be smoother, like pulling out 2025 and opening it. A year is a box set now,
+  and its cover is the lid. Covers can have their own colors each year, from the albums (tools/cover-colors.py).
+- 2026-12-31: Max didn't like the year's sound. It's a soft piano in a room, five notes of A major, a rolled chord to
+  open each month and one to end on. Pitch is still the week's minutes. Clips of each song were ruled out: Spotify's
+  player can't fade or change songs without a gap.
+- 2026-12-31: Fixed: grooves popping in at the record's rim up close; the played part twitching backward; the small
+  pause button vanishing when paused (it stays, as play).
