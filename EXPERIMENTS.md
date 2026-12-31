@@ -1007,6 +1007,23 @@ Depends on: M1.
 
 To port: with M1, the whole folder.
 
+### M3. Music page: color schemes to try
+Status: trying
+
+What: three swatches beside the year switch the whole Music page, 3D views
+included, between Oxblood (the original), Midnight (blue-lit glass, orange
+pointer) and Honey (tobacco brown, amber lamps), each in dark and light. The
+choice is remembered; `?look=midnight` in the address picks one too.
+
+Where: `music/`: `LOOKS` and the swatches in `music.js`, the `data-look` blocks
+in `music.css`, the small script in `index.html`'s head, `look` in `deck.js` and
+`needle.js`.
+
+Depends on: M2.
+
+To port: keep the scheme Max picks as the default, and drop the swatches, the
+head script and the others.
+
 ---
 
 ## Shared
@@ -1260,3 +1277,4 @@ To port: all of the above without `music/`, then run
 - 2026-12-31: Music: a year opens like a box set, its melody is a soft piano, each year has its own cover colors, and the flicker by the needle and the vanishing pause button are fixed (M2).
 - 2026-12-31: Music: songs Spotify's player wouldn't play get newer IDs, fallbacks and an honest message (M2).
 - 2026-12-31: Music: Habits is now Top genres, on a graphic equalizer (M2).
+- 2026-12-31: Music: two more color schemes to try, Midnight and Honey (M3).

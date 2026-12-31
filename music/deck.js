@@ -8,8 +8,9 @@
  *
  *   var deck = DeckView(canvas);           null without WebGL 2
  *   deck.face(canvas, isSong);             the record's top, as a picture
- *   deck.draw({ t, el, spin, needle, lift, record, year, played, power, hot, light });
+ *   deck.draw({ t, el, spin, needle, lift, record, year, played, power, hot, light, look });
  *     t: 0 at the angle, 1 beside the needle    el: added tilt, for the arrival
+ *     look: { hue, steel, floor, floorLight }, the live color, the metal and the shelf, as linear RGB
  *     needle: the arm's place, as a radius      record: whether one is on
  *   deck.project([x, y, z])                a point on the deck, in CSS pixels on the canvas
  *   deck.pick(x, y)                        CSS pixels to { r } on the record, or { button: true }
@@ -125,7 +126,7 @@ uniform mat4 sun; void main(){ vec3 a=p,b=n; place(a,b); gl_Position=sun*vec4(a,
   var FS = `#version 300 es
 precision highp float; precision highp sampler2DShadow;
 in vec3 w,N,l; flat in int M; in vec4 q; out vec4 o;
-uniform vec3 cam, wood, floorc, bay; uniform float spin, needle, song, year, played, power, hot, dim; uniform sampler2D face; uniform sampler2DShadow shade;
+uniform vec3 cam, wood, floorc, hue, steel; uniform float spin, needle, song, year, played, power, hot, dim; uniform sampler2D face; uniform sampler2DShadow shade;
 const vec3 L=normalize(vec3(-.55,.75,.28)), K=normalize(vec3(.75,.32,-.5));
 float h2(vec2 p){p=fract(p*vec2(123.34,456.21));p+=dot(p,p+45.32);return fract(p.x*p.y);}
 float ns(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h2(i),h2(i+vec2(1,0)),f.x),mix(h2(i+vec2(0,1)),h2(i+vec2(1,1)),f.x),f.y);}
@@ -141,7 +142,7 @@ vec3 room(vec3 r,float b){       // the same soft light and coral strip as besid
   vec3 c=mix(vec3(.02,.012,.013),vec3(.16,.13,.12),smoothstep(-.1-b,1.,r.y));
   c+=vec3(1.,.94,.88)*1.25*mix(1.,.45,b)*smoothstep(.62-b*.8,.9+b*.3,dot(r,normalize(vec3(-.5,.8,-.1))));
   c+=vec3(.9,.88,.9)*.5*(1.-b)*smoothstep(.05,.35,r.y)*smoothstep(.9,.6,abs(r.x+.2))*smoothstep(-.1,.5,-r.z);
-  c+=vec3(1.,.38,.34)*.8*mix(1.,.4,b)*smoothstep(.72-b*.6,.95+b*.2,dot(r,normalize(vec3(.8,.3,-.45))));
+  c+=min(hue+.12,vec3(1.))*.8*mix(1.,.4,b)*smoothstep(.72-b*.6,.95+b*.2,dot(r,normalize(vec3(.8,.3,-.45))));
   return c;
 }
 void main(){
@@ -155,24 +156,24 @@ void main(){
     base=mix(floorc,grain(w.xz*vec2(.8,1.1)+vec2(2.,5.5),floorc),.4); rough=.5; shine=.3;
     vec2 e=abs(w.xz-vec2(${PL.x},${PL.z}))-vec2(${PL.w - 0.05},${PL.d - 0.05}); float k=length(max(e,0.))+min(max(e.x,e.y),0.); base*=mix(.16,1.,smoothstep(-.12,.42,k));
     al=smoothstep(-3.6,-1.1,w.z)*smoothstep(4.6,2.2,abs(w.x-.13));
-  } else if(M==${METAL}){ base=vec3(.56,.49,.44); metal=1.; rough=.3; }
+  } else if(M==${METAL}){ base=steel; metal=1.; rough=.3; }
   else if(M==${RIM}){       // dots cut in the platter's edge, so you can see it turn
     base=vec3(.6,.53,.48); metal=1.; rough=.3; float a=atan(l.z,l.x)*180./6.2832, y=(l.y+.0665)/.0365; float px=clamp(fwidth(a)*1.6,0.,1.);
     vec2 c=vec2(fract(a)-.5,(fract(y*1.+.5)-.5)*1.0); float dot_=1.-smoothstep(.26,.36,length(c*vec2(1.,.95))); base*=mix(1.-.86*dot_,.72,px); }
   else if(M==${RUBBER}){ base=vec3(.028,.021,.021)*(1.+.5*sin(r*190.)*(1.-clamp(fwidth(r)*70.,0.,1.))); rough=.9; shine=.15; }
-  else if(M==${CORAL}){ base=vec3(1.,.25,.24); rough=.3; shine=.8; }
+  else if(M==${CORAL}){ base=hue; rough=.3; shine=.8; }
   else if(M==${BLACK}){ base=vec3(.026,.019,.02); rough=.35; }
-  else if(M==${LAMP}){ base=vec3(.10,.03,.03); glow=vec3(1.,.27,.24)*power*1.3; rough=.3; shine=.4; }
+  else if(M==${LAMP}){ base=hue*.1; glow=hue*power*1.3; rough=.3; shine=.4; }
   else if(M==${EDGE}){ base=vec3(.012,.008,.009); rough=.25; }
   else if(M==${FACE}){
     vec3 b=texture(face,l.xz/2.02+.5).rgb; float grv=step(.335,r);
-    float on=song*smoothstep(needle-.004,needle+.004,r)*(1.-smoothstep(.954-fwidth(r),.956+fwidth(r),r))*smoothstep(0.,.0105,.955-needle)*played; b=mix(b,vec3(1.,.541,.525),.2*on); b*=b;
-    float here=year*(1.-smoothstep(.0045,.0075,abs(r-needle)))*step(.41,r); b=mix(b,b*1.7+vec3(.09,.035,.03),here);
+    float on=song*smoothstep(needle-.004,needle+.004,r)*(1.-smoothstep(.954-fwidth(r),.956+fwidth(r),r))*smoothstep(0.,.0105,.955-needle)*played; b=mix(b,(hue*.6+.4),.2*on); b*=b;
+    float here=year*(1.-smoothstep(.0045,.0075,abs(r-needle)))*step(.41,r); b=mix(b,b*1.7+hue*.09,here);
     base=b; rough=.24; shine=mix(.35,.8,grv); glow=b*mix(.12,.55,year)*grv;
     // Light on grooves: a bright bow tie that stays put while the record turns under it.
     vec3 T=normalize(vec3(-w.z,0.,w.x)); vec3 h=normalize(L+v), h2_=normalize(normalize(vec3(.35,.8,-.75))+v); float t1=dot(T,h), t2=dot(T,h2_);
     float ring=.8+.2*sin(r*430.)*(1.-clamp(fwidth(r)*160.,0.,1.));
-    extra=grv*ring*(vec3(1.,.9,.83)*.17*pow(max(1.-t1*t1,0.),90.)*mix(.4,1.,sh)+vec3(1.,.72,.68)*.10*pow(max(1.-t2*t2,0.),160.))*mix(1.,.45,year);
+    extra=grv*ring*(vec3(1.,.9,.83)*.17*pow(max(1.-t1*t1,0.),90.)*mix(.4,1.,sh)+(hue*.4+.6)*.10*pow(max(1.-t2*t2,0.),160.))*mix(1.,.45,year);
   }
   vec3 amb=mix(vec3(.13,.095,.09),vec3(.36,.31,.29),up);
   vec3 c=base*(1.-metal*.68)*(amb+1.12*d*sh+.16*max(dot(n,K),0.));
@@ -180,7 +181,7 @@ void main(){
   float sp=pow(max(dot(n,normalize(L+v)),0.),mix(220.,18.,rough))*mix(2.2,.35,rough)*sh;
   c+=(room(reflect(-v,n),rough)*mix(.5,.86,sh)+sp)*(f0+(1.-f0)*fr*(1.-rough)*.8)*shine;
   c+=glow+extra;
-  if(M==${RIM}||M==${EDGE}) c+=vec3(1.,.3,.28)*hot*.8;
+  if(M==${RIM}||M==${EDGE}) c+=hue*hot*.8;
   c*=dim; c=c/(1.+max(max(c.r,max(c.g,c.b))-.8,0.)*.6);
   o=vec4(sqrt(max(c,0.))*al,al);
 }`;
@@ -247,7 +248,7 @@ void main(){
       gl.bindFramebuffer(gl.FRAMEBUFFER, null); gl.viewport(0, 0, W, H); gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
       gl.useProgram(prog); gl.uniformMatrix4fv(at.sun, false, SUN);
       gl.uniform3fv(at.cam, C.cam); gl.uniform3fv(at.R, C.R); gl.uniform3fv(at.U, C.U); gl.uniform3fv(at.F, C.F); gl.uniform1f(at.asp, C.asp);
-      var T = LIGHTS[u.light ? 'light' : 'dark']; gl.uniform3fv(at.wood, T[0]); gl.uniform3fv(at.floorc, T[1]); gl.uniform1f(at.dim, T[2]);
+      var T = LIGHTS[u.light ? 'light' : 'dark']; gl.uniform3fv(at.wood, T[0]); gl.uniform3fv(at.floorc, (u.light ? u.look.floorLight : u.look.floor) || T[1]); gl.uniform3fv(at.hue, u.look.hue); gl.uniform3fv(at.steel, u.look.steel); gl.uniform1f(at.dim, T[2]);
       gl.uniform1f(at.needle, u.needle); gl.uniform1f(at.song, song); gl.uniform1f(at.year, u.year ? 1 : 0); gl.uniform1f(at.played, u.played ? 1 : 0); gl.uniform1f(at.power, u.power); gl.uniform1f(at.hot, u.hot ? 1 : 0);
       gl.activeTexture(gl.TEXTURE1); gl.bindTexture(gl.TEXTURE_2D, sunTex); gl.uniform1i(at.shade, 1); gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, tex); gl.uniform1i(at.face, 0);
       var go = parts_(at, u, a, lift); go('floor', 0); gl.bindVertexArray(null);

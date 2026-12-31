@@ -123,3 +123,4 @@ bays are the cabinet's boards. A flying record is drawn in the deck's own perspe
   crackle capped at 4 seconds, and a plain line with a link when Spotify won't play one.
 - 2026-12-31: Max: replace Habits with top genres. A graphic equalizer, one light a percent. The skip and repeat data is
   gone from data.js too.
+- 2026-12-31: Max likes the oxblood but isn't sure he loves it. Midnight and Honey are there to try next to it (M3).

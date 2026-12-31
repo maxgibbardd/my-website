@@ -6,15 +6,43 @@ body.music {
   --bay: #190c0f; --bay-floor: #241215;
   --face: #30211f; --face-low: #251817; --face-lit: rgba(255,228,212,.2); --face-cut: rgba(0,0,0,.5); --brush: rgba(255,240,230,.018);
   --glass: #13080a; --lamp: #ffcdb0; --lamp-dim: rgba(255,205,176,.34);
+  --live: #ff8a86; --point: #ff6d68; --bars: #f2a184; --mark: #a82836; --glow: 255,140,104; --on-live: #210f14;
   --metal-hi: #e9dcd2; --metal: #a8978c; --metal-low: #5a4a44;
   --glide: cubic-bezier(.45, 0, .2, 1); --arrive: cubic-bezier(.2, .8, .2, 1);
   background: linear-gradient(to bottom, var(--top) 0, var(--ground) 420px) no-repeat, var(--ground); min-height: 100vh;
 }
 :root[data-theme="light"] body.music {
   --top: #f5efe4; --ground: #f3dfd8; --ink: #34151b; --ink-soft: #57323a; --ink-mute: #6d434a; --ink-faint: #7d555a; --rule: #cfae9f; --accent: #982030;
-  --wood: #b58560; --wood-lit: #dcb390; --wood-dark: #7d5236; --grain: .3;
+  --wood: #b58560; --wood-lit: #dcb390; --wood-dark: #7d5236; --grain: .3; --bars: #b5503f;
   --bay: #efdcd1; --bay-floor: #e8d0c2;
   --face: #eee2d9; --face-low: #dfcfc4; --face-lit: rgba(255,255,255,.9); --face-cut: rgba(90,50,40,.35); --brush: rgba(80,40,30,.022);
+}
+
+/* Midnight: a blue-lit receiver, with the pointer in orange. */
+:root[data-look="midnight"] body.music {
+  --ground: #0f1520; --ink: #eef2f5; --ink-soft: #cdd8e2; --ink-mute: #95a7b8; --ink-faint: #8193a5; --rule: #243245; --accent: #8ecbff;
+  --bay: #0a0f17; --bay-floor: #131b27; --face: #212833; --face-low: #181e27; --face-lit: rgba(214,232,255,.2); --brush: rgba(230,240,255,.018);
+  --glass: #050a12; --lamp: #c3e4ff; --lamp-dim: rgba(160,210,255,.34);
+  --live: #8ecbff; --point: #ff9a5e; --bars: #7cb8ee; --mark: #1d4f86; --glow: 70,150,255; --on-live: #0f1520;
+  --metal-hi: #e8ebee; --metal: #9aa4ad; --metal-low: #4d5660;
+}
+:root[data-look="midnight"][data-theme="light"] body.music {
+  --ground: #dde5ec; --ink: #14243a; --ink-soft: #33475e; --ink-mute: #4a5d73; --ink-faint: #5a6d82; --rule: #b3c2d0; --accent: #1a5690;
+  --bay: #d6e0e9; --bay-floor: #cad6e1; --face: #eceff2; --face-low: #d8dfe5; --face-lit: rgba(255,255,255,.9); --face-cut: rgba(40,60,90,.35); --brush: rgba(30,50,80,.022); --bars: #3572ab;
+}
+/* Honey: a tobacco-brown stereo with amber lamps. */
+:root[data-look="honey"] body.music {
+  --ground: #1a130b; --ink: #f6ebd6; --ink-soft: #e3d2b4; --ink-mute: #b9a482; --ink-faint: #a18d6c; --rule: #3b2d1b; --accent: #ffb84d;
+  --wood: #70482a; --wood-lit: #9d6c42; --wood-dark: #2d1a0c;
+  --bay: #130d07; --bay-floor: #20160c; --face: #2f251a; --face-low: #241b12; --face-lit: rgba(255,234,200,.2); --brush: rgba(255,245,225,.018);
+  --glass: #0d0803; --lamp: #ffdc9a; --lamp-dim: rgba(255,214,150,.34);
+  --live: #ffb84d; --point: #ff7a45; --bars: #eba842; --mark: #9a3f12; --glow: 255,165,50; --on-live: #1a130b;
+  --metal-hi: #efe3cb; --metal: #ae9c7d; --metal-low: #5d4f3a;
+}
+:root[data-look="honey"][data-theme="light"] body.music {
+  --ground: #f3e6ca; --ink: #35230e; --ink-soft: #5a4122; --ink-mute: #6c522f; --ink-faint: #7d6340; --rule: #d3bd92; --accent: #854a00;
+  --wood: #b98a58; --wood-lit: #e0ba88; --wood-dark: #80562f;
+  --bay: #efe0c0; --bay-floor: #e6d3ac; --face: #f1e8d6; --face-low: #e1d3b9; --face-lit: rgba(255,255,255,.9); --face-cut: rgba(90,60,20,.35); --brush: rgba(80,50,10,.022); --bars: #b8741a;
 }
 .room { max-width: 1240px; margin: 0 auto; padding: 44px var(--gutter) 96px; }
 .room :is(h1, h2, p, dl, dd, ol, ul) { margin: 0; padding: 0; }
@@ -25,6 +53,15 @@ body.music {
 .path span { margin: 0 8px; }
 .top { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 4px 32px; margin-top: 10px; }
 h1 { font-size: clamp(40px, 6vw, 58px); font-weight: 520; font-variation-settings: "SOFT" 100, "opsz" 96; line-height: 1.05; letter-spacing: -.02em; }
+/* Trying colors on (EXPERIMENTS.md, M3): goes when one is picked. */
+.looks { display: flex; gap: 2px; margin: 0 0 0 auto; padding: 0; border: 0; }
+.looks label { position: relative; display: flex; align-items: center; gap: 8px; min-width: 44px; height: 48px; padding: 0 10px; border-radius: 8px; font-size: 16px; color: var(--ink-mute); cursor: pointer; }
+.looks label:hover { color: var(--ink); }
+.looks input { position: absolute; opacity: 0; width: 1px; height: 1px; }
+.looks i { width: 22px; height: 22px; border-radius: 50%; background: radial-gradient(circle, var(--b) 0 34%, var(--a) 36%); box-shadow: 0 0 0 1px var(--ink-faint); }
+.looks label:has(:checked) { color: var(--ink); }
+.looks label:has(:checked) i { box-shadow: 0 0 0 2px var(--top), 0 0 0 4px var(--ink); }
+.looks label:has(:focus-visible) { outline: 2px solid var(--accent); }
 .year { position: relative; display: block; }
 .year select { height: 48px; padding: 0 40px 0 16px; border: 1px solid var(--rule); border-radius: 8px; background: transparent; color: var(--ink); font: inherit; font-size: 20px; font-variant-numeric: tabular-nums; -webkit-appearance: none; appearance: none; cursor: pointer; -webkit-tap-highlight-color: transparent; }
 .year select:hover { border-color: var(--ink-mute); }
@@ -102,7 +139,7 @@ h1 { font-size: clamp(40px, 6vw, 58px); font-weight: 520; font-variation-setting
 /* The glass: the year as a tuner dial, and two meters. The lamp behind it comes up with the page
    and dips while a year is changed. */
 .glass { position: relative; display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 14px 34px; padding: 18px 26px 16px 24px; border-radius: 4px; overflow: hidden; background: var(--glass); color: var(--lamp); box-shadow: inset 0 2px 7px rgba(0,0,0,.8), 0 1px 0 var(--face-lit); }
-.glass::before { content: ""; position: absolute; inset: 0; background: radial-gradient(60% 130% at 34% 118%, rgba(255,140,104,.3), transparent 70%), radial-gradient(26% 120% at 86% 118%, rgba(255,140,104,.32), transparent 72%); opacity: .12; transition: opacity 700ms var(--glide); }
+.glass::before { content: ""; position: absolute; inset: 0; background: radial-gradient(60% 130% at 34% 118%, rgba(var(--glow),.3), transparent 70%), radial-gradient(26% 120% at 86% 118%, rgba(var(--glow),.32), transparent 72%); opacity: .12; transition: opacity 700ms var(--glide); }
 .lit .glass::before { opacity: 1; }
 .glass > * { position: relative; opacity: .3; transition: opacity 500ms var(--glide); }
 .lit .glass > * { opacity: 1; }
@@ -114,15 +151,15 @@ h1 { font-size: clamp(40px, 6vw, 58px); font-weight: 520; font-variation-setting
 .stave .n, .stave .g { fill: var(--lamp); }
 .stave .stem { stroke: var(--lamp); }
 .stave .n, .stave .g { transition: opacity 260ms, fill 160ms; }
-.stave .on ellipse { fill: #ff8a86; }
-.stave .on .stem { stroke: #ff8a86; }
+.stave .on ellipse { fill: var(--live); }
+.stave .on .stem { stroke: var(--live); }
 .stave .tune .n { opacity: .2; }
 .stave .tune .g { opacity: .2; }
 .stave .tune .lit { opacity: calc(.55 + .45 * var(--much)); }
-.stave .tune .lit ellipse { fill: #ff8a86; stroke: #ff8a86; stroke-width: calc(var(--much) * 5px); }
+.stave .tune .lit ellipse { fill: var(--live); stroke: var(--live); stroke-width: calc(var(--much) * 5px); }
 .stave .m { font: 400 14px Fraunces, serif; fill: var(--lamp); opacity: .82; }
 .stave .c { font-family: "Noto Music"; fill: var(--lamp); }
-.stave .cursor { stroke: #ff6d68; stroke-width: 2; transition: transform 120ms var(--arrive), opacity 260ms; }
+.stave .cursor { stroke: var(--point); stroke-width: 2; transition: transform 120ms var(--arrive), opacity 260ms; }
 .stave.sweep .cursor { transition: transform 340ms linear, opacity 260ms; }
 .stave .tune .cursor { opacity: 0; }
 
@@ -130,7 +167,7 @@ h1 { font-size: clamp(40px, 6vw, 58px); font-weight: 520; font-variation-setting
 .meter svg { display: block; width: 100%; overflow: hidden; }
 .meter .arc { fill: none; stroke: var(--lamp); stroke-width: 1.500; }
 .meter .tick { stroke: var(--lamp); stroke-width: 1.200; }
-.meter .hi { stroke: #ff6d68; stroke-width: 2.500; }
+.meter .hi { stroke: var(--point); stroke-width: 2.500; }
 .meter .num { font: 400 12.500px Fraunces, serif; fill: var(--lamp); font-variant-numeric: tabular-nums; }
 .meter .hand { stroke: #fff0e4; stroke-width: 1.800; stroke-linecap: round; transform: rotate(-48deg); transform-origin: 80px 112px; transition: transform 420ms cubic-bezier(.3, 1.45, .5, 1); }
 .meter p { margin-top: 6px !important; font-size: 15px; text-align: center; white-space: nowrap; font-variant-numeric: tabular-nums; }
@@ -151,7 +188,7 @@ h1 { font-size: clamp(40px, 6vw, 58px); font-weight: 520; font-variation-setting
 .tuning svg { position: absolute; inset: 0; stroke: var(--ink-mute); stroke-width: 1.400; }
 .tuning span { position: absolute; bottom: -1px; font-size: 14px; color: var(--ink-mute); }
 .knob { position: relative; width: 78px; height: 78px; border-radius: 50%; background: radial-gradient(circle, transparent 66%, rgba(0,0,0,.28) 67% 69%, transparent 70%), conic-gradient(from 20deg, var(--metal-hi), var(--metal) 12%, var(--metal-low) 24%, var(--metal) 38%, var(--metal-hi) 50%, var(--metal) 62%, var(--metal-low) 74%, var(--metal) 88%, var(--metal-hi)); box-shadow: 0 6px 12px rgba(0,0,0,.45), 0 0 0 1px rgba(0,0,0,.5); transition: transform 120ms var(--arrive); }
-.knob::after { content: ""; position: absolute; left: calc(50% - 1.500px); top: 5px; width: 3px; height: 17px; border-radius: 2px; background: #a82836; }
+.knob::after { content: ""; position: absolute; left: calc(50% - 1.500px); top: 5px; width: 3px; height: 17px; border-radius: 2px; background: var(--mark); }
 
 /* Spotify's player sits in a drawer under the receiver, so opening it moves nothing above. */
 .drawer { display: grid; grid-template-rows: 0fr; visibility: hidden; transition: grid-template-rows 420ms var(--glide), visibility 0s 420ms; }
@@ -169,7 +206,7 @@ h1 { font-size: clamp(40px, 6vw, 58px); font-weight: 520; font-variation-setting
 .counter dl div { display: flex; flex-direction: row-reverse; align-items: center; gap: 14px; }
 .counter dt { font-size: 18px; color: var(--ink-soft); }
 .reel { display: flex; gap: 3px; padding: 4px; border-radius: 4px; background: #070304; box-shadow: inset 0 2px 5px #000, 0 1px 0 var(--face-lit); font-size: 34px; font-weight: 520; line-height: 1; color: #fdeee3; font-variant-numeric: tabular-nums; }
-.wheel { position: relative; display: block; width: .8em; height: 1.36em; overflow: hidden; border-radius: 2px; background: #1c1011; }
+.wheel { position: relative; display: block; width: .8em; height: 1.36em; overflow: hidden; border-radius: 2px; background: color-mix(in srgb, var(--glass) 90%, #fff); }
 .wheel > span { display: block; transition: transform 900ms var(--glide); }
 .wheel i { display: grid; place-items: center; height: 1.36em; font-style: normal; transition: opacity 300ms; }
 .wheel::after { content: ""; position: absolute; inset: 0; background: linear-gradient(to bottom, rgba(0,0,0,.72), transparent 32% 66%, rgba(0,0,0,.72)); }
@@ -183,9 +220,8 @@ h1 { font-size: clamp(40px, 6vw, 58px); font-weight: 520; font-variation-setting
 #artists em { grid-area: 1 / 2; font-style: normal; font-size: 16px; color: var(--ink-soft); font-variant-numeric: tabular-nums; white-space: nowrap; }
 #artists small { grid-column: 1 / -1; font-size: 15px; line-height: 1.35; color: var(--ink-mute); }
 #artists i { position: relative; grid-column: 1 / -1; height: 11px; margin-top: 7px; -webkit-mask: repeating-linear-gradient(to right, #000 0 calc(100% / 52 - 2px), transparent calc(100% / 52 - 2px) calc(100% / 52)); mask: repeating-linear-gradient(to right, #000 0 calc(100% / 52 - 2px), transparent calc(100% / 52 - 2px) calc(100% / 52)); background: color-mix(in srgb, var(--ink) 11%, transparent); overflow: hidden; }
-#artists i::before { content: ""; position: absolute; inset: 0; background: var(--level, #f2a184); transform: scaleX(var(--of)); transform-origin: 0 50%; animation: level 900ms steps(26) both; }
+#artists i::before { content: ""; position: absolute; inset: 0; background: var(--bars); transform: scaleX(var(--of)); transform-origin: 0 50%; animation: level 900ms steps(26) both; }
 @keyframes level { from { transform: scaleX(0); } }
-:root[data-theme="light"] #artists i::before { background: #b5503f; }
 
 /* The genres, as a graphic equalizer: a light for every percent, up to 40, the same in every year. */
 .genres { display: flex; flex-direction: column; }
@@ -196,17 +232,16 @@ h1 { font-size: clamp(40px, 6vw, 58px); font-weight: 520; font-variation-setting
 .genres dd b { font-size: 18px; font-weight: 520; font-variant-numeric: tabular-nums; }
 .genres dd i { position: relative; flex: 1; margin: 8px 5px 0; overflow: hidden; background: color-mix(in srgb, var(--ink) 11%, transparent); --light: calc(100% / 40);
   -webkit-mask: repeating-linear-gradient(to top, #000 0 calc(var(--light) - 2px), transparent calc(var(--light) - 2px) var(--light)); mask: repeating-linear-gradient(to top, #000 0 calc(var(--light) - 2px), transparent calc(var(--light) - 2px) var(--light)); }
-.genres dd i::before { content: ""; position: absolute; inset: 0; background: #f2a184; transform: scaleY(var(--of, 0)); transform-origin: 50% 100%; transition: transform 700ms var(--wait, 0ms) steps(20); }
-:root[data-theme="light"] .genres dd i::before { background: #b5503f; }
+.genres dd i::before { content: ""; position: absolute; inset: 0; background: var(--bars); transform: scaleY(var(--of, 0)); transform-origin: 50% 100%; transition: transform 700ms var(--wait, 0ms) steps(20); }
 
 .end { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 12px 24px; margin-top: 34px; padding-top: 22px; border-top: 1px solid var(--rule); font-size: 16px; color: var(--ink-mute); }
 .end a { padding: 12px 0; margin: -12px 0; color: var(--accent); text-underline-offset: 4px; }
 .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
 
-.mini { position: fixed; z-index: 8; left: 50%; bottom: max(16px, env(safe-area-inset-bottom)); display: flex; align-items: center; gap: 12px; max-width: calc(100vw - 32px); padding: 6px 22px 6px 6px; border-radius: 32px; background: #30211f; color: #f6e9df; box-shadow: inset 0 1px 0 rgba(255,228,212,.2), 0 0 0 1px rgba(0,0,0,.5), 0 10px 24px rgba(0,0,0,.45); transform: translateX(-50%); animation: up 260ms var(--arrive); }
+.mini { position: fixed; z-index: 8; left: 50%; bottom: max(16px, env(safe-area-inset-bottom)); display: flex; align-items: center; gap: 12px; max-width: calc(100vw - 32px); padding: 6px 22px 6px 6px; border-radius: 32px; background: #241c1a; color: #f6efe6; box-shadow: inset 0 1px 0 rgba(255,228,212,.2), 0 0 0 1px rgba(0,0,0,.5), 0 10px 24px rgba(0,0,0,.45); transform: translateX(-50%); animation: up 260ms var(--arrive); }
 .mini[hidden] { display: none; }
 @keyframes up { from { transform: translate(-50%, 80px); } }
-.mini button { flex: none; display: grid; place-items: center; width: 48px; height: 48px; padding: 0; border: 0; border-radius: 50%; background: #ff8a86; color: #210f14; cursor: pointer; }
+.mini button { flex: none; display: grid; place-items: center; width: 48px; height: 48px; padding: 0; border: 0; border-radius: 50%; background: var(--live); color: var(--on-live); cursor: pointer; }
 .mini svg { width: 24px; height: 24px; fill: currentColor; }
 .mini a { display: block; padding: 12px 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 17px; font-weight: 520; text-decoration: none; }
 
@@ -244,6 +279,7 @@ h1 { font-size: clamp(40px, 6vw, 58px); font-weight: 520; font-variation-setting
 }
 @media (max-width: 640px) {
   .room { padding-top: 30px; }
+  .looks { order: 3; width: 100%; margin-left: -10px; }
   .system { gap: 9px; padding: 9px; margin-inline: calc(12px - var(--gutter)); border-radius: 5px; }
   .deck canvas, .outline { aspect-ratio: 1.180; }
   .skel .glass { height: 232px; }

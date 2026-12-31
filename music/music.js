@@ -43,11 +43,18 @@
   var radius = function (w) { return R_OUT - w * STEP; };
   var target = function () { return on === YEAR ? radius(week) : R_OUT - (R_OUT - R_IN) * pos; };
 
-  var STOPS = [[0, 48, 34, 38], [0.3, 128, 48, 58], [0.68, 255, 124, 118], [1, 255, 226, 205]];
+  // The color schemes on trial; music.css has the rest of each. heat: a groove from quiet to loud. label: the
+  // year's record. sleeve: its cover. The others are for the 3D views, as linear RGB.
+  var LOOKS = {
+    oxblood: { name: 'Oxblood', heat: [[0, 48, 34, 38], [0.3, 128, 48, 58], [0.68, 255, 124, 118], [1, 255, 226, 205]], label: ['#f3dfcf', '#34151b'], sleeve: ['#5d1f2b', '#ff8a86'], hue: [1, 0.25, 0.24], steel: [0.56, 0.49, 0.44], room: [0.0105, 0.0042, 0.0058] },
+    midnight: { name: 'Midnight', heat: [[0, 33, 40, 54], [0.3, 40, 78, 132], [0.68, 112, 180, 245], [1, 234, 246, 255]], label: ['#e3ebf1', '#14243a'], sleeve: ['#1b3554', '#8ecbff'], hue: [0.2, 0.52, 1], steel: [0.5, 0.52, 0.55], floor: [0.0135, 0.0175, 0.027], floorLight: [0.4, 0.46, 0.52], room: [0.0042, 0.0062, 0.0115] },
+    honey: { name: 'Honey', heat: [[0, 46, 37, 28], [0.3, 124, 74, 28], [0.68, 244, 166, 58], [1, 255, 238, 198]], label: ['#f6e4c0', '#3b210c'], sleeve: ['#6b3f12', '#ffc668'], hue: [1, 0.47, 0.07], steel: [0.58, 0.5, 0.39], floor: [0.03, 0.02, 0.0115], floorLight: [0.52, 0.4, 0.24], room: [0.0085, 0.0055, 0.0028] }
+  };
+  var look = LOOKS[document.documentElement.getAttribute('data-look')] || LOOKS.oxblood;
   function heat(v) {
     v = Math.min(1, v);
-    for (var i = 1; i < STOPS.length; i++) if (v <= STOPS[i][0]) {
-      var a = STOPS[i - 1], b = STOPS[i], k = (v - a[0]) / (b[0] - a[0]);
+    for (var i = 1; i < look.heat.length; i++) if (v <= look.heat[i][0]) {
+      var a = look.heat[i - 1], b = look.heat[i], k = (v - a[0]) / (b[0] - a[0]);
       return 'rgb(' + [1, 2, 3].map(function (j) { return Math.round(a[j] + (b[j] - a[j]) * k); }) + ')';
     }
   }
@@ -72,8 +79,7 @@
     2025: [['#6d4a7a', '#f2d3a4'], ['#c7a98a', '#3a231a'], ['#24344a', '#d98f6b'], ['#d8c7b0', '#6b2a28'], ['#4f8088', '#f5e6cf']],
     2026: [['#e2ae3e', '#3a1a10'], ['#8fb39a', '#16281f'], ['#2f4d68', '#f1dcb8'], ['#e9dfd0', '#a8322f'], ['#c98399', '#341019']]
   };
-  var YEAR_INK = ['#f3dfcf', '#34151b'];
-  var ink = function (n) { return n === YEAR ? YEAR_INK : songs()[n].ink || (INKS[year] || INKS[2026])[n]; };
+  var ink = function (n) { return n === YEAR ? look.label : songs()[n].ink || (INKS[year] || INKS[2026])[n]; };
   var faces = {};
   function fit(c, text, width, px, weight) { do { c.font = weight + ' ' + px + 'px Fraunces, Georgia, serif'; px *= 0.94; } while (c.measureText(text).width > width && px > 0.03); }
   function press(n, px) {
@@ -95,7 +101,7 @@
   function cover(n) {
     var cn = el('canvas', null, 'cover'), Z = 320, c = cn.getContext('2d'), k = ink(n); cn.width = cn.height = Z; c.fillStyle = k[0]; c.fillRect(0, 0, Z, Z);
     if (n === YEAR) {
-      c.fillStyle = '#5d1f2b'; c.fillRect(0, 0, Z, Z); c.strokeStyle = '#ff8a86';
+      c.fillStyle = look.sleeve[0]; c.fillRect(0, 0, Z, Z); c.strokeStyle = look.sleeve[1];
       D.years[year].weeks.forEach(function (w, i) { c.lineWidth = 0.6 + 3.4 * Math.min(1.2, w.minutes / 900); c.globalAlpha = 0.85; c.beginPath(); c.arc(0, Z, 26 + i * 7.6, -Math.PI / 2, 0); c.stroke(); });
       c.globalAlpha = 1; c.fillStyle = '#f6e9df'; c.font = '600 74px Fraunces, Georgia, serif'; c.fillText(year, 18, 76);
       return cn;
@@ -122,7 +128,7 @@
   }
   function scene() {
     var far = needle; if (near && on === YEAR) far += (radius(shown) - needle) * Math.min(1, zoom * 3);
-    return { t: zoom, el: settle_, spin: spin, needle: far, lift: lift, record: on !== null, year: on === YEAR, played: on !== YEAR && pos > 0, power: lamp, hot: hot, light: document.documentElement.getAttribute('data-theme') === 'light', unseen: zoom > 0.86 };
+    return { t: zoom, el: settle_, spin: spin, needle: far, lift: lift, record: on !== null, year: on === YEAR, played: on !== YEAR && pos > 0, power: lamp, hot: hot, light: document.documentElement.getAttribute('data-theme') === 'light', look: look, unseen: zoom > 0.86 };
   }
   // The hours round the year's record, printed on the wood. They only hold while it's still.
   function hours() {
@@ -346,7 +352,7 @@
     var ms = now - lastNear; lastNear = now; slow = ms > 34 && ms < 400 ? slow + 1 : Math.max(0, slow - 0.5); if (slow > 8 && sharp > 0.4) { sharp *= 0.78; slow = 0; }
     view.size(Math.round(b.clientWidth * q), Math.round(b.clientHeight * q));
     $('close').style.opacity = Math.min(1, Math.max(0, (zoom - 0.56) / 0.24));
-    view.draw({ camera: deck.camera, spin: spin, needle: needle, week: on === YEAR ? shown : null, hop: Math.min(1, Math.abs(week - shown) * 2.5) });
+    view.draw({ look: look, camera: deck.camera, spin: spin, needle: needle, week: on === YEAR ? shown : null, hop: Math.min(1, Math.abs(week - shown) * 2.5) });
   }
   function viewButton() {
     $('view-text').textContent = near ? 'Back up' : 'Down to the needle';
@@ -631,6 +637,16 @@
     turnTo = y; want = YEAR; week = 0; pos = 0; fresh = true; to('changing'); $('system').classList.remove('lit'); swap();
     $('live').textContent = y + ', ' + num(D.years[y].minutes) + ' minutes';
   });
+  // Trying colors on (EXPERIMENTS.md, M3): goes when one is picked.
+  Object.keys(LOOKS).forEach(function (k) {
+    var l = el('label'), i = el('input'); i.type = 'radio'; i.name = 'look'; i.value = k; i.checked = LOOKS[k] === look;
+    l.style.setProperty('--a', LOOKS[k].sleeve[0]); l.style.setProperty('--b', LOOKS[k].sleeve[1]); l.append(i, el('i'), el('span', LOOKS[k].name)); $('looks').append(l);
+    i.addEventListener('change', function () {
+      look = LOOKS[k]; document.documentElement.setAttribute('data-look', k); try { localStorage.setItem('music-look', k); } catch (e) {}
+      repress(); if (near) view.face(press(on, 2048 / 2.02), on !== YEAR); if (near) drawNear(performance.now());
+    });
+  });
+
   show(year);
   // Arriving: the lamps come on, you come down from overhead to where you'd stand, and the arm goes to January.
   if (!still.matches && !document.hidden && !flat) (function () {

@@ -23,7 +23,7 @@ window.NeedleView = function (canvas) {
   var FS = `#version 300 es
 precision highp float;
 in vec2 q; out vec4 o;
-uniform vec3 cam, R, U, F, tip, bg; uniform vec2 ax, off, piv; uniform float asp, t, spin, px, song, run, done; uniform sampler2D face;
+uniform vec3 cam, R, U, F, tip, bg, hue; uniform vec2 ax, off, piv; uniform float asp, t, spin, px, song, run, done; uniform sampler2D face;
 const float STEP=${STEP.toFixed(8)}, ROUT=.955, ARM=1.5, WID=.0043, DEEP=.0046, BALL=.0012;
 
 float wig(float n,float a){return .0012*(.62*sin(61.*a+n*1.7)+.3*sin(113.*a+n*4.1)+.08*sin(197.*a+n*2.3));}
@@ -104,7 +104,7 @@ vec3 room(vec3 r){
   vec3 c=mix(vec3(.02,.012,.013),vec3(.16,.13,.12),smoothstep(-.1,1.,r.y));
   c+=vec3(1.,.94,.88)*1.25*smoothstep(.62,.9,dot(r,normalize(vec3(-.5,.8,-.1))));
   c+=vec3(.9,.88,.9)*.5*smoothstep(.05,.35,r.y)*smoothstep(.9,.6,abs(r.x+.2))*smoothstep(-.1,.5,-r.z);
-  c+=vec3(1.,.38,.34)*.8*smoothstep(.72,.95,dot(r,normalize(vec3(.8,.3,-.45))));
+  c+=min(hue+.12,vec3(1.))*.8*smoothstep(.72,.95,dot(r,normalize(vec3(.8,.3,-.45))));
   return c;
 }
 vec3 look(vec3 n,vec3 v,vec3 base,float metal,float shine,float sh){
@@ -140,8 +140,8 @@ void main(){
       best=g; float e=max(.00016,foot*.9); vec2 h=vec2(e,0.);
       vec3 n=vec3(0.,1.,0.); if(k>0.) n=normalize(vec3(land(p.xz-h.xy,k)-land(p.xz+h.xy,k),2.*e,land(p.xz-h.yx,k)-land(p.xz+h.yx,k)));
       vec2 l=loc(p.xz); float r=length(p.xz); vec3 b=texture(face,l/2.02+.5).rgb; float lit_=song*smoothstep(done-STEP*.3,done+STEP*.3,r)*(1.-smoothstep(ROUT-.0012-foot,ROUT+.0012+foot,r))*smoothstep(0.,STEP,ROUT-done);
-      b=mix(b,vec3(1.,.541,.525),.2*lit_); b*=b;                  // played so far
-      float grv=step(.34,r); b=mix(b,mix(b,vec3(.012,.008,.009)+lit_*vec3(.075,.014,.013),song*t),grv);
+      b=mix(b,(hue*.6+.4),.2*lit_); b*=b;                  // played so far
+      float grv=step(.34,r); b=mix(b,mix(b,vec3(.012,.008,.009)+lit_*hue*.07,song*t),grv);
       // Shadow of the needle and shell, soft with distance.
       vec3 L=normalize(vec3(-.55,.75,.28)); float sh=1.; vec2 sl=reach(p,L,.026,.23); float z=max(.0012,sl.x);
       if(any(use)) for(int i=0;i<22;i++){ float d=arm(p+L*z).x; sh=min(sh,9.*d/z); if(sh<.02||z>min(.2,sl.y)) break; z+=clamp(d,.0012,.03);} sh=mix(1.,.2+.8*clamp(sh,0.,1.),.35+.65*t);
@@ -158,7 +158,7 @@ void main(){
   if(hit){ use=seen;                               // the arm goes on last, over whatever is behind it
     p=cam+rd*s; float e=max(.00006,s*px*.6); vec2 h=vec2(1.,-1.); vec3 n=normalize(h.xyy*arm(p+h.xyy*e).x+h.yyx*arm(p+h.yyx*e).x+h.yxy*arm(p+h.yxy*e).x+h.xxx*arm(p+h.xxx*e).x);
     vec3 b=vec3(.69,.6,.54), v=-rd; float me=0.,shn=.8; int i=int(arm(p).y+.5);
-    if(i==2){b=vec3(.74,.71,.69);me=1.;shn=1.25;} else if(i==3){b=vec3(1.,.25,.24);shn=.9;} else if(i==4){b=vec3(.022,.016,.018);shn=1.;} else if(i==6) b=vec3(.27,.21,.19); else if(i==7) b=vec3(.105,.07,.065); else if(i==8){b=vec3(.012);shn=.4;}
+    if(i==2){b=vec3(.74,.71,.69);me=1.;shn=1.25;} else if(i==3){b=hue;shn=.9;} else if(i==4){b=vec3(.022,.016,.018);shn=1.;} else if(i==6) b=vec3(.27,.21,.19); else if(i==7) b=vec3(.105,.07,.065); else if(i==8){b=vec3(.012);shn=.4;}
     vec3 c=look(n,v,b,me,shn,1.);
     if(i==1){                                      // diamond: clear at the middle, bright at the rim, lit from inside
       float fr=pow(1.-max(dot(n,v),0.),2.5); vec3 in_=room(refract(-v,n,.62)*vec3(1.,-1.,1.));
@@ -177,7 +177,7 @@ void main(){
   gl.useProgram(pr);
   gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer()); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW); gl.enableVertexAttribArray(0); gl.bindAttribLocation(pr, 0, 'a'); gl.vertexAttribPointer(gl.getAttribLocation(pr, 'a'), 2, gl.FLOAT, false, 0, 0);
   gl.bindTexture(gl.TEXTURE_2D, gl.createTexture());
-  var at = {}; ['cam', 'R', 'U', 'F', 'tip', 'bg', 'ax', 'off', 'piv', 'asp', 't', 'spin', 'px', 'song', 'run', 'done'].forEach(function (n) { at[n] = gl.getUniformLocation(pr, n); });
+  var at = {}; ['cam', 'R', 'U', 'F', 'tip', 'bg', 'hue', 'ax', 'off', 'piv', 'asp', 't', 'spin', 'px', 'song', 'run', 'done'].forEach(function (n) { at[n] = gl.getUniformLocation(pr, n); });
 
   // The same two waves as in the shader, so the needle sits in the groove it's drawn in.
   function wig(n, a) { return 0.0012 * (0.62 * Math.sin(61 * a + n * 1.7) + 0.3 * Math.sin(113 * a + n * 4.1) + 0.08 * Math.sin(197 * a + n * 2.3)); }
@@ -198,7 +198,7 @@ void main(){
       gl.uniform3fv(at.cam, C.cam); gl.uniform3fv(at.R, R); gl.uniform3fv(at.U, U); gl.uniform3fv(at.F, F);
       // Down in the V: the round tip touches both walls, so it rides just clear of the bottom.
       gl.uniform3f(at.tip, tx, mix(-deep(Math.round(GR), th) * cut + 0.0006, 0.002, year ? u.hop : 0), tz); gl.uniform2f(at.ax, -Math.cos(a), -Math.sin(a)); gl.uniform2f(at.off, tx / rr * w, tz / rr * w); gl.uniform2f(at.piv, P.x, P.z);
-      gl.uniform3f(at.bg, 0.0105, 0.0042, 0.0058); gl.uniform1f(at.asp, W / H); gl.uniform1f(at.t, 1); gl.uniform1f(at.spin, u.spin); gl.uniform1f(at.px, 2 * FOV / H); gl.uniform1f(at.song, song); gl.uniform1f(at.run, year ? 0 : (R_OUT - r) / STEP - GR); gl.uniform1f(at.done, u.needle);
+      gl.uniform3fv(at.bg, u.look.room); gl.uniform3fv(at.hue, u.look.hue); gl.uniform1f(at.asp, W / H); gl.uniform1f(at.t, 1); gl.uniform1f(at.spin, u.spin); gl.uniform1f(at.px, 2 * FOV / H); gl.uniform1f(at.song, song); gl.uniform1f(at.run, year ? 0 : (R_OUT - r) / STEP - GR); gl.uniform1f(at.done, u.needle);
       gl.drawArrays(gl.TRIANGLES, 0, 3);
     }
   };
