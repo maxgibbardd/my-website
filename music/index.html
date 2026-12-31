@@ -16,7 +16,6 @@
 <link rel="stylesheet" href="../shared/skeleton.css">
 <link rel="stylesheet" href="music.css">
 <script src="../shared/theme.js"></script>
-<script>(function () { var m = /[?&]look=(\w+)/.exec(location.search), k = m && m[1]; try { if (k) localStorage.setItem('music-look', k); else k = localStorage.getItem('music-look'); } catch (e) {} if (k) document.documentElement.setAttribute('data-look', k); })();</script>
 <script src="../shared/arrive.js"></script>
 <!-- Vercel Web Analytics: visits and page views, no cookies. Left off the private pages. -->
 <script>window.va = window.va || function () { (window.vaq = window.vaq || []).push(arguments); };</script>
@@ -42,7 +41,6 @@
   <div class="top">
     <h1>Music</h1>
     <div class="skel is-year" aria-hidden="true"><i class="bone"></i></div>
-    <fieldset class="looks" id="looks" data-late><legend class="sr">Colors</legend></fieldset>
     <label class="year" data-late><select id="years" aria-label="Year"></select><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4 6.500l4 4 4-4"/></svg></label>
   </div>
   <p class="sample" id="sample"></p>

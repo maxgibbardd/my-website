@@ -46,9 +46,10 @@ January at the edge. Around a groove is 24 hours, midnight at the back. Brighter
 | Music | What's playing | Scrolling, the close-up and changing records don't break it. Past the receiver, a small pause button follows |
 
 ## Palette
-Oxblood #210f14 under the house's espresso. Walnut #6a4632, a dark metal face #30211f, glass #13080a lit
-from below, lamp peach #ffcdb0, coral #ff8a86 for what's live. Light mode: pale wood and a silver face, as
-those receivers were sold; the glass and the records stay dark.
+Midnight blue #0f1520 under the house's espresso. Walnut #6a4632, a dark metal face #212833, glass #050a12 lit
+from below, lamp blue #c3e4ff, #8ecbff for what's live, and one orange, #ff9a5e, for the dial's pointer and the
+meters' red zone. Light mode: pale wood and a silver face, as those receivers were sold; the glass and the
+records stay dark.
 
 ## Type
 Fraunces throughout (house). Noto Music for the clef.
@@ -124,3 +125,4 @@ bays are the cabinet's boards. A flying record is drawn in the deck's own perspe
 - 2026-12-31: Max: replace Habits with top genres. A graphic equalizer, one light a percent. The skip and repeat data is
   gone from data.js too.
 - 2026-12-31: Max likes the oxblood but isn't sure he loves it. Midnight and Honey are there to try next to it (M3).
+- 2026-12-31: Max picked Midnight. It's the only scheme now; oxblood and honey are gone (M3).

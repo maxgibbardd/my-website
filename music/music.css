@@ -1,49 +1,23 @@
-/* A hi-fi cabinet in an oxblood room: walnut, a dark metal receiver, lamplit glass. In light mode
+/* A hi-fi cabinet in a midnight blue room: walnut, a dark metal receiver, glass lit blue, an orange pointer. In light mode
    the wood pales and the receiver turns to its silver face; the glass and the records stay dark. */
 body.music {
-  --top: #1b140f; --ground: #210f14; --ink: #f6e9df; --ink-soft: #e2cdc5; --ink-mute: #b89a97; --ink-faint: #a08280; --rule: #42232a; --accent: #ff8a86;
+  --top: #1b140f; --ground: #0f1520; --ink: #eef2f5; --ink-soft: #cdd8e2; --ink-mute: #95a7b8; --ink-faint: #8193a5; --rule: #243245; --accent: #8ecbff;
   --wood: #6a4632; --wood-lit: #94694c; --wood-dark: #2b1710; --grain: .55;
-  --bay: #190c0f; --bay-floor: #241215;
-  --face: #30211f; --face-low: #251817; --face-lit: rgba(255,228,212,.2); --face-cut: rgba(0,0,0,.5); --brush: rgba(255,240,230,.018);
-  --glass: #13080a; --lamp: #ffcdb0; --lamp-dim: rgba(255,205,176,.34);
-  --live: #ff8a86; --point: #ff6d68; --bars: #f2a184; --mark: #a82836; --glow: 255,140,104; --on-live: #210f14;
-  --metal-hi: #e9dcd2; --metal: #a8978c; --metal-low: #5a4a44;
+  --bay: #0a0f17; --bay-floor: #131b27;
+  --face: #212833; --face-low: #181e27; --face-lit: rgba(214,232,255,.2); --face-cut: rgba(0,0,0,.5); --brush: rgba(230,240,255,.018);
+  --glass: #050a12; --lamp: #c3e4ff; --lamp-dim: rgba(160,210,255,.34);
+  --live: #8ecbff; --point: #ff9a5e; --bars: #7cb8ee; --mark: #1d4f86; --glow: 70,150,255; --on-live: #0f1520;
+  --metal-hi: #e8ebee; --metal: #9aa4ad; --metal-low: #4d5660;
   --glide: cubic-bezier(.45, 0, .2, 1); --arrive: cubic-bezier(.2, .8, .2, 1);
   background: linear-gradient(to bottom, var(--top) 0, var(--ground) 420px) no-repeat, var(--ground); min-height: 100vh;
 }
 :root[data-theme="light"] body.music {
-  --top: #f5efe4; --ground: #f3dfd8; --ink: #34151b; --ink-soft: #57323a; --ink-mute: #6d434a; --ink-faint: #7d555a; --rule: #cfae9f; --accent: #982030;
-  --wood: #b58560; --wood-lit: #dcb390; --wood-dark: #7d5236; --grain: .3; --bars: #b5503f;
-  --bay: #efdcd1; --bay-floor: #e8d0c2;
-  --face: #eee2d9; --face-low: #dfcfc4; --face-lit: rgba(255,255,255,.9); --face-cut: rgba(90,50,40,.35); --brush: rgba(80,40,30,.022);
+  --top: #f5efe4; --ground: #dde5ec; --ink: #14243a; --ink-soft: #33475e; --ink-mute: #43566b; --ink-faint: #4c5e72; --rule: #b3c2d0; --accent: #1a5690;
+  --wood: #b58560; --wood-lit: #dcb390; --wood-dark: #7d5236; --grain: .3; --bars: #3572ab;
+  --bay: #d6e0e9; --bay-floor: #cad6e1;
+  --face: #eceff2; --face-low: #d8dfe5; --face-lit: rgba(255,255,255,.9); --face-cut: rgba(40,60,90,.35); --brush: rgba(30,50,80,.022);
 }
 
-/* Midnight: a blue-lit receiver, with the pointer in orange. */
-:root[data-look="midnight"] body.music {
-  --ground: #0f1520; --ink: #eef2f5; --ink-soft: #cdd8e2; --ink-mute: #95a7b8; --ink-faint: #8193a5; --rule: #243245; --accent: #8ecbff;
-  --bay: #0a0f17; --bay-floor: #131b27; --face: #212833; --face-low: #181e27; --face-lit: rgba(214,232,255,.2); --brush: rgba(230,240,255,.018);
-  --glass: #050a12; --lamp: #c3e4ff; --lamp-dim: rgba(160,210,255,.34);
-  --live: #8ecbff; --point: #ff9a5e; --bars: #7cb8ee; --mark: #1d4f86; --glow: 70,150,255; --on-live: #0f1520;
-  --metal-hi: #e8ebee; --metal: #9aa4ad; --metal-low: #4d5660;
-}
-:root[data-look="midnight"][data-theme="light"] body.music {
-  --ground: #dde5ec; --ink: #14243a; --ink-soft: #33475e; --ink-mute: #43566b; --ink-faint: #4c5e72; --rule: #b3c2d0; --accent: #1a5690;
-  --bay: #d6e0e9; --bay-floor: #cad6e1; --face: #eceff2; --face-low: #d8dfe5; --face-lit: rgba(255,255,255,.9); --face-cut: rgba(40,60,90,.35); --brush: rgba(30,50,80,.022); --bars: #3572ab;
-}
-/* Honey: a tobacco-brown stereo with amber lamps. */
-:root[data-look="honey"] body.music {
-  --ground: #1a130b; --ink: #f6ebd6; --ink-soft: #e3d2b4; --ink-mute: #b9a482; --ink-faint: #a18d6c; --rule: #3b2d1b; --accent: #ffb84d;
-  --wood: #70482a; --wood-lit: #9d6c42; --wood-dark: #2d1a0c;
-  --bay: #130d07; --bay-floor: #20160c; --face: #2f251a; --face-low: #241b12; --face-lit: rgba(255,234,200,.2); --brush: rgba(255,245,225,.018);
-  --glass: #0d0803; --lamp: #ffdc9a; --lamp-dim: rgba(255,214,150,.34);
-  --live: #ffb84d; --point: #ff7a45; --bars: #eba842; --mark: #9a3f12; --glow: 255,165,50; --on-live: #1a130b;
-  --metal-hi: #efe3cb; --metal: #ae9c7d; --metal-low: #5d4f3a;
-}
-:root[data-look="honey"][data-theme="light"] body.music {
-  --ground: #f3e6ca; --ink: #35230e; --ink-soft: #5a4122; --ink-mute: #614826; --ink-faint: #6b5230; --rule: #d3bd92; --accent: #854a00;
-  --wood: #b98a58; --wood-lit: #e0ba88; --wood-dark: #80562f;
-  --bay: #efe0c0; --bay-floor: #e6d3ac; --face: #f1e8d6; --face-low: #e1d3b9; --face-lit: rgba(255,255,255,.9); --face-cut: rgba(90,60,20,.35); --brush: rgba(80,50,10,.022); --bars: #b8741a;
-}
 .room { max-width: 1240px; margin: 0 auto; padding: 44px var(--gutter) 96px; }
 .room :is(h1, h2, p, dl, dd, ol, ul) { margin: 0; padding: 0; }
 .room :is(ol, ul) { list-style: none; }
@@ -53,15 +27,6 @@ body.music {
 .path span { margin: 0 8px; }
 .top { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 4px 32px; margin-top: 10px; }
 h1 { font-size: clamp(40px, 6vw, 58px); font-weight: 520; font-variation-settings: "SOFT" 100, "opsz" 96; line-height: 1.05; letter-spacing: -.02em; }
-/* Trying colors on (EXPERIMENTS.md, M3): goes when one is picked. */
-.looks { display: flex; gap: 2px; margin: 0 0 0 auto; padding: 0; border: 0; }
-.looks label { position: relative; display: flex; align-items: center; gap: 8px; min-width: 44px; height: 48px; padding: 0 10px; border-radius: 8px; font-size: 16px; color: var(--ink-mute); cursor: pointer; }
-.looks label:hover { color: var(--ink); }
-.looks input { position: absolute; opacity: 0; width: 1px; height: 1px; }
-.looks i { width: 22px; height: 22px; border-radius: 50%; background: radial-gradient(circle, var(--b) 0 34%, var(--a) 36%); box-shadow: 0 0 0 1px var(--ink-faint); }
-.looks label:has(:checked) { color: var(--ink); }
-.looks label:has(:checked) i { box-shadow: 0 0 0 2px var(--top), 0 0 0 4px var(--ink); }
-.looks label:has(:focus-visible) { outline: 2px solid var(--accent); }
 .year { position: relative; display: block; }
 .year select { height: 48px; padding: 0 40px 0 16px; border: 1px solid var(--rule); border-radius: 8px; background: transparent; color: var(--ink); font: inherit; font-size: 20px; font-variant-numeric: tabular-nums; -webkit-appearance: none; appearance: none; cursor: pointer; -webkit-tap-highlight-color: transparent; }
 .year select:hover { border-color: var(--ink-mute); }
@@ -96,7 +61,7 @@ h1 { font-size: clamp(40px, 6vw, 58px); font-weight: 520; font-variation-setting
 .view[hidden] { display: none; }
 .view:hover { color: var(--accent); }
 .view svg { width: 24px; height: 24px; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
-.deck.near .view { top: auto; bottom: 12px; right: 12px; background: #f6e9df; color: #34151b; }
+.deck.near .view { top: auto; bottom: 12px; right: 12px; background: #eef2f5; color: #14243a; }
 
 /* The records: covers on two ledges, each with its record showing at the right edge. */
 .shelf { display: grid; padding: 26px 22px 12px; }
@@ -175,7 +140,7 @@ h1 { font-size: clamp(40px, 6vw, 58px); font-weight: 520; font-variation-setting
 
 .controls { display: grid; grid-template-columns: 76px minmax(0, 1fr) auto; gap: 24px; align-items: center; min-height: 128px; padding: 18px 10px 0; }
 .play { position: relative; display: grid; place-items: center; width: 76px; height: 76px; padding: 0; border: 0; border-radius: 50%; background: var(--accent); color: var(--ground); cursor: pointer; box-shadow: 0 0 0 5px var(--face-low), 0 0 0 6.500px var(--face-lit), 0 6px 12px 3px rgba(0,0,0,.35), inset 0 1.500px 0 rgba(255,255,255,.35), inset 0 -3px 6px rgba(120,20,20,.3); transition: transform 90ms, background-color 160ms; -webkit-tap-highlight-color: transparent; }
-:root[data-theme="light"] .play { color: #fff4ec; }
+:root[data-theme="light"] .play { color: #f4f8fc; }
 .play:hover { background: color-mix(in srgb, var(--accent) 88%, var(--ink)); }
 .play:active { transform: scale(.965) translateY(1px); }
 .play:focus-visible { outline-offset: 9px; }
@@ -205,7 +170,7 @@ h1 { font-size: clamp(40px, 6vw, 58px); font-weight: 520; font-variation-setting
 .counter dl { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 16px 40px; }
 .counter dl div { display: flex; flex-direction: row-reverse; align-items: center; gap: 14px; }
 .counter dt { font-size: 18px; color: var(--ink-soft); }
-.reel { display: flex; gap: 3px; padding: 4px; border-radius: 4px; background: #070304; box-shadow: inset 0 2px 5px #000, 0 1px 0 var(--face-lit); font-size: 34px; font-weight: 520; line-height: 1; color: #fdeee3; font-variant-numeric: tabular-nums; }
+.reel { display: flex; gap: 3px; padding: 4px; border-radius: 4px; background: #04060a; box-shadow: inset 0 2px 5px #000, 0 1px 0 var(--face-lit); font-size: 34px; font-weight: 520; line-height: 1; color: #eef2f5; font-variant-numeric: tabular-nums; }
 .wheel { position: relative; display: block; width: .8em; height: 1.36em; overflow: hidden; border-radius: 2px; background: color-mix(in srgb, var(--glass) 90%, #fff); }
 .wheel > span { display: block; transition: transform 900ms var(--glide); }
 .wheel i { display: grid; place-items: center; height: 1.36em; font-style: normal; transition: opacity 300ms; }
@@ -238,7 +203,7 @@ h1 { font-size: clamp(40px, 6vw, 58px); font-weight: 520; font-variation-setting
 .end a { padding: 12px 0; margin: -12px 0; color: var(--accent); text-underline-offset: 4px; }
 .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
 
-.mini { position: fixed; z-index: 8; left: 50%; bottom: max(16px, env(safe-area-inset-bottom)); display: flex; align-items: center; gap: 12px; max-width: calc(100vw - 32px); padding: 6px 22px 6px 6px; border-radius: 32px; background: #241c1a; color: #f6efe6; box-shadow: inset 0 1px 0 rgba(255,228,212,.2), 0 0 0 1px rgba(0,0,0,.5), 0 10px 24px rgba(0,0,0,.45); transform: translateX(-50%); animation: up 260ms var(--arrive); }
+.mini { position: fixed; z-index: 8; left: 50%; bottom: max(16px, env(safe-area-inset-bottom)); display: flex; align-items: center; gap: 12px; max-width: calc(100vw - 32px); padding: 6px 22px 6px 6px; border-radius: 32px; background: #1a212c; color: #eef2f5; box-shadow: inset 0 1px 0 rgba(214,232,255,.2), 0 0 0 1px rgba(0,0,0,.5), 0 10px 24px rgba(0,0,0,.45); transform: translateX(-50%); animation: up 260ms var(--arrive); }
 .mini[hidden] { display: none; }
 @keyframes up { from { transform: translate(-50%, 80px); } }
 .mini button { flex: none; display: grid; place-items: center; width: 48px; height: 48px; padding: 0; border: 0; border-radius: 50%; background: var(--live); color: var(--on-live); cursor: pointer; }
@@ -279,7 +244,6 @@ h1 { font-size: clamp(40px, 6vw, 58px); font-weight: 520; font-variation-setting
 }
 @media (max-width: 640px) {
   .room { padding-top: 30px; }
-  .looks { order: 3; width: 100%; margin-left: -10px; }
   .system { gap: 9px; padding: 9px; margin-inline: calc(12px - var(--gutter)); border-radius: 5px; }
   .deck canvas, .outline { aspect-ratio: 1.180; }
   .skel .glass { height: 232px; }

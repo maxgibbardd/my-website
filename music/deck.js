@@ -24,7 +24,7 @@ window.DeckView = function (canvas) {
   var P = [1.12, -0.87], ARM = 1.5, REACH = Math.hypot(P[0], P[1]), HOME = Math.atan2(-P[1], -P[0]), FOV = 0.2867;
   // The plinth: middle, half sizes. The record sits left of its center, as on a real deck.
   var TOPY = -0.115, PL = { x: 0.13, y: -0.275, z: 0, w: 1.45, h: 0.16, d: 1.29 }, FLOOR = -0.505, BUTTON = [-1.1, 1.06];
-  var WOOD = 1, METAL = 2, RUBBER = 3, RIM = 4, FACE = 5, CORAL = 6, BLACK = 7, SHELF = 8, LAMP = 9, EDGE = 10;
+  var WOOD = 1, METAL = 2, RUBBER = 3, RIM = 4, FACE = 5, LIVE = 6, BLACK = 7, SHELF = 8, LAMP = 9, EDGE = 10;
 
   /* Shapes: each vertex is a place, a direction and a material -------------------- */
   function put(out, p, n, m) { out.push(p[0], p[1], p[2], n[0], n[1], n[2], m); }
@@ -94,10 +94,10 @@ window.DeckView = function (canvas) {
     turned(m, [0, 0, 0], [[0.05, 0.01], [0.05, 0.082], [0.044, 0.088], [0.02, 0.088], [0.02, 0.095], [0, 0.095]], 40, METAL);
     turned(m, [0, 0.061, 0], [[0.012, ARM - 0.17], [0.019, ARM - 0.168], [0.019, ARM - 0.143], [0.012, ARM - 0.141]], 24, BLACK, 'x');
     block(m, [ARM - 0.075, 0.0585, 0], [0.075, 0.0036, 0.036], 0.003, METAL, 0.72);
-    block(m, [ARM - 0.0095, 0.0586, 0], [0.0098, 0.0039, 0.0268], 0.003, CORAL);
+    block(m, [ARM - 0.0095, 0.0586, 0], [0.0098, 0.0039, 0.0268], 0.003, LIVE);
     block(m, [ARM - 0.02, 0.061, 0.042], [0.0065, 0.0022, 0.024], 0.002, METAL);              // the lift for a finger
     block(m, [ARM - 0.086, 0.0455, 0], [0.05, 0.0105, 0.0205], 0.003, BLACK);
-    block(m, [ARM - 0.066, 0.0275, 0], [0.026, 0.0085, 0.0118], 0.002, CORAL);
+    block(m, [ARM - 0.066, 0.0275, 0], [0.026, 0.0085, 0.0118], 0.002, LIVE);
     var thin = []; block(thin, [ARM - 0.027, 0.0122, 0], [0.029, 0.0026, 0.0026], 0.002, METAL); for (i = 0; i < thin.length; i += 7) thin[i + 1] += (ARM - thin[i]) * 0.25; thin.forEach(function (x) { m.push(x); });
     turned(m, [ARM, 0, 0], [[0.0004, 0], [0.0021, 0.006], [0.0021, 0.015], [0, 0.015]], 10, METAL);
     // What it all stands on.
@@ -138,7 +138,7 @@ vec3 grain(vec2 p,vec3 c){
   return c*(.78+.26*smoothstep(.1,.95,b)*(.6+.4*a)+.42*(f-.5)+.14*(a-.7)-.16*line);
 }
 float lit(){ vec3 s=q.xyz/q.w*.5+.5; if(any(greaterThan(abs(s-.5),vec3(.5)))) return 1.; float a=0.; for(int i=-1;i<2;i++) for(int j=-1;j<2;j++) a+=texture(shade,vec3(s.xy+vec2(i,j)*1.4/1536.,s.z-.0016)); return a/9.; }
-vec3 room(vec3 r,float b){       // the same soft light and coral strip as beside the needle, blurred by b
+vec3 room(vec3 r,float b){       // the same soft light and blue strip as beside the needle, blurred by b
   vec3 c=mix(vec3(.02,.012,.013),vec3(.16,.13,.12),smoothstep(-.1-b,1.,r.y));
   c+=vec3(1.,.94,.88)*1.25*mix(1.,.45,b)*smoothstep(.62-b*.8,.9+b*.3,dot(r,normalize(vec3(-.5,.8,-.1))));
   c+=vec3(.9,.88,.9)*.5*(1.-b)*smoothstep(.05,.35,r.y)*smoothstep(.9,.6,abs(r.x+.2))*smoothstep(-.1,.5,-r.z);
@@ -161,7 +161,7 @@ void main(){
     base=vec3(.6,.53,.48); metal=1.; rough=.3; float a=atan(l.z,l.x)*180./6.2832, y=(l.y+.0665)/.0365; float px=clamp(fwidth(a)*1.6,0.,1.);
     vec2 c=vec2(fract(a)-.5,(fract(y*1.+.5)-.5)*1.0); float dot_=1.-smoothstep(.26,.36,length(c*vec2(1.,.95))); base*=mix(1.-.86*dot_,.72,px); }
   else if(M==${RUBBER}){ base=vec3(.028,.021,.021)*(1.+.5*sin(r*190.)*(1.-clamp(fwidth(r)*70.,0.,1.))); rough=.9; shine=.15; }
-  else if(M==${CORAL}){ base=hue; rough=.3; shine=.8; }
+  else if(M==${LIVE}){ base=hue; rough=.3; shine=.8; }
   else if(M==${BLACK}){ base=vec3(.026,.019,.02); rough=.35; }
   else if(M==${LAMP}){ base=hue*.1; glow=hue*power*1.3; rough=.3; shine=.4; }
   else if(M==${EDGE}){ base=vec3(.012,.008,.009); rough=.25; }
@@ -248,7 +248,7 @@ void main(){
       gl.bindFramebuffer(gl.FRAMEBUFFER, null); gl.viewport(0, 0, W, H); gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
       gl.useProgram(prog); gl.uniformMatrix4fv(at.sun, false, SUN);
       gl.uniform3fv(at.cam, C.cam); gl.uniform3fv(at.R, C.R); gl.uniform3fv(at.U, C.U); gl.uniform3fv(at.F, C.F); gl.uniform1f(at.asp, C.asp);
-      var T = LIGHTS[u.light ? 'light' : 'dark']; gl.uniform3fv(at.wood, T[0]); gl.uniform3fv(at.floorc, (u.light ? u.look.floorLight : u.look.floor) || T[1]); gl.uniform3fv(at.hue, u.look.hue); gl.uniform3fv(at.steel, u.look.steel); gl.uniform1f(at.dim, T[2]);
+      var T = LIGHTS[u.light ? 'light' : 'dark']; gl.uniform3fv(at.wood, T[0]); gl.uniform3fv(at.floorc, (u.light ? u.look.floorLight : u.look.floor)); gl.uniform3fv(at.hue, u.look.hue); gl.uniform3fv(at.steel, u.look.steel); gl.uniform1f(at.dim, T[2]);
       gl.uniform1f(at.needle, u.needle); gl.uniform1f(at.song, song); gl.uniform1f(at.year, u.year ? 1 : 0); gl.uniform1f(at.played, u.played ? 1 : 0); gl.uniform1f(at.power, u.power); gl.uniform1f(at.hot, u.hot ? 1 : 0);
       gl.activeTexture(gl.TEXTURE1); gl.bindTexture(gl.TEXTURE_2D, sunTex); gl.uniform1i(at.shade, 1); gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, tex); gl.uniform1i(at.face, 0);
       var go = parts_(at, u, a, lift); go('floor', 0); gl.bindVertexArray(null);
@@ -282,11 +282,11 @@ window.FlatDeck = function (canvas) {
     draw: function (u) {
       var W = canvas.width, H = canvas.height, k = scale(W), a = HOME - Math.acos((REACH * REACH + ARM * ARM - u.needle * u.needle) / (2 * REACH * ARM));
       g.setTransform(1, 0, 0, 1, 0, 0); g.clearRect(0, 0, W, H); g.setTransform(k, 0, 0, k, W / 2 - 0.13 * k, H / 2);
-      g.fillStyle = '#6b4630'; g.fillRect(-1.32, -1.29, 2.9, 2.58); disc(1.035, u.hot ? '#ff8a86' : '#b7a79c'); disc(0.985, '#241a1b');
-      if (u.record) { g.save(); g.rotate(u.spin); if (pic) g.drawImage(pic, -1.01, -1.01, 2.02, 2.02); g.restore(); if (u.played) { g.beginPath(); g.arc(0, 0, 0.955, 0, 7); g.arc(0, 0, u.needle, 7, 0, true); g.fillStyle = 'rgba(255,138,134,.2)'; g.fill(); } }
-      g.save(); g.translate(P[0], P[1]); g.rotate(a); g.strokeStyle = '#d9cbc2'; g.lineWidth = 0.024; g.beginPath(); g.moveTo(-0.2, 0); g.lineTo(ARM - 0.1, 0); g.stroke(); g.fillStyle = '#d9cbc2'; g.fillRect(ARM - 0.15, -0.032, 0.13, 0.064); g.fillStyle = '#ff8a86'; g.fillRect(ARM - 0.02, -0.027, 0.02, 0.054); g.restore();
+      g.fillStyle = '#6b4630'; g.fillRect(-1.32, -1.29, 2.9, 2.58); disc(1.035, u.hot ? '#8ecbff' : '#b7a79c'); disc(0.985, '#241a1b');
+      if (u.record) { g.save(); g.rotate(u.spin); if (pic) g.drawImage(pic, -1.01, -1.01, 2.02, 2.02); g.restore(); if (u.played) { g.beginPath(); g.arc(0, 0, 0.955, 0, 7); g.arc(0, 0, u.needle, 7, 0, true); g.fillStyle = 'rgba(142,203,255,.2)'; g.fill(); } }
+      g.save(); g.translate(P[0], P[1]); g.rotate(a); g.strokeStyle = '#d9cbc2'; g.lineWidth = 0.024; g.beginPath(); g.moveTo(-0.2, 0); g.lineTo(ARM - 0.1, 0); g.stroke(); g.fillStyle = '#d9cbc2'; g.fillRect(ARM - 0.15, -0.032, 0.13, 0.064); g.fillStyle = '#8ecbff'; g.fillRect(ARM - 0.02, -0.027, 0.02, 0.054); g.restore();
       g.save(); g.translate(P[0], P[1]); disc(0.1, '#5b4a48'); disc(0.05, '#f0e4db'); g.restore();
-      g.save(); g.translate(-1.1, 1.06); disc(0.12, '#d9cbc2'); disc(0.045, u.power > 0.5 ? '#ff8a86' : '#5b4a48'); g.restore();
+      g.save(); g.translate(-1.1, 1.06); disc(0.12, '#d9cbc2'); disc(0.045, u.power > 0.5 ? '#8ecbff' : '#5b4a48'); g.restore();
     },
     project: function (p) { var k = scale(canvas.clientWidth); return [canvas.clientWidth / 2 + (p[0] - 0.13) * k, canvas.clientHeight / 2 + p[2] * k]; },
     pick: function (x, y) { var k = scale(canvas.clientWidth), X = (x - canvas.clientWidth / 2) / k + 0.13, Y = (y - canvas.clientHeight / 2) / k; return Math.hypot(X + 1.1, Y - 1.06) < 0.19 ? { button: true } : { r: Math.hypot(X, Y) }; }

@@ -1007,22 +1007,19 @@ Depends on: M1.
 
 To port: with M1, the whole folder.
 
-### M3. Music page: color schemes to try
+### M3. Music page: midnight blue
 Status: trying
 
-What: three swatches beside the year switch the whole Music page, 3D views
-included, between Oxblood (the original), Midnight (blue-lit glass, orange
-pointer) and Honey (tobacco brown, amber lamps), each in dark and light. The
-choice is remembered; `?look=midnight` in the address picks one too.
+What: the Music page in midnight blue with blue lights and an orange pointer, in
+dark and light. Max picked it over the oxblood original and a honey one, which
+are gone (all three: 78eee73).
 
-Where: `music/`: `LOOKS` and the swatches in `music.js`, the `data-look` blocks
-in `music.css`, the small script in `index.html`'s head, `look` in `deck.js` and
-`needle.js`.
+Where: `music/`: the variables at the top of `music.css`, `look` in `music.js`,
+`icon.svg`.
 
 Depends on: M2.
 
-To port: keep the scheme Max picks as the default, and drop the swatches, the
-head script and the others.
+To port: with M2, the whole folder.
 
 ---
 
@@ -1278,3 +1275,4 @@ To port: all of the above without `music/`, then run
 - 2026-12-31: Music: songs Spotify's player wouldn't play get newer IDs, fallbacks and an honest message (M2).
 - 2026-12-31: Music: Habits is now Top genres, on a graphic equalizer (M2).
 - 2026-12-31: Music: two more color schemes to try, Midnight and Honey (M3).
+- 2026-12-31: Music: Max picked Midnight; the swatches and the other two are gone (M3).

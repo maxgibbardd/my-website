@@ -99,7 +99,7 @@ vec2 arm(vec3 w){
   }
   return m;
 }
-// The room: a wide soft light above and behind, a coral strip low on the right.
+// The room: a wide soft light above and behind, a blue strip low on the right.
 vec3 room(vec3 r){
   vec3 c=mix(vec3(.02,.012,.013),vec3(.16,.13,.12),smoothstep(-.1,1.,r.y));
   c+=vec3(1.,.94,.88)*1.25*smoothstep(.62,.9,dot(r,normalize(vec3(-.5,.8,-.1))));

@@ -43,14 +43,9 @@
   var radius = function (w) { return R_OUT - w * STEP; };
   var target = function () { return on === YEAR ? radius(week) : R_OUT - (R_OUT - R_IN) * pos; };
 
-  // The color schemes on trial; music.css has the rest of each. heat: a groove from quiet to loud. label: the
-  // year's record. sleeve: its cover. The others are for the 3D views, as linear RGB.
-  var LOOKS = {
-    oxblood: { name: 'Oxblood', heat: [[0, 48, 34, 38], [0.3, 128, 48, 58], [0.68, 255, 124, 118], [1, 255, 226, 205]], label: ['#f3dfcf', '#34151b'], sleeve: ['#5d1f2b', '#ff8a86'], hue: [1, 0.25, 0.24], steel: [0.56, 0.49, 0.44], room: [0.0105, 0.0042, 0.0058] },
-    midnight: { name: 'Midnight', heat: [[0, 33, 40, 54], [0.3, 40, 78, 132], [0.68, 112, 180, 245], [1, 234, 246, 255]], label: ['#e3ebf1', '#14243a'], sleeve: ['#1b3554', '#8ecbff'], hue: [0.2, 0.52, 1], steel: [0.5, 0.52, 0.55], floor: [0.0135, 0.0175, 0.027], floorLight: [0.4, 0.46, 0.52], room: [0.0042, 0.0062, 0.0115] },
-    honey: { name: 'Honey', heat: [[0, 46, 37, 28], [0.3, 124, 74, 28], [0.68, 244, 166, 58], [1, 255, 238, 198]], label: ['#f6e4c0', '#3b210c'], sleeve: ['#6b3f12', '#ffc668'], hue: [1, 0.47, 0.07], steel: [0.58, 0.5, 0.39], floor: [0.03, 0.02, 0.0115], floorLight: [0.52, 0.4, 0.24], room: [0.0085, 0.0055, 0.0028] }
-  };
-  var look = LOOKS[document.documentElement.getAttribute('data-look')] || LOOKS.oxblood;
+  // Colors for what's drawn here; music.css has the rest. heat: a groove from quiet to loud. label: the year's
+  // record. sleeve: its cover. The others are for the 3D views, as linear RGB.
+  var look = { heat: [[0, 33, 40, 54], [0.3, 40, 78, 132], [0.68, 112, 180, 245], [1, 234, 246, 255]], label: ['#e3ebf1', '#14243a'], sleeve: ['#1b3554', '#8ecbff'], hue: [0.2, 0.52, 1], steel: [0.5, 0.52, 0.55], floor: [0.0135, 0.0175, 0.027], floorLight: [0.4, 0.46, 0.52], room: [0.0042, 0.0062, 0.0115] };
   function heat(v) {
     v = Math.min(1, v);
     for (var i = 1; i < look.heat.length; i++) if (v <= look.heat[i][0]) {
@@ -103,7 +98,7 @@
     if (n === YEAR) {
       c.fillStyle = look.sleeve[0]; c.fillRect(0, 0, Z, Z); c.strokeStyle = look.sleeve[1];
       D.years[year].weeks.forEach(function (w, i) { c.lineWidth = 0.6 + 3.4 * Math.min(1.2, w.minutes / 900); c.globalAlpha = 0.85; c.beginPath(); c.arc(0, Z, 26 + i * 7.6, -Math.PI / 2, 0); c.stroke(); });
-      c.globalAlpha = 1; c.fillStyle = '#f6e9df'; c.font = '600 74px Fraunces, Georgia, serif'; c.fillText(year, 18, 76);
+      c.globalAlpha = 1; c.fillStyle = '#eef2f5'; c.font = '600 74px Fraunces, Georgia, serif'; c.fillText(year, 18, 76);
       return cn;
     }
     var s = songs()[n], t = secs(s), L = 0.1 + Math.floor(t / 60) / 8 * 0.8, R = 0.16 + (t % 60) / 60 * 0.8, segs = [], box = [1e9, 1e9, -1e9, -1e9];
@@ -636,15 +631,6 @@
     if (go) pause();
     turnTo = y; want = YEAR; week = 0; pos = 0; fresh = true; to('changing'); $('system').classList.remove('lit'); swap();
     $('live').textContent = y + ', ' + num(D.years[y].minutes) + ' minutes';
-  });
-  // Trying colors on (EXPERIMENTS.md, M3): goes when one is picked.
-  Object.keys(LOOKS).forEach(function (k) {
-    var l = el('label'), i = el('input'); i.type = 'radio'; i.name = 'look'; i.value = k; i.checked = LOOKS[k] === look;
-    l.style.setProperty('--a', LOOKS[k].sleeve[0]); l.style.setProperty('--b', LOOKS[k].sleeve[1]); l.append(i, el('i'), el('span', LOOKS[k].name)); $('looks').append(l);
-    i.addEventListener('change', function () {
-      look = LOOKS[k]; document.documentElement.setAttribute('data-look', k); try { localStorage.setItem('music-look', k); } catch (e) {}
-      repress(); if (near) view.face(press(on, 2048 / 2.02), on !== YEAR); if (near) drawNear(performance.now());
-    });
   });
 
   show(year);
