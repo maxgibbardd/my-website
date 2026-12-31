@@ -49,6 +49,11 @@
       "permanent": true
     },
     {
+      "source": "/music",
+      "destination": "/music/",
+      "permanent": true
+    },
+    {
       "source": "/api/_lib/:path*",
       "destination": "/",
       "permanent": false
@@ -71,7 +76,7 @@
       ]
     },
     {
-      "source": "/(home|shared|projects|kitchen|library|travel)/(.*)",
+      "source": "/(home|shared|projects|kitchen|library|travel|music)/(.*)",
       "headers": [
         {
           "key": "Cache-Control",
