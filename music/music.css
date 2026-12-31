@@ -27,7 +27,7 @@ body.music {
   --metal-hi: #e8ebee; --metal: #9aa4ad; --metal-low: #4d5660;
 }
 :root[data-look="midnight"][data-theme="light"] body.music {
-  --ground: #dde5ec; --ink: #14243a; --ink-soft: #33475e; --ink-mute: #4a5d73; --ink-faint: #5a6d82; --rule: #b3c2d0; --accent: #1a5690;
+  --ground: #dde5ec; --ink: #14243a; --ink-soft: #33475e; --ink-mute: #43566b; --ink-faint: #4c5e72; --rule: #b3c2d0; --accent: #1a5690;
   --bay: #d6e0e9; --bay-floor: #cad6e1; --face: #eceff2; --face-low: #d8dfe5; --face-lit: rgba(255,255,255,.9); --face-cut: rgba(40,60,90,.35); --brush: rgba(30,50,80,.022); --bars: #3572ab;
 }
 /* Honey: a tobacco-brown stereo with amber lamps. */
@@ -40,7 +40,7 @@ body.music {
   --metal-hi: #efe3cb; --metal: #ae9c7d; --metal-low: #5d4f3a;
 }
 :root[data-look="honey"][data-theme="light"] body.music {
-  --ground: #f3e6ca; --ink: #35230e; --ink-soft: #5a4122; --ink-mute: #6c522f; --ink-faint: #7d6340; --rule: #d3bd92; --accent: #854a00;
+  --ground: #f3e6ca; --ink: #35230e; --ink-soft: #5a4122; --ink-mute: #614826; --ink-faint: #6b5230; --rule: #d3bd92; --accent: #854a00;
   --wood: #b98a58; --wood-lit: #e0ba88; --wood-dark: #80562f;
   --bay: #efe0c0; --bay-floor: #e6d3ac; --face: #f1e8d6; --face-low: #e1d3b9; --face-lit: rgba(255,255,255,.9); --face-cut: rgba(90,60,20,.35); --brush: rgba(80,50,10,.022); --bars: #b8741a;
 }
