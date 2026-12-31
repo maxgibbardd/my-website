@@ -5,6 +5,7 @@ The front page: one fractal tree that is also the navigation. The page itself is
     home.css    the tree's colors, the warm glow, the section names
     grove.js    draws the tree, handles the lean, hover, taps and keyboard
     life.js     the leaves, and the animals that live in the tree
+    stump.js    Music: a stump beside the tree
 
 The tree's own colors (`--tree`, `--tree-rest`, `--ground-line`) are at the
 top of `home.css`; `grove.js` reads those plus `--accent` from CSS, so
@@ -49,6 +50,15 @@ To swap which section gets which part of the tree, reorder the links (left to
 right: Travel, Training, Projects, Kitchen, Library).
 
 The trunk's label comes from `data-trunk` on the canvas (add `data-trunk-note` for a line under it).
+
+## The stump
+
+Music isn't a branch, so Projects keeps the middle. It's the link after the
+tree's five in `nav.limbs`, drawn by `stump.js`: a sawn stump left of the roots
+whose rings are a record's grooves, with a twig for a tonearm. Pointed at, it
+plays; picked, the camera drops through the spindle hole into the Music page.
+Its colors are `--stump-*` and `--leaf-music` in `home.css`. Keep
+`--music-ground` the same as `--ground` in `music/music.css`.
 
 ## Tuning the shape
 

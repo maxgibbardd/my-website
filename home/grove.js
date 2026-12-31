@@ -84,6 +84,7 @@
   var ROOTS_G = TRUNK_G + 1;       // roots draw separately but behave as Family
   var STEM_G = ROOTS_G + 1;        // the first stem's group; the second follows
   var GROUPS = STEM_G + STEMS.length;
+  var STUMP = GROUPS;              // Music, on the ground beside the tree (stump.js); not a part of it
 
   // Roots sprawl out along the ground, from nearly flat on each side to straight
   // down. Angles are from straight down; children never turn back above ground.
@@ -174,7 +175,7 @@
     return 'rgb(' + Math.round(c[0]) + ',' + Math.round(c[1]) + ',' + Math.round(c[2]) + ')';
   }
 
-  function Grove(canvas, nav, tag, life) {
+  function Grove(canvas, nav, tag, life, stump) {
     var ctx = canvas.getContext('2d');
     var reduced = reducedMotion();
 
@@ -187,6 +188,12 @@
         href: a.getAttribute('href')
       };
     });
+    // The link after the tree's own is the stump's.
+    var off = stump && nav.querySelectorAll('a')[SECTIONS.length];
+    if (off) {
+      links[STUMP] = off;
+      items[STUMP] = { name: off.textContent.trim(), note: off.getAttribute('data-note') || '', href: off.getAttribute('href') };
+    }
     items[TRUNK_G] = {
       name: canvas.getAttribute('data-trunk') || 'Family',
       note: canvas.getAttribute('data-trunk-note') || '',
@@ -202,7 +209,7 @@
     }
     readColors();
     // Light/dark switch (shared/theme.js): pick up the new colors and redraw.
-    document.addEventListener('themechange', function () { readColors(); if (life && life.colors) life.colors(); request(); });
+    document.addEventListener('themechange', function () { readColors(); if (life && life.colors) life.colors(); if (off) stump.colors(); request(); });
 
     // Where each group starts, in generations.
     var start = [];
@@ -235,6 +242,8 @@
       dist[g] = Infinity;
       hl[g] = 0; vis[g] = 1; prox[g] = 0; pull[g] = 0;
     }
+
+    hl[STUMP] = 0; vis[STUMP] = 1;
 
     // Each name lights in its section's leaf color, with its note under it.
     links.forEach(function (a, i) {
@@ -378,6 +387,7 @@
         }
       }
       placeNames();
+      if (off) placeStump();
       request();
     }
 
@@ -441,6 +451,23 @@
         a.style.setProperty('--note-shift', Math.round(shift) + 'px');
         a.classList.add('is-placed');
       });
+    }
+
+    // The stump goes left of the roots, with its name under it, in the earth. The
+    // link covers both, so either can be picked.
+    function placeStump() {
+      var left = ox;
+      grow(0, scale, ox, oy, 0.8, null, null, function (g, d, x1, y1, x2) { if (g === ROOTS_G) left = Math.min(left, x2); });
+      if (life && life.acornReach) left = Math.min(left, ox - life.acornReach(W) - 24); // room for the squirrel's mound
+      view.W = W; view.H = H; view.oy = oy;
+      var at = stump.place(view, left), w = Math.max(off.offsetWidth, Math.ceil(at.r * 2.7));
+      var x = clamp(at.x - w / 2, 0, W - w);
+      off.style.minWidth = w + 'px';
+      off.style.paddingTop = Math.round(at.ground - at.top + 6) + 'px';
+      off.style.transform = 'translate(' + Math.round(x) + 'px,' + Math.round(at.top) + 'px)';
+      var half = off.querySelector('.limb-note').offsetWidth / 2;
+      off.style.setProperty('--note-shift', Math.round(Math.max(0, 6 + half - x - w / 2)) + 'px');
+      off.classList.add('is-placed');
     }
 
     function widthFor(len, g, least) {
@@ -540,6 +567,7 @@
         }
       }
       ctx.globalAlpha = 1;
+      if (off) stump.draw(ctx, view, hl[STUMP], 0.4 + 0.6 * vis[STUMP]);
       if (life) life.over(ctx, view);
       ctx.globalAlpha = 1;
     }
@@ -587,6 +615,7 @@
     // every side and just enough room to get through. Returns how far in the
     // camera has to go for the last of them to leave the screen.
     function gap(g) {
+      if (g === STUMP) return stump.hole(Math.sqrt(W * W + H * H) / 2);
       var b = box[g], half = Math.sqrt(W * W + H * H) / 2;
       var need = half / DIVE_ZOOM, best = null;
       var N = 31, i, j, n;
@@ -743,6 +772,7 @@
         ctx.stroke(p);
       });
       ctx.globalAlpha = 1;
+      if (off && (dive.g === STUMP || cy + far > oy - H * 0.2)) stump.draw(ctx, view, hl[STUMP], dive.g === STUMP ? 1 : 0.4 + 0.6 * vis[STUMP]);
       if (life) life.over(ctx, view);
       ctx.globalAlpha = 1;
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
@@ -842,7 +872,7 @@
       if (dive) {
         document.body.classList.add('is-rising');
         // Its branch is still lit, then becomes one of five again.
-        for (var i = 0; i < GROUPS; i++) { hl[i] = i === g ? 1 : 0; vis[i] = i === g ? 1 : 0.32; }
+        for (var i = 0; i <= STUMP; i++) { hl[i] = i === g ? 1 : 0; vis[i] = i === g ? 1 : 0.32; }
       }
       if (raf !== null) { global.cancelAnimationFrame(raf); raf = null; }
       frame(global.performance.now());
@@ -978,6 +1008,14 @@
         pull[g] += (tPull - pull[g]) * (reduced ? 1 : 0.08);
         if (Math.abs(tProx - prox[g]) > 0.003 || Math.abs(tHl - hl[g]) > 0.003 ||
             Math.abs(tVis - vis[g]) > 0.003) settling = true;
+      }
+
+      // The stump: lit when it's picked, dimmed when something else is.
+      if (off) {
+        var sHl = hover === STUMP ? 1 : 0, sVis = hover < 0 || hover === STUMP ? 1 : 0.32;
+        hl[STUMP] += (sHl - hl[STUMP]) * (reduced ? 1 : 0.12);
+        vis[STUMP] += (sVis - vis[STUMP]) * k;
+        if (Math.abs(sHl - hl[STUMP]) > 0.003 || Math.abs(sVis - vis[STUMP]) > 0.003) settling = true;
       }
 
       view.W = W; view.H = H; view.scale = scale; view.ox = ox; view.oy = oy;

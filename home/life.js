@@ -706,7 +706,7 @@
       b.at = t;
       for (i = 1; i < p.length; i++) { len[i] = Math.hypot(p[i][0] - p[i - 1][0], p[i][1] - p[i - 1][1]); total += len[i]; }
       var tr = p[1], out = way.from;
-      stash.x = tr[0] + out * clamp(v.W * 0.13, 58, 165);
+      stash.x = tr[0] + out * acornReach(v.W);
       // It digs from the tree's side of the spot, facing away from the tree.
       var spot = Math.abs(stash.x - out * 9.5 * size - p[0][0]), u = t - b.t1;
       function run(to) {
@@ -1882,6 +1882,9 @@
     function fill(ctx, path, c) { ctx.fillStyle = c; ctx.fill(path); }
     function circle(ctx, x, y, r) { ctx.beginPath(); ctx.arc(x, y, r, 0, 6.283); ctx.fill(); }
 
+    // How far from the trunk the squirrel digs. The stump keeps clear of it.
+    function acornReach(W) { return clamp(W * 0.13, 58, 165); }
+    this.acornReach = acornReach;
     this.reset = function () { need = true; };
     this.colors = readColors;
     this.update = update;
