@@ -504,7 +504,7 @@ Depends on: H14 to H22. The `grove.js` caching stands alone and could go to
 To port: with H14.
 
 ### H24. Music, on a stump beside the tree
-Status: trying
+Status: on main (d772de9), on main's tree shape
 
 What: the way to the Music page that leaves the tree and Projects alone. A sawn
 stump on the ground left of the roots; its rings are a record's grooves, with a
@@ -518,6 +518,7 @@ Where:
 - `home/stump.js` (new): the drawing, where it goes, where the camera goes.
 - `home/grove.js`: `STUMP`, `off`, `placeStump()`, one line in `gap()`, `draw()`
   and `drawDive()`, and its own few lines in `frame()`.
+- `home/life.js`: `acornReach()`, so the stump keeps clear of the squirrel's mound.
 - `home/home.css`: `--stump-*`, `--leaf-music`, `--music-ground` (keep that one the
   same as `--ground` in `music/music.css`), `.on-ground`.
 - `index.html`: the sixth link in `nav.limbs`, `stump.js` in `afterPaint`, and
@@ -1302,3 +1303,4 @@ To port: all of the above without `music/`, then run
 - 2026-12-31: Music: Max picked Midnight; the swatches and the other two are gone (M3).
 - 2026-12-31: M1 to M3 are on main (f52b44f): the Music page is live, without its skeleton. Nothing on the tree links to it yet.
 - 2026-12-31: Home: a stump beside the tree leads to Music (H24). Max wants Projects to stay the center, so the middle branch isn't split.
+- 2026-12-31: H24 is on main (d772de9). The stump also keeps clear of the squirrel's mound, on both branches.

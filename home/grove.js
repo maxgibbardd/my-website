@@ -482,6 +482,7 @@
     function placeStump() {
       var left = ox;
       grow(0, scale, ox, oy, 0.8, null, null, function (g, d, x1, y1, x2) { if (g === ROOTS_G) left = Math.min(left, x2); });
+      if (life && life.acornReach) left = Math.min(left, ox - life.acornReach(W) - 24); // room for the squirrel's mound
       view.W = W; view.H = H; view.oy = oy;
       var at = stump.place(view, left), w = Math.max(off.offsetWidth, Math.ceil(at.r * 2.7));
       var x = clamp(at.x - w / 2, 0, W - w);
