@@ -1,24 +1,20 @@
 /*
- * market.js — the watchlist, fed by Alpha Vantage's free tier.
+ * market.js: the watchlist, fed by Alpha Vantage's free tier.
  *
- * The free tier allows 25 requests a day and about one a second, so this file
- * is mostly about not asking twice:
+ * The free tier allows 25 requests a day and about one a second, so this file is mostly
+ * about not asking twice:
  *
- *   prices     one request per company per trading day. The daily series gives
- *              the last close, the close before it and a hundred days of
- *              history for the sparkline, all in one answer.
- *   earnings   once a week per company (they change four times a year).
- *   shares     once a week per company, from the latest balance sheet.
+ *   prices     once per company per trading day. One answer has the last close, the one
+ *              before it and a hundred days for the sparkline.
+ *   earnings   once a week per company
+ *   shares     once a week per company, from the latest balance sheet
  *
- * Everything is kept in the database and served from there. A page load never
- * waits on Alpha Vantage: it gets what is stored, is told how much is out of
- * date, and asks for a refresh that fills in as much as fits in the time and
- * the day's allowance. The nightly job does the same, so most mornings there is
- * nothing left to fetch.
+ * A page load never waits on Alpha Vantage. It gets what's stored, is told how much is out
+ * of date, and asks for a refresh that does as much as fits in the time and the day's
+ * allowance. The nightly job does the same.
  *
- * Market cap and P/E are not stored. The browser works them out from price,
- * shares and earnings (private/finance/lib/compute.js), which is the point of
- * the page.
+ * Market cap and P/E aren't stored. The browser works them out
+ * (private/finance/lib/compute.js).
  */
 
 import { getJSON, setJSON } from './store.js';
@@ -52,7 +48,7 @@ const clock = (c) => (c.now ? c.now() : Date.now());
 const gap = (c) => (c.env.ALPHA_VANTAGE_GAP_MS !== undefined ? Number(c.env.ALPHA_VANTAGE_GAP_MS) : 1300);
 const sleep = (ms) => new Promise((done) => setTimeout(done, ms));
 
-/* ------------------------------------------------------------ Trading days */
+/* Trading days ------------------------------------------------------------- */
 
 const EASTERN = new Intl.DateTimeFormat('en-US', {
   timeZone: 'America/New_York',
@@ -105,7 +101,7 @@ function staleParts(entry, now) {
   return out;
 }
 
-/* ---------------------------------------------------------- Alpha Vantage */
+/* Alpha Vantage ------------------------------------------------------------ */
 
 function num(value) {
   const n = typeof value === 'number' ? value : parseFloat(value);
@@ -142,7 +138,7 @@ async function ask(c, params) {
   }
   const notice = json.Information || json.Note;
   if (typeof notice === 'string') {
-    // The too-fast notice also mentions the daily limit, so it has to be recognised first.
+    // The too-fast notice also mentions the daily limit, so it has to be recognized first.
     if (/sparingly|per second/i.test(notice)) return { ok: false, why: 'burst' };
     if (/premium endpoint/i.test(notice)) return { ok: false, why: 'premium' };
     return { ok: false, why: 'limit' };
@@ -217,7 +213,7 @@ function absorb(entry, part, answer, now) {
   return Object.assign({ at: now, value: shares ? shares.value : null, as_of: shares ? shares.as_of : null }, answer.ok ? null : { error: answer.why });
 }
 
-/* --------------------------------------------------------------- The list */
+/* The list ----------------------------------------------------------------- */
 
 export async function watchlist(store) {
   const saved = await getJSON(store, WATCH);
@@ -303,7 +299,7 @@ export async function refresh(c, opts) {
   return view(c);
 }
 
-/* ------------------------------------------------------- Adding, removing */
+/* Adding, removing --------------------------------------------------------- */
 
 /**
  * Add a company by ticker. Without a name the ticker is looked up first (one

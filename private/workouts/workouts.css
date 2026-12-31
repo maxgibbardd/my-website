@@ -1,8 +1,8 @@
 /*
- * workouts.css — what is particular to the training log: the week, the log
+ * workouts.css: what is particular to the training log: the week, the log
  * rows, an open workout, the editor's exercise cards. The instrument-panel kit
  * it is built from (ground, type, buttons, sheets, tiles) is /private/assets/app.css.
- * Colour is spent on two things only: the accent for what was accomplished,
+ * Color is spent on two things only: the accent for what was accomplished,
  * and a small dot per label. Everything else is ink.
  */
 

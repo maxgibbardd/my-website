@@ -1,5 +1,5 @@
 /*
- * app.js — wires the pieces together: load, draw, redraw on every change.
+ * app.js: wires the pieces together: load, draw, redraw on every change.
  */
 
 import { h, mount, icon, toast } from '/private/assets/dom.js';
@@ -13,7 +13,7 @@ import { ago } from '../lib/money.js';
 
 const el = (id) => document.getElementById(id);
 const TABS = ['spending', 'money', 'markets'];
-// Spending is the page's front door; the others are a hash away.
+// Spending opens first. The other tabs are a hash away.
 let tab = TABS.includes(location.hash.slice(1)) ? location.hash.slice(1) : 'spending';
 
 const actions = {
@@ -46,7 +46,7 @@ function drawSync() {
   btn.lastChild.textContent = state.syncing ? 'Syncing…' : linkProblem(last) ? 'Bank link needs attention' : 'Accounts · ' + (last ? ago(last.at) : 'not synced yet');
 }
 
-/** Opening the page is a good moment to ask the bank for news, if it has been a while. The server refuses if it is too soon. */
+/** Opening the page is a good moment to ask the bank for news. The server refuses if it's too soon. */
 function syncIfDue() {
   const last = state.link.last_sync;
   if (!state.link.connected || state.syncing) return;

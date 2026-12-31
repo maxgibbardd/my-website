@@ -1,5 +1,5 @@
 /*
- * format.js — SI in, what a person reads out. And back again for typed input.
+ * format.js: SI in, what a person reads out. And back again for typed input.
  */
 
 import { KG_PER_LB, M_PER_MI, M_PER_YD, M_PER_FT } from '../lib/compute.js';
@@ -16,7 +16,7 @@ function group(n) {
   return Math.round(n).toLocaleString('en-US');
 }
 
-/* ------------------------------------------------------------------ Weight */
+/* Weight ------------------------------------------------------------------- */
 
 export function weightUnit(settings) {
   return settings.units.weight === 'kg' ? 'kg' : 'lb';
@@ -39,7 +39,7 @@ export function volume(kg, settings) {
   return group(fromKg(kg, settings)) + ' ' + weightUnit(settings);
 }
 
-/* ---------------------------------------------------------------- Distance */
+/* Distance ----------------------------------------------------------------- */
 
 export function distanceUnit(family, settings) {
   if (family === 'swim') return settings.units.swim === 'm' ? 'm' : 'yd';
@@ -87,7 +87,7 @@ export function elevationFromMetres(m, settings) {
   return trim(settings.units.distance === 'km' ? m : m / M_PER_FT, 0);
 }
 
-/* -------------------------------------------------------------------- Time */
+/* Time --------------------------------------------------------------------- */
 
 /** 3725 -> "1:02:05", 325 -> "5:25". For anything raced against a clock. */
 export function clock(seconds) {
@@ -140,7 +140,7 @@ export function durationInput(seconds) {
   return mm + ':' + two(ss);
 }
 
-/* -------------------------------------------------------------------- Pace */
+/* Pace --------------------------------------------------------------------- */
 
 /**
  * How fast, in the terms each sport uses: minutes per mile on foot, speed on a
@@ -166,7 +166,7 @@ export function paceText(family, metres, seconds, settings) {
   return p ? p.value + ' ' + p.unit : '';
 }
 
-/* ------------------------------------------------------------------- Dates */
+/* Dates -------------------------------------------------------------------- */
 
 function parts(iso) {
   const p = iso.split('-').map(Number);
@@ -204,7 +204,7 @@ export function ago(iso) {
   return Math.round(s / 86400) + ' d ago';
 }
 
-/* -------------------------------------------------------------------- Sets */
+/* Sets --------------------------------------------------------------------- */
 
 /** One set as a person would write it: "5 @ +45", "30", "20 s", "10–12". */
 export function setText(exercise, set, settings) {

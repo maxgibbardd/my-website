@@ -1,5 +1,7 @@
-/* bands.css: the numbered list styles the private index uses (carried over
-   from the old public home page when the homepage became the tree). */
+/*
+ * bands.css: the private index's numbered list. It was the public homepage before the
+ * tree, so not every rule here is still in use.
+ */
 
 .hero {
   padding: 72px 0;
@@ -79,7 +81,7 @@
   aspect-ratio: 1600 / 920;
 }
 
-/* The section index ----------------------------------------------------- */
+/* The section index -------------------------------------------------------- */
 
 .index {
   border-top: 1px solid var(--rule);
@@ -163,7 +165,7 @@ a.band:hover .go {
   color: var(--ink-faint);
 }
 
-/* Swatches preview each section's palette and type */
+/* Swatches: each previews a section's palette and type. */
 .sw-blueprint {
   background: #10243a;
   border: 1px solid #1e3c5c;
@@ -209,7 +211,7 @@ a.band:hover .go {
   text-transform: none;
 }
 
-/* Why a tree + footer --------------------------------------------------- */
+/* Note and footer ---------------------------------------------------------- */
 
 .note {
   display: flex;

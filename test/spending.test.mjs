@@ -103,7 +103,7 @@ const CHASE_CSV = `Transaction Date,Post Date,Description,Category,Type,Amount,M
 
 const cents = (rows) => rows.map((r) => r.cents);
 
-/* ------------------------------------------------------------- Statement */
+/* Statement ---------------------------------------------------------------- */
 
 test('statement: a Chase statement reads to its printed totals', function () {
   const [s] = readStatements(CHASE);
@@ -207,7 +207,7 @@ test('statement: a CSV with debit and credit columns', function () {
   assert.deepEqual(cents(s.rows), [741, -30000]);
 });
 
-/* -------------------------------------------------------------- Spending */
+/* Spending ----------------------------------------------------------------- */
 
 test('spending: merchant keys hold steady across a merchant’s lines', function () {
   assert.equal(merchantKey('GIANT 6062 YARDLEY PA'), merchantKey('GIANT 6062 YARDLEY PA'));
@@ -270,7 +270,7 @@ test('spending: coverage is what every card has statements for', function () {
   assert.equal(coverageOf([]), null);
 });
 
-/* --------------------------------------------------------- Subscriptions */
+/* Subscriptions ------------------------------------------------------------ */
 
 function monthlyCharges(desc, cents, dates) {
   return dates.map((d) => ({ date: d, desc: desc, cents: cents }));
@@ -345,7 +345,7 @@ test('subscriptions: kept by hand never lapses; marked by hand is tracked from o
   assert.equal(marked[0].why, 'marked');
 });
 
-/* ------------------------------------------------------------------- API */
+/* API ---------------------------------------------------------------------- */
 
 async function signedIn() {
   const c = client(baseEnv({ MG_DATA_FILE: await tempDataFile() }));

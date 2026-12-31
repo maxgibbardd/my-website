@@ -1,5 +1,5 @@
 /*
- * view-money.js — your own books: the balance sheet as it stands, how it got
+ * view-money.js: your own books: the balance sheet as it stands, how it got
  * there, the accounts behind it, and money in and out by month.
  */
 
@@ -14,7 +14,7 @@ export const ui = { range: 'all', closed: false };
 
 const RANGES = [['6m', '6 months', 183, 6], ['1y', '1 year', 365, 12], ['all', 'All', 0, 36]];
 
-/* ------------------------------------------------------- The balance sheet */
+/* The balance sheet -------------------------------------------------------- */
 
 function term(kind, label, formal, value, big, negative) {
   return h(
@@ -137,7 +137,7 @@ function sheetNow(el, state, points, actions) {
   if (notes.length) el.appendChild(h('div', { class: 'now-notes' }, notes));
 }
 
-/* -------------------------------------------------------------- Net worth */
+/* Net worth ---------------------------------------------------------------- */
 
 function table(caption, head, rows) {
   return h(
@@ -193,7 +193,7 @@ function netWorth(el, state, points, actions) {
   );
 }
 
-/* --------------------------------------------------------------- Accounts */
+/* Accounts ----------------------------------------------------------------- */
 
 function accountRow(a, state, actions) {
   const last = latestEntry(a);
@@ -240,7 +240,7 @@ function accounts(el, state, actions) {
   );
 }
 
-/* -------------------------------------------------------------- Cash flow */
+/* Cash flow ---------------------------------------------------------------- */
 
 function cashFlow(el, state, actions) {
   const current = state.today.slice(0, 7);
@@ -314,7 +314,7 @@ function cashFlow(el, state, actions) {
   );
 }
 
-/* ------------------------------------------------------------------- View */
+/* View --------------------------------------------------------------------- */
 
 export function renderMoney(el, state, actions) {
   mount(el);

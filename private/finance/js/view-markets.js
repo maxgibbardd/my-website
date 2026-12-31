@@ -1,7 +1,7 @@
 /*
- * view-markets.js — the watchlist. Each row shows a company's price, its day,
- * its size and its P/E; opening a row shows how the last two were worked out,
- * because the arithmetic is the lesson.
+ * view-markets.js: the watchlist. Each row shows a company's price, day, size and P/E.
+ * Opening one shows how the last two were worked out, because the arithmetic is the
+ * lesson.
  */
 
 import { h, mount, icon, toast } from '/private/assets/dom.js';

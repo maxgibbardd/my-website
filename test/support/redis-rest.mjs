@@ -1,10 +1,9 @@
 /*
- * A stand-in for Upstash's REST endpoint, backed by a real redis-server.
+ * redis-rest.mjs: a stand-in for Upstash's REST endpoint, backed by a real redis-server.
  *
- * It accepts the same requests (POST / with one command, POST /pipeline with
- * several, a bearer token) and forwards them to Redis over its wire protocol,
- * so the RedisRest driver is tested against real command semantics rather than
- * an imitation of them.
+ * It takes the same requests (POST / with one command, POST /pipeline with several, a
+ * bearer token) and forwards them to Redis, so the RedisRest driver is tested against real
+ * command semantics.
  */
 
 import http from 'node:http';

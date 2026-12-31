@@ -1,5 +1,5 @@
 /*
- * sheets.js — every form on the page, shown one at a time in the side sheet:
+ * sheets.js: every form on the page, shown one at a time in the side sheet:
  * update balances, an account, a month of money in and out, add a company,
  * and settings.
  */
@@ -102,7 +102,7 @@ export function seg(options, value, onPick) {
 
 const thisYear = () => Number(state.today.slice(0, 4));
 
-/* -------------------------------------------------------- Update balances */
+/* Update balances ---------------------------------------------------------- */
 
 /** What went wrong with the bank link, in a sentence the owner can act on. */
 export function linkProblem(last) {
@@ -181,7 +181,7 @@ export function openUpdate() {
   if (first) first.focus();
 }
 
-/* ---------------------------------------------------------------- Account */
+/* Account ------------------------------------------------------------------ */
 
 export function openAccount(account) {
   const draft = account ? { name: account.name, kind: account.kind, type: account.type, closed: account.closed } : { name: '', kind: 'asset', type: 'cash', closed: false, balance: '', date: state.today };
@@ -362,7 +362,7 @@ export function openAccount(account) {
   draw();
 }
 
-/* ---------------------------------------------------------- Month in/out */
+/* Month in/out ------------------------------------------------------------- */
 
 const STATUS_NOTE = { transfer: 'between your accounts', outside: 'not an everyday account', skipped: 'left out by you' };
 
@@ -526,7 +526,7 @@ export function openMonth(month) {
   if (!state.auto[draft.month]) sheet().querySelector('.in-money').focus();
 }
 
-/* ---------------------------------------------------------- Add a company */
+/* Add a company ------------------------------------------------------------ */
 
 export function openCompany() {
   const input = h('input', { type: 'text', maxlength: 12, autocapitalize: 'characters', autocomplete: 'off', spellcheck: 'false', placeholder: 'BA' });
@@ -575,7 +575,7 @@ export function openCompany() {
   input.focus();
 }
 
-/* --------------------------------------------------------------- Settings */
+/* Settings ----------------------------------------------------------------- */
 
 export function openSettings() {
   let confirming = false;

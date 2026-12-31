@@ -1,7 +1,5 @@
 /*
- * parse.js — read a workout the way it gets typed into a notes app.
- *
- * Handles the two shapes those notes take:
+ * parse.js: reading a workout the way it gets typed into a notes app.
  *
  *   Weighted pull-ups              an exercise, then one bullet per set
  *   * 5 reps at +45 lb
@@ -11,9 +9,9 @@
  *   * Hanging leg lifts × 10
  *   * Standing oblique bends × 10/side, 45 lb
  *
- * plus "Label: a, b, c" lines (Prehab, Cooldown) and a title/date header.
- * It is a best effort by design: the result lands in the editor to be checked,
- * and anything it cannot place is kept as a note rather than dropped.
+ * It also reads "Label: a, b, c" lines (Prehab, Cooldown) and a title and date header.
+ * Best effort by design: the result lands in the editor to be checked, and anything it
+ * can't place is kept as a note.
  */
 
 import { KG_PER_LB } from './compute.js';
@@ -32,7 +30,7 @@ function pad(n) {
   return String(n).padStart(2, '0');
 }
 
-/* ------------------------------------------------------------------ Dates */
+/* Dates -------------------------------------------------------------------- */
 
 export function parseDate(line, fallbackYear) {
   const t = String(line || '').trim().toLowerCase();
@@ -54,7 +52,7 @@ export function parseDate(line, fallbackYear) {
   return null;
 }
 
-/* ----------------------------------------------------------------- Labels */
+/* Labels ------------------------------------------------------------------- */
 
 export function guessType(text) {
   const t = String(text || '').toLowerCase();
@@ -68,7 +66,7 @@ export function guessType(text) {
   return '';
 }
 
-/* ------------------------------------------------------------------- Sets */
+/* Sets --------------------------------------------------------------------- */
 
 function weightKg(value, unit, defaultUnit) {
   const u = (unit || defaultUnit || 'lb').toLowerCase().startsWith('k') ? 'kg' : 'lb';
@@ -222,7 +220,7 @@ function finish(ex, notes) {
   return out;
 }
 
-/* ------------------------------------------------------------------- Main */
+/* Main --------------------------------------------------------------------- */
 
 /**
  * @param {string} text

@@ -1,8 +1,8 @@
 /*
- * charts.js — three small SVG charts, drawn by hand.
+ * charts.js: three small SVG charts, drawn by hand.
  *
- * Shared rules: thin marks, hairline solid gridlines, labels in ink colours
- * (never the series colour), a tooltip on hover and on keyboard focus, and
+ * Shared rules: thin marks, hairline solid gridlines, labels in ink colors
+ * (never the series color), a tooltip on hover and on keyboard focus, and
  * every value also readable without the tooltip.
  */
 
@@ -17,7 +17,7 @@ function niceMax(v) {
   return 10 * pow;
 }
 
-/* --------------------------------------------------------------- Heatmap */
+/* Heatmap ------------------------------------------------------------------ */
 
 /**
  * A calendar of weeks as columns, days as rows.
@@ -72,7 +72,7 @@ export function heatmap(cells, opts) {
   return svg;
 }
 
-/* ------------------------------------------------------------------ Bars */
+/* Bars --------------------------------------------------------------------- */
 
 /**
  * Columns over time with one optional target line.
@@ -120,7 +120,7 @@ export function columns(bars, opts) {
   return svg;
 }
 
-/* ------------------------------------------------------------------ Line */
+/* Line --------------------------------------------------------------------- */
 
 /**
  * One series over time. points: [{ x: Date ms, y, strong, lines }], oldest first.

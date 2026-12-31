@@ -1,5 +1,5 @@
 /*
- * progress.js — is it working? Three questions, three panels:
+ * progress.js: is it working? Three questions, three panels:
  * am I showing up, am I getting stronger, am I getting faster.
  */
 
@@ -28,7 +28,7 @@ function chartBox(draw) {
   return box;
 }
 
-/* ------------------------------------------------------------ Showing up */
+/* Showing up --------------------------------------------------------------- */
 
 function consistency(state) {
   const { workouts, settings, today } = state;
@@ -64,7 +64,7 @@ function consistency(state) {
   );
 }
 
-/* -------------------------------------------------------------- Strength */
+/* Strength ----------------------------------------------------------------- */
 
 /** Every exercise that has sets, with one summary per session, oldest first. */
 function exerciseHistory(state) {
@@ -176,7 +176,7 @@ function strength(state, redraw) {
   );
 }
 
-/* ------------------------------------------------------------- Endurance */
+/* Endurance ---------------------------------------------------------------- */
 
 const SPORTS = [
   ['run', 'Run'],

@@ -1,10 +1,9 @@
 /*
- * charts.js — the finance page's drawings, by hand in SVG.
+ * charts.js: the finance page's charts, by hand in SVG.
  *
- * Three colours do three jobs everywhere on the page: blue is what comes in or
- * is owned, orange is what goes out or is owed, and the kit's lime is what is
- * left. Marks are thin, gridlines are hairlines, text is always ink, and every
- * chart answers hover and keyboard focus with the same figures.
+ * The page's three inks keep their meaning (finance.css): blue comes in or is owned,
+ * red goes out or is owed, black is what's left. Every chart answers hover and
+ * keyboard focus with the same figures.
  */
 
 import { h } from '/private/assets/dom.js';
@@ -32,7 +31,7 @@ function axis(lo, hi, want) {
 
 const ms = (iso) => Date.parse(iso + 'T00:00:00Z');
 
-/** A row for the tooltip: a short stroke of the series colour, the value, then what it is. */
+/** A row for the tooltip: a short stroke of the series color, the value, then what it is. */
 function keyRow(kind, value, label) {
   return h('span', { class: 'tip-row' }, h('i', { class: 'tip-key is-' + kind }), h('b', null, value), ' ' + label);
 }
@@ -51,12 +50,12 @@ function monthTicks(t0, t1, px, minGap) {
   return out.filter((_, i) => (out.length - 1 - i) % every === 0);
 }
 
-/* ------------------------------------------------------ Net worth, drawn */
+/* Net worth, drawn --------------------------------------------------------- */
 
 /**
- * Two lines and the gap between them. points: [{ date, own, owe, yours }],
- * oldest first, at least two. The gap is shaded lime where more is owned than
- * owed and amber where it is the other way round.
+ * Two lines and the gap between them. points: [{ date, own, owe, yours }], oldest
+ * first, at least two. The gap is shaded in faint black where more is owned than owed,
+ * and in red where it's the other way round.
  */
 export function balanceChart(points, opts) {
   const width = opts.width;
@@ -85,7 +84,7 @@ export function balanceChart(points, opts) {
     const d = new Date(t);
     const label = monthName(d.toISOString().slice(0, 7), d.getUTCMonth() === 0 || i === 0);
     const x = pxT(t);
-    // A label near either edge is pinned to it instead of being centred half off the plot.
+    // A label near either edge is pinned to it instead of being centered half off the plot.
     const anchor = x < pad.left + 24 ? 'start' : x > width - pad.right - 24 ? 'end' : 'middle';
     svg.appendChild(h('text', { class: 'axis', x: anchor === 'start' ? Math.max(x, pad.left) : anchor === 'end' ? Math.min(x, width - pad.right) : x, y: height - 8, 'text-anchor': anchor }, label));
   });
@@ -152,7 +151,7 @@ export function balanceChart(points, opts) {
   return svg;
 }
 
-/* ------------------------------------------------------- Cash flow, drawn */
+/* Cash flow, drawn --------------------------------------------------------- */
 
 /**
  * Money in (up) and out (down) per month around a zero line, with what was
@@ -250,7 +249,7 @@ export function flowChart(months, opts) {
   return svg;
 }
 
-/* ------------------------------------------------------------- Small ones */
+/* Small ones --------------------------------------------------------------- */
 
 /** A trend with no axes: the shape in quiet ink, the latest value marked in the accent. */
 export function spark(values, opts) {
@@ -301,7 +300,7 @@ export function quarterBars(quarters) {
   return svg;
 }
 
-/* --------------------------------------------------------- Spending, drawn */
+/* Spending, drawn ---------------------------------------------------------- */
 
 /**
  * What went out each month, one bar per month, with the average of the whole

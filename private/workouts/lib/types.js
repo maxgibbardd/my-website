@@ -1,12 +1,11 @@
 /*
- * types.js — workout labels, shared by the browser and the server.
+ * types.js: workout labels, shared by the browser and the server.
  *
- * A label belongs to a family. The family decides which numbers a workout
- * carries (a run has distance and pace, a lift has volume) and which outside
- * activities it can be matched against when Strava or Garmin report one.
+ * A label belongs to a family, which decides which numbers a workout carries (a run has
+ * pace, a lift has volume) and which outside activities can match it.
  *
- * To add a label for good, add a line here. One-off labels can also be added
- * from Settings in the app, and those are stored with the rest of the data.
+ * To add a label for good, add a line here. Labels added in Settings are stored with the
+ * rest of the data.
  */
 
 export const FAMILIES = {

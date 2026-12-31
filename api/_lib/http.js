@@ -1,5 +1,5 @@
 /*
- * http.js — reading a request and writing a response with nothing but Node's
+ * http.js: reading a request and writing a response with nothing but Node's
  * own objects, so the same handler runs on Vercel and under scripts/dev.mjs.
  */
 

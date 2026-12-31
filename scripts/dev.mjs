@@ -1,17 +1,15 @@
 #!/usr/bin/env node
 /*
- * dev.mjs — run the whole site locally, private side included, with no accounts.
+ * dev.mjs: the whole site locally, private side included, with no accounts.
  *
- *   npm run dev            http://localhost:8000
+ *   npm run dev              http://localhost:8000
  *   PORT=3000 npm run dev
  *
- * It does what Vercel does for this project and nothing more: serves the static
- * files, runs middleware.js in front of /private, and hands /api/* to
- * api/index.js. Data goes to .data/store.json unless .env.local names a real
- * database.
+ * It does what Vercel does for this project: serves the files, runs middleware.js in front
+ * of /private, and hands /api/* to api/index.js. Data goes to .data/store.json unless
+ * .env.local names a real database.
  *
- * With no .env.local the password is "dev". That default exists only here; the
- * deployed API refuses to start without real settings.
+ * With no .env.local the password is "dev". That default exists only here.
  */
 
 import http from 'node:http';
@@ -23,7 +21,7 @@ import { fileURLToPath } from 'node:url';
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const quiet = process.env.MG_QUIET === '1';
 
-/* ------------------------------------------------------------ Environment */
+/* Environment -------------------------------------------------------------- */
 
 const envFile = path.join(root, '.env.local');
 if (fs.existsSync(envFile)) {
@@ -55,7 +53,7 @@ if (!process.env.PRIVATE_PASSWORD_HASH) {
 const { default: api } = await import('../api/index.js');
 const middleware = await import('../middleware.js');
 
-/* ----------------------------------------------------------------- Static */
+/* Static ------------------------------------------------------------------- */
 
 const TYPES = {
   '.html': 'text/html; charset=utf-8',
@@ -101,7 +99,7 @@ function matchesMiddleware(pathname) {
   return pathname === '/private' || pathname.startsWith('/private/');
 }
 
-/* ----------------------------------------------------------------- Server */
+/* Server ------------------------------------------------------------------- */
 
 const server = http.createServer(async function (req, res) {
   try {

@@ -1,9 +1,9 @@
 /*
- * editor.js — logging a workout, or changing one.
+ * editor.js: logging a workout, or changing one.
  *
- * Built for a phone in a gym: big targets, numeric keypads, "+ set" copies the
- * set above, and whatever has been typed is saved as a draft on every keystroke
- * so a dropped connection or a closed tab loses nothing.
+ * Built for a phone in a gym: big targets, numeric keypads, and "+ set" copies the set
+ * above. Every keystroke saves a draft, so a dropped connection or a closed tab loses
+ * nothing.
  */
 
 import { h, mount, icon, toast } from '/private/assets/dom.js';
@@ -22,7 +22,7 @@ let mode = 'new';
 let dirty = false;
 let saveTimer = null;
 
-/* ----------------------------------------------------------------- Drafts */
+/* Drafts ------------------------------------------------------------------- */
 
 function blankDraft(date) {
   return { id: null, date: date || state.today, type: '', title: '', tags: '', duration: '', effort: '', distance: '', elev: '', avg_hr: '', calories: '', volume: '', notes: '', exercises: [] };
@@ -170,7 +170,7 @@ function touch() {
   stash();
 }
 
-/* ---------------------------------------------------------------- History */
+/* History ------------------------------------------------------------------ */
 
 function lastTime(name, beforeDate, skipId) {
   const key = exerciseKey(name);
@@ -200,7 +200,7 @@ function knownSections() {
   return [...seen];
 }
 
-/* ------------------------------------------------------------------- View */
+/* View --------------------------------------------------------------------- */
 
 function field(label, control, hint) {
   return h('label', { class: 'fld' }, h('span', { class: 'fld-label' }, label), control, hint ? h('span', { class: 'fld-hint' }, hint) : null);
@@ -601,7 +601,7 @@ function draw(notice) {
   drawStub();
 }
 
-/* ------------------------------------------------------------------- Open */
+/* Open --------------------------------------------------------------------- */
 
 let onSaved = null;
 

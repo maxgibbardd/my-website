@@ -221,7 +221,7 @@ test('label guesses', function () {
   assert.equal(guessType('Something else'), '');
 });
 
-/* ---- the arithmetic the page shows ---- */
+/* The arithmetic the page shows -------------------------------------------- */
 
 test('volume: per-side reps double, bodyweight counts only when known, typed total wins', function () {
   const ex = [{ name: 'Pull-ups', bw: true, sets: [{ reps: 5, weight_kg: 20 }] }, { name: 'Bends', per_side: true, sets: [{ reps: 10, weight_kg: 10 }] }, { name: 'Plank', sets: [{ secs: 60 }] }];

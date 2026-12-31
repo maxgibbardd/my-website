@@ -1,8 +1,6 @@
 /*
- * session.js — how every private page talks to the server.
- *
- * One fetch wrapper. If the server says the session is gone, the page leaves
- * for the login screen and comes back to where it was afterwards.
+ * session.js: how every private page talks to the server. One fetch wrapper: if the
+ * session is gone it goes to the login page, and comes back afterwards.
  */
 
 export class ApiError extends Error {

@@ -1,13 +1,12 @@
 /*
- * workouts.js — what a workout is, and the rules for changing one.
+ * workouts.js: what a workout is, and the rules for changing one.
  *
- * Units are SI at rest: metres, seconds, kilograms. The browser converts for
- * display, so switching between pounds and kilos never rewrites history.
+ * Everything is stored in SI units and converted in the browser, so switching between
+ * pounds and kilos never rewrites history.
  *
- * `locked` is how the app and the outside world share a workout without
- * fighting. Every field the owner sets by hand is locked; a sync from Strava or
- * Garmin fills in and refreshes only what is not locked. Relabel an imported
- * "Evening Workout" as Upper body and no later sync will undo it.
+ * `locked` is how the owner and outside services share a workout. A field set by hand is
+ * locked, and a sync only fills in what isn't. Relabel an imported "Evening Workout" as
+ * Upper body and no later sync will undo it.
  */
 
 import crypto from 'node:crypto';
@@ -43,7 +42,7 @@ export class Invalid extends Error {
   }
 }
 
-/* ------------------------------------------------------------- Sanitizing */
+/* Sanitizing --------------------------------------------------------------- */
 
 function str(v, max) {
   if (v == null) return '';
@@ -194,7 +193,7 @@ export function sanitize(input, partial) {
   return out;
 }
 
-/* ------------------------------------------------------------------ Shape */
+/* Shape -------------------------------------------------------------------- */
 
 export function newId() {
   return 'w_' + crypto.randomBytes(8).toString('hex');
@@ -233,7 +232,7 @@ function isSet(v) {
   return v !== null && v !== undefined && v !== '';
 }
 
-/* ------------------------------------------------------------------- Read */
+/* Read --------------------------------------------------------------------- */
 
 export async function getWorkout(store, id) {
   if (typeof id !== 'string' || !/^w_[a-z0-9]{6,40}$/.test(id)) return null;
@@ -269,7 +268,7 @@ export async function workoutsOn(store, date) {
   return listWorkouts(store, { from: date, to: date });
 }
 
-/* ------------------------------------------------------------------ Write */
+/* Write -------------------------------------------------------------------- */
 
 export async function saveWorkout(store, workout) {
   workout.updated_at = new Date().toISOString();
@@ -365,7 +364,7 @@ export async function mergeWorkouts(store, fromId, intoId) {
   return into;
 }
 
-/* --------------------------------------------------------------- Settings */
+/* Settings ----------------------------------------------------------------- */
 
 export const DEFAULT_SETTINGS = {
   goal_per_week: 5,

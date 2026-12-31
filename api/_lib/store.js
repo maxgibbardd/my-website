@@ -1,5 +1,5 @@
 /*
- * store.js — the only file that knows where data lives.
+ * store.js: the only file that knows where data lives.
  *
  * Everything else talks to this small key-value interface, so moving to a
  * different database later means rewriting one driver, not the apps.
@@ -23,7 +23,7 @@ import path from 'node:path';
 
 const PREFIX = 'mg:';
 
-/* ------------------------------------------------------------------ Redis */
+/* Redis -------------------------------------------------------------------- */
 
 export class RedisRest {
   constructor(url, token, fetchImpl) {
@@ -103,7 +103,7 @@ export class RedisRest {
   }
 }
 
-/* ------------------------------------------------------------------- File */
+/* File --------------------------------------------------------------------- */
 
 export class FileStore {
   constructor(file) {
@@ -200,7 +200,7 @@ export class FileStore {
   }
 }
 
-/* ---------------------------------------------------------------- Helpers */
+/* Helpers ------------------------------------------------------------------ */
 
 export async function getJSON(store, key) {
   const raw = await store.get(key);
@@ -216,7 +216,7 @@ export function setJSON(store, key, value, opts) {
   return store.set(key, JSON.stringify(value), opts);
 }
 
-/* ----------------------------------------------------------------- Choice */
+/* Choice ------------------------------------------------------------------- */
 
 export function redisEnv(env) {
   const url = env.KV_REST_API_URL || env.UPSTASH_REDIS_REST_URL;

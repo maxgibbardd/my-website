@@ -1,7 +1,5 @@
 /*
- * seed.js — the first entries in the log, written in once when the database is
- * empty. After that this file is never read again and can be deleted.
- *
+ * seed.js: the first entries in the training log, written once into an empty database.
  * Weights are typed in pounds here and stored in kilograms like everything else.
  */
 

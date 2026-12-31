@@ -1,5 +1,5 @@
 /*
- * store.js — the page's one copy of the data, and every way to change it.
+ * store.js: the page's one copy of the data, and every way to change it.
  *
  * Nothing here is kept on the device: balances are read from the server each
  * time the page opens and held in memory only.
@@ -33,7 +33,7 @@ function changed() {
   for (const fn of listeners) fn(state);
 }
 
-/* ------------------------------------------------------------- The ledger */
+/* The ledger --------------------------------------------------------------- */
 
 export async function load() {
   const out = await api('finance');
@@ -45,7 +45,7 @@ export async function load() {
   changed();
 }
 
-/* ------------------------------------------------------- Linked accounts */
+/* Linked accounts ---------------------------------------------------------- */
 
 // Balances and transactions are filed under the owner's calendar day, so the server is told where that is.
 const zone = () => {
@@ -135,7 +135,7 @@ export async function removeMonth(month) {
   await load();
 }
 
-/* ------------------------------------------------------------- The market */
+/* The market --------------------------------------------------------------- */
 
 let round = 0;
 
@@ -185,7 +185,7 @@ export async function removeCompany(symbol) {
   changed();
 }
 
-/* --------------------------------------------------------------- Spending */
+/* Spending ----------------------------------------------------------------- */
 
 /** Card statements pasted in by hand. Transactions come back as { k, c, d, n, t }; renamed here to read plainly. */
 export async function loadSpending() {

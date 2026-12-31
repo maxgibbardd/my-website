@@ -1,5 +1,5 @@
 /*
- * sheets-spending.js — the Spending tab's two forms: pasting a statement in,
+ * sheets-spending.js: the Spending tab's two forms: pasting a statement in,
  * and moving a merchant to another category (or marking it a subscription).
  */
 
@@ -11,7 +11,7 @@ import { dollars, day } from '../lib/money.js';
 
 const thisYear = () => Number(state.today.slice(0, 4));
 
-/* ----------------------------------------------------------------- Paste */
+/* Paste -------------------------------------------------------------------- */
 
 export function openPaste() {
   const area = h('textarea', {
@@ -160,7 +160,7 @@ export function openPaste() {
   setTimeout(() => area.focus(), 50);
 }
 
-/* ------------------------------------------------------- Move a merchant */
+/* Move a merchant ---------------------------------------------------------- */
 
 export function openRecategorize(tx) {
   const key = merchantKey(tx.desc);

@@ -1,5 +1,5 @@
 /*
- * money.js — reading and writing amounts. Money is whole cents inside the app
+ * money.js: reading and writing amounts. Money is whole cents inside the app
  * and only becomes text here.
  */
 
@@ -20,7 +20,7 @@ export function parseMoney(text) {
 const whole = new Intl.NumberFormat('en-US', { maximumFractionDigits: 0 });
 const exact = new Intl.NumberFormat('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
 
-/** $12,480 — whole dollars, the way a balance is read. `cents: true` keeps the pennies. */
+/** "$12,480": whole dollars, the way a balance is read. `cents: true` keeps the pennies. */
 export function dollars(cents, opts) {
   if (cents === null || cents === undefined) return '—';
   const abs = Math.abs(cents) / 100;
@@ -47,7 +47,7 @@ function scaled(value, digitsFor) {
   return whole.format(Math.round(abs));
 }
 
-/** $12.9K, $4.2M — for axis ticks and labels on a chart, where the full figure does not fit. */
+/** "$12.9K", "$4.2M": for axis ticks and labels on a chart, where the full figure does not fit. */
 export function compact(cents) {
   if (cents === null || cents === undefined) return '—';
   const v = cents / 100;

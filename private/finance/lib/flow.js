@@ -1,23 +1,18 @@
 /*
- * flow.js — turning a pile of bank transactions into money in and money out.
+ * flow.js: turning bank transactions into money in and money out. Pure functions.
  *
- * The hard part is not adding up; it is not counting the same money twice.
- * Moving $500 from checking to savings is $500 out of one account and $500
- * into another, and neither is income or spending. Paying a credit card is the
- * same: the spending already happened on the card. So before anything is
- * summed, transactions are paired off: an amount leaving one of your accounts
- * and the same amount arriving in another within a few days is a transfer.
+ * The hard part is not counting the same money twice. Moving $500 from checking to
+ * savings is out of one account and into another, but it's neither income nor spending.
+ * So before anything is summed, transactions are paired off: an amount leaving one of
+ * your accounts and the same amount arriving in another within a few days is a transfer.
  *
  * What counts:
- *   - Only everyday accounts are summed: cash accounts and credit cards. What
- *     happens inside a brokerage or retirement account (dividends, trades) is
- *     not income or spending in this sense.
- *   - Money moved to your own savings or brokerage is a transfer, so it stays
- *     "kept". A payment to a loan is money out: it left for good.
- *   - Anything can be overruled by hand: `x: 'skip'` leaves a transaction out,
+ *   - Only cash accounts and credit cards are summed. What happens inside a brokerage or
+ *     retirement account (dividends, trades) isn't income or spending in this sense.
+ *   - Money moved to your own savings or brokerage is a transfer. A loan payment is money
+ *     out: it left for good.
+ *   - Anything can be overruled by hand: `x: 'skip'` leaves a transaction out, and
  *     `x: 'count'` counts it even though it looks like a transfer.
- *
- * Pure functions, no storage, so the rules above are the ones under test.
  */
 
 const COUNTED = new Set(['cash', 'card']);
