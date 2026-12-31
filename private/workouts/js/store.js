@@ -1,9 +1,9 @@
 /*
- * store.js — the app's one copy of the data, and every way to change it.
+ * store.js: the app's one copy of the data, and every way to change it. After each change
+ * every view is told to redraw.
  *
- * Views read `state` and call these actions; after each change every view is
- * told to redraw. The last good copy of the log is kept in localStorage so the
- * page paints at once on a slow gym connection, then catches up.
+ * The last good copy is kept in localStorage, so the page paints at once on a slow gym
+ * connection and then catches up.
  */
 
 import { api } from '/private/assets/session.js';
@@ -72,7 +72,7 @@ function put(workout) {
   changed();
 }
 
-/* ------------------------------------------------------------------- Load */
+/* Load --------------------------------------------------------------------- */
 
 export async function load() {
   const cached = recall();
@@ -96,7 +96,7 @@ export async function refresh() {
   changed();
 }
 
-/* ---------------------------------------------------------------- Workouts */
+/* Workouts ----------------------------------------------------------------- */
 
 export async function createWorkout(payload) {
   const out = await api('workouts', { method: 'POST', body: payload });
@@ -131,7 +131,7 @@ export async function saveSettings(patch) {
   changed();
 }
 
-/* ------------------------------------------------------------------ Strava */
+/* Strava ------------------------------------------------------------------- */
 
 export async function loadStrava() {
   try {

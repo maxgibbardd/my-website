@@ -1,5 +1,5 @@
 /*
- * auth.js — one owner, one password, a signed cookie.
+ * auth.js: one owner, one password, a signed cookie.
  *
  * The password is never stored. PRIVATE_PASSWORD_HASH holds an scrypt hash made
  * by `npm run hash-password`, and a login compares against it in constant time.
@@ -18,7 +18,7 @@ function b64u(buf) {
   return Buffer.from(buf).toString('base64url');
 }
 
-/* --------------------------------------------------------------- Password */
+/* Password ----------------------------------------------------------------- */
 
 export function hashPassword(password) {
   const salt = crypto.randomBytes(16);
@@ -52,7 +52,7 @@ export function verifyPassword(password, stored) {
   return crypto.timingSafeEqual(got, want);
 }
 
-/* ---------------------------------------------------------------- Session */
+/* Session ------------------------------------------------------------------ */
 
 function sign(secret, text) {
   return b64u(crypto.createHmac('sha256', secret).update(text).digest());
@@ -95,7 +95,7 @@ export function clearCookie(secure) {
     .join('; ');
 }
 
-/* ------------------------------------------------- Secrets kept at rest */
+/* Secrets kept at rest ----------------------------------------------------- */
 
 // Third-party tokens (Strava) are encrypted before they reach the database, so
 // a leaked database alone does not hand over the accounts connected to it.
@@ -135,7 +135,7 @@ export function safeEqual(a, b) {
   return x.length === y.length && x.length > 0 && crypto.timingSafeEqual(x, y);
 }
 
-/* ------------------------------------------------------------ Rate limit */
+/* Rate limit --------------------------------------------------------------- */
 
 export const LOGIN_WINDOW_S = 15 * 60;
 export const LOGIN_MAX_PER_IP = 8;

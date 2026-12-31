@@ -1,14 +1,13 @@
 /*
- * compute.js — every sum on the finance page, with no DOM in sight so it can
- * be tested on its own.
+ * compute.js: every sum on the finance page. Pure functions with no DOM, so they can be
+ * tested on their own.
  *
- * Personal side: a balance sheet (own − owe = yours) at any date, built by
- * carrying each account's last known balance forward, and money in and out by
- * month. Market side: the same handful of ratios the page teaches, derived
- * from price, shares and earnings rather than fetched ready-made.
+ * Money: a balance sheet (own − owe = yours) at any date, carrying each account's last
+ * known balance forward, and money in and out by month. Markets: a few ratios derived
+ * from price, shares and earnings.
  */
 
-/* ------------------------------------------------------------------ Dates */
+/* Dates -------------------------------------------------------------------- */
 
 export function isoDate(d) {
   return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
@@ -30,15 +29,14 @@ export function daysBetween(a, b) {
   return Math.round((Date.parse(b + 'T00:00:00Z') - Date.parse(a + 'T00:00:00Z')) / 86400000);
 }
 
-/* ---------------------------------------------------------- Balance sheet */
+/* Balance sheet ------------------------------------------------------------ */
 
 /**
- * What an account stood at on a date: the last balance recorded on or before
- * it. Before the first entry it is taken to have held that first balance, on
- * the reasoning that an account written down for the first time today almost
- * always existed yesterday; counting it as zero until then would draw a cliff
- * that never happened. An account that really was opened later gets a 0
- * recorded on an earlier date. Null only when nothing was ever recorded.
+ * What an account stood at on a date: the last balance recorded on or before it, or null
+ * if none ever was. Before the first entry it's taken to have held that first balance,
+ * since an account first written down today almost always existed yesterday, and a zero
+ * would draw a cliff that never happened. For one that really did open later, record a 0
+ * on an earlier date.
  */
 export function balanceAt(history, date) {
   if (!history.length) return null;
@@ -128,7 +126,7 @@ export function staleAccounts(accounts, today, days) {
   });
 }
 
-/* -------------------------------------------------------------- Cash flow */
+/* Cash flow ---------------------------------------------------------------- */
 
 /**
  * Month totals as a run of consecutive months ending with the latest one
@@ -166,7 +164,7 @@ export function savingsRate(entry) {
   return entry && entry.in > 0 ? (entry.in - entry.out) / entry.in : null;
 }
 
-/* ----------------------------------------------------------------- Market */
+/* Market ------------------------------------------------------------------- */
 
 /** Earnings per share over the last four reported quarters, or null with fewer than four. */
 export function trailingEps(quarters) {

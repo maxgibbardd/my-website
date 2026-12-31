@@ -1,6 +1,6 @@
 /*
- * A small imitation of SimpleFIN Bridge, answering the way the real one was
- * seen to answer its demo account in November 2026 (protocol version 2):
+ * fake-simplefin.mjs: a stand-in for SimpleFIN Bridge, answering the way the real one
+ * answered its demo account in November 2026 (protocol version 2):
  *
  *   POST /simplefin/claim/<token>   the access URL as plain text, once; then 403
  *   GET  /simplefin/accounts        { errlist, accounts, connections }

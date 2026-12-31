@@ -1,11 +1,10 @@
 /*
- * app.css — the kit every private app is built from: the top bar, tabs,
- * buttons, form controls, sheets, tiles, panels, chart furniture and the toast.
+ * app.css: the kit every private app is built from: top bar, tabs, buttons, forms,
+ * sheets, tiles, panels, chart parts and the toast.
  *
- * Everything is drawn from the tokens below. As written they are the training
- * log's instrument panel: green-black ground, one lime accent, mono numerals,
- * hairline rules. An app that wants its own look redefines the tokens in its
- * own stylesheet, loaded after this one, and keeps the components.
+ * Everything is drawn from the tokens below, which are the training log's look: green-
+ * black ground, one lime accent, mono numerals. An app that wants its own redefines
+ * them in its own stylesheet, loaded after this one.
  */
 
 :root {
@@ -25,7 +24,7 @@
   --warn: #f2b84b;
   --bad: #ff8466;
 
-  /* Derived surfaces. An app with its own palette redefines these along with the colours above. */
+  /* Derived surfaces. An app with its own palette redefines these along with the colors above. */
   --accent-hover: #cdfb62;
   --accent-wash: rgba(184, 242, 58, 0.1);
   --accent-wash-faint: rgba(184, 242, 58, 0.06);

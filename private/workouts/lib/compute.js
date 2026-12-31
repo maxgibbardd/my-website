@@ -1,5 +1,5 @@
 /*
- * compute.js — the arithmetic behind the numbers on screen. Pure functions,
+ * compute.js: the arithmetic behind the numbers on screen. Pure functions,
  * shared by the browser and the tests.
  */
 
@@ -8,7 +8,7 @@ export const M_PER_MI = 1609.344;
 export const M_PER_YD = 0.9144;
 export const M_PER_FT = 0.3048;
 
-/* ----------------------------------------------------------------- Volume */
+/* Volume ------------------------------------------------------------------- */
 
 export function setReps(exercise, set) {
   if (set.reps == null) return 0;
@@ -67,7 +67,7 @@ export function exerciseKey(name) {
     .trim();
 }
 
-/* ------------------------------------------------------------------ Dates */
+/* Dates -------------------------------------------------------------------- */
 
 export function toDate(iso) {
   const p = iso.split('-').map(Number);
@@ -97,7 +97,7 @@ export function weekOf(iso, weekStart) {
   return addDays(iso, -back);
 }
 
-/* ------------------------------------------------------------ Consistency */
+/* Consistency -------------------------------------------------------------- */
 
 /**
  * Weeks in a row that met the goal, counting back from the current week.
@@ -121,7 +121,7 @@ export function weekStreak(workouts, today, goal, weekStart) {
   return streak;
 }
 
-/* --------------------------------------------------------------- Personal bests */
+/* Personal bests ----------------------------------------------------------- */
 
 /**
  * Walk the log oldest to newest and mark each set that beat every earlier set

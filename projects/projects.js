@@ -1,18 +1,13 @@
 /*
- * projects.js: the small interactive pieces on the Technical projects page.
+ * projects.js: the small working pieces on the Projects page.
  *
- *   gps()    a simulated GPS feed for the cycling computer: realistic NMEA
- *            sentences (valid checksums) for a ride up Kelly Drive, decoded in
- *            the browser and shown on a mock of the planned screen. Click any
- *            sentence to decode it.
- *   tree()   the original fractal tree sketch (shared/tree.js), running small and
- *            steady: the cursor turns it, but the trunk stays put.
- *   notebook() the live piece of the Kitchen under Petal UI.
+ *   gps()       the cycling computer: simulated NMEA sentences with valid checksums,
+ *               decoded in the browser onto a mock of the planned screen
+ *   tree()      the original fractal tree sketch (shared/tree.js)
+ *   notebook()  a live piece of the Kitchen, under Petal UI
  *
- * The Folio miniature has its own file, folio-demo.js.
- *
- * Each piece looks for its own markup and does nothing if it isn't there.
- * No dependencies besides tree.js for the last one.
+ * Each looks for its own markup and does nothing if it isn't there. Folio's
+ * miniature is in folio-demo.js.
  */
 (function () {
   'use strict';
@@ -20,7 +15,7 @@
   var reduced = false;
   try { reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches; } catch (e) {}
 
-  /* GPS ------------------------------------------------------------------ */
+  /* GPS -------------------------------------------------------------------- */
 
   var KNOT_MPH = 1.15078;
 
@@ -66,7 +61,7 @@
     return pad(date.getUTCDate(), 2) + pad(date.getUTCMonth() + 1, 2) + pad(date.getUTCFullYear() % 100, 2);
   }
 
-  // Decode one sentence into labelled fields. Returns null if it isn't one we know.
+  // Decode one sentence into labeled fields. Returns null if it isn't one we know.
   function decode(line) {
     var star = line.indexOf('*');
     var body = line.slice(1, star);
@@ -241,7 +236,7 @@
   }
 
 
-  /* Petal UI: the Kitchen's pencil line and rosemary sprig ------------------ */
+  /* Petal UI: the Kitchen's pencil line and rosemary sprig ----------------- */
 
   function notebook() {
     var root = document.querySelector('[data-nb]');

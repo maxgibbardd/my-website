@@ -2,7 +2,7 @@ import { api, signOut } from './session.js';
 
 document.getElementById('signout').addEventListener('click', signOut);
 
-// The page is already behind the door; this fills in the one live number.
+// The page is already behind the login. This fills in its live numbers.
 api('workouts')
   .then(function (out) {
     const n = out.workouts.length;
@@ -17,7 +17,7 @@ api('workouts')
   })
   .catch(function () {});
 
-// When the books were last touched. No amounts here: this page is one glance over a shoulder from public.
+// When the books were last updated. Never an amount: anyone nearby can see this page.
 api('finance')
   .then(function (out) {
     const el = document.getElementById('fin-status');

@@ -1,7 +1,6 @@
 /*
- * dash.js — the strip at the top: where this week stands, and the long view.
- * This is the part of the page meant to be a little uncomfortable to look at
- * after a few days off.
+ * dash.js: the strip at the top: where this week stands, and the long view. Meant to be
+ * a little uncomfortable to look at after a few days off.
  */
 
 import { h, mount } from '/private/assets/dom.js';
@@ -56,7 +55,7 @@ export function renderDash(root, state, actions) {
   const prior = workouts.filter((w) => w.date >= before && w.date < since);
   const recentTime = recent.reduce((s, w) => s + (w.duration_s || 0), 0);
 
-  /* This week ------------------------------------------------------------ */
+  /* This week -------------------------------------------------------------- */
 
   const dots = h(
     'ol',

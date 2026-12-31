@@ -1,24 +1,21 @@
 /*
- * spending.js — card statements pasted in by hand, kept so the Spending tab
- * can chart them.
+ * spending.js: card statements pasted in by hand, stored for the Spending tab.
  *
- * Stored, and nothing derived:
  *   spend:tx:YYYY-MM   that month's transactions, { key: { c, d, n, t } }
- *                        c card id, d date, n cents as the bank prints it
- *                        (a purchase positive, a payment or refund negative),
- *                        t description
+ *                        c card id, d date, t description, n cents as the bank prints
+ *                        them (a purchase positive, a payment or refund negative)
  *   spend:meta         the cards, and one entry per import
  *   spend:imp:ID       the transaction keys an import added, so it can be undone
  *   spend:rules        a category chosen by hand for a merchant
  *   spend:subs         subscriptions removed, kept or marked by hand
  *
- * The categories, the monthly totals and the subscriptions are all worked out
- * in the browser from these (private/finance/lib/spending.js), and the text is
- * read by the same code on both sides (private/finance/lib/statement.js): the
- * browser shows what a paste will add, the server reads it again and saves.
+ * Nothing is derived here: categories, totals and subscriptions are worked out in the
+ * browser (private/finance/lib/spending.js). Both sides read a paste with the same code
+ * (private/finance/lib/statement.js): the browser previews it, the server reads it again
+ * and saves.
  *
- * Kept apart from the bank link's transactions (fin:tx:*). The two would count
- * the same card twice if they shared a store.
+ * Kept apart from the bank link's transactions (fin:tx:*), so a card that's in both isn't
+ * counted twice.
  */
 
 import crypto from 'node:crypto';
@@ -77,7 +74,7 @@ function resolveCard(m, chosen, read) {
   return null;
 }
 
-/* ------------------------------------------------------------------ Reads */
+/* Reads -------------------------------------------------------------------- */
 
 /** Everything the tab needs, in one answer. */
 export async function snapshot(store) {
@@ -103,7 +100,7 @@ export async function snapshot(store) {
   };
 }
 
-/* ----------------------------------------------------------------- Import */
+/* Import ------------------------------------------------------------------- */
 
 /**
  * Read pasted text and, unless `dry`, save what is new.
@@ -138,7 +135,7 @@ export async function importText(store, body) {
   const newCards = new Set(resolved.filter((c) => !m.cards[c.id]).map((c) => c.id));
   if (Object.keys(m.cards).length + newCards.size > MAX_CARDS) throw new HttpError(400, 'That is a lot of cards. Remove one you no longer use first.');
 
-  // Everything stored for the months this touches, so a repeat is recognised.
+  // Everything stored for the months this touches, so a repeat is recognized.
   const months = [...new Set(statements.flatMap((s) => s.rows.map((r) => r.date.slice(0, 7))))].sort();
   const raw = await store.mget(months.map(txKey));
   const docs = new Map(
@@ -277,7 +274,7 @@ export async function undoImport(store, id) {
   return true;
 }
 
-/* ---------------------------------------------------------------- Choices */
+/* Choices ------------------------------------------------------------------ */
 
 /** File a merchant under a category from now on; null puts it back to automatic. */
 export async function setRule(store, merchant, category) {

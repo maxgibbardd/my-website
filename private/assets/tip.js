@@ -1,5 +1,5 @@
 /*
- * tip.js — one tooltip for every chart and table on the private side.
+ * tip.js: one tooltip for every chart and table on the private side.
  * Shown on hover and on keyboard focus, placed above its target and kept
  * inside the window. Text only, like everything else that reaches the page.
  */

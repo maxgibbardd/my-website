@@ -1,18 +1,15 @@
 /*
- * finance.js — the personal ledger.
+ * finance.js: the personal ledger. Three things are stored:
  *
- * Three things are stored, and nothing is derived on the server:
- *   accounts            each is something owned (asset) or something owed (liability)
- *   balances            what an account stood at on a given day, entered by hand
+ *   accounts            something owned (asset) or something owed (liability)
+ *   balances            what an account stood at on a given day
  *   money in and out    two totals per calendar month
  *
- * Net worth, the cash-flow chart and every other number on the page are worked
- * out in the browser from these, so there is one set of sums and it is the one
- * under test in private/finance/lib/compute.js.
+ * Nothing is derived here. The browser works out net worth and everything else, in one
+ * tested place (private/finance/lib/compute.js).
  *
- * Money is whole cents everywhere. A balance is how much is in the account (or
- * owed on it) as a positive number; which side of the ledger it falls on comes
- * from the account's kind.
+ * Money is whole cents. A balance is a positive number, and the account's kind says
+ * which side of the ledger it's on.
  */
 
 import crypto from 'node:crypto';
@@ -31,7 +28,7 @@ const ACCOUNTS = 'fin:accounts';
 const FLOW = 'fin:flow';
 const hist = (id) => 'fin:hist:' + id;
 
-/* ------------------------------------------------------------- Validation */
+/* Validation --------------------------------------------------------------- */
 
 function cents(value, what, opts) {
   if (typeof value !== 'number' || !Number.isInteger(value) || Math.abs(value) > MAX_CENTS) {
@@ -84,7 +81,7 @@ function cleanAccount(input, base) {
   return out;
 }
 
-/* ------------------------------------------------------------------ Reads */
+/* Reads -------------------------------------------------------------------- */
 
 async function accounts(store) {
   return (await getJSON(store, ACCOUNTS)) || [];
@@ -146,7 +143,7 @@ export async function snapshot(store) {
   };
 }
 
-/* --------------------------------------------------------------- Accounts */
+/* Accounts ----------------------------------------------------------------- */
 
 export async function createAccount(store, input) {
   const list = await accounts(store);
@@ -215,7 +212,7 @@ export async function setBalances(store, input) {
   return { date: date, updated: entries.length };
 }
 
-/* ------------------------------------------------------- Money in and out */
+/* Money in and out --------------------------------------------------------- */
 
 export async function setFlowMonth(store, month, input) {
   month = cleanMonth(month);

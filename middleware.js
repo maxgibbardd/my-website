@@ -1,13 +1,12 @@
 /*
- * middleware.js — the door on /private.
+ * middleware.js: the door on /private.
  *
- * Runs on Vercel's edge before any file under /private is served. Without a
- * valid session cookie the visitor is sent to the login page and never receives
- * the apps themselves. The data has its own lock as well: every /api route
- * checks the same cookie, so this is the outer door, not the only one.
+ * Runs on Vercel's edge before any file under /private is served, and sends anyone without
+ * a valid session to the login page. It's the outer door, not the only one: every /api
+ * route checks the same cookie.
  *
- * Edge code cannot use node:crypto, hence Web Crypto here. The token format is
- * the one issued in api/_lib/auth.js: "v1.<expiry>.<nonce>.<hmac-sha256>".
+ * Edge code can't use node:crypto, hence Web Crypto. The token format is the one from
+ * api/_lib/auth.js: "v1.<expiry>.<nonce>.<hmac-sha256>".
  */
 
 export const config = {

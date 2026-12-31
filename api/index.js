@@ -1,12 +1,10 @@
 /*
- * /api — every private endpoint, in one function.
+ * index.js: every /api endpoint, in one function (vercel.json sends them all here). One
+ * function means one cold start for the whole private side, and stays well clear of the
+ * per-deployment limit.
  *
- * vercel.json sends /api/<anything> here. One function keeps the whole private
- * side inside a single cold start and well clear of the per-deployment function
- * limit as more apps are added.
- *
- * Nothing is served without a valid session except the routes marked `open`,
- * and those are the ones an outside service has to be able to call.
+ * Every route needs a valid session except the ones marked `open`, which an outside
+ * service or the login page has to be able to call.
  */
 
 import { openStore } from './_lib/store.js';
@@ -21,7 +19,7 @@ import * as market from './_lib/market.js';
 import * as bank from './_lib/simplefin.js';
 import * as spend from './_lib/spending.js';
 
-/* ------------------------------------------------------------------ Setup */
+/* Setup -------------------------------------------------------------------- */
 
 function missingConfig(env, store) {
   const missing = [];
@@ -46,7 +44,7 @@ function routePath(req) {
   };
 }
 
-/* ----------------------------------------------------------------- Routes */
+/* Routes ------------------------------------------------------------------- */
 
 const routes = [];
 function route(method, pattern, handler, opts) {
@@ -72,7 +70,7 @@ function match(method, parts) {
   return pathMatched ? { wrongMethod: true } : null;
 }
 
-/* Auth ------------------------------------------------------------------- */
+/* Auth --------------------------------------------------------------------- */
 
 route('GET', 'auth/session', async (c) => ({ authenticated: c.authed }), { open: true });
 
@@ -105,7 +103,7 @@ route(
   { open: true }
 );
 
-/* Workouts ---------------------------------------------------------------- */
+/* Workouts ----------------------------------------------------------------- */
 
 route('GET', 'workouts', async function (c) {
   await ensureSeed(c.store);
@@ -157,7 +155,7 @@ route('GET', 'export', async function (c) {
   return out;
 });
 
-/* Strava ----------------------------------------------------------------- */
+/* Strava ------------------------------------------------------------------- */
 
 function needStrava(c) {
   if (!strava.stravaConfigured(c.env)) {
@@ -232,7 +230,7 @@ route(
   { open: true }
 );
 
-/* Garmin ----------------------------------------------------------------- */
+/* Garmin ------------------------------------------------------------------- */
 
 route(
   'POST',
@@ -251,7 +249,7 @@ route(
   { open: true }
 );
 
-/* Finances ---------------------------------------------------------------- */
+/* Finances ----------------------------------------------------------------- */
 
 route('GET', 'finance', async (c) => Object.assign(await fin.snapshot(c.store), await bank.summary(c)));
 
@@ -349,7 +347,7 @@ route('GET', 'finance/export', async function (c) {
   return out;
 });
 
-/* Nightly sweep ---------------------------------------------------------- */
+/* Nightly sweep ------------------------------------------------------------ */
 
 route(
   'GET',
@@ -389,7 +387,7 @@ route(
   { open: true }
 );
 
-/* ---------------------------------------------------------------- Handler */
+/* Handler ------------------------------------------------------------------ */
 
 export default async function handler(req, res) {
   const env = process.env;

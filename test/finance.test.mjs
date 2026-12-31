@@ -14,7 +14,7 @@ async function signedIn(extra) {
 const book = async (c) => (await c.get('/api/finance')).json;
 const today = () => new Date().toISOString().slice(0, 10);
 
-/* -------------------------------------------------------------------- API */
+/* API ---------------------------------------------------------------------- */
 
 test('finance: every route is closed without a session', async function () {
   const c = client(baseEnv({ MG_DATA_FILE: await tempDataFile() }));
@@ -173,7 +173,7 @@ test('export: the whole ledger and the watchlist in one file', async function ()
   assert.deepEqual(out.json.watchlist.map((w) => w.symbol), ['BA', 'GOOGL', 'SPCX', 'LUNR']);
 });
 
-/* ------------------------------------------------------------------- Sums */
+/* Sums --------------------------------------------------------------------- */
 
 const acct = (kind, history) => ({ kind: kind, history: history, closed: false });
 
@@ -265,7 +265,7 @@ test('cash flow: savings rate is the share of income kept', function () {
   assert.equal(savingsRate({ in: 0, out: 50 }), null);
 });
 
-/* ----------------------------------------------------------------- Market */
+/* Market ------------------------------------------------------------------- */
 
 const quarter = (end, eps) => ({ end: end, reported: null, eps: eps, est: null });
 
@@ -306,7 +306,7 @@ test('valuation: no P/E without earnings, and the reason is kept', function () {
   assert.equal(trailingEps([quarter('a', 1), quarter('b', 1), quarter('c', 1)]), null);
 });
 
-/* ------------------------------------------------------------------ Money */
+/* Money -------------------------------------------------------------------- */
 
 test('money: what gets typed becomes whole cents', function () {
   assert.equal(parseMoney('$1,234.56'), 123456);

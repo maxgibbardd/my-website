@@ -1,56 +1,44 @@
 /*
- * places.js: where I've been. The map, the trip cards and each trip's journal
- * are built from this.
+ * places.js: where I've been, one object per stop, in the order I went. The globe
+ * and the trips are built from this. A place I came back to gets a second entry.
  *
- * One object per stop, in the order I went. A place I came back to (ending a
- * trip where it started) gets a second entry. Fields:
- *   name        what to call it on the map
- *   area        optional: the region or what it's near ("Tatra Mountains")
- *   country     used to name the trip ("Poland & Austria")
- *   code        optional: its airport code ("WAW"), shown on flights. Without
- *               one the flight shows the city's name.
- *   noAirport   optional: true for a stop with no airport, when a flight here
- *               leaves from it but I haven't said which airport. Better: add
- *               the airport to WAYPOINTS and the trip there as a step.
- *   lat, lon    decimal degrees (north and east are positive)
- *   when        "YYYY-MM", the month I was there
- *   by          how I got here from the stop before: "train", "bus", "plane",
- *               "car", "boat" or "walk". Leave it off the first stop.
- *   flight      for a leg by plane: { airline: 'LOT', aircraft: 'Boeing 787-9' }.
- *               Either can stay '' until I know it. The aircraft picks the plane
- *               drawn on the map (a 787 gets a wide-body, an ATR a turboprop).
- *               `photos` works in here too, for pictures out the window.
- *   photos      optional: my photos from here, files in travel/photos/:
- *               ['zakopane-1.jpg', { src: 'zakopane-2.jpg', caption: '...' }]
- *   story       my story from this place, in my words. "" until I write one.
- *   gettingHere my story from the trip here from the stop before. "" until I
- *               write one.
- *   unordered   optional: true on any stop of a trip whose order I don't
- *               remember; that trip shows its places but no route
- *   until       optional: "YYYY-MM", the last month of a long stay
- *   trip        optional: a name for the trip, if the countries don't say it
- *   from        optional, on a trip's first stop: how I got there from home,
- *               as steps { at, by, flight } through WAYPOINTS below. The first step
- *               is where I set off ({ at: 'home' }); the first stop's own `by`
- *               is how I reached it from the last step.
- *   back        optional, on a trip's last stop: how I got home, as steps
- *               { at, by }, ending with { at: 'home', by: ... }.
+ * Stops next to each other and a month or less apart make one trip. A trip that
+ * starts after this month shows as "Up next".
  *
- * Trips put themselves together: stops next to each other in this list, a
- * month or less apart, are one trip, and the route on the map follows the
- * order here. A trip that starts after this month shows as "Up next".
+ * Every stop:
+ *   name, country  the country also names the trip ("Poland & Austria")
+ *   lat, lon       decimal degrees, north and east positive
+ *   when           "YYYY-MM"
+ *   by             how I got here from the stop before: "train", "bus", "plane", "car",
+ *                  "boat" or "walk". Leave it off the first stop.
+ *   story          mine, in my words. "" until I write one.
+ *   gettingHere    the same, for the way here from the stop before
+ *
+ * When it applies:
+ *   flight         { airline, aircraft, photos } for a leg by plane. The aircraft picks
+ *                  the plane drawn on the globe. Either can stay '' until I know it.
+ *   photos         files in travel/photos/: 'x.jpg' or { src, alt, caption }
+ *   code           airport code, shown on flights in place of the city's name
+ *   noAirport      true for a stop with none, so a flight doesn't claim to use it
+ *   area           the region, or what it's near
+ *   until          "YYYY-MM", the last month of a long stay
+ *   trip           a name for the trip, if its countries don't say it
+ *   unordered      true if I don't remember the trip's order: places, but no route
+ *   from           on the first stop, the way there: steps { at, by, flight } through
+ *                  WAYPOINTS, starting at { at: 'home' }
+ *   back           on the last stop, the way home: the same, ending at 'home'
  */
 window.HOME = { name: 'Philadelphia', code: 'PHL', country: 'United States', lat: 39.9526, lon: -75.1652 };
 
-// Other homes, drawn as rings like Philadelphia. `private` hides the
-// coordinates on hover; the position is the lake, not the house.
+// Homes are rings, not trips. `private` hides the coordinates on hover, and the
+// position is the lake, not the house.
 window.HOMES = [
   window.HOME,
   { name: 'Canada home', country: 'Canada', meta: 'Canada', lat: 44.54, lon: -76.44, private: true }
 ];
 
-// Stopovers on the way to a trip and back. They get a small gray dot while
-// their trip is open, and don't count as places I've been.
+// Stopovers on the way to a trip and back. They show as small gray dots while their
+// trip is open, and don't count as places I've been.
 window.WAYPOINTS = {
   kingston: { name: 'Kingston', lat: 44.2312, lon: -76.486 },
   toronto: { name: 'Toronto', code: 'YYZ', lat: 43.6777, lon: -79.6248 },

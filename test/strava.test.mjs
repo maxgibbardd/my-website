@@ -57,6 +57,8 @@ async function connected(extra) {
 }
 
 const event = (id, aspect, extra) => Object.assign({ object_type: 'activity', object_id: id, aspect_type: aspect || 'create', owner_id: 4242, subscription_id: 901, event_time: 1 }, extra || {});
+/** A date `n` days back, for tests of a sync window, which counts from the real clock. */
+const daysAgo = (n) => new Date(Date.now() - n * 86400000).toISOString().slice(0, 10);
 const log = async (c) => (await c.get('/api/workouts')).json.workouts;
 
 test('connect: OAuth round trip, tokens encrypted at rest, webhook registered', async function (t) {
@@ -163,7 +165,7 @@ test('no duplicates: webhook and manual sync overlapping', async function (t) {
   const c = await connected();
   t.after(c.restore);
   await log(c);
-  for (let i = 0; i < 6; i++) fake.add(activity(5100 + i, 'Run', '2026-11-0' + (i + 1) + 'T07:00:00', { distance: 5000 + i }));
+  for (let i = 0; i < 6; i++) fake.add(activity(5100 + i, 'Run', daysAgo(i + 1) + 'T07:00:00', { distance: 5000 + i }));
   await Promise.all([c.post('/api/strava/sync', { days: 30 }), c.post('/api/strava/webhook', event(5103)), c.post('/api/strava/sync', { days: 30 })]);
   await c.post('/api/strava/sync', { days: 30 }); // anything a racer backed off from is picked up here
   const runs = (await log(c)).filter((w) => w.type === 'run');
@@ -323,8 +325,8 @@ test('sync: backfill reports what it did and survives Strava errors', async func
   const c = await connected();
   t.after(c.restore);
   await log(c);
-  for (let i = 1; i <= 9; i++) fake.add(activity(5200 + i, i % 2 ? 'Run' : 'Ride', '2026-11-0' + i + 'T07:00:00', { distance: 5000 }));
-  fake.add(activity(5299, 'Run', '2025-01-01T07:00:00', { distance: 5000 }));
+  for (let i = 1; i <= 9; i++) fake.add(activity(5200 + i, i % 2 ? 'Run' : 'Ride', daysAgo(i) + 'T07:00:00', { distance: 5000 }));
+  fake.add(activity(5299, 'Run', daysAgo(400) + 'T07:00:00', { distance: 5000 }));
 
   const out = (await c.post('/api/strava/sync', { days: 30 })).json.result;
   assert.equal(out.created, 9);

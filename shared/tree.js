@@ -1,28 +1,10 @@
 /*
- * tree.js — the fractal tree, ported from the original Processing sketch.
+ * tree.js: the original Processing fractal tree, ported to canvas.
  *
- * Faithful to the original:
- *   - two independent random offsets, so the tree is never symmetric
- *   - branch length ratio 0.67 per generation
- *   - recursion continues while len > minLen (the sketch used 2)
- *   - branch width mapped from length: map(len, h/5, 1, 12, 0.5)
- *   - rotation = PI * (x + y) * 4 / width + PI, driven by pointer position
- *   - clicking re-rolls both offsets in the range (-3, 3)
- *
- * Different from the original, on purpose:
- *   - draws to a 2D canvas sized in CSS pixels, scaled for device pixel ratio
- *   - redraws only when something actually changed, not every frame
- *   - optional scroll-driven growth front
- *   - honors prefers-reduced-motion by drawing once and standing still
- *   - optional steady mode (the Projects demo): the cursor over the canvas
- *     turns the tree just like the sketch (and only there), but the size and
- *     the trunk's place are worked out once
- *     per tree, over every angle the cursor can reach, instead of on every
- *     frame. So the trunk stays planted and the branches keep their widths
- *     (still thinning toward the tips) while the crown turns. The turn eases
- *     toward the cursor instead of jumping.
- *
- * No dependencies. Exposes window.FractalTree.
+ * Exposes window.FractalTree. What carried over, what changed and the options are
+ * in README.md. The projects page uses its steady mode: size and root are worked
+ * out once per tree, over every angle the cursor can reach, so the trunk stays
+ * planted while the crown turns.
  */
 (function (global) {
   'use strict';
@@ -93,8 +75,7 @@
     this.maxBranches = num(o.maxBranches, 16000);
     this.onDraw = typeof o.onDraw === 'function' ? o.onDraw : null;
     this.steady = !!o.steady;
-    // Start from the sketch's full re-roll range (-3, 3) instead of (-1, 1),
-    // for stranger shapes from the first tree on.
+    // Start from the sketch's re-roll range (-3, 3), not (-1, 1), for stranger shapes.
     this.wild = !!o.wild;
 
     // State
@@ -138,9 +119,8 @@
     }
 
     if (this.pointer && !this.reduced && this.steady) {
-      // Only the cursor over the tree's own canvas turns it, measured from
-      // the canvas's corner like the sketch's mouseX + mouseY. When the cursor
-      // leaves, the tree stays where it was. It eases toward each new angle.
+      // Only the cursor over the canvas turns the tree, measured from the canvas's
+      // corner like the sketch's mouseX + mouseY. When it leaves, the tree stays put.
       this._on(this.canvas, 'pointermove', function (ev) {
         var r = self.canvas.getBoundingClientRect();
         self._target = self._angleAt((ev.clientX - r.left) + (ev.clientY - r.top));
@@ -201,8 +181,7 @@
     });
   };
 
-  // The sketch's mapping from cursor position (x + y, from the canvas's
-  // corner) to the turn angle.
+  // The sketch's mapping from cursor position (x + y) to the turn angle.
   FractalTree.prototype._angleAt = function (xy) {
     return (Math.PI * xy * 4) / (this.width || 1) + Math.PI;
   };
@@ -294,19 +273,16 @@
     var dy = 0;
 
     if (this.steady) {
-      // Fit once per tree: walk it at angles across everything the cursor can
-      // produce and find how far it ever reaches from its root, sideways, up
-      // and down (it can curl below the root). Plant the root at the center,
-      // low enough for the deepest curl, and scale so the widest reach fits.
-      // The same scale and root hold for every frame until the next tree.
+      // Fit once per tree: walk it at every angle the cursor can produce and find how
+      // far it reaches from its root (it can curl below it). Center the root, low
+      // enough for the deepest curl, and scale so the widest reach fits.
       if (!this._fitted) {
         var rx = w * self.rootX, ry = h * self.rootY;
         var sides = [], ups = [], downs = [];
         var a0 = this._angleAt(0) * this.swing;
         var a1 = this._angleAt(w + h) * this.swing;
         var N = 160;
-        // Stopping a few generations early barely changes the reach but keeps
-        // this quick.
+        // Stopping a few generations early is much quicker and barely changes the reach.
         var coarse = Math.max(stop, h * self.trunk * 0.02);
         for (var k = 0; k <= N; k++) {
           var sd = 1, u = 1, dn = 0;
@@ -317,8 +293,8 @@
           }, a0 + (k / N) * (a1 - a0), coarse);
           sides.push(sd); ups.push(u); downs.push(dn);
         }
-        // Size for most angles rather than the single widest one, so the tree
-        // isn't tiny; a rare extreme pose can run off the edge of the window.
+        // Size for most angles, not the single widest, so the tree isn't tiny. A rare
+        // extreme pose can run off the edge.
         function most(list) {
           list.sort(function (p, q) { return p - q; });
           return list[Math.floor((list.length - 1) * 0.85)];

@@ -1,5 +1,6 @@
 /*
- * Call the API handler directly, the way the platform would, without a socket.
+ * harness.mjs: calls the API handler directly, the way the platform would, without a
+ * socket.
  */
 
 import { Readable } from 'node:stream';

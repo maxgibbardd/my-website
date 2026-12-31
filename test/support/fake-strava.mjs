@@ -1,6 +1,7 @@
 /*
- * A small imitation of the parts of Strava this site talks to: the OAuth token
+ * fake-strava.mjs: a stand-in for the parts of Strava this site talks to: the OAuth token
  * exchange, the activity list and detail endpoints, and webhook subscriptions.
+ *
  * Tests add activities to `state.activities` and watch what the site does.
  */
 

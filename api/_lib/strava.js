@@ -1,17 +1,13 @@
 /*
- * strava.js — the Strava connection.
+ * strava.js: the Strava connection. Three ways an activity gets into the log, each a
+ * safety net for the one before:
  *
- * Three ways an activity gets from Strava into the log, each a safety net for
- * the one before it:
+ *   webhook   Strava calls /api/strava/webhook seconds after an upload
+ *   on open   the app asks for anything new when it loads
+ *   nightly   a scheduled job sweeps the last few days
  *
- *   webhook   Strava calls /api/strava/webhook seconds after an upload.
- *   on open   The app asks for anything new when it loads.
- *   nightly   A scheduled job sweeps the last few days.
- *
- * All three end in ingestActivity(), so overlap between them cannot duplicate.
- *
- * Garmin reaches here too: with Garmin Connect set to share with Strava, a
- * watch upload shows up as a Strava activity whose device is the watch.
+ * All three end in ingestActivity(), so overlap can't duplicate. Garmin arrives this way
+ * too: a watch upload shared with Strava is an activity whose device is the watch.
  */
 
 import { getJSON, setJSON } from './store.js';
@@ -39,7 +35,7 @@ export function stravaConfigured(env) {
   return Boolean(env.STRAVA_CLIENT_ID && env.STRAVA_CLIENT_SECRET);
 }
 
-/* ------------------------------------------------------------------ Tokens */
+/* Tokens ------------------------------------------------------------------- */
 
 async function loadAuth(ctx) {
   return unseal(ctx.env.SESSION_SECRET, await ctx.store.get('strava:auth'));
@@ -84,7 +80,7 @@ async function api(ctx, path) {
   return res.json();
 }
 
-/* ------------------------------------------------------------------- OAuth */
+/* OAuth -------------------------------------------------------------------- */
 
 export async function authorizeUrl(ctx, origin) {
   const state = randomToken(18);
@@ -157,7 +153,7 @@ export async function status(ctx) {
   };
 }
 
-/* ----------------------------------------------------------------- Mapping */
+/* Mapping ------------------------------------------------------------------ */
 
 const SPORTS = {
   Run: 'run',
@@ -204,7 +200,7 @@ function positive(n, places) {
 
 /**
  * Strava activity (summary or detail) -> the shape ingestActivity() takes.
- * `distanceUnit` picks mile or kilometre splits.
+ * `distanceUnit` picks mile or kilometer splits.
  */
 export function mapActivity(a, distanceUnit) {
   const sport = a.sport_type || a.type || 'Workout';
@@ -291,7 +287,7 @@ export function mapActivity(a, distanceUnit) {
   };
 }
 
-/* -------------------------------------------------------------------- Sync */
+/* Sync --------------------------------------------------------------------- */
 
 async function distanceUnit(ctx) {
   const settings = (await getJSON(ctx.store, 'settings')) || {};
@@ -340,7 +336,7 @@ export async function sync(ctx, opts) {
   return result;
 }
 
-/* ----------------------------------------------------------------- Webhook */
+/* Webhook ------------------------------------------------------------------ */
 
 export async function subscribe(ctx, origin) {
   const existing = await getJSON(ctx.store, 'strava:sub');

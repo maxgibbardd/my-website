@@ -1,20 +1,16 @@
 /*
- * books.js: what's on the shelf, in reading order (left to right).
+ * books.js: what's on the shelf, in reading order.
  *
- * To add a book, add an object. Fields:
- *   title, author   as on the cover
- *   when            the timeline label it sits under. Books with the same label
- *                   sit together; labels appear in the order they first show up.
- *   status          "read", "reading" or "next"
- *   where           optional, how far along ("Almost done", "Halfway")
- *   about           one plain line on what the book is
- *   note            my own thoughts, in my words, without quote marks (the page
- *                   adds them, and signs it "– Me"). When there is one, it shows
- *                   in place of the about line. Leave it "" until I write one.
- *   height, pages   the real book, roughly: height in inches and page count.
- *                   The spine's height and thickness (and the cover on the
- *                   desk) are drawn to scale from these.
- *   color           the spine and cover color; ink is the text color on it
+ * One object per book:
+ *   title, author  as on the cover
+ *   when           the label it sits under on the shelf; books that share one sit together
+ *   status         "read", "reading" or "next"
+ *   where          optional: how far along ("Almost done", "Halfway")
+ *   about          one plain line on what the book is
+ *   note           my own take, without quote marks (the page adds them and signs it).
+ *                  Shows in place of about. "" until I write one.
+ *   height, pages  the real book, in inches and pages. Sets its size on the shelf and desk.
+ *   color, ink     the spine and cover, and the text on them
  */
 window.BOOKS = [
   {

@@ -284,7 +284,7 @@ test('watchlist: removing a company forgets its data', async function () {
   assert.deepEqual((await market.view(c)).items, []);
 });
 
-/* ------------------------------------------------------------ Through HTTP */
+/* Through HTTP ------------------------------------------------------------- */
 
 async function site(extra) {
   const c = client(baseEnv(Object.assign({ MG_DATA_FILE: await tempDataFile(), ALPHA_VANTAGE_KEY: 'av-test-key', ALPHA_VANTAGE_BASE: av.base, ALPHA_VANTAGE_GAP_MS: '0', CRON_SECRET: 'cron-secret-cron-secret' }, extra || {})));

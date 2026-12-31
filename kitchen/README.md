@@ -1,32 +1,33 @@
 # Kitchen
 
-The cookbook, at `/kitchen/`. It used to be its own repo (`maxgibbardd/cookbook-site`) and moved in here as a section of the site. It keeps its own look: a cook's notebook open on the counter (a paper sheet, a red margin rule, pencil marks, a rosemary sprig). The decisions behind it are in `DESIGN.md`; read that before changing how the page looks.
+The cookbook. Live at [`/kitchen/`](https://www.maxgibbard.com/kitchen/). It looks like a cook's notebook open on the
+counter; [`DESIGN.md`](DESIGN.md) says why.
 
-A single-page recipe site. Everything lives in `index.html`: the styles, the app code, and the recipe
-data itself as `SEED_RECIPES` and `SEED_PLANS` near the top of the script.
+| File | What it does |
+| --- | --- |
+| `index.html` | The whole app: styles, code, and the recipes (`SEED_RECIPES` and `SEED_PLANS`) |
+| `photos/` | Dish photos, in a folder per recipe |
+| `r/`, `share/` | A share page and preview card per recipe. Generated, don't edit |
+| `tools/` | The script that makes them (not deployed) |
 
-No build step, no dependencies. Open `index.html` in a browser and it works.
+## What it does
 
-## What the site does
-
-- Recipes scale with the serving stepper; amounts are re-rendered as fractions
-- Ingredients check off into a basket bar that fills as you shop
-- Step numbers tap to mark done
-- Steps with a time get a countdown timer; the tray at the bottom right tracks running timers
-- The plate row under the title shows every dish with a photo and loops forever. It drifts very slowly on its own and stops while you drag, swipe or scroll it
-- The index filters by course and searches dish names, descriptions and ingredients
-- "Feed me something" opens a random recipe
-- Keeps the screen awake while cooking, where the browser allows it
+- **Scales** ingredients with the servings, and shows amounts as fractions.
+- **Checks off** ingredients into a basket bar, and steps by tapping their number.
+- **Times** any step that has a time. Running timers sit in a tray on every screen.
+- **Finds** a dish by course, by searching names, descriptions and ingredients, or with "Feed me something" at random.
+- **Keeps the screen awake** while cooking, where the browser allows it.
 
 ## Adding a recipe
 
-Add an object to `SEED_RECIPES`. The shape:
+Add an object to `SEED_RECIPES`, then rebuild the share pages (below). The list is one line of strict JSON, because the
+script that makes the cards parses it, so quote the keys. Spread out, a recipe looks like this:
 
 ```js
 {
   id: "spinach-tomato-pepper-quiche",   // unique, used as the URL hash
   title: "Spinach, Tomato and Red Pepper Quiche",
-  category: "Mains",                     // becomes a filter chip
+  category: "Mains",                     // picks the course color
   description: "One line for the card.",
   time: "About 1 hr 20 min",
   baseServings: 4,                       // amounts scale from this
@@ -43,43 +44,28 @@ Add an object to `SEED_RECIPES`. The shape:
 }
 ```
 
-Notes on the fields:
-
-- `unit` must be one of the units in the `UNITS` map, or leave it off and fold the counting noun
-  into `name` ("3 garlic cloves" is `{ amount: 3, name: "garlic cloves" }`)
-- `group` starts a labeled section in the ingredient list and carries down until it changes
-- `minutes` on a step is what creates the timer button
-- `category` picks the course color from the `COURSES` map (Soups paprika, Bowls turmeric, Mains
-  aubergine, and so on). A new course needs an entry there and in `tools/share-cards.mjs`
-
-Optional fields for a fuller recipe page:
-
-- `photos`: `[{ src, thumb?, alt, caption? }]`. Files live in `photos/<recipe-id>/`. The first photo
-  is the card image and the page hero; more than one adds a thumbnail strip. Tap opens full size.
-- `photo` on a step: an index into `photos`, shown inline under that step
-- `cue` on a step: a "Ready when" doneness cue
-- `tip` on a step: a technique tip
-- `intro`: a short "before you start" paragraph above the steps (line breaks become paragraphs)
-- `equipment`: a list shown under the ingredients
+| Field | Notes |
+| --- | --- |
+| `category` | A new course needs a color in `COURSES`, here and in `tools/share-cards.mjs` |
+| `unit` | One from the `UNITS` map. Otherwise leave it off: `{ amount: 3, name: "garlic cloves" }` |
+| `group` | Starts a labeled section in the ingredients, down to the next one |
+| `minutes` (step) | Adds a timer |
+| `cue`, `tip` (step) | A "Ready when" cue, and a technique tip |
+| `photo` (step) | An index into `photos`, shown under that step |
+| `photos` | `[{ src, thumb?, alt, caption? }]`, in `photos/<recipe-id>/`. The first is the plate and the hero |
+| `intro` | A short paragraph above the steps |
+| `equipment` | A list under the ingredients |
 
 ## Share links
 
-Link previews can't see the `#id` part of a URL, so each recipe also gets a page at `/kitchen/r/<id>/`
-with its own preview card. That page forwards visitors to `/kitchen/#<id>`. The Share button on a recipe uses it.
+Link previews can't see the `#id` in a URL, so each recipe also has a page at `/kitchen/r/<id>/` with its own preview
+card. It forwards to `/kitchen/#<id>`, and the Share button uses it.
 
-After adding or changing a recipe, rebuild the share pages and cards and commit what changed in
-`r/` and `share/`. From the top of the repo:
+After adding or changing a recipe, rebuild them and commit what changed in `r/` and `share/`. This needs
+[Playwright](https://playwright.dev) with Chromium:
 
 ```sh
-cd kitchen/tools && npm install && cd ..
-node tools/share-cards.mjs
+cd kitchen/tools
+npm install && npm install --no-save playwright && npx playwright install chromium
+npm run cards
 ```
-
-The card layout is in `tools/share-cards.mjs` and matches the page: the first photo taped down
-on the left, the title on a notebook page on the right with a pencil underline in the course color.
-Recipes without a photo get a rosemary sprig on an empty paper square instead.
-
-## Deploying
-
-It deploys with the rest of the site: push to `main` and Vercel redeploys. `kitchen/tools/` isn't
-uploaded (see `.vercelignore`).

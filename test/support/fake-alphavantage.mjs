@@ -1,8 +1,8 @@
 /*
- * A small imitation of Alpha Vantage's /query endpoint, limited to what the
- * site uses and answering in the shapes the real service was seen to return in
- * November 2026: CSV for daily prices, JSON for earnings, balance sheets and
- * symbol search, and a JSON notice under "Information" when it refuses.
+ * fake-alphavantage.mjs: a stand-in for Alpha Vantage's /query endpoint, answering in the
+ * shapes the real service returned in November 2026: CSV for daily prices, JSON for
+ * earnings, balance sheets and symbol search, and a notice under "Information" when it
+ * refuses.
  *
  * Tests set companies with `set`, then turn on the ways it can say no.
  */

@@ -1,27 +1,12 @@
 /*
- * folio-demo.js: a working miniature of Folio inside the Folio project.
+ * folio-demo.js: a working miniature of Folio, inside the Folio project.
  *
- * In Folio's own tokens (projects.css, under .fo): Inter, its light and dark
- * palettes, its toolbar and status bar. What works, the way it does in the app:
- *   - type anywhere on the page; the status bar counts words, and the words
- *     in a selection when there is one
- *   - Markdown-style shortcuts at the start of a line: "# " "## " headings,
- *     "- " bullets, "1. " numbers, "[ ] " checklist, "> " quote
- *   - bold, italic, underline, strikethrough, lists from the toolbar
- *   - Paragraph style (Normal text, Title, Heading 1 to 4) and Font menus,
- *     with the same choices as the app (P17)
- *   - hover labels on every button with its keyboard shortcut, and the
- *     shortcuts themselves, matching Folio's menus (P18)
- *   - the outline sidebar, built from the headings; click one to jump to it
- *   - light and dark appearance
- *   - focus mode: the rest of this site fades away, the toolbar and status bar
- *     go, and Esc brings everything back
- *   - checklist items tick when you click their box
+ * It works the way the app does: typing with a live word count, Markdown shortcuts
+ * at the start of a line, the toolbar with its menus, hover labels and keyboard
+ * shortcuts, an outline built from the headings, light and dark, and focus mode
+ * (Esc to leave). Its look is in projects.css, under .fo.
  *
- * It starts with one line showing off the four marks (italic, underline, bold,
- * strikethrough), each already applied; clear it and the placeholder shows.
- * What you type is kept in this browser (localStorage) so it's still there
- * next visit, and is never sent anywhere.
+ * What you type is kept in this browser (localStorage) and never sent anywhere.
  */
 (function () {
   'use strict';
@@ -39,9 +24,8 @@
   var savedEl = root.querySelector('[data-fo-saved]');
   var scroller = root.querySelector('.fo-scroll');
 
-  // The page a first visit opens on. The same tags the toolbar makes, so the
-  // buttons light up when the caret is in one. (The key moved to -v2 when this
-  // was added, so older blank saves don't hide it.)
+  // The page a first visit opens on. The same tags the toolbar makes, so the buttons
+  // light up. (The key is -v2 so older blank saves don't hide it.)
   var START = '<p>Text can be <i>italicized</i>, <u>underlined</u>, <b>bolded</b>, or <s>strikethrough</s>.</p>';
   var KEY = 'folio-demo-v2';
   var saved = null;
@@ -78,7 +62,7 @@
     buildOutline();
   }
 
-  /* Outline ------------------------------------------------------------------ */
+  /* Outline ---------------------------------------------------------------- */
 
   function buildOutline() {
     if (outline.hidden) return;
@@ -106,7 +90,7 @@
     buildOutline();
   });
 
-  /* Toolbar ------------------------------------------------------------------ */
+  /* Toolbar ---------------------------------------------------------------- */
 
   root.querySelectorAll('[data-cmd]').forEach(function (b) {
     b.addEventListener('mousedown', function (ev) { ev.preventDefault(); }); // keep the selection
@@ -136,8 +120,8 @@
     }
   });
 
-  // Put the selection back in the page if a menu or button took it away.
-  // While you're still typing in the page, the live selection wins.
+  // Put the selection back if a menu or button took it. While you're typing in the
+  // page, the live selection wins.
   function restoreSelection() {
     var sel = window.getSelection();
     var live = document.activeElement === page && sel.rangeCount && page.contains(sel.anchorNode);
@@ -149,7 +133,7 @@
     }
   }
 
-  /* Markdown-style shortcuts ------------------------------------------------- */
+  /* Markdown-style shortcuts ----------------------------------------------- */
 
   function blockOf(node) {
     while (node && node !== page) {
@@ -188,7 +172,7 @@
     placeCaret(el);
   }
 
-  // Inside the page, Heading 1 to 3 are h2 to h4, since this page already has its own h1.
+  // Heading 1 to 3 are h2 to h4 here, since the page around it has its own h1.
   var RULES = [
     [/^###$/, 'h4'], [/^##$/, 'h3'], [/^#$/, 'h2'],
     [/^[-*]$/, 'ul'], [/^1\.$/, 'ol'], [/^\[ ?\]$/, 'check'], [/^>$/, 'blockquote']
@@ -236,10 +220,9 @@
     }
   });
 
-  /* Paragraph style and Font menus (P17) ----------------------------------- */
+  /* Paragraph style and Font menus ----------------------------------------- */
 
-  // Same choices as the app. Inside this page Heading 1 to 4 are h2 to h5,
-  // since the page around it already has its own h1.
+  // The app's own choices. Heading 1 to 4 are h2 to h5 here (see RULES).
   var STYLES = [
     { key: 'p', label: 'Normal text', tag: 'P', kbd: 'Mod+Alt+0', css: 'font-size:14px' },
     { key: 'title', label: 'Title', tag: 'P', cls: 'fo-t', css: 'font-size:20px;font-weight:600' },
@@ -426,7 +409,7 @@
     }
   }, true);
 
-  /* Hover labels and keyboard shortcuts (P18) ------------------------------- */
+  /* Hover labels and keyboard shortcuts ------------------------------------ */
 
   var isMac = /Mac|iPhone|iPad|iPod/.test(navigator.platform || navigator.userAgent);
 
@@ -524,10 +507,9 @@
     refreshState();
   });
 
-  /* Appearance and focus ------------------------------------------------------ */
+  /* Appearance and focus --------------------------------------------------- */
 
-  // Folio opens in whatever theme the site is in, and follows the site's
-  // switch (P10). Its own button still flips it on its own.
+  // Opens in the site's theme and follows its switch. Its own button flips it alone.
   function setTheme(dark) {
     root.setAttribute('data-theme', dark ? 'dark' : 'light');
     themeBtn.setAttribute('aria-label', dark ? 'Switch Folio to light appearance' : 'Switch Folio to dark appearance');

@@ -1,14 +1,12 @@
 /*
- * finance.css — the finance page. A ledger: paper ground, dark ink, ruled
- * lines, totals with a double rule under them. It uses the kit's components
- * (/private/assets/app.css) and gives them its own palette by redefining the
- * kit's tokens here.
+ * finance.css: a ledger. Paper ground, dark ink, ruled lines, and a double rule under
+ * the totals. The kit's components (/private/assets/app.css) with their tokens
+ * redefined here.
  *
- * Three inks carry meaning and they mean the same thing everywhere on the
- * page: blue is what is owned or comes in, red is what is owed or goes out,
- * and black is what is left, as in "in the black". Blue and red were checked
- * as a pair on this paper for contrast and colour-blind separation; black is
- * told from both by how dark it is rather than by hue.
+ * Three inks mean the same thing everywhere on the page: blue is owned or coming in,
+ * red is owed or going out, black is what's left. Blue and red were checked as a pair
+ * on this paper for contrast and color-blind separation; black stands apart by how
+ * dark it is.
  */
 
 :root {
@@ -68,7 +66,7 @@ body {
   display: none;
 }
 
-/* Keys: the small swatches that say which colour is which ------------------ */
+/* Keys: the small swatches that say which color is which ------------------- */
 
 .key,
 .key-line,
@@ -1343,11 +1341,11 @@ input.is-bad {
   }
 }
 
-/* Spending ------------------------------------------------------------------
- * Money going out is the red ink here as everywhere on the page. The one other
- * colour is the subscription badge: the kit's green when a payment is on time,
- * amber when the next one is overdue, and faint ink once it is taken as gone.
- */
+/* Spending ----------------------------------------------------------------- */
+
+/* Red ink, as everywhere on the page. The one other color is the subscription badge:
+   green when a payment is on time, amber when the next is overdue, faint once it's
+   taken as gone. */
 
 .sp-tiles {
   display: grid;
@@ -1475,7 +1473,7 @@ input.is-bad {
   padding: 2px 2px 10px 16px;
 }
 
-/* Subscriptions -------------------------------------------------------------- */
+/* Subscriptions ------------------------------------------------------------ */
 
 .subs {
   margin: 14px 0 0;
@@ -1611,7 +1609,7 @@ input.is-bad {
   color: var(--ink-mute);
 }
 
-/* Statements, by card ---------------------------------------------------- */
+/* Statements, by card ------------------------------------------------------ */
 
 .stmt-cards {
   display: grid;

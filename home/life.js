@@ -1,61 +1,43 @@
 /*
- * life.js: what lives in and around the homepage tree. grove.js draws the
- * tree; this draws, on the same canvas, the things you notice after a moment:
+ * life.js: what lives in and around the homepage tree, drawn on its canvas.
  *
- *   - Leaves hang from each section's twigs, tinted by section (Travel ochre,
- *     Training apricot, Projects green, Kitchen paprika, Library plum), so the
- *     crown quietly shows where each part is. They sway, shiver when their
- *     section is touched, and bud in one section at a time on load.
- *   - Now and then a leaf lets go, rocks down through the air, and lands on
- *     the ground or in the pond, where it floats for a while. A new leaf buds
- *     where it was.
- *   - When the page opens, five animals arrive on the tree, one per section, and
- *     each one lights its section and name as it lands. Each is a
- *     quiet hint at what's there: an Arctic tern (Travel, the longest migration
- *     there is), a hummingbird (Training, all speed), a red-bellied woodpecker
- *     (Projects, always building), a black squirrel with an acorn (Kitchen, the
- *     gatherer) and an owl (Library).
- *   - The tern leaves after a while and the hummingbird comes and goes; the
- *     others live here. The squirrel buries its acorn, and digging it up (the
- *     bump is a real button) has it buried again.
- *   - Going to a section and back finds everyone where they were.
+ *   - Leaves, tinted by section. They sway, fall now and then, and grow back.
+ *   - Five animals, one per section, that arrive when the page opens and light
+ *     their section as they land. Who they are and what they do: README.md.
  *
- * Nothing covers the labels. With prefers-reduced-motion the leaves hang still,
- * nothing falls, the owl and woodpecker sit still and the others stay away.
- * A pond and grass are in here too, switched off in FEATURES.
+ * Going to a section and back finds everyone where they were. Nothing covers
+ * the names. With prefers-reduced-motion everything holds still, and only the
+ * animals that perch are there.
  *
- * Colors: --leaf-<section>, --pond-top, --pond-deep, --pond-line, --reed,
- * --stone from home.css. Animals keep their own natural colors.
- *
- * Interface used by grove.js: reset(), colors(), update(view), under(ctx,
- * view), over(ctx, view), busy().
+ * Used by grove.js: reset(), colors(), update(view), under(ctx, view),
+ * over(ctx, view), busy(). Leaf and pond colors come from home.css; the animals
+ * keep their natural ones.
  */
 (function (global) {
   'use strict';
 
   var NAMES = ['travel', 'training', 'projects', 'kitchen', 'library'];
   var PER_SECTION = [24, 21, 30, 24, 22]; // twigs carrying leaves, per section
-  // Each piece can be switched off on its own, here or with ?off=owl,squirrel
-  // in the URL to see the page without them.
+  // Switch any piece off here, or in the URL with ?off=owl,squirrel.
   var FEATURES = {
     leaves: true,      // section-colored leaves
-    falling: true,      // leaves that fall, land, float (needs leaves)
-    pond: false,       // pond with reeds and stones
-    grass: false,       // grass tufts on the ground
+    falling: true,     // leaves that fall and land (needs leaves)
+    pond: false,       // a pond with reeds and stones
+    grass: false,      // grass tufts on the ground
     owl: true,
     woodpecker: true,
     squirrel: true,
-    bird: false,       // the Library's bird visiting
-    acorn: true,      // the squirrel buries an acorn you can dig up (needs arrival)
+    bird: false,       // a visit from the Library's bird
+    acorn: true,       // the squirrel buries an acorn you can dig up (needs arrival)
     feeder: true,      // the hummingbird's feeder (needs arrival)
-    arrival: true      // the five animals that arrive when the page opens
+    arrival: true      // the animals fly and run in when the page opens
   };
   ((/[?&]off=([\w,]+)/.exec(global.location.search) || [])[1] || '').split(',').forEach(function (k) {
     if (k in FEATURES) FEATURES[k] = false;
   });
   if (!FEATURES.leaves) FEATURES.falling = false;
   if (!FEATURES.arrival) FEATURES.feeder = FEATURES.acorn = false;
-  // For checking: ?visit=squirrel|bird|fall|hummer makes that happen right away and often.
+  // For checking: ?visit=squirrel|bird|fall|hummer makes it happen right away, and often.
   var FORCE = (/[?&]visit=(\w+)/.exec(global.location.search) || [])[1] || '';
 
   function hash(a, b) {
@@ -84,7 +66,7 @@
     return [c[0] + (255 - c[0]) * k, c[1] + (255 - c[1]) * k, c[2] + (255 - c[2]) * k];
   }
 
-  /* Animal drawings, as path data in their own small coordinate boxes. ---- */
+  /* Animal drawings, as path data in their own small coordinate boxes ------ */
 
   var P = typeof Path2D !== 'undefined' ? function (d) { return new Path2D(d); } : null;
 
@@ -212,14 +194,14 @@
       return 1;
     }
 
-    /* Place everything once the tree knows its size. -------------------- */
+    /* Place everything once the tree knows its size ------------------------ */
     function anchor(v) {
       need = false;
       var t = v.t, first = !flock && !kept, wasOwl = owl, wasPecker = pecker;
       if (kept) born = t - 60;   // back from another page: nothing buds or arrives again
       reduced = v.reduced;
       K = clamp(v.scale / 1.6, 0.72, 1.6);
-      L = clamp(v.scale * 7.4, 10, 21);       // leaf length (was scale * 6, 8 to 17)
+      L = clamp(v.scale * 7.4, 10, 21);       // leaf length
       var twig = clamp(v.scale * 6, 8, 17);  // sets which generation of twig carries them
       leaves = []; fallers = []; ripples = [];
 
@@ -275,9 +257,8 @@
       owl = FEATURES.owl ? placeOwl(v) : null;
       if (owl && wasOwl) ['blinkAt', 'look', 'tilt', 'tiltTo', 'nextTilt', 'landed', 'from'].forEach(function (f) { owl[f] = wasOwl[f]; });
       pecker = !FEATURES.woodpecker ? null : wasPecker || { at: 0.7, side: 1, act: '', from: 0, until: 0, next: born + rand(4, 9), up: true, hopFrom: 0.5, hopTo: 0.5, hopT: 1, landed: -9, phase: 0 };
-      // With the arrival on, the squirrel's own visits start after it, and the
-      // visiting bird waits until the others have gone. A resize (or the fonts
-      // arriving) re-anchors everything, so whoever is mid-visit carries on.
+      // With the arrival on, the squirrel's and the bird's own visits start after
+      // it. A resize re-anchors everything, so whoever is mid-visit carries on.
       if (!squirrel && FEATURES.squirrel && !FEATURES.acorn) squirrel = { state: 'away', next: born + (FORCE === 'squirrel' ? 1.5 : FEATURES.arrival ? rand(45, 60) : rand(14, 24)), up: !FEATURES.arrival };
       if (!bird && FEATURES.bird) bird = { state: 'away', next: born + (FORCE === 'bird' ? 1 : FEATURES.arrival ? rand(34, 48) : rand(22, 34)) };
       feeder = FEATURES.feeder ? placeFeeder(v) : null;
@@ -289,10 +270,10 @@
       nextFall = (first ? born : t) + (FORCE === 'fall' ? 2 : rand(4, 7));
     }
 
-    /* Leaving for a section and coming back: where everyone is goes into
-       this tab's session storage as the page closes, and they're put back in the
-       same places when it opens again. Times are kept as "so long ago". A reload,
-       a new tab or half an hour away starts the day over. */
+    /* Leaving for a section and coming back: where everyone is goes into session
+       storage as the page closes, and they're put back there when it reopens.
+       Times are kept as "so long ago". A reload, a new tab or half an hour away
+       starts over. */
     var KEEP = 'grove-life', STALE = 30 * 60e3;
     var CLOCKS = ['t0', 't1', 'at', 'landed', 'next', 'next2', 'nextSip', 'nextHop', 'nextTilt', 'back', 'picked', 'blink', 'flick', 'blinkAt', 'from', 'until', 'nudge'];
     var kept = null;
@@ -341,9 +322,8 @@
       });
     }
 
-    /* The arrival. One animal per section, landing left to right
-       like reading the menu. The tern and the hummingbird visit and go, the
-       squirrel slips off into the leaves, and the owl and the woodpecker stay. */
+    /* The arrival: one animal per section. The tern and the hummingbird visit and
+       go; the squirrel, the owl and the woodpecker stay. */
     function makeFlock() {
       return [
         // One at a time: each sets off as the one before is nearly down, and
@@ -577,11 +557,10 @@
       }
     }
 
-    /* The tern's wingbeat. Rates are measured ones: a common tern, near
-       enough the same bird, beats 3.7 times a second (Wakeling & Hodgson 1992).
-       Quickest at take-off, as in pigeons (Berg & Biewener 2010).
-       beat() moves it on; phase 0 is the top of the stroke, the first half is
-       the downstroke. brake and push run 0 to 1 for landing and taking off. */
+    /* The tern's wingbeat, at measured rates: a common tern, close enough, beats 3.7
+       times a second (Wakeling & Hodgson 1992), and quicker at take-off, as pigeons
+       do (Berg & Biewener 2010). Phase 0 is the top of the stroke and the first half
+       is the downstroke. brake and push run 0 to 1, for landing and taking off. */
     function beat(b, t, brake, push, rate) {
       var dt = clamp(t - (b.at || t), 0, 0.05);
       b.at = t;
@@ -651,11 +630,10 @@
         b.face = i === 3 ? -1 : 1;
         b.tilt = i === 4 ? lerp(-0.6, feeder ? 0.12 : -0.24, u) : lerp(-0.15, -0.6, u);
       },
-      // In from the right the way woodpeckers fly: five or so quick beats,
-      // then wings shut and a coast through the air like a thrown ball, and
-      // again; then up from below to meet the bark. Timings are a hairy
-      // woodpecker's, the same weight: 12.2 beats a second, 0.44 s flapping,
-      // 0.42 s coasting (Tobalske 1996).
+      // The way woodpeckers fly: a few quick beats, then wings shut and a coast,
+      // over and over, then up from below to meet the bark. Timings are a hairy
+      // woodpecker's, the same weight: 12.2 beats a second, 0.44 s flapping, 0.42 s
+      // coasting (Tobalske 1996).
       pecker: function (v, b, t, k) {
         var FLAP = 0.44, COAST = 0.42, s = k * b.dur, e = 1 - Math.pow(1 - k, 1.45), wasX = b.x, wasY = b.y;
         var turn = s < FLAP ? [s / FLAP, 1] : s < FLAP + COAST ? [(s - FLAP) / COAST, -1] : s < 2 * FLAP + COAST ? [(s - FLAP - COAST) / FLAP, 1] : [0, 0];
@@ -671,9 +649,9 @@
         b.roll = b.roll == null ? to : lerp(b.roll, to, 0.35);
         if (k >= 1) b.roll = LEAN;
       },
-      // Quietly: three slow beats, a long glide on level wings, then up from
-      // below the branch, wings wide, to stop just as it gets there. The beat is
-      // a great horned owl's: 4 a second (Beratlis et al. 2020).
+      // Three slow beats, a long glide on level wings, then up from below the branch
+      // with wings wide, to stop just as it gets there. It beats 4 times a second,
+      // as great horned owls do (Beratlis et al. 2020).
       owl: function (v, b, t, k) {
         var s = k * b.dur, e = 1 - Math.pow(1 - k, 1.8), wasX = b.x, wasY = b.y;
         b.x = curve(v.W + 70, lerp(v.W, b.px, 0.45), b.px + 84 * K, b.px, e);
@@ -819,7 +797,7 @@
       return best;
     }
 
-    /* Per-frame update. ------------------------------------------------- */
+    /* Per-frame update ----------------------------------------------------- */
     function update(v) {
       var t = v.t;
       if (!born) born = t || 0.001;
@@ -1116,7 +1094,7 @@
       }
     }
 
-    /* Drawing ----------------------------------------------------------- */
+    /* Drawing -------------------------------------------------------------- */
 
     function under(ctx, v) {
       if (need) return;
@@ -1576,10 +1554,9 @@
       ctx.restore();
     }
 
-    // A black squirrel, the kind all over southern Ontario: an eastern gray in its
-    // black coat. No pale belly, no ear tufts, and in the light the black is
-    // really a very dark brown, rustier in the tail. By night the coat is drawn
-    // a little lighter, with a soft sheen, so it shows against the dark.
+    // A black squirrel, common across southern Ontario: an eastern gray in a black
+    // coat, which in the light is a very dark brown. In dark mode it's drawn a
+    // little lighter, so it shows.
     function paintSquirrel(ctx, bob, stretch, tailSw, paw) {
       var night = col.ground[0] + col.ground[1] + col.ground[2] < 380;
       var coat = night ? '#51463f' : '#2c2623', dark = night ? '#463b34' : '#231e1b', rust = night ? '#5c4637' : '#3d2d25';
@@ -1643,7 +1620,7 @@
       ctx.restore();
     }
 
-    /* The arrival's animals ----------------------------------------------- */
+    /* The arrival's animals ------------------------------------------------ */
 
     // Move to the animal, feet at the origin, facing the way it's going, with a
     // little squash as it lands.
@@ -1666,8 +1643,8 @@
         if (b.fly) {
           w = stroke(b);
           if (b.state === 'out') w = between(SHUT, w, ease((t - b.t0) / 0.16));   // opening as it springs off
-          // The wings only hold it up on the way down, so the body sinks and
-          // rises a little with each beat: about g over the square of the rate.
+          // The wings only hold it up on the way down, so the body bobs with each
+          // beat: about g over the square of the rate.
           bob = 2.6 * Math.sin(b.phase) * (1 - 0.5 * b.brake);
         } else if (open) {
           // Wings held high for a moment after it lands, then folded away.
@@ -1710,10 +1687,9 @@
         else { fill(ctx, TERN.folded, '#a0a5a3'); fill(ctx, TERN.tip, '#646766'); }
         ctx.restore();
 
-        // One wing in three dimensions, side 1 nearer you and -1 beyond: an arm
-        // from the shoulder to the wrist and a longer hand out to the tip. To
-        // scale with the body, a tern's wings span more than twice its length.
-        // Seen from the side, a touch from in front and above.
+        // One wing in three dimensions (side 1 nearer you, -1 beyond): an arm to the
+        // wrist and a longer hand to the tip. To scale, a tern's span is more than
+        // twice its length. Seen from the side, a touch from in front and above.
         function wing(side) {
           var ARM = 24, HAND = 37, CA = 0.955, SA = 0.296, CE = 0.976, SE = 0.218;
           function see(x, y, z) {

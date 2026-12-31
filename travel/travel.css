@@ -1,9 +1,9 @@
-/* travel.css: the house's masthead and Fraunces, in this room's colors. The
-   espresso of the masthead fades into a deep evergreen night, and the globe
-   floats on it: a slightly lighter sea, sand-tinted land, places and flights
-   in sunset orange. In light mode: sun-bleached paper, teal land, terracotta.
-   Words are Fraunces; codes, dates and numbers are IBM Plex Mono, like an
-   airport board. */
+/*
+ * travel.css: the espresso masthead fades into a deep evergreen night, with sand
+ * land and sunset-orange places. Light mode is sun-bleached paper, teal land and
+ * terracotta. Words are Fraunces; codes, dates and numbers are IBM Plex Mono, like
+ * an airport board.
+ */
 
 body.travel {
   --top: #1b140f;
@@ -144,7 +144,7 @@ body.travel {
   letter-spacing: -0.02em;
 }
 
-/* The globe -------------------------------------------------------------- */
+/* The globe ---------------------------------------------------------------- */
 
 .atlas {
   margin-top: 0;
@@ -176,7 +176,7 @@ body.travel {
   cursor: pointer;
 }
 
-/* + and - in the map's top right corner. */
+/* + and - in the globe's top right corner. */
 .zoom {
   position: absolute;
   top: 8px;
@@ -265,7 +265,7 @@ body.travel {
   color: var(--accent);
 }
 
-/* The globe and the trips, side by side ---------------------------------- */
+/* The globe and the trips, side by side ------------------------------------ */
 
 /* Under the same heading as every other page. On a wide screen the globe is on
    the left and stays put while the trips scroll beside it. */
@@ -327,10 +327,9 @@ body.travel {
   }
 }
 
-/* A phone or tablet held upright: the usual heading, then the globe, which
-   stays at the top of the screen while the trips scroll under its edge. One
-   page, one scroll; a finger on the globe always turns the globe. svh keeps
-   its height still while the browser's bars come and go. */
+/* A phone or tablet held upright: the globe stays at the top of the screen while the
+   trips scroll under its edge. One page, one scroll. svh keeps its height still while
+   the browser's bars come and go. */
 @media (max-width: 979px) and (min-height: 540px) {
   .atlas {
     position: sticky;
@@ -427,8 +426,8 @@ body.travel {
   color: var(--pin);
 }
 
-/* Every trip opens in place, and says so (T1): the same small arrow as "About
-   me" on the home page, turned up while the trip is open. */
+/* Every trip opens in place, and this says so: the same small arrow as "About me" on
+   the homepage, turned up while the trip is open. */
 .ch-head::after {
   content: "";
   position: absolute;
@@ -485,8 +484,8 @@ body.travel {
   padding: 4px 0 28px;
 }
 
-/* A trip, as one line down the page: a dot for each stop, an icon for each
-   way of getting between them, and a board line for each flight. */
+/* A trip as one line down the page: a dot per stop, an icon per way of getting
+   between them, a board line per flight. */
 .itinerary {
   margin: 0;
   padding: 0;
@@ -683,7 +682,7 @@ body.travel {
   margin-bottom: 0;
 }
 
-/* Photos under a stop, once I add some. */
+/* Photos under a stop. */
 .j-photos {
   display: grid;
   gap: 10px;
@@ -749,8 +748,7 @@ body.travel {
   display: none;
 }
 
-/* On a phone, all of them in one row to swipe, so a stop stays short and the
-   rest of the trip stays in view. */
+/* On a phone, all of them in one row to swipe, so a stop stays short. */
 @media (max-width: 979px) and (min-height: 540px) {
   .j-photos.is-many {
     display: flex;
@@ -1013,8 +1011,8 @@ html:has(.viewer[open]) {
   -webkit-tap-highlight-color: transparent;
 }
 
-/* Fingers get at least 44px on the ways home too (T3). The negative margins
-   keep the words where they were. */
+/* At least 44px for fingers on the ways home. The negative margins keep the words
+   where they were. */
 @media (pointer: coarse) {
   .path a,
   .end a {

@@ -59,7 +59,7 @@ function household() {
 const book = async (c) => fin.snapshot(c.store);
 const named = async (c, name) => (await book(c)).accounts.find((a) => a.name === name);
 
-/* ------------------------------------------------------------- The rules */
+/* The rules ---------------------------------------------------------------- */
 
 test('flow: transfers between your own accounts are neither income nor spending', function () {
   const accounts = new Map([
@@ -149,7 +149,7 @@ test('first guess at an account: by name, and by whether it is below zero', func
   assert.deepEqual(bank.guessKind('Premier Savings', 100, true), { kind: 'asset', type: 'cash' }, 'a savings account stays cash even if the bank lists holdings in it');
 });
 
-/* ------------------------------------------------------------ Connecting */
+/* Connecting --------------------------------------------------------------- */
 
 test('connect: only a real SimpleFIN token is followed, and only to SimpleFIN', async function () {
   household();
@@ -221,7 +221,7 @@ test('connect: a token works once, and a refused one is explained', async functi
   assert.equal((await bank.summary(c)).link.connected, false);
 });
 
-/* --------------------------------------------------------------- Syncing */
+/* Syncing ------------------------------------------------------------------ */
 
 test('sync: running it again changes nothing; a new day adds a point, not an account', async function () {
   household();
@@ -354,7 +354,7 @@ test('sync: a card whose bank reports debt as a positive number is read the righ
   await bank.reconsider(c, card.id);
   assert.equal((await named(c, 'Sapphire Preferred')).source.invert, undefined);
 
-  // A card named as one is recognised from the start, whichever way its bank writes it.
+  // A card named as one is recognized from the start, whichever way its bank writes it.
   sf.state.accounts[2] = Object.assign({}, sf.state.accounts[2], { id: 'ACT-card2', name: 'Freedom Credit Card', balance: '640.25' });
   const d = world();
   await bank.connect(d, { token: sf.token() });
@@ -410,7 +410,7 @@ test('sync: if the site’s secret changes the access URL is unreadable, and tha
   assert.equal(sf.requests().length, n);
 });
 
-/* --------------------------------------------------- Not counting twice */
+/* Not counting twice ------------------------------------------------------- */
 
 test('deleting a linked account sticks; it can be brought back on purpose', async function () {
   household();
@@ -518,7 +518,7 @@ test('the month the feed starts in is marked as partial', async function () {
   assert.equal(s.auto['2026-10'].partial, undefined);
 });
 
-/* ---------------------------------------------------------- Through HTTP */
+/* Through HTTP ------------------------------------------------------------- */
 
 async function site(extra) {
   const c = client(baseEnv(Object.assign({ MG_DATA_FILE: await tempDataFile(), SIMPLEFIN_ALLOW_ORIGIN: sf.origin, CRON_SECRET: 'cron-secret-cron-secret' }, extra || {})));

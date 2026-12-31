@@ -1,32 +1,27 @@
 /*
- * statement.js — reading a credit card statement that was copied out of a PDF
- * and pasted into a text box.
+ * statement.js: reading a card statement copied out of a PDF and pasted into a text box.
+ * Pure functions.
  *
- * Copying out of a PDF does not keep a table a table. Depending on the viewer,
- * one transaction arrives as one line,
+ * A copied PDF loses its table. Depending on the viewer, a transaction arrives as one
+ * line,
  *
  *     10/20 SQ *WECKERLYS Philadelphia PA 14.90
- *     Jun 12 Jun 13 Bistro Monk Praha 1 CZE $18.95
  *
- * or as each cell on a line of its own,
+ * or with each cell on a line of its own:
  *
  *     Jun 12
  *     Jun 13
  *     Bistro Monk Praha 1 CZE
  *     $18.95
  *
- * So the text is not read line by line. It is cut into tokens (dates, a
- * description, an amount) and read as a stream: a transaction starts at a
- * date and ends at the first amount after its description. Everything between
- * one finished transaction and the next date is ignored, which is what throws
- * away the page furniture, the foreign-currency amount printed under a
- * purchase made abroad, and the totals.
+ * So the text is cut into tokens (dates, descriptions, amounts) and read as a stream. A
+ * transaction starts at a date and ends at the first amount after its description.
+ * Everything else up to the next date is ignored, which is what drops the page furniture,
+ * the foreign amount printed under a purchase abroad, and the totals.
  *
- * Written against Chase and Capital One statements. Anything else that puts a
- * date before each line and an amount after it will mostly work too.
- *
- * Amounts come out the way the bank prints them: a purchase is positive, a
- * payment or a refund is negative. Pure functions, no storage.
+ * Written against Chase and Capital One. Anything else with a date before each line and an
+ * amount after it will mostly work. Amounts come out as the bank prints them: a purchase
+ * is positive, a payment or refund negative.
  */
 
 const MONTHS = { jan: 1, feb: 2, mar: 3, apr: 4, may: 5, jun: 6, jul: 7, aug: 8, sep: 9, oct: 10, nov: 11, dec: 12 };
@@ -49,7 +44,7 @@ const MAX_FOREIGN_CELLS = 8;
 const MAX_DESC_CELLS = 6;
 const MAX_CENTS = 1e9; // ten million dollars on one line is a misread, not a purchase
 
-/* ------------------------------------------------------------------ Cells */
+/* Cells -------------------------------------------------------------------- */
 
 /** One token: { kind: 'date' | 'amount' | 'text', ... }. */
 function tokens(text) {
@@ -106,7 +101,7 @@ function toCents(sign, digits) {
   return sign === '-' ? -cents : cents;
 }
 
-/* ------------------------------------------------------------- Statement */
+/* Statement ---------------------------------------------------------------- */
 
 const pad = (n) => String(n).padStart(2, '0');
 const iso = (y, m, d) => y + '-' + pad(m) + '-' + pad(d);
@@ -321,9 +316,9 @@ export function slug(desc) {
     .slice(0, 48);
 }
 
-/* -------------------------------------------------------------------- CSV */
+/* CSV ---------------------------------------------------------------------- */
 
-/** Split CSV text into rows of fields, honouring quotes. */
+/** Split CSV text into rows of fields, honoring quotes. */
 function csvRows(text) {
   const rows = [];
   let row = [];
@@ -428,7 +423,7 @@ function readCsv(text) {
   }
 
   // A single amount column: banks disagree on the sign. Chase writes purchases
-  // negative; most rows are purchases, so whichever sign is commoner is a charge.
+  // negative; most rows are purchases, so whichever sign is more common is a charge.
   if (iAmount >= 0 && iDebit < 0) {
     const flip = negatives > positives;
     for (const r of out) if (flip) r.cents = -r.cents;

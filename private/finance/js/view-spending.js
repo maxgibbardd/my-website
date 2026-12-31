@@ -1,10 +1,9 @@
 /*
- * view-spending.js — the Spending tab: what went out each month, by category,
- * and every subscription with when it was last paid.
+ * view-spending.js: the Spending tab: what went out each month, by category, and every
+ * subscription with when it was last paid.
  *
- * Everything on it is worked out here from the transactions read off pasted
- * statements (lib/spending.js has the rules). The tab keeps no state of its
- * own beyond which month is picked and which category is open.
+ * Everything is worked out here from pasted statements (rules in lib/spending.js). The
+ * only state is which month is picked and which category is open.
  */
 
 import { h, mount, icon, toast } from '/private/assets/dom.js';
@@ -57,7 +56,7 @@ export function renderSpending(el, state, actions) {
   mount(el, tiles(w, picked, average, whole.length), chartPanel(w, picked, actions), categoryPanel(w, picked, whole, state, actions), subsPanel(w, state, actions), statementsPanel(state, actions));
 }
 
-/* ------------------------------------------------------------------ Empty */
+/* Empty -------------------------------------------------------------------- */
 
 function emptyState(actions) {
   return h(
@@ -73,7 +72,7 @@ function emptyState(actions) {
   );
 }
 
-/* ------------------------------------------------------------------ Tiles */
+/* Tiles -------------------------------------------------------------------- */
 
 function tiles(w, picked, average, wholeCount) {
   const active = w.subs.filter((s) => !s.hidden && s.status !== 'lapsed');
@@ -106,7 +105,7 @@ function tiles(w, picked, average, wholeCount) {
   );
 }
 
-/* ------------------------------------------------------------------ Chart */
+/* Chart -------------------------------------------------------------------- */
 
 function chartPanel(w, picked, actions) {
   const box = h('div', { class: 'chart-box' });
@@ -130,7 +129,7 @@ function pickAndShow(month) {
   pickMonth(month);
 }
 
-/* ------------------------------------------------------------- Categories */
+/* Categories --------------------------------------------------------------- */
 
 function categoryPanel(w, picked, whole, state, actions) {
   const cats = byCategory([picked]);
@@ -188,7 +187,7 @@ function categoryDetail(w, month, cat, state, actions) {
   );
 }
 
-/* ---------------------------------------------------------- Subscriptions */
+/* Subscriptions ------------------------------------------------------------ */
 
 function subsPanel(w, state, actions) {
   const shown = w.subs.filter((s) => !s.hidden && s.status !== 'lapsed');
@@ -270,7 +269,7 @@ function subRow(s, year) {
   );
 }
 
-/* ------------------------------------------------------------- Statements */
+/* Statements --------------------------------------------------------------- */
 
 function statementsPanel(state, actions) {
   const sp = state.spending;

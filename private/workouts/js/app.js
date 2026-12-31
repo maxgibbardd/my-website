@@ -1,5 +1,5 @@
 /*
- * app.js — wires the pieces together: load, draw, redraw on every change.
+ * app.js: wires the pieces together: load, draw, redraw on every change.
  */
 
 import { h, mount, icon, toast } from '/private/assets/dom.js';

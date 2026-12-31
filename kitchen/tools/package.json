@@ -1,19 +1,13 @@
 {
-  "name": "tools",
-  "version": "1.0.0",
-  "description": "",
-  "main": "index.js",
+  "name": "kitchen-tools",
+  "private": true,
+  "description": "Builds the Kitchen's share pages and preview cards. Not part of the site.",
   "scripts": {
-    "test": "echo \"Error: no test specified\" && exit 1"
+    "cards": "node share-cards.mjs"
   },
-  "keywords": [],
-  "author": "",
-  "license": "ISC",
   "devDependencies": {
     "@fontsource-variable/fraunces": "^5.3.2",
     "@fontsource-variable/hanken-grotesk": "^5.3.1",
-    "@fontsource-variable/nunito": "^5.3.1",
-    "@fontsource/dm-mono": "^5.3.1",
     "@fontsource/ibm-plex-mono": "^5.3.2"
   }
 }

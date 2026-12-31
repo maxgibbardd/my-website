@@ -1,24 +1,20 @@
 /*
- * simplefin.js — linked bank accounts, through SimpleFIN Bridge.
+ * simplefin.js: linked bank accounts, through SimpleFIN Bridge.
  *
- * SimpleFIN is a read-only feed: the owner connects their banks on SimpleFIN's
- * site, gets a one-time setup token there and pastes it here. This server
- * trades the token for an access URL (once; it cannot be traded again), keeps
- * that URL encrypted, and from then on asks it for balances and transactions.
- * Bank logins never come near this site, and nothing here can move money.
+ * SimpleFIN is a read-only feed. The owner connects their banks on its site and pastes the
+ * one-time setup token here. This server trades it for an access URL, keeps that encrypted,
+ * and asks it for balances and transactions. Bank logins never come near this site, and
+ * nothing here can move money.
  *
- * Written against version 2 of the protocol (March 2026) and checked against
- * the Bridge's own demo account: accounts carry `conn_id`, errors arrive as
- * objects in `errlist`, a date range is capped at 90 days, and a wrong or
- * revoked access URL answers 403.
+ * Written against protocol version 2 (March 2026) and checked against the Bridge's demo
+ * account: accounts carry `conn_id`, errors are objects in `errlist`, a request covers at
+ * most 90 days, and a wrong or revoked access URL answers 403.
  *
- * What a sync does:
- *   - every account the Bridge returns is matched to an account here by its
- *     connection and id, and created if it is new. It is never matched by
- *     name, so the same account cannot appear twice from the feed;
- *   - its balance is recorded for the day the bank reported it;
- *   - its posted transactions are stored by month, and money in and out per
- *     month is worked out from them (private/finance/lib/flow.js).
+ * A sync:
+ *   - matches each account by its connection and id, never by name, and creates new ones;
+ *   - records its balance for the day the bank reported it;
+ *   - stores posted transactions by month, and works out money in and out from them
+ *     (private/finance/lib/flow.js).
  * An account the owner deletes is remembered and not brought back.
  */
 
@@ -42,7 +38,7 @@ export const DAY_CAP = 20;
 
 const clock = (c) => (c.now ? c.now() : Date.now());
 
-/* ------------------------------------------------------------ Small parts */
+/* Small parts -------------------------------------------------------------- */
 
 /** "113845.51" -> 11384551. Exact: bank amounts are decimal strings and are never passed through a float. */
 export function toCents(value) {
@@ -90,7 +86,7 @@ function clip(text, n) {
   return String(text == null ? '' : text).replace(/\s+/g, ' ').trim().slice(0, n);
 }
 
-/* --------------------------------------------------------- Talking to it */
+/* Talking to it ------------------------------------------------------------ */
 
 function allowed(url, env) {
   if (env.SIMPLEFIN_ALLOW_ORIGIN && url.origin === env.SIMPLEFIN_ALLOW_ORIGIN) return true;
@@ -156,13 +152,11 @@ async function getAccounts(c, access, params) {
 }
 
 /**
- * Banks disagree about debts. Most report a card you owe $640 on as −640.25,
- * with purchases negative; some report 640.25, with purchases positive. For
- * an account on the "owe" side, which of the two it is gets decided once, the
- * first time a balance other than zero is seen (so a card paid down past zero
- * does not flip), and is decided again if the owner moves the account to the
- * other side of the ledger. Transactions are stored as the bank sent them and
- * turned the right way round when they are read.
+ * Banks disagree about debts. Most report a card you owe $640 on as −640.25 with purchases
+ * negative; some report 640.25 with purchases positive. For an account on the "owe" side,
+ * which it is gets settled once, the first time a balance other than zero is seen (so a card
+ * paid down past zero doesn't flip), and again if the owner moves the account to the other
+ * side. Transactions are stored as the bank sent them and turned round when read.
  * Returns true if anything about the account changed.
  */
 function settleSigns(account, cents) {
@@ -179,7 +173,7 @@ function settleSigns(account, cents) {
   return true;
 }
 
-/* ------------------------------------------------------------- Connecting */
+/* Connecting --------------------------------------------------------------- */
 
 async function readLink(store) {
   return (await getJSON(store, LINK)) || {};
@@ -227,7 +221,7 @@ export async function disconnect(c) {
   return true;
 }
 
-/* ---------------------------------------------------------------- Syncing */
+/* Syncing ------------------------------------------------------------------ */
 
 function sourceKey(a) {
   return clip(a.conn_id || (a.org && a.org.id) || 'bridge', 120) + '|' + clip(a.id, 160);
@@ -237,7 +231,7 @@ function userErrors(body) {
   const out = [];
   for (const e of Array.isArray(body.errlist) ? body.errlist : []) {
     const code = clip(e && e.code, 40);
-    // gen.api is addressed to the programmer (a capped date range, say), not to the owner.
+    // gen.api is addressed to the programr (a capped date range, say), not to the owner.
     if (!e || code === 'gen.api') continue;
     out.push({ code: code, msg: clip(e.msg, 200) });
   }
@@ -403,7 +397,7 @@ export async function sync(c, opts) {
   }
 }
 
-/* ------------------------------------------------- Money in and out, auto */
+/* Money in and out, auto --------------------------------------------------- */
 
 async function allTransactions(c, link) {
   const months = link.months || [];
@@ -481,7 +475,7 @@ export async function overrule(c, month, input) {
   return monthDetail(c, month);
 }
 
-/* ------------------------------------------------------ Keeping it honest */
+/* Keeping it honest -------------------------------------------------------- */
 
 /**
  * A linked account turns out to be one the owner was already tracking by
@@ -526,7 +520,7 @@ export async function restore(c, key) {
   return true;
 }
 
-/* ------------------------------------------------------------ For the page */
+/* For the page ------------------------------------------------------------- */
 
 /** What the page is told about the link. The access URL is never part of it. */
 export async function summary(c) {

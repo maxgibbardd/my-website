@@ -1,8 +1,6 @@
 /*
- * dom.js — building elements without a framework and without innerHTML.
- * Every string that reaches the page goes through textContent, so nothing
- * stored or fetched (a title, a note, a name from another service) can become
- * markup. Shared by every private app.
+ * dom.js: building elements without a framework and without innerHTML. Every string
+ * goes through textContent, so nothing stored or fetched can become markup.
  */
 
 const SVG_NS = 'http://www.w3.org/2000/svg';

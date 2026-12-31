@@ -1,22 +1,19 @@
 /*
- * ingest.js — turning an outside activity into a workout, exactly once.
+ * ingest.js: turning an outside activity into a workout, exactly once.
  *
- * Strava and Garmin both call in when something uploads, sometimes more than
- * once, sometimes about the same session. Every activity goes through here and
- * ends in one of three places:
+ * Strava and Garmin can both report the same session, sometimes more than once. Every
+ * activity comes through here and ends one of three ways:
  *
- *   1. It is already linked to a workout   -> refresh that workout.
- *   2. It is the same session as a workout
- *      that is already in the log          -> attach to it, fill in the blanks.
- *   3. It is new                           -> create a workout.
+ *   1. Already linked to a workout        refresh it
+ *   2. The same session as one logged     attach to it and fill in the blanks
+ *   3. New                                create a workout
  *
- * "The same session" means same day and a compatible label, plus one of:
- * the other record came from a device and started within ten minutes, or it
- * was typed in by hand and is the only candidate that day.
+ * "The same session" means the same day and a compatible label, and either the other
+ * record came from a device and started within ten minutes, or it was typed by hand and is
+ * the only candidate that day.
  *
- * The link itself (ext:<provider>:<id>) is claimed with an atomic set-if-absent
- * before anything is written, which is what keeps two deliveries of the same
- * webhook from both creating a workout.
+ * The link (ext:<provider>:<id>) is claimed with an atomic set-if-absent before anything
+ * is written. That's what stops two deliveries of one webhook from both creating a workout.
  */
 
 import { familiesMatch, familyOf } from '../../private/workouts/lib/types.js';

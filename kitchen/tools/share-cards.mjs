@@ -1,7 +1,13 @@
-// Builds a share page and a 1200x630 preview card for every recipe in SEED_RECIPES.
-// Run from the kitchen folder after adding or changing a recipe:
-//   cd kitchen/tools && npm install && cd .. && node tools/share-cards.mjs
-// Writes r/<id>/index.html (Open Graph tags, then forwards to /kitchen/#<id>) and share/<id>.jpg.
+/*
+ * share-cards.mjs: a share page and a 1200x630 preview card for every recipe.
+ *
+ *   cd kitchen/tools && npm install && npm run cards
+ *
+ * Needs Playwright with Chromium too, which package.json leaves out.
+ *
+ * Run it after adding or changing a recipe. It reads SEED_RECIPES and writes
+ * r/<id>/index.html (Open Graph tags, then on to /kitchen/#<id>) and share/<id>.jpg.
+ */
 import { readFileSync, writeFileSync, mkdirSync, existsSync, rmSync } from "node:fs";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
@@ -21,14 +27,12 @@ const recipes = JSON.parse(line.slice("const SEED_RECIPES = ".length).replace(/;
 const font = p => pathToFileURL(join(here, "node_modules", p)).href;
 const esc = s => String(s ?? "").replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
 
-// Keep in sync with COURSES in index.html (fill colors).
+// Keep in sync with COURSES in ../index.html (fill colors).
 const COURSES = { Starters: "#D9822B", Soups: "#C0492E", Salads: "#5C8A3A", Bowls: "#E3A72F", Mains: "#6B3361",
   Sides: "#3E7C6E", Desserts: "#B23A62", Drinks: "#2B6F8A" };
 
-// The card matches the Kitchen page (see ../DESIGN.md): the dish photo taped down on the espresso desk
-// on the left, a notebook page with its red margin rule on the right, title in Fraunces with a pencil
-// underline in the course color, and a small rosemary sprig beside the name. Recipes without a photo
-// get a rosemary sprig laid across an empty paper square.
+// The card looks like the page: the photo taped to the desk on the left, a notebook page with the
+// title on the right. A recipe without a photo gets a rosemary sprig instead.
 function cardHtml(r){
   const photo = r.photos?.[0];
   const img = photo ? pathToFileURL(join(root, photo.src)).href : null;

@@ -1,5 +1,5 @@
 /*
- * log.js — the list of workouts: one compact line each, opening in place.
+ * log.js: the list of workouts: one compact line each, opening in place.
  */
 
 import { h, mount, icon, toast } from '/private/assets/dom.js';
@@ -50,7 +50,7 @@ function numberCell(n) {
   return h('span', { class: 'num' }, n ? [h('b', null, n.v), n.u ? h('small', null, ' ' + n.u) : null] : h('span', { class: 'num-empty' }));
 }
 
-/* ----------------------------------------------------------------- Detail */
+/* Detail ------------------------------------------------------------------- */
 
 function tile(label, value, unit, note) {
   return h('div', { class: 'fact' }, h('dt', null, label), h('dd', null, value, unit ? h('small', null, ' ' + unit) : null, note ? h('em', null, note) : null));
@@ -267,7 +267,7 @@ function detail(w, state, actions) {
   );
 }
 
-/* ------------------------------------------------------------------- Rows */
+/* Rows --------------------------------------------------------------------- */
 
 function row(w, state, actions) {
   const settings = state.settings;

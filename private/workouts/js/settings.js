@@ -1,5 +1,5 @@
 /*
- * settings.js — the goal, the units, the labels, and the connections.
+ * settings.js: the goal, the units, the labels, and the connections.
  */
 
 import { h, mount, icon, toast } from '/private/assets/dom.js';

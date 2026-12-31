@@ -1,21 +1,17 @@
 /*
- * garmin.js — activities pushed straight from Garmin.
+ * garmin.js: activities pushed straight from Garmin.
  *
- * The route that works today needs none of this: turn on "Strava" under
- * Connected Apps in Garmin Connect and every watch upload arrives through the
- * Strava webhook, tagged with the watch it came from.
+ * The usual route needs none of this: Garmin Connect shares uploads with Strava, and they
+ * arrive through its webhook.
  *
- * This file is for the direct route. Garmin's Activity API is a partner
- * programme: you apply, they approve the app, and then Garmin POSTs activity
- * summaries to a URL you register. Point that at
+ * This is the direct route, Garmin's Activity API. Once Garmin approves a partner key, it
+ * POSTs activity summaries to
  *
  *     /api/garmin/webhook?token=<GARMIN_WEBHOOK_TOKEN>
  *
- * and each summary goes through the same ingest as Strava, so a session that
- * arrives by both routes is recognised by its start time and stored once.
- *
- * Written against Garmin's published summary format; not yet exercised against
- * their live service, because that needs an approved partner key.
+ * and each goes through the same ingest as Strava, so a session that arrives both ways is
+ * stored once. Written against Garmin's published format; not yet run against the live
+ * service.
  */
 
 import { ingestActivity } from './ingest.js';

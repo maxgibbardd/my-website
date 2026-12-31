@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /*
- * Turn a password into the value for PRIVATE_PASSWORD_HASH.
+ * hash-password.mjs: turns a password into the value for PRIVATE_PASSWORD_HASH.
  *
  *   npm run hash-password            asks for it, without echoing
  *   npm run hash-password -- 'pw'    takes it from the command line (lands in shell history)

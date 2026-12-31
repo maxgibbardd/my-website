@@ -1,8 +1,6 @@
 /*
- * private.css — the sign-in page and the private index. The sign-in page
- * wears the public house (shared/house.css: masthead, path, Fraunces, the
- * espresso or cream ground) so it's consistent with every other page. Each
- * app behind it brings its own stylesheet.
+ * private.css: the sign-in page and the private index. Each app behind the login brings
+ * its own stylesheet.
  */
 
 .gate {
@@ -19,8 +17,8 @@
   margin: 0 auto;
 }
 
-/* The sign-in page wears the public house (masthead, path, colors from
-   shared/house.css); the box itself is one quiet line and one field. */
+/* The sign-in page keeps the public site's look (shared/house.css). The box itself is
+   one quiet line and one field. */
 .signin-room {
   max-width: 1000px;
   margin: 0 auto;

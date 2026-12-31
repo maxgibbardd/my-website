@@ -1,20 +1,15 @@
 /*
- * spending.js — what the money went on, month by month, and which of it is a
- * subscription.
+ * spending.js: what the money went on, month by month, and which of it is a
+ * subscription. Pure functions.
  *
- * Input is the transactions read off pasted card statements: { date, desc,
- * cents, card }, a purchase positive and a payment or refund negative, as the
- * bank prints them. Everything here is worked out in the browser from that and
- * from three small sets of choices kept on the server: a category for a
- * merchant, and whether a subscription is tracked, kept or removed.
+ * Input is the transactions read off pasted card statements, { date, desc, cents, card },
+ * plus the choices kept on the server: a merchant's category, and whether a subscription
+ * is tracked, kept or removed. A purchase is positive; a payment or refund is negative.
  *
  * What counts as spending:
- *   - A payment to the card (and a payment the bank sent back) is not spending:
- *     the purchases it paid for already counted.
+ *   - A payment to the card doesn't: what it paid for already counted.
  *   - A refund is spending in reverse, in the category of what was returned.
- *   - Fees and interest are spending. They are money gone.
- *
- * Pure functions, no storage, no DOM.
+ *   - Fees and interest do. They're money gone.
  */
 
 export const CATEGORIES = [
@@ -108,7 +103,7 @@ const RULES = [
   ['travel', /\b(CZE|AUT|POL|DEU|FRA|GBR|ITA|ESP|NLD|PRT|GRC|IRL|CHE|BEL|DNK|SWE|NOR|HUN|HRV|ISL|JPN|MEX)\s*$|\b(PRAHA|PRAGUE|WIEN|VIENNA|WARSZAWA|WARSAW|ZAKOPANE|KRAKOW|BERLIN|PARIS|LONDON|ROME|MADRID|AMSTERDAM)\b/]
 ];
 
-/* -------------------------------------------------------------- Merchants */
+/* Merchants ---------------------------------------------------------------- */
 
 function knownSub(desc) {
   const u = String(desc || '').toUpperCase();
@@ -183,7 +178,7 @@ export function categoryOf(tx, rules) {
   return autoCategory(tx.desc);
 }
 
-/* ------------------------------------------------------------------- Days */
+/* Days --------------------------------------------------------------------- */
 
 const DAY = 86400000;
 const dayNumber = (iso) => Math.round(Date.parse(iso + 'T00:00:00Z') / DAY);
@@ -200,7 +195,7 @@ function nextMonth(month) {
   return m === 12 ? y + 1 + '-01' : y + '-' + String(m + 1).padStart(2, '0');
 }
 
-/* --------------------------------------------------------------- Monthly */
+/* Monthly ------------------------------------------------------------------ */
 
 /**
  * Spending per calendar month, every month from the first to the last with
@@ -263,9 +258,9 @@ export function byCategory(months) {
     .sort((a, b) => b.cents - a.cents);
 }
 
-/* ---------------------------------------------------------- Subscriptions */
+/* Subscriptions ------------------------------------------------------------ */
 
-const LAPSE_MIN_DAYS = 92; // three months with no charge and a subscription is taken to be cancelled
+const LAPSE_MIN_DAYS = 92; // three months with no charge and a subscription is taken to be canceled
 const LATE_GRACE_DAYS = 7;
 
 function median(list) {
@@ -283,7 +278,7 @@ function cadenceName(days) {
   return 'every ' + days + ' days';
 }
 
-/** Charges at a steady price, the run a subscription bills: the commonest price, give or take 3%. */
+/** Charges at a steady price, the run a subscription bills: the most common price, give or take 3%. */
 function steadyRun(charges) {
   let best = [];
   for (const c of charges) {
@@ -302,7 +297,7 @@ function steadyRun(charges) {
  *            keep   stays listed even after three quiet months
  *            track  a merchant marked as a subscription by hand
  *   asOf   the day "now" means: the end of the newest statement, so a gap in
- *          pasting does not make everything look cancelled
+ *          pasting does not make everything look canceled
  *
  * A merchant is a subscription if it is a known one, if it was marked by
  * hand, or if it has charged the same price at least three times at a steady
@@ -340,7 +335,7 @@ export function subscriptions(txs, prefs, asOf) {
       if (run.length < 3) continue;
       const gaps = run.slice(1).map((c, i) => daysBetween(run[i].date, c.date));
       const gap = median(gaps);
-      // Steady: a recognisable cycle, and no gap far off it (two coffees a month at the same price is not a plan).
+      // Steady: a recognizable cycle, and no gap far off it (two coffees a month at the same price is not a plan).
       if (gap < 6 || gaps.some((x) => Math.abs(x - gap) > Math.max(5, gap * 0.25))) continue;
       days = gap;
       why = 'pattern';
@@ -349,7 +344,7 @@ export function subscriptions(txs, prefs, asOf) {
     if (run.length >= 2) {
       const gap = median(run.slice(1).map((c, i) => daysBetween(run[i].date, c.date)));
       // A known service keeps its usual cycle (a plan change or a late card does not make
-      // Netflix fortnightly) unless it is plainly on a yearly plan.
+      // Netflix every two weeks) unless it is plainly on a yearly plan.
       if (why === 'known') days = gap >= 300 ? gap : days;
       else if (gap >= 6) days = gap;
     }

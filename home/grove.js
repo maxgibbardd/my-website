@@ -1,39 +1,20 @@
 /*
- * grove.js: the homepage tree, used as the site's navigation.
+ * grove.js: the homepage tree, which is also the site's navigation.
  *
- * One fractal tree. The trunk is Family: what everything grows from. It splits
- * three ways. The middle branch is Projects, rising up the center. The left
- * branch splits into Travel and Training, the right into Kitchen and Library.
- * Above the first forks every branch splits in two, out to the tips.
+ * One fractal tree. The trunk is Family and each main branch is a section.
+ * What it does and how to tune it: README.md.
  *
- *   - As the cursor gets close, the nearest part leans toward it and brightens.
- *   - Every section's name sits at its branch, faint, as a real link.
- *   - Hovering a part, or its name, lights both and dims the rest. Clicking
- *     goes there.
- *   - On touch, tapping a name goes there. On a branch, the first tap lights it
- *     and the second goes.
- *   - Picking a section flies through its branch, and coming back flies out.
- *   - The whole tree sways a little, as if in wind.
+ * From the original Processing sketch (shared/tree.js): each generation is 0.67
+ * the length of the last, and every fork turns by two unequal angles. New here:
+ * the shape is seeded, so every section keeps its place.
  *
- * Carried over from the original Processing sketch:
- *   - length ratio 0.67 per generation, recursion while len > a stopping length
- *   - two unequal turn angles at every fork, so the tree is never symmetric
- *     (the trunk's three-way split is uneven too)
- *
- * Different on purpose:
- *   - the shape is fixed (seeded), so every section keeps its place
- *   - prefers-reduced-motion: no sway and no lean; brightening and hover still work
- *
- * Markup it expects:
+ * Expects:
  *   <canvas id="grove" data-trunk="Family" data-trunk-note="...">
- *   <nav class="limbs"> with five <a data-note="..."> in left-to-right order.
- *     A link without href is a section that isn't built yet.
- *     The links are the names on the tree.
- *   <div class="tag" id="tag"><span class="tag-name"></span><span class="tag-note"></span></div>
- *     Family's hover label.
+ *   <nav class="limbs">   five links, left to right, then the stump's.
+ *                         A link with no href is a section that isn't built yet.
+ *   <div class="tag">     Family's hover label (.tag-name and .tag-note)
  *
- * Colors come from CSS custom properties: --tree, --tree-rest, --accent, --ground-line.
- * No dependencies.
+ * Colors come from CSS: --tree, --tree-rest, --accent, --ground-line.
  */
 (function (global) {
   'use strict';
@@ -46,24 +27,18 @@
   var JITTER = 0.08;     // small fixed per-branch wobble, so it reads as grown, not stamped
   var SEED = 47;
 
-  // The trunk's three-way split: the angle of each first branch (radians from
-  // straight up, positive is clockwise) and its length relative to the usual
-  // 0.67. Uneven on purpose, like the rest of the tree.
+  // The trunk's three-way split: each branch's angle (radians from straight up,
+  // clockwise positive) and its length relative to RATIO. Uneven on purpose.
   var FORK = [-0.66, 0.03, 0.62];
   var FORK_LEN = [1.08, 1, 1.1];
 
-  // Each section is the part of the tree above one branch. A branch is named by
-  // its generation (trunk = 0) and its position across that generation, counted
-  // from the left. The three first branches are 0, 1, 2; above them each branch
-  // p splits into 2p and 2p + 1. So Projects is the whole middle branch (1, 1),
-  // and the side branches split into Travel (2, 0) and Training (2, 1) on the
-  // left, Kitchen (2, 4) and Library (2, 5) on the right. Order matches
-  // nav.limbs, left to right.
+  // Each section is everything above one branch, named by its generation (depth,
+  // trunk = 0) and its place across that generation from the left (path). The
+  // trunk's branches are 0, 1, 2; above them, branch p splits into 2p and 2p + 1.
+  // Order matches nav.limbs.
   //
-  // grow scales a section's branches; lean turns where it starts (radians,
-  // positive is clockwise). The side pairs lean outward, the inner ones most,
-  // so they fan out and leave the middle of the crown to Projects, which
-  // grows a touch longer so it stands just above the rest.
+  // grow scales a section; lean turns it where it starts. The side pairs lean
+  // outward to leave the middle of the crown to Projects.
   var SECTIONS = [
     { depth: 2, path: 0, grow: 1.02, lean: -0.08 },  // Travel
     { depth: 2, path: 1, grow: 1.02, lean: -0.28 },  // Training
@@ -71,8 +46,8 @@
     { depth: 2, path: 4, grow: 1.02, lean: 0.28 },   // Kitchen
     { depth: 2, path: 5, grow: 1.02, lean: 0.08 }    // Library
   ];
-  // The side branches each carry two sections. They aren't Family: each lights
-  // with whichever of its two sections is lit, and isn't a target of its own.
+  // The two side branches carry two sections each. They light with either one
+  // and aren't targets of their own.
   var STEMS = [
     { path: 0, owners: [0, 1] },
     { path: 2, owners: [3, 4] }
@@ -84,10 +59,9 @@
   var ROOTS_G = TRUNK_G + 1;       // roots draw separately but behave as Family
   var STEM_G = ROOTS_G + 1;        // the first stem's group; the second follows
   var GROUPS = STEM_G + STEMS.length;
-  var STUMP = GROUPS;              // Music, on the ground beside the tree (stump.js); not a part of it
+  var STUMP = GROUPS;              // Music (stump.js): beside the tree, not part of it
 
-  // Roots sprawl out along the ground, from nearly flat on each side to straight
-  // down. Angles are from straight down; children never turn back above ground.
+  // Roots: angles from straight down. Children never turn back above ground.
   var ROOTS = [-1.28, -0.7, -0.1, 0.52, 1.2];
   var ROOT_REACH = [1, 0.78, 0.9, 0.72, 0.96]; // uneven, like real roots
   var ROOT_LEN = 32;
@@ -95,18 +69,18 @@
   var ROOT_DEPTH = 6;
   var ROOT_LIMIT = 1.4;
 
-  var GREET_MS = 1100;   // how long a part stays lit when a bird lands on it
+  var GREET_MS = 1100;   // how long a part stays lit when an animal lands on it
 
   // The dive: picking a section flies through its branch and out the far side.
-  var DIVE_MS = 620;     // click to clear, then the next page
-  var DRIFT_FROM = 0.5, DRIFT_TO = 0.72; // the stretch of the way in where it can wait for a slow page
-  var RISE_MS = 1000;    // coming back
-  var DIVE_ZOOM = 110;   // about how far in; the gap it goes through decides exactly
-  var DIVE_PIXELS = 1.5e6; // most pixels to draw while flying; nobody sees the difference at speed
-  var DIVE_DEPTH = 40;   // the usual rule (stop when a branch is too short to see) ends it long before this
-  var REACH = 4.6;       // no branch's own crown reaches further than this many of its lengths
+  var DIVE_MS = 620;     // click to clear of the tree
+  var DRIFT_FROM = 0.5, DRIFT_TO = 0.72; // the part of the way in where it can wait for a slow page
+  var RISE_MS = 1000;    // coming back out
+  var DIVE_ZOOM = 110;   // roughly how far in; the gap it goes through sets it exactly
+  var DIVE_PIXELS = 1.5e6; // most pixels to draw in flight, where nobody sees the difference
+  var DIVE_DEPTH = 40;   // a backstop; branches get too short to see long before this
+  var REACH = 4.6;       // no crown reaches further than this many of its branch's lengths
 
-  var REST_ALPHA = 0.8;  // resting branches are slightly see-through; nearness brings them up
+  var REST_ALPHA = 0.8;  // resting branches are slightly see-through
 
   function stemAt(d, p) {
     if (d !== 1) return -1;
@@ -121,9 +95,8 @@
     return -1;
   }
 
-  // Fixed per-branch wobble in [-JITTER, JITTER].
-  // It never changes, and the tree asks for thousands every frame, so each is
-  // worked out once and remembered.
+  // Fixed per-branch wobble in [-JITTER, JITTER]. Remembered, because the tree
+  // asks for thousands of them every frame.
   var wobbles = [];
   function jitter(d, p) {
     if (p >= 4096) return wobble(d, p);
@@ -265,7 +238,7 @@
     var seen = 0; // when the last frame was
     var still = 0, last = 0; // time spent flying, which the sway and the animals sit out
     var dive = null;        // { g, from, to, ... } while flying into or out of a branch
-    var greeted = []; // when each section was last greeted by a landing bird
+    var greeted = []; // when an animal last landed on each section
 
     function sway(t, d, node) {
       if (reduced) return 0;
@@ -282,11 +255,11 @@
     }
     var swayAt = null, sways = new Float64Array(61 * 40);
 
-    /* Walk the whole tree once. emit(group, depth, x1, y1, x2, y2, len).
-       pulls: per-section lean toward the cursor, or null.
+    /* Walk the whole tree once, calling emit(group, depth, x1, y1, x2, y2, len).
+       pulls: each section's lean toward the cursor, or null.
        bases: if given, filled with each section's starting point and angle.
-       walk(x, y, len, d, p, g): if given, says whether a branch is worth following,
-       and lets the crown go on past MAX_DEPTH (the dive). No roots then. */
+       walk(x, y, len, d, p, g): if given, decides whether to follow a branch, and
+       lets the crown go past MAX_DEPTH (the dive). No roots then. */
     function grow(t, s, x0, y0, stopLen, pulls, bases, emit, walk) {
       var deepest = walk ? DIVE_DEPTH : MAX_DEPTH;
       var trunkAng = reduced ? 0 : 0.004 * Math.sin(t * 0.6);
@@ -391,9 +364,8 @@
       request();
     }
 
-    /* Put each section's name at the outer end of its branches. Placed
-       once per resize from the tree at rest, not every frame, so the names are
-       still targets while the tree sways behind them. */
+    /* Put each section's name at the outer end of its branches. Placed from the
+       tree at rest, once per resize, so the names hold still while it sways. */
     function placeNames() {
       var hubX = ox, hubY = oy - TRUNK * scale * TRUNK_SHOW; // where the trunk splits
       var taken = Array.prototype.map.call(document.querySelectorAll('.masthead .sign, .masthead .elsewhere'), function (el) {
@@ -453,8 +425,7 @@
       });
     }
 
-    // The stump goes left of the roots, with its name under it, in the earth. The
-    // link covers both, so either can be picked.
+    // The stump goes left of the roots with its name under it. The link covers both.
     function placeStump() {
       var left = ox;
       grow(0, scale, ox, oy, 0.8, null, null, function (g, d, x1, y1, x2) { if (g === ROOTS_G) left = Math.min(left, x2); });
@@ -601,26 +572,23 @@
       return 1 + 0.12 * near;
     }
 
-    /* The dive -------------------------------------------------------
+    /* The dive ------------------------------------------------------------- */
 
-       Every branch is a smaller copy of the whole tree, so a section can be
-       flown into and keep unfolding. The camera turns and zooms at once around one
-       point, a logarithmic spiral. The point is a gap between the section's
-       branches, so everything ends up past the edges of the screen: you fly
-       through the tree and out, and the next page is there. The tree isn't
-       enlarged like a picture. The same rule that grows it runs again every
-       frame, and branches that were too short to draw become long enough. */
+    // Every branch is a smaller copy of the whole tree, so flying into one keeps
+    // unfolding. The camera turns and zooms at once around one point (a logarithmic
+    // spiral). That point is a gap between branches, so by the end everything has
+    // passed the edges of the screen. Nothing is enlarged like a picture: the tree
+    // is regrown every frame, and branches too short to draw become long enough.
 
-    // The gap: a point deep among this section's branches, with fine twigs on
-    // every side and just enough room to get through. Returns how far in the
-    // camera has to go for the last of them to leave the screen.
+    // Find the gap: a point deep in this section with fine twigs on every side and
+    // room to get through. Returns how far in the last of them leaves the screen.
     function gap(g) {
       if (g === STUMP) return stump.hole(Math.sqrt(W * W + H * H) / 2);
       var b = box[g], half = Math.sqrt(W * W + H * H) / 2;
       var need = half / DIVE_ZOOM, best = null;
       var N = 31, i, j, n;
-      // Hops around the grid instead of going row by row, so a good one turns up
-      // early and the rest can be dismissed at a glance.
+      // Hop around the grid rather than go row by row, so a good point turns up
+      // early and the rest can be ruled out quickly.
       for (n = 0; n < N * N; n++) {
         i = (n * 367) % (N * N); j = i % N + 0.5; i = Math.floor(i / N) + 0.5;
         var x = b[0] + (b[2] - b[0]) * i / N, y = b[1] + (b[3] - b[1]) * j / N;
@@ -651,8 +619,8 @@
       return n;
     }
 
-    // Distance from a point to the nearest thing in the tree, or 0 if that's
-    // less than least, or if the nearest branch isn't one of g's.
+    // Distance from a point to the nearest thing in the tree. 0 if that's less
+    // than least, or if the nearest branch isn't one of g's.
     function clearance(x, y, g, least) {
       var min = Infinity, whose = -1, k, d, i;
       for (var n = 0; n < GROUPS; n++) {
@@ -681,10 +649,9 @@
       return whose === g ? min : 0;
     }
 
-    // Depth is the logarithm of the zoom, so a steady speed looks steady however
-    // deep it is. In: moving from the first frame, and gathering speed. If the
-    // next page isn't here yet, drift among the branches, always moving, and only
-    // fly out once it is. Out: arrives fast and settles.
+    // Depth is the logarithm of the zoom, so a steady speed looks steady at any
+    // depth. In: gathers speed from the first frame. If the next page isn't ready,
+    // drifts among the branches until it is. Out: arrives fast and settles.
     function diveDepth(now) {
       if (dive.out) return dive.to.depth * Math.pow(1 - clamp((now - dive.start) / dive.ms, 0, 1), 2.4);
       var dt = Math.min(100, now - (dive.now || now)); dive.now = now;
@@ -799,9 +766,8 @@
       request();
     }
 
-    // Fetch a section's page and everything it needs to show itself, so they're
-    // in the browser's cache by the time it's opened (vercel.json lets them stay
-    // there a few minutes). Works in every browser, unlike load() below.
+    // Fetch a section's page and what it needs to show itself, so they're in the
+    // browser's cache by the time it's opened. Works everywhere, unlike load().
     var warmed = [];
     function warm(i) {
       var w = warmed[i], now = Date.now();
@@ -830,7 +796,7 @@
       return w;
     }
 
-    // Once the homepage has settled, get them all, one at a time, unless the
+    // Once the homepage has settled, fetch them all, one at a time, unless the
     // visitor is saving data.
     function warmAll() {
       var net = global.navigator.connection || {};
@@ -841,8 +807,8 @@
     }
     if (global.fetch && global.Promise) setTimeout(warmAll, 1500);
 
-    // Chrome and Edge can go further and build the page during the flight.
-    // Only once it's been picked, so nothing is loaded (or counted) for a look.
+    // Chrome and Edge can also build the page during the flight. Only once it's
+    // picked, so a glance never counts as a visit.
     function load(href) {
       if (!global.HTMLScriptElement || !HTMLScriptElement.supports || !HTMLScriptElement.supports('speculationrules')) return;
       var s = document.createElement('script');
@@ -853,9 +819,9 @@
 
     var this_ = this;
 
-    // Come back out of the branch this page was reached from. Anything else
-    // that isn't on the tree just gets the tree.
-    // url: that page, undefined if the browser won't say, null if there wasn't one.
+    // Pull back out of the branch this page was reached from. Any other page just
+    // gets the tree. url: that page; undefined if the browser won't say, null if
+    // there wasn't one.
     this.leave = function (url) {
       var g = -1;
       try {
@@ -939,14 +905,14 @@
       tag.style.transform = 'translate(' + Math.round(x) + 'px,' + Math.round(y) + 'px)';
     }
 
-    // Same tab by default; Cmd/Ctrl-click or middle-click opens a new tab, like a normal link.
+    // Same tab by default. Cmd/Ctrl-click or middle-click opens a new one, like a link.
     function go(g, newTab) {
       if (g < 0 || !items[g] || !items[g].href) return;
       if (newTab) global.open(items[g].href, '_blank', 'noopener');
       else enter(g);
     }
 
-    /* Frame loop --------------------------------------------------------- */
+    /* Frame loop ----------------------------------------------------------- */
 
     function request() {
       if (raf === null) raf = global.requestAnimationFrame(frame);
@@ -954,8 +920,7 @@
 
     function frame(now) {
       raf = null;
-      // Away in another tab, or in the browser's memory while you were on another
-      // page: nothing happened here meanwhile.
+      // In another tab, or frozen in the browser's memory: no time passed here.
       if (seen && now - seen > 500 && !(dive && last)) still += now - seen;
       seen = now;
       var started = global.performance ? performance.now() : 0;
@@ -988,7 +953,7 @@
         var tProx = clamp(1 - dist[g] / reach, 0, 1);
         tProx = tProx * tProx * (3 - 2 * tProx); // smoothstep, so it fades in gently
         var tHl = g === hover ? 1 : 0;
-        // A bird just landed here: light it for a moment, unless someone is choosing.
+        // An animal just landed here: light it for a moment, unless someone is choosing.
         var greetedNow = hover < 0 && greeted[g] && now - greeted[g] < GREET_MS;
         if (greetedNow) tHl = 0.75;
         if (links[g]) links[g].classList.toggle('is-greeted', !!greetedNow);
@@ -1041,7 +1006,7 @@
       if (!reduced || settling || (life && life.busy())) request();
     }
 
-    /* Input -------------------------------------------------------------- */
+    /* Input ---------------------------------------------------------------- */
 
     function local(ev) {
       var r = canvas.getBoundingClientRect();
