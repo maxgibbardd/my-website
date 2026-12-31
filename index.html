@@ -101,6 +101,8 @@
   <a href="projects/" data-note="Things I've built, and what they run on">Projects</a>
   <a href="kitchen/" data-note="The cookbook. Simple food, full plates">Kitchen</a>
   <a href="library/" data-note="What I'm reading, in order">Library</a>
+  <!-- Not a branch: the stump beside the tree (H24, home/stump.js). -->
+  <a class="on-ground" href="music/" data-note="My years of listening">Music</a>
 </nav>
 
 <div class="tag" id="tag" hidden><span class="tag-inner"><span class="tag-name"></span><span class="tag-note"></span></span></div>
@@ -108,13 +110,14 @@
 <script>
   // The page shows itself first, then grows the tree (shared/arrive.js).
   var tree = null;
-  afterPaint(['home/grove.js', 'home/life.js']);
+  afterPaint(['home/grove.js', 'home/life.js', 'home/stump.js']);
   afterPaint(function () {
     tree = new Grove(
       document.getElementById('grove'),
       document.querySelector('.limbs'),
       document.getElementById('tag'),
-      new GroveLife()
+      new GroveLife(),
+      new GroveStump()
     );
     // Coming back from a section: start inside its branch and pull out (X7).
     if (window.arrival) tree.leave(arrival.from);

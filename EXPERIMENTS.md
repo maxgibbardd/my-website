@@ -503,6 +503,30 @@ Depends on: H14 to H22. The `grove.js` caching stands alone and could go to
 
 To port: with H14.
 
+### H24. Music, on a stump beside the tree
+Status: trying
+
+What: the way to the Music page that leaves the tree and Projects alone. A sawn
+stump on the ground left of the roots; its rings are a record's grooves, with a
+blue label and a twig grown over as the tonearm. Its name sits under it, faint
+like the others. Pointed at or focused: the rings light, the twig comes down and
+it turns at 33 1/3. Picked: the camera rises over it and drops through the
+spindle hole, which is the Music page's background; coming back pulls out of it.
+The label darkens on the way in, so nothing bright fills the screen.
+
+Where:
+- `home/stump.js` (new): the drawing, where it goes, where the camera goes.
+- `home/grove.js`: `STUMP`, `off`, `placeStump()`, one line in `gap()`, `draw()`
+  and `drawDive()`, and its own few lines in `frame()`.
+- `home/home.css`: `--stump-*`, `--leaf-music`, `--music-ground` (keep that one the
+  same as `--ground` in `music/music.css`), `.on-ground`.
+- `index.html`: the sixth link in `nav.limbs`, `stump.js` in `afterPaint`, and
+  `new GroveStump()`.
+
+Depends on: X7, and the Music page (M1 to M3). Works with either tree shape.
+
+To port: all of the above.
+
 ### H-docs. Home design notes
 `home/DESIGN.md` (new) and the "Life around the tree" section of
 `home/README.md`. Port along with whatever H features go over, trimmed to
@@ -1277,3 +1301,4 @@ To port: all of the above without `music/`, then run
 - 2026-12-31: Music: two more color schemes to try, Midnight and Honey (M3).
 - 2026-12-31: Music: Max picked Midnight; the swatches and the other two are gone (M3).
 - 2026-12-31: M1 to M3 are on main (f52b44f): the Music page is live, without its skeleton. Nothing on the tree links to it yet.
+- 2026-12-31: Home: a stump beside the tree leads to Music (H24). Max wants Projects to stay the center, so the middle branch isn't split.

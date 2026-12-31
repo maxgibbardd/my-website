@@ -14,6 +14,15 @@
   --leaf-projects: #9cc27a;
   --leaf-kitchen: #e0675a;
   --leaf-library: #b994cf;
+  --leaf-music: #86bdf0;
+
+  /* The stump (home/stump.js). --music-ground is the Music page's background. */
+  --stump-top: #cdb793;
+  --stump-ring: #8a6b4a;
+  --stump-bark: #6e533d;
+  --stump-bark-dark: #3f2e21;
+  --stump-twig: #a88f70;
+  --music-ground: #0f1520;
 
   --pond-top: #1f2d2c;
   --pond-deep: #111a1a;
@@ -35,6 +44,14 @@
   --leaf-projects: #4e7d2e;
   --leaf-kitchen: #b23d2f;
   --leaf-library: #7d5698;
+  --leaf-music: #2c6ba8;
+
+  --stump-top: #dcc199;
+  --stump-ring: #9b7649;
+  --stump-bark: #7d5f45;
+  --stump-bark-dark: #533b29;
+  --stump-twig: #6b5038;
+  --music-ground: #dde5ec;
 
   --pond-top: #a9c4c0;
   --pond-deep: #86a9a4;
@@ -200,6 +217,17 @@ body.home {
 .limbs a.is-placed.is-greeted {
   color: var(--leaf);
   opacity: 1;
+}
+
+/* Music's covers its stump, with the name under it (H24). */
+.limbs a.on-ground {
+  align-content: start;
+  padding-bottom: 6px;
+}
+
+.limbs a.on-ground .limb-note {
+  top: 100%;
+  margin-top: -8px;
 }
 
 /* The one-line note, only while lit. Out of the flow, so nothing moves. */

@@ -123,3 +123,5 @@ Fraunces, unchanged.
   glide, a soft landing that hardly stirs the leaves.
 - 2026-12-30: Max: entrances one at a time, and only once: coming home from a section finds everyone
   where you left them (H23). About seven seconds in all; the names work from the start.
+- 2026-12-31: Max: Music needs a way in, but Projects stays the center of attention. It isn't a sixth
+  branch: it's a stump on the ground whose rings are a record (H24). It's quiet until pointed at.

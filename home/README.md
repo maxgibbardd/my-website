@@ -6,6 +6,7 @@ The front page: one fractal tree that is also the navigation. The page itself is
     grove.js    draws the tree, handles the lean, hover, taps and keyboard
     life.js     what lives in and around it: section leaves, falling leaves, the pond,
                 reeds and grass, the owl, woodpecker, squirrel and the Library's bird
+    stump.js    Music: a stump beside the tree, its rings a record's grooves
     DESIGN.md   the direction (experimental-ui branch)
 
 The tree's own colors (`--tree`, `--tree-rest`, `--ground-line`) are at the
