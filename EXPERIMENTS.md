@@ -964,7 +964,7 @@ Depends on: nothing.
 ## Music
 
 ### M1. Music page: the crate
-Status: trying
+Status: on main (f52b44f), without the skeleton (X9)
 
 What: a new page at `/music/`. A turntable beside a crate of six records. The
 first is the year: a groove a week, once around is a day, and it plays as a
@@ -988,7 +988,7 @@ To port: copy the folder and those two lines. Before it goes live: real data,
 a place on the tree, a line in `sitemap.xml`, a row in the README.
 
 ### M2. Music page: the stereo
-Status: trying
+Status: on main (f52b44f), without the skeleton (X9)
 
 What: the Music page as one hi-fi cabinet. The turntable is real 3D, seen from
 the front at an angle, with working light and shadows; a record slides out of
@@ -1008,7 +1008,7 @@ Depends on: M1.
 To port: with M1, the whole folder.
 
 ### M3. Music page: midnight blue
-Status: trying
+Status: on main (f52b44f), without the skeleton (X9)
 
 What: the Music page in midnight blue with blue lights and an orange pointer, in
 dark and light. Max picked it over the oxblood original and a honey one, which
@@ -1276,3 +1276,4 @@ To port: all of the above without `music/`, then run
 - 2026-12-31: Music: Habits is now Top genres, on a graphic equalizer (M2).
 - 2026-12-31: Music: two more color schemes to try, Midnight and Honey (M3).
 - 2026-12-31: Music: Max picked Midnight; the swatches and the other two are gone (M3).
+- 2026-12-31: M1 to M3 are on main (f52b44f): the Music page is live, without its skeleton. Nothing on the tree links to it yet.
