@@ -187,14 +187,17 @@ h1 { font-size: clamp(40px, 6vw, 58px); font-weight: 520; font-variation-setting
 @keyframes level { from { transform: scaleX(0); } }
 :root[data-theme="light"] #artists i::before { background: #b5503f; }
 
-.extra dl { margin-top: 10px; }
-.extra dl div { position: relative; padding: 19px 0 21px 50px; border-top: 1px solid var(--rule); }
-.extra dl div:first-child { border-top: 0; }
-#facts svg { position: absolute; left: 0; top: 19px; width: 30px; height: 30px; margin-top: 4px; fill: none; stroke: var(--accent); stroke-width: 1.700; stroke-linecap: round; stroke-linejoin: round; }
-#facts svg .f { fill: var(--accent); }
-#facts dt { font-size: 15px; color: var(--ink-mute); }
-#facts dd { margin-top: 3px; font-size: 21px; font-weight: 520; line-height: 1.2; overflow-wrap: anywhere; }
-#facts small { display: block; margin-top: 2px; font-size: 15px; font-weight: 400; color: var(--ink-soft); }
+/* The genres, as a graphic equalizer: a light for every percent, up to 40, the same in every year. */
+.genres { display: flex; flex-direction: column; }
+.genres dl { flex: 1; display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 10px; min-height: 300px; margin-top: 16px; }
+.genres dl div { display: flex; flex-direction: column-reverse; min-width: 0; text-align: center; }
+.genres dt { height: 2.500em; margin-inline: -4px; margin-top: 10px; font-size: 15px; line-height: 1.25; color: var(--ink-soft); }
+.genres dd { flex: 1; display: flex; flex-direction: column; }
+.genres dd b { font-size: 18px; font-weight: 520; font-variant-numeric: tabular-nums; }
+.genres dd i { position: relative; flex: 1; margin: 8px 5px 0; overflow: hidden; background: color-mix(in srgb, var(--ink) 11%, transparent); --light: calc(100% / 40);
+  -webkit-mask: repeating-linear-gradient(to top, #000 0 calc(var(--light) - 2px), transparent calc(var(--light) - 2px) var(--light)); mask: repeating-linear-gradient(to top, #000 0 calc(var(--light) - 2px), transparent calc(var(--light) - 2px) var(--light)); }
+.genres dd i::before { content: ""; position: absolute; inset: 0; background: #f2a184; transform: scaleY(var(--of, 0)); transform-origin: 50% 100%; transition: transform 700ms var(--wait, 0ms) steps(20); }
+:root[data-theme="light"] .genres dd i::before { background: #b5503f; }
 
 .end { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 12px 24px; margin-top: 34px; padding-top: 22px; border-top: 1px solid var(--rule); font-size: 16px; color: var(--ink-mute); }
 .end a { padding: 12px 0; margin: -12px 0; color: var(--accent); text-underline-offset: 4px; }
@@ -222,7 +225,7 @@ h1 { font-size: clamp(40px, 6vw, 58px); font-weight: 520; font-variation-setting
 .lines i { display: block; height: 11px; border-top: 1px solid var(--lamp-dim); }
 .is-key { --w: 76px; --h: 76px; }
 .is-level { grid-column: 1 / -1; height: 11px; margin-top: 7px; }
-.skel .acts .is-line, .skel .extra .is-line { grid-column: 1 / -1; }
+.skel .acts .is-line { grid-column: 1 / -1; }
 
 @media (max-width: 1080px) {
   .skel .glass { height: 295px; }
@@ -261,5 +264,8 @@ h1 { font-size: clamp(40px, 6vw, 58px); font-weight: 520; font-variation-setting
   .counter dl div { justify-content: flex-end; }
   .reel { font-size: 27px; }
   #artists i { height: 10px; }
+  .genres dl { gap: 4px; min-height: 280px; }
+  .genres dt { font-size: 14px; }
+  .genres dd b { font-size: 16px; }
 }
 @media (prefers-reduced-motion: reduce) { body.music *, body.music *::before { transition: none !important; animation: none !important; } }

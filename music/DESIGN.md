@@ -14,7 +14,7 @@ Someone curious about Max, or someone who builds music products for a living, gi
 - Every part of the stereo does its real job or isn't there. No volume knob (Spotify's player has its own
   volume), no speakers pretending to move, no meter that isn't showing a number.
 - No real cover art and no audio files. Covers are trees; songs stream from Spotify.
-- No genres, moods, location or play-by-play. Only totals leave the build script.
+- No moods, location or play-by-play. Only totals leave the build script.
 
 ## Signature
 **A year pressed onto a record, on a turntable you could reach out and touch.** 52 grooves, one a week,
@@ -38,6 +38,7 @@ January at the edge. Around a groove is 24 hours, midnight at the back. Brighter
 | Drawer | Spotify's own player, which opens downward so nothing above it moves |
 | Tape counter | The year's totals. The wheels roll when the year changes |
 | Level meters | Top artists. A segment is 50 minutes in every year, so years compare |
+| Equalizer | Top genres. A light is one percent of the year's minutes |
 
 ## Focus
 | Screen | The person's main thing | How it survives |
@@ -120,3 +121,5 @@ bays are the cabinet's boards. A flying record is drawn in the deck's own perspe
   pause button vanishing when paused (it stays, as play).
 - 2026-12-31: Some songs wouldn't play for Max. Newer IDs where there are any, other versions tried in turn, the
   crackle capped at 4 seconds, and a plain line with a link when Spotify won't play one.
+- 2026-12-31: Max: replace Habits with top genres. A graphic equalizer, one light a percent. The skip and repeat data is
+  gone from data.js too.

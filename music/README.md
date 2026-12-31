@@ -40,8 +40,8 @@ Keep the export itself out of the repo: every play in it carries an IP address.
 A song's versions count as one when only a "Remaster" note tells them apart, and the version played most is
 the one that streams.
 
-A play is 30 seconds or more. A skip is the next button (Spotify's own "skipped" mark is missing before
-October 2022). Podcasts and private sessions are left out. Hours use Philadelphia
+A play is 30 seconds or more. Genres are shares of minutes. Spotify's export has none, so `tools/genres.json` sorts
+the artists by hand, which covers 85 to 87% of each year's minutes; the rest is left out of the percentages. Podcasts and private sessions are left out. Hours use Philadelphia
 time, including while traveling (`--tz=` changes it).
 
 ## Songs

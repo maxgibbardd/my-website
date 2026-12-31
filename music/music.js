@@ -530,12 +530,6 @@
   }
 
   /* The rest of the page --------------------------------------------------------------------- */
-  var ICON = {
-    skip: '<path class="f" d="M4 6v12l8-6zM12 6v12l8-6z"/><path d="M21 6v12"/>',
-    again: '<path d="M4 11V9.500A3.500 3.500 0 0 1 7.500 6H19M16 3l3 3-3 3M20 13v1.500a3.500 3.500 0 0 1-3.500 3.500H5M8 21l-3-3 3-3"/><path d="M11 11l1.500-1v5"/>',
-    back: '<path class="f" d="M20 6v12l-8-6zM12 6v12l-8-6z"/><path d="M3 6v12"/>',
-    stop: '<rect class="f" x="6" y="6" width="12" height="12" rx="1"/>'
-  };
   function fill(n, li) {             // a cover and the record inside it
     var sl = li.querySelector('.sleeve'), lp = el('canvas', null, 'lp'), d = Math.min(300, faces[n].width); lp.width = lp.height = d;
     var c = lp.getContext('2d'); c.imageSmoothingQuality = 'high'; c.drawImage(faces[n], 0, 0, d, d);
@@ -572,7 +566,12 @@
     if (!S) return; var id = ++pressing; faces = {}; inked = null; slots(); draw();
     pressed = new Promise(function (done) { (function one(n) { if (id !== pressing) return done(); pic(n); fill(n, cell(n)); if (n < 4) setTimeout(one, 30, n + 1); else done(); })(YEAR); });
   }
-  function rows(dl, list) { dl.replaceChildren.apply(dl, list.map(function (p) { var d = el('div'), dd = el('dd', p[1]); if (p[2]) dd.append(el('small', p[2])); d.append(el('dt', p[0]), dd); if (p[3]) d.insertAdjacentHTML('afterbegin', '<svg viewBox="0 0 24 24" aria-hidden="true">' + ICON[p[3]] + '</svg>'); return d; })); }
+  // The genres, as a graphic equalizer: a band each, a light for every percent of the year's minutes.
+  function bands(list) {
+    var dl = $('genres');
+    if (!dl.firstChild) list.forEach(function () { var d = el('div'), dd = el('dd'); dd.append(el('b'), el('i')); d.append(el('dt'), dd); dl.append(d); });
+    list.forEach(function (g, i) { var d = dl.children[i], dd = d.lastChild; d.firstChild.textContent = g.genre.replace('-', '\u2011'); dd.firstChild.textContent = g.share + '%'; dd.lastChild.style.setProperty('--of', Math.min(1, g.share / 40)); dd.lastChild.style.setProperty('--wait', i * 50 + 'ms'); });
+  }
 
   function show(y) {
     year = y; var d = D.years[y], by = function (o) { return o.song + ', ' + o.artist; };
@@ -580,7 +579,7 @@
     $('sample').hidden = !D.sample; $('sample').textContent = 'Sample data.';
     reels([['minutes', d.minutes], ['songs', d.songs], ['artists', d.artists]]);
     $('artists').replaceChildren.apply($('artists'), d.topArtists.slice(0, 5).map(function (a) { var made = a.songs || d.topSongs.filter(function (s) { return s.artist === a.artist; }).map(function (s) { return s.song; }), li = el('li'), bar = el('i'); bar.style.setProperty('--of', Math.min(1, a.minutes / 2600)); li.append(el('b', a.artist), el('small', made.join(' / ')), bar, el('em', plural(a.minutes, 'minute'))); return li; }));
-    rows($('facts'), [['Skipped the most', by(d.skipped), plural(d.skipped.times, 'time'), 'skip'], ['Most plays in one day', by(d.binge), plural(d.binge.plays, 'time') + ' on ' + fmtDate(d.binge.day), 'again'], ['Longest away, then back on repeat', by(d.back), plural(d.back.days, 'day') + ' without it', 'back'], ['Skipped', d.skipRate + '%', 'of everything I put on', 'stop']]);
+    bands(d.genres);
     $('through').textContent = 'Through ' + fmtDate(d.through) + ', ' + y;
     crate(); engrave(); repress(); words(); $('system').classList.add('lit');
   }
