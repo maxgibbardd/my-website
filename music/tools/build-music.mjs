@@ -1,15 +1,15 @@
 /*
- * build-music.mjs: turns Spotify's "Extended streaming history" download into
- * ../data.js, which is all the page reads.
+ * build-music.mjs: turns Spotify's "Extended streaming history" into ../data.js, which
+ * is all the page reads.
  *
  *   node music/tools/build-music.mjs ~/Downloads/my_spotify_data
  *
- * Only totals leave this script. The raw export has an IP address, device and
- * country on every play, so keep it out of the repo.
+ *   --tz=America/New_York     the clock used for hours and dates
+ *   --years=2022,2023,...     which years to include
+ *   --sample                  marks the page as sample data
  *
- * Options: --tz=America/New_York   the clock used for hours and dates
- *          --years=2022,2023,2024,2025,2026   which years to press
- *          --sample                marks the page as sample data
+ * Only totals leave this script. The raw export has an IP address, device and country on
+ * every play, so keep it out of the repo.
  */
 import { readdirSync, readFileSync, statSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
@@ -68,7 +68,7 @@ const tally = (m, k, r) => {
   if (r.play) { e.plays++; e.by[r.week]++; add(e.uris, r.uri); add(e.ends, Math.round(r.ms / 1000)); }
 };
 
-// Two colors from each top song's album, if cover-colors.py has been run.
+// Files beside this one. cover-colors.json is only there once cover-colors.py has been run.
 const beside = f => { try { return JSON.parse(readFileSync(join(dirname(fileURLToPath(import.meta.url)), f), 'utf8')); } catch { return {}; } };
 const inks = beside('cover-colors.json');
 const versions = beside('other-versions.json');       // a track ID, and the ones to try for it in order, found by hand
@@ -89,8 +89,8 @@ for (const y of years) {
   const g = new Map(); let sorted = 0;
   for (const a of artists.values()) { const k = genreOf.get(a.artist); if (k) { g.set(k, (g.get(k) || 0) + a.ms); sorted += a.ms; } }
   const genres = [...g].sort((a, b) => b[1] - a[1]).slice(0, 6).map(([genre, ms]) => ({ genre, share: Math.round(100 * ms / sorted) }));
-  // Spotify swaps a song's ID when it's re-released, and the old one can stop playing. So: the version played
-  // most recently (of those played at least three times), then the others for the page to fall back on.
+  // Spotify gives a re-released song a new ID, and the old one can stop playing. So: the version
+  // played most recently (of those played at least three times), then the others to fall back on.
   const ids = e => {
     const mine = [...e.uris].map(([u, n]) => ({ t: (/^spotify:track:(\w{22})$/.exec(u || '') || [])[1], n, last: lastPlay.get(u) })).filter(v => v.t).sort((a, b) => (b.n >= 3) - (a.n >= 3) || b.last - a.last).map(v => v.t);
     const own = mine[0], all = [...new Set(mine.flatMap(t => versions[t] || [t]))].slice(0, 3);
@@ -112,8 +112,8 @@ for (const y of years) {
     genres
   };
 }
-// Until the real export is in: my actual top songs and artists, over the
-// sample ones. Artists carry no minutes or weeks, since I don't have those yet.
+// With --sample: my actual top songs and artists over the made-up ones. Artists carry no
+// minutes or weeks.
 const here = dirname(fileURLToPath(import.meta.url));
 if (args.includes('--sample')) {
   const read = f => JSON.parse(readFileSync(join(here, f), 'utf8'));

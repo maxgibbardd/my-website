@@ -1,15 +1,13 @@
 /*
  * stump.js: Music, on the ground beside the tree.
  *
- * A sawn stump whose rings are a record's grooves: a blue label in the middle,
- * a spindle hole, and a twig grown over as the tonearm. Pointed at, the twig
- * comes down and it turns at 33 1/3. Picked, the camera rises over it and drops
- * through the hole, which is the Music page's own background, and that page
- * opens looking straight down at its record.
+ * A sawn stump whose rings are a record's grooves, with a twig for a tonearm.
+ * Pointed at, it plays. Picked, the camera drops through the spindle hole into
+ * the Music page.
  *
- * Interface used by grove.js: place(view, left) puts it to the left of the
- * roots; hole() is where the camera goes; draw(ctx, view, lit, dim); colors().
- * Colors: --stump-*, --leaf-music and --music-ground in home.css.
+ * Used by grove.js: place(view, left) puts it left of the roots, hole() is where
+ * the camera goes, draw(ctx, view, lit, dim), colors().
+ * Colors come from home.css: --stump-*, --leaf-music, --music-ground.
  */
 (function (global) {
   'use strict';

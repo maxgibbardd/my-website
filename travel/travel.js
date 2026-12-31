@@ -1,38 +1,22 @@
 /*
- * travel.js: the globe and the story of the trips.
+ * travel.js: the globe, and the list of trips beside it.
  *
- * The globe is drawn on a canvas, with no libraries: coastlines from land.js,
- * a faint grid, and a flat look (no shine, no spin). With no trip open it
- * shows every place I've been and every flight as a faint arc; homes are small
- * houses. Trips are worked out from places.js: places listed together, a month
- * or less apart, make one trip, listed beside the globe, newest first.
+ * Trips are worked out from places.js and coastlines come from land.js. The globe is
+ * drawn on a canvas with no libraries. With no trip open it shows every place and
+ * flight; opening a trip turns the globe to it and draws its route in the order it
+ * happened.
  *
- * Opening a trip turns the globe to it, draws its route in the order it was
- * traveled and names its stops. Flights are solid arcs over the shortest way
- * round, each with the plane I flew sitting on it; ground legs are dashed,
- * with a train, bus or car on them; the drive to the airport is gray and
- * dotted. Hover or tap a plane for the flight, click it to frame it. A dot opens
- * its trip; a dot of the open trip goes to that stop in the list. Photos sit in
- * the list, and open full screen only from there.
- *
- * Things move only when it says something: the globe turns so you can see where
- * you're being taken, and a route draws in the order it happened. Nothing
- * moves on its own.
- *
- * Zoomed out, places close together in one country share a ringed dot; click
- * it to zoom in. Drag to turn the globe. Zoom with + and -, a double-click (or
- * double-tap), a pinch, or Ctrl/Cmd with the scroll wheel. A plain scroll
- * still scrolls the page.
+ * Things move only when it says something: where you're being taken, or which way a
+ * trip went. Nothing moves on its own.
  */
 (function () {
   'use strict';
 
-  // Homes are rings, not trips: Philadelphia, plus any others in window.HOMES.
+  // Homes are rings, not trips.
   var HOMES = (window.HOMES || (window.HOME ? [window.HOME] : [])).slice();
   HOMES.forEach(function (h) { h.home = true; });
   var PLACES = (window.PLACES || []).slice();
-  // Stopovers on the way to a trip and back (airports, a city on the drive).
-  // Not places I've been in the sense of the tally: no dots of their own.
+  // Stopovers on the way to a trip and back. They don't count as places I've been.
   var WAYPOINTS = window.WAYPOINTS || {};
   function $(id) { return document.getElementById(id); }
 
@@ -60,7 +44,7 @@
   var today = new Date();
   var thisMonth = today.getFullYear() * 12 + today.getMonth();
 
-  // `until` (optional) is the last month of a long stay, like a summer somewhere.
+  // `until` is the last month of a long stay.
   PLACES.forEach(function (p, i) { p.m = month(p.when); p.mEnd = p.until ? month(p.until) : p.m; p.i = i; });
 
   var trips = [];
@@ -93,8 +77,7 @@
   trips.forEach(function (t, n) {
     // The legs between stops, each with how I traveled it and its story.
     t.legs = [];
-    // A trip whose order I don't remember (any stop marked unordered) gets no
-    // route and no legs, just its places.
+    // A trip whose order I don't remember gets its places, but no route and no legs.
     t.unordered = t.stops.some(function (p) { return p.unordered; });
     for (var i = 1; i < t.stops.length && !t.unordered; i++) {
       var to = t.stops[i];
@@ -112,10 +95,9 @@
     t.back = last.back ? way([{ at: last }].concat(last.back)) : [];
   });
 
-  // A chain of legs through stopovers: home, an airport, a city on the way.
-  // Each step is { at, by }: where it reaches and how. `at` is a name from
-  // window.WAYPOINTS, 'home', or a stop itself. When `end` is given the chain
-  // finishes there, reached `endBy`.
+  // A chain of legs through stopovers. Each step is { at, by }: a name from WAYPOINTS,
+  // 'home' or a stop, and how it was reached. With `end`, the chain finishes there,
+  // reached by `endBy`.
   function way(steps, end, endBy, endFlight) {
     var pts = steps.map(function (s) {
       var at = s.at === 'home' ? HOMES[0] : typeof s.at === 'string' ? WAYPOINTS[s.at] : s.at;
@@ -129,10 +111,9 @@
 
   /* Planes ----------------------------------------------------------------- */
 
-  // Seen from above, nose to the right, one unit long. Each kind is worked out
-  // from a few proportions, mirrored across the fuselage: body (half its
-  // width), span (half), sweep (how far back the tips sit), chord (at the
-  // root), engines as [x, y, length, half-width], and props for a turboprop.
+  // Seen from above, nose to the right, one unit long, mirrored across the fuselage.
+  // body: half its width. span: half. sweep: how far back the tips sit. chord: at the
+  // root. engines: [x, y, length, half-width]. props: for a turboprop.
   function planePath(o) {
     var d = '', b = o.body;
     function f(n) { return Math.round(n * 1000) / 1000; }
@@ -236,9 +217,8 @@
 
   /* Countries from far away ------------------------------------------------ */
 
-  // Zoomed out, places in the same country that sit close together (Santorini,
-  // Paros and Athens) share one dot. Clicking it zooms in to show them apart.
-  // Places far apart in one country (Seattle and Maui) keep their own dots.
+  // Zoomed out, nearby places in one country (Santorini, Paros and Athens) share one
+  // dot. Clicking it zooms in. Places far apart (Seattle and Maui) keep their own.
   var CLUSTER_UNTIL = 2.2;   // clustered while zoomed in less than this times all the way out
   var NEAR = 7;              // degrees: how close places must be to share a dot
   var clusters = (function () {
@@ -263,9 +243,8 @@
 
   /* The globe -------------------------------------------------------------- */
 
-  // Everything on it is a point on a ball one unit across the radius: [x, y, z].
-  // view: the longitude and latitude facing you, and r, the ball's radius in
-  // pixels. North is always up.
+  // Every point is [x, y, z] on a ball of radius 1. view holds the longitude and
+  // latitude facing you, and r, the ball's radius in pixels. North is always up.
   var W = 0, H = 0, S = 0, dpr = 1, rMin = 1, rMax = 1;
   var RAD = Math.PI / 180;
   var START = { lon: -34, lat: 36 };   // home on one side, Europe on the other
@@ -312,9 +291,9 @@
     return { x: W / 2 + view.r * dot(v, E), y: H / 2 - view.r * dot(v, N), z: dot(v, O) };
   }
 
-  // The view that holds a set of points: centered on the smallest circle round
-  // them. A trip that goes right round the world can't all face you, so that
-  // one centers on the middle of where most of it was.
+  // The view that holds a set of points: centered on the smallest circle round them.
+  // A trip right round the world can't all face you, so that one centers on the middle
+  // of most of it.
   function fit(vs, room, closest) {
     var mid = [0, 0, 0];
     vs.forEach(function (v) { mid = [mid[0] + v[0], mid[1] + v[1], mid[2] + v[2]]; });
@@ -367,11 +346,10 @@
     return out;
   });
 
-  // The fill. Land is cut into tiles of 20 degrees, so each piece is small: one
-  // that's out of sight is skipped, and one crossing the edge of the ball just
-  // has its far points slid onto the edge. (Whole continents can't be done that
-  // way: at some angles they wrap round the back and land and sea swap over.)
-  // Tiles overlap by a hair so no seams show.
+  // The fill. Land is cut into 20-degree tiles: one that's out of sight is skipped, and
+  // one crossing the ball's edge has its far points slid onto the edge. Whole continents
+  // can't be done that way, because at some angles land and sea swap over. Tiles overlap
+  // by a hair so no seams show.
   var TILES = (function () {
     var STEP = 20, LAP = 0.03, out = [];
     // The part of a ring on one side of a line: axis 0 is longitude, 1 latitude.
@@ -418,8 +396,8 @@
     return sh;
   });
 
-  // Points on the ball, with the circle that holds them, at three levels of
-  // detail. Each level is worked out once, so the coast holds still as it turns.
+  // Points on the ball, with the circle that holds them, at three levels of detail. Each
+  // is worked out once, so the coast holds still as it turns.
   function shape(ring) {
     var vs = ring.map(function (p) { return vec({ lon: p[0], lat: p[1] }); });
     var mid = unit(vs.reduce(function (a, v) { return [a[0] + v[0], a[1] + v[1], a[2] + v[2]]; }, [0, 0, 0])), far = 0;
@@ -568,8 +546,8 @@
     return { u: u / (pts.length - 1), x: p.x + (q.x - p.x) * k, y: p.y + (q.y - p.y) * k, ang: Math.atan2(q.y - p.y, q.x - p.x) };
   }
 
-  // Settle where a trip's planes and icons sit, for the view it's about to have.
-  // They keep that place on the line while the globe is turned by hand.
+  // Settle where a trip's planes and icons sit, for the view it's about to have. They
+  // keep that place while the globe is turned by hand.
   function park(t, to) {
     var was = view;
     view = to;
@@ -590,8 +568,7 @@
     return { u: lg.rest, x: p.x + (q.x - p.x) * k, y: p.y + (q.y - p.y) * k, ang: Math.atan2(q.y - p.y, q.x - p.x) };
   }
 
-  // The route draws in the order it happened: the way there, the trip, the
-  // way home. Planes and icons go on after, on top of every line.
+  // The route draws in the order it happened. Planes and icons go on last, on top.
   var spots = [];      // planes on the globe now: { lg, x, y }
   function drawRoute(t, amount, ghost) {
     if (amount <= 0) return;
@@ -690,7 +667,7 @@
       if (seen.indexOf(cityKey(p)) < 0) seen.push(cityKey(p));
       if (countries.indexOf(p.country) < 0) countries.push(p.country);
     });
-    // Countries I have a home in count too (the Canada home).
+    // Countries I have a home in count too.
     HOMES.forEach(function (h) { if (h.country && countries.indexOf(h.country) < 0) countries.push(h.country); });
     trips.forEach(function (t) {
       if (t.ahead) return;
@@ -818,8 +795,8 @@
     was = null;
   }
 
-  // Going from one trip to another (or to the whole globe), what was on show
-  // fades out while the globe starts to turn, instead of blinking off.
+  // Going from one trip to another (or to the whole globe), what was on show fades out
+  // as the globe starts to turn, rather than blinking off.
   var was = null;        // { t: the trip being left, or null for the whole globe, amount, k: 0 to 1, at }
   var HANDOVER = 280;
   function leaveFrom(t, amount) { was = reduced ? null : { t: t, amount: amount, k: 0, at: 0 }; }
@@ -861,8 +838,8 @@
 
   function ease(t) { return t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2; }
 
-  // Turn to a view: the ball turns evenly, zoom moves in log space so it feels
-  // even, and the route (if any) draws in over the last part.
+  // Turn to a view. Zoom moves in log space so it feels even, and the route (if any)
+  // draws in over the last part.
   function glide(to, withRoute, ms) {
     if (anim) cancelAnimationFrame(anim.raf);
     var from = { lon: view.lon, lat: view.lat, r: view.r };
@@ -900,11 +877,10 @@
     zoomOut.disabled = view.r <= rMin * 1.01;
   }
 
-  /* Choosing a trip ------------------------------------------------------- */
+  /* Choosing a trip -------------------------------------------------------- */
 
-  // The trips sit beside the map, newest first, one line each. Opening one
-  // unfolds its stops and stories and sends the map there to draw its route;
-  // opening another closes the first. Nothing moves on its own while you scroll.
+  // The trips, newest first, one line each. Opening one unfolds its stops and sends the
+  // globe there; opening another closes the first.
   var chapters = [];
 
   function choose(t, fromMap) {
@@ -957,7 +933,7 @@
     });
   }
 
-  /* On a phone: the globe above, the trip right under it ------------------ */
+  /* On a phone: the globe above, the trip right under it ------------------- */
 
   // One thing moves the page at a time, and a finger on it always wins.
   var pane = $('pane'), scrolling = 0, waiting = 0;
@@ -996,9 +972,8 @@
       slideTo(window.scrollY + top - underGlobe(), 420);
       return;
     }
-    // Picked on the globe: it could be anywhere in the list. Rather than fling
-    // the list past, fade it, bring the globe up if it isn't yet, and fade back
-    // in on the trip.
+    // Picked on the globe, it could be anywhere in the list. Rather than fling the list
+    // past, fade it out, bring the globe up if needed, and fade back in on the trip.
     var up = window.scrollY + stage.getBoundingClientRect().top, rise = Math.max(0, up - window.scrollY);
     if (rise > 2) slideTo(up, 420);
     pane.classList.add('is-away');
@@ -1030,7 +1005,7 @@
     glide(to, false, 800);
   }
 
-  /* Chapters: each trip, stop by stop ------------------------------------- */
+  /* Chapters: each trip, stop by stop -------------------------------------- */
 
   function el(tag, cls, text) {
     var n = document.createElement(tag);
@@ -1047,8 +1022,8 @@
     return box;
   }
 
-  // Photos of a stop or a flight, each opening the album: up to four in the list
-  // on a wide screen; on a phone all of them, in one row you can swipe.
+  // Photos of a stop or a flight, each opening the album. Up to four on a wide screen;
+  // on a phone all of them, in one row to swipe.
   var SHOWN = 4;
   function photos(p) {
     var box = el('div', 'j-photos' + (p.photos.length > 1 ? ' is-many' : '') + (p.photos.length === 3 ? ' is-three' : ''));
@@ -1081,9 +1056,8 @@
     return svg;
   }
 
-  // One leg in the list. A flight reads like a line on an airport board: from,
-  // the plane, to, how far, then the airline and aircraft I know. Anything on
-  // the ground is just its icon and how I went.
+  // One leg in the list. A flight reads like a line on an airport board; anything on
+  // the ground is an icon and how I went.
   var GROUND = { car: 'Drive', train: 'Train', bus: 'Bus', boat: 'Boat', walk: 'On foot' };
   function miles(lg) {
     return lg.from.noAirport || lg.to.noAirport ? '' : lg.miles.toLocaleString('en-US') + ' mi';
@@ -1124,8 +1098,8 @@
     return li;
   }
 
-  // An end of a flight: the airport code when I know it, or the city. A stop
-  // with no airport of its own (and I haven't said which I used) says neither.
+  // An end of a flight: the airport code when I know it, or else the city. A stop with
+  // no airport of its own says neither.
   function end(p) {
     if (p.noAirport) return el('span', 'f-code is-name is-unsure', 'Flight');
     return el('span', p.code ? 'f-code' : 'f-code is-name', p.code || p.name);
@@ -1180,12 +1154,12 @@
     head.setAttribute('aria-expanded', 'false');
     head.appendChild(el('span', 'ch-when', t.when + (t.ahead ? ' · Up next' : '')));
     head.appendChild(el('span', 'ch-name', t.name));
-    // The stops in one line, unless the trip was one place with the same name.
-    // The dot stays with the name before it, so no line starts with one.
+    // The stops in one line, unless the trip was one place with the same name. The dot
+    // stays with the name before it, so no line starts with one.
     var stopLine = t.stops.map(function (p) { return p.name; })
       .filter(function (n, i, a) { return i === 0 || n !== a[i - 1]; }).join('\u00a0· ');
     if (stopLine !== t.name) head.appendChild(el('span', 'ch-stops', stopLine));
-    // What's inside: how many photos and videos, so you know which trips have them (T1).
+    // How many photos and videos are inside, so you know which trips have them.
     var pics = [];
     t.stops.concat(t.out, t.legs, t.back).forEach(function (p) { pics = pics.concat(p.photos || []); });
     if (pics.length) {
@@ -1208,8 +1182,7 @@
     list.appendChild(sec);
   });
 
-  // A phone held upright keeps the globe at the top of the screen while the
-  // trips scroll under it (see travel.css).
+  // Held upright, a phone keeps the globe at the top of the screen (see travel.css).
   var PHONE = window.matchMedia('(max-width: 979px) and (min-height: 540px)');
 
   whole.addEventListener('click', showAll);
@@ -1379,8 +1352,8 @@
 
   /* Pointer ---------------------------------------------------------------- */
 
-  // `finger`: the nearest dot simply wins. A finger is seldom dead on, and a
-  // head start for the open trip made its neighbors impossible to pick.
+  // With a finger, the nearest dot simply wins: fingers are seldom dead on, and a head
+  // start for the open trip would make its neighbors impossible to pick.
   function pinAt(mx, my, finger) {
     var reach = finger ? 24 : 14;
     var best = null, bestD = reach * reach;
@@ -1415,8 +1388,8 @@
     if (p && p.el) p.el.classList.add('lit');
     if (p && p.jel) p.jel.classList.add('lit');
     canvas.classList.toggle('on-pin', !!p);
-    // With the whole globe showing, a dot also lights its trips in the list, so
-    // you can see where a click will take you (T2).
+    // With the whole globe showing, a dot also lights its trips in the list, so you can
+    // see where a click will take you.
     var its = !chosen && p ? (p.places || [p]).map(function (q) { return q.t; }) : [];
     chapters.forEach(function (c) { c.el.classList.toggle('lit', its.indexOf(c.t) >= 0); });
     if (!anim) draw();
@@ -1513,8 +1486,8 @@
     else if (ev.pointerType !== 'mouse') setHover(null);
   });
 
-  // A finger on the globe belongs to the globe: never let it scroll the page
-  // too (touch-action says so in travel.css; older iPhones need telling here).
+  // A finger on the globe never scrolls the page. touch-action says so in travel.css;
+  // older iPhones need telling here.
   canvas.addEventListener('touchmove', function (ev) { if (ev.cancelable) ev.preventDefault(); }, { passive: false });
 
   canvas.addEventListener('pointercancel', function (ev) { lift(ev); });
@@ -1529,10 +1502,9 @@
     zoomAt(ev.shiftKey ? 0.5 : 2, m.x, m.y, true);
   });
 
-  // Pinching on a trackpad arrives as a wheel event with ctrlKey set (and
-  // Ctrl/Cmd + scroll wheel looks the same). A plain scroll scrolls the page.
-  // A sideways swipe on a trackpad (or Shift + scroll wheel) spins the map
-  // east or west, round and round; an up-and-down scroll is left to the page.
+  // A trackpad pinch arrives as a wheel event with ctrlKey set, the same as Ctrl/Cmd +
+  // scroll. A sideways swipe (or Shift + scroll) spins the globe. A plain scroll is
+  // left to the page.
   canvas.addEventListener('wheel', function (ev) {
     if (!ev.ctrlKey && !ev.metaKey) {
       var unit = ev.deltaMode === 1 ? 16 : 1;

@@ -1,6 +1,7 @@
-/* library.css: a warm reading room. The house's espresso and Fraunces, plus
-   this room's twists: books drawn to scale on a shelf along a timeline, and a
-   desk to open them on. */
+/*
+ * library.css: a warm reading room. A wooden bookcase of books drawn to scale, and
+ * a desk to open them on. The house's espresso and Fraunces underneath.
+ */
 
 body.library {
   background:
@@ -82,9 +83,8 @@ body.library {
   color: var(--ink-soft);
 }
 
-/* Shelf on the left, desk on the right; stacked on narrow screens. Both hang
-   from the top, so a long note grows the desk downward without moving the
-   shelf. */
+/* Bookcase on the left, desk on the right; stacked on narrow screens. Both hang from
+   the top, so a long note grows the desk downward without moving the shelf. */
 .stage {
   display: grid;
   grid-template-columns: minmax(0, 440px) minmax(0, 1fr);
@@ -93,11 +93,10 @@ body.library {
   margin-top: 48px;
 }
 
-/* The bookcase ------------------------------------------------------------ */
+/* The bookcase ------------------------------------------------------------- */
 
-/* A low, modern bookcase in warm wood, seen straight on with the light coming
-   from the upper left. Each shelf is a box you can see into: back, underside,
-   two walls and a floor, set back in one-point perspective. */
+/* Seen straight on, lit from the upper left. Each shelf is a box you can see into,
+   set back in one-point perspective. */
 
 .shelf-wrap {
   position: relative;
@@ -243,10 +242,9 @@ body.library {
   font-weight: 460;
 }
 
-/* Hover: the book tilts off the shelf toward you, standing on its bottom edge,
-   the way you'd hook a finger over its top. It doesn't grow: what says "tilt" is
-   its top edge coming into view, the pages between two covers (L5). Only with
-   a mouse: on a phone a tap would leave it stuck half out. */
+/* Hover: the book tilts toward you, standing on its bottom edge. It doesn't grow;
+   what says "tilt" is its top edge coming into view. Only with a mouse: on a phone a
+   tap would leave it stuck half out. */
 .spine-top {
   position: absolute;
   left: 0;
@@ -292,8 +290,8 @@ body.library {
   }
 }
 
-/* The part of the shelf that picks this book. library.js sets its sides so
-   thin books get a wider target than they look (L1). */
+/* The part of the shelf that picks this book. library.js sets its sides, so a thin
+   book gets a wider target than it looks. */
 .spine > .hit {
   position: absolute;
   inset: -8px 0 0;
@@ -306,7 +304,7 @@ body.library {
   pointer-events: none;
 }
 
-/* Choosing: the book under the cursor stands out, the rest step back (L2). */
+/* Choosing: the book under the cursor stands out, the rest step back. */
 @media (hover: hover) {
   .shelf.is-choosing .spine:not(:hover):not(:focus-visible) {
     filter: brightness(0.76) saturate(0.9);
@@ -336,8 +334,8 @@ body.library {
   opacity: 1;
 }
 
-/* While a book is out, its place on the shelf stays marked: a shaded gap with
-   its title, so you can see which one is open. Press it to put the book back (L3). */
+/* While a book is out, a shaded gap with its title marks its place. Press it to put
+   the book back. */
 .spine.is-out,
 .spine.is-out:hover {
   transform: none;
@@ -527,7 +525,7 @@ body.library {
   background: radial-gradient(closest-side, var(--lift-shadow), transparent);
 }
 
-/* The desk ---------------------------------------------------------------- */
+/* The desk ----------------------------------------------------------------- */
 
 .desk {
   position: relative;
@@ -542,8 +540,8 @@ body.library {
   background: var(--card);
 }
 
-/* The slot is sized (in script) to the biggest cover, so the desk never
-   changes size. Covers sit on its bottom edge, like books standing up. */
+/* As big as the biggest cover (set in library.js), so the desk never changes size.
+   Covers stand on its bottom edge. */
 .slot {
   position: relative;
   display: flex;
@@ -674,8 +672,7 @@ body.library {
   color: var(--ink-soft);
 }
 
-/* My note, when there is one, stands in for the about line, in the same type:
-   in quotes, signed "– Me". */
+/* My note stands in for the about line, in the same type. */
 .book-info .note {
   margin: 16px 0 0;
   font-size: 17.5px;
@@ -714,7 +711,9 @@ body.library {
   color: var(--accent);
 }
 
-/* The book in the air: a little 3D box moved with transforms only. --------- */
+/* The book in the air ------------------------------------------------------ */
+
+/* A small 3D box moved with transforms only. */
 
 .book3d {
   position: absolute;
@@ -764,7 +763,7 @@ body.library {
     var(--paper);
 }
 
-/* ------------------------------------------------------------------------- */
+/* The way home ------------------------------------------------------------- */
 
 .end {
   display: flex;
@@ -831,8 +830,8 @@ body.library {
   }
 }
 
-/* Fingers get at least 44px on the ways home too (L1). The negative margins
-   keep the words where they were. */
+/* At least 44px for fingers on the ways home. The negative margins keep the words
+   where they were. */
 @media (pointer: coarse) {
   .path a,
   .end a {
@@ -842,10 +841,9 @@ body.library {
   }
 }
 
-/* The bird and the mouse ---------------------------------------------------- */
+/* The bird and the mouse --------------------------------------------------- */
 
-/* Both are small and stay out of the way: no pointer events, drawn over the
-   shelf, and only ever moving now and then. See critters.js. */
+/* Drawn over the shelf with no pointer events, so they never block a book. */
 .stage {
   position: relative;
 }

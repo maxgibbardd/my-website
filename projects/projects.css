@@ -1,12 +1,11 @@
-/* projects.css: reads like a good README, in the colors of macOS Terminal's
-   Pro theme. The masthead stays the house's (Fraunces, same layout); this room
-   swaps the palette to Pro. The writing (titles, headings, sentences) is in
-   IBM Plex Sans so it's easy to read; the small things (status, the stack
-   line, links, the path) and the demos are in monospace, which keeps the
-   terminal feel without making you read paragraphs of it. One calm column. */
+/*
+ * projects.css: reads like a good README, in the colors of macOS Terminal's Pro
+ * theme. Sentences are in IBM Plex Sans so they're easy to read; labels, links and
+ * the demos are in monospace. One calm column.
+ */
 
-/* The masthead keeps the house's espresso and cream; the page then fades from
-   espresso to black just below it, so you settle into Pro instead of jumping. */
+/* The masthead keeps the house's colors. The page fades from its espresso to black
+   just below, so you settle into Pro instead of jumping. */
 body.pro {
   background:
     linear-gradient(to bottom, #1b140f 0, #1b140f 120px, #000000 440px) no-repeat,
@@ -14,8 +13,7 @@ body.pro {
 }
 
 body.pro .doc {
-  /* Terminal.app Pro: black ground, near-white text, the Terminal palette's
-     grays, and its bright green as the one accent. */
+  /* Terminal.app Pro: black ground, its grays, and its bright green as the one accent. */
   --ground: #000000;
   --ink: #f2f2f2;
   --ink-soft: #e5e5e5;
@@ -97,7 +95,7 @@ body.pro ::selection {
   color: var(--ink-mute);
 }
 
-/* Projects ------------------------------------------------------------------ */
+/* Projects ----------------------------------------------------------------- */
 
 .projects {
   margin: 56px 0 0;
@@ -193,7 +191,7 @@ body.pro ::selection {
   text-underline-offset: 3px;
 }
 
-/* Also: smaller technical things, as a plain list ------------------------ */
+/* Also: smaller technical things, as a plain list -------------------------- */
 
 .also {
   margin-top: 56px;
@@ -589,8 +587,9 @@ body.is-focus::before {
   }
 }
 
-/* Light mode: Terminal's Basic profile, the light twin of Pro. The masthead
-   stays the house's (cream in light mode) and fades into white. ------------- */
+/* Light mode --------------------------------------------------------------- */
+
+/* Terminal's Basic profile, the light twin of Pro. */
 
 :root[data-theme="light"] body.pro {
   background:
@@ -647,8 +646,7 @@ body.is-focus::before {
   --ink-faint: #7a7a7a;
 }
 
-/* Focus mode fades the rest of the page to the page's own color: near-black
-   in dark mode, near-white in light mode. */
+/* Focus mode fades the rest of the page to its own color: near-white here. */
 :root[data-theme="light"] body.is-focus::before {
   background: rgba(255, 255, 255, 0.94);
 }
@@ -930,11 +928,10 @@ body.is-focus::before {
   white-space: nowrap;
 }
 
-/* ===========================================================================
-   The stage: when a project opens, its demo and its decisions break out of
-   the column to nearly the width of the screen, while the writing below stays
-   in the column. Opening plays the widening itself (index.html).
-   =========================================================================== */
+/* The stage ---------------------------------------------------------------- */
+
+/* When a project opens, its demo and decisions break out of the column to nearly the
+   width of the screen. The writing stays in the column. index.html plays the widening. */
 
 body.pro {
   overflow-x: clip; /* the stage is measured against 100vw */
@@ -1159,10 +1156,9 @@ body.pro {
   transform: rotate(-45deg) translateY(1px);
 }
 
-/* ===========================================================================
-   Folio, in miniature. Folio's own tokens (src/styles.css in its repo), so it
-   looks like the app and not like this page.
-   =========================================================================== */
+/* Folio, in miniature ------------------------------------------------------ */
+
+/* Folio's own tokens (src/styles.css in its repo), so it looks like the app. */
 
 .fo {
   --bg: #efeee9;
@@ -1322,7 +1318,7 @@ body.pro {
   right: 10px;
 }
 
-/* Sun in light, moon in dark (P11). */
+/* Sun in light, moon in dark. */
 .fo-mode .fo-sun circle {
   fill: none;
   stroke: currentColor;
@@ -1364,7 +1360,7 @@ body.pro {
   min-width: 150px;
 }
 
-/* The two dropdowns are buttons now (P17). */
+/* The two dropdowns are buttons that open menus. */
 button.fo-select {
   margin: 0;
   border: 0;
@@ -1445,7 +1441,7 @@ button.fo-select:focus-visible {
   margin-left: 0;
 }
 
-/* Hover labels: the button's name and its shortcut (P18). */
+/* Hover labels: the button's name and its shortcut. */
 .fo-tip {
   position: absolute;
   z-index: 6;
@@ -1779,14 +1775,13 @@ button.fo-select:focus-visible {
   margin: -12px -6px;
 }
 
-/* Closing (P8): the writing fades while the stage narrows back into the column. */
+/* Closing: the writing fades while the stage narrows back into the column. */
 .more.is-closing > :not(.stage) {
   opacity: 0;
   transition: opacity 200ms ease;
 }
 
-/* Cycling computer (P9): each of the three panels carries its own label and a
-   line on what it is, right under it, instead of a caption saying left and right. */
+/* Cycling computer: each panel carries its own label, with a line on what it is. */
 .gps-part {
   display: flex;
   flex-direction: column;

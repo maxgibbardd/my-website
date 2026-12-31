@@ -321,9 +321,8 @@
 <script>
 afterPaint(['../shared/tree.js', 'projects.js', 'folio-demo.js']);
 afterPaint(function () {
-  // Expand buttons: open and close each project. The writing opens in the
-  // column; the stage (demo and decisions) starts at the column's width and
-  // widens out to the screen, and narrows back into it on close (P1, P8).
+  // Expand buttons. The writing opens in the column; the stage (demo and decisions)
+  // widens out of it to the screen, and narrows back in on close.
   var reducedMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   document.querySelectorAll('.expand').forEach(function (b) {
     b.addEventListener('click', function () {

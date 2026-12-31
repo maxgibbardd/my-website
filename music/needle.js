@@ -1,15 +1,16 @@
 /*
- * needle.js: the record in 3D, for the view from the side.
+ * needle.js: the record up close, for the view beside the needle (WebGL 2, one shader).
  *
- * One fragment shader and no library, for the last stretch down to the needle.
- * It takes its camera from deck.js, whose turntable it fades in over, so the
- * record and arm are the same size and in the same place. Units: the record's
- * radius is 1, x is right, z is toward the viewer, y is up.
+ * It takes its camera and units from deck.js and fades in over it, so the record and arm
+ * don't move.
  *
- *   var view = NeedleView(canvas);          null without WebGL 2
- *   view.face(canvas, isSong);              the record's top, as a picture
- *   view.draw({ camera, spin, needle, week, hop });  needle = radius from the flat view;
- *                                           week = the year's groove, null for a song; hop = 1 clear of the vinyl
+ *   var view = NeedleView(canvas);    null without WebGL 2
+ *   view.face(canvas, isSong);        the record's top, as a picture
+ *   view.draw({ ... });
+ *     camera, spin, look    as in deck.js
+ *     needle                the arm's place, as a radius
+ *     week                  the year's groove, or null for a song
+ *     hop                   1 is clear of the vinyl
  */
 window.NeedleView = function (canvas) {
   'use strict';

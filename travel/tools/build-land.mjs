@@ -1,18 +1,14 @@
 /*
- * build-land.mjs: writes ../land.js, the coastlines the Travel map fills in.
- * Run it once (npm install && npm run land); the site itself has no build step
- * and only ever reads land.js.
+ * build-land.mjs: writes ../land.js, the coastlines on the Travel globe.
  *
- * Source: Natural Earth land at 1:50m (public domain, via the world-atlas
- * package), simplified to keep about a third of its points. That's enough to
- * tell coast from sea, bays and islands included, without being a street map.
+ *   cd travel/tools && npm install && npm run land
  *
- * Outlines are cut where they cross the date line (Russia's far east, Fiji),
- * so nothing gets drawn the long way round the map.
+ * Source: Natural Earth land at 1:50m (public domain, from the world-atlas package),
+ * simplified to about a third of its points, and cut at the date line so nothing is
+ * drawn the long way round.
  *
- * Each ring is stored as whole hundredths of a degree, as differences from
- * the point before (so most numbers are small), "lon,lat,lon,lat,..." with
- * rings separated by ";".
+ * Format: rings separated by ";", each "lon,lat,lon,lat,..." in whole hundredths of a
+ * degree, stored as differences from the point before so most numbers are small.
  */
 import { writeFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
@@ -27,8 +23,8 @@ let topo = presimplify(require('world-atlas/land-50m.json'));
 topo = simplify(topo, quantile(topo, KEEP));
 const land = feature(topo, topo.objects.land);
 
-// Project with a plain equirectangular scaled to degrees, which also clips
-// at the date line; collect the rings it draws.
+// An equirectangular projection scaled to degrees also clips at the date line. Collect
+// the rings it draws.
 const rings = [];
 let points = 0, cur = null;
 const sink = {

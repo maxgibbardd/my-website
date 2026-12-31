@@ -1,5 +1,8 @@
-/* A hi-fi cabinet in a midnight blue room: walnut, a dark metal receiver, glass lit blue, an orange pointer. In light mode
-   the wood pales and the receiver turns to its silver face; the glass and the records stay dark. */
+/*
+ * music.css: a hi-fi cabinet in a midnight blue room. Walnut, a dark metal receiver,
+ * glass lit blue, one orange pointer. In light mode the wood pales and the receiver
+ * turns silver; the glass and the records stay dark.
+ */
 body.music {
   --top: #1b140f; --ground: #0f1520; --ink: #eef2f5; --ink-soft: #cdd8e2; --ink-mute: #95a7b8; --ink-faint: #8193a5; --rule: #243245; --accent: #8ecbff;
   --wood: #6a4632; --wood-lit: #94694c; --wood-dark: #2b1710; --grain: .55;
@@ -101,7 +104,7 @@ h1 { font-size: clamp(40px, 6vw, 58px); font-weight: 520; font-variation-setting
 .receiver, .counter { grid-column: 1 / -1; }
 .receiver { padding: 18px 18px 22px; }
 
-/* The glass: the year as a tuner dial, and two meters. The lamp behind it comes up with the page
+/* The glass: the year as a tuner dial, and two meters. Its lamp comes up with the page
    and dips while a year is changed. */
 .glass { position: relative; display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 14px 34px; padding: 18px 26px 16px 24px; border-radius: 4px; overflow: hidden; background: var(--glass); color: var(--lamp); box-shadow: inset 0 2px 7px rgba(0,0,0,.8), 0 1px 0 var(--face-lit); }
 .glass::before { content: ""; position: absolute; inset: 0; background: radial-gradient(60% 130% at 34% 118%, rgba(var(--glow),.3), transparent 70%), radial-gradient(26% 120% at 86% 118%, rgba(var(--glow),.32), transparent 72%); opacity: .12; transition: opacity 700ms var(--glide); }

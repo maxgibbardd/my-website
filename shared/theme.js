@@ -1,13 +1,12 @@
 /*
  * theme.js: light and dark mode for every public page.
  *
- * Load it in <head> (not deferred) so the page paints in the right theme from
- * the first frame. It sets data-theme="dark" or "light" on <html>, adds a small
- * sun/moon button to the masthead's links, and remembers the choice for the next
- * page and the next visit. Dark is the default.
+ * Sets data-theme on <html>, adds the sun/moon button to the masthead, and
+ * remembers the choice across pages and visits. Dark is the default. Load it in
+ * <head>, not deferred, so the first frame is already in the right theme.
  *
- * Pages style their light mode with :root[data-theme="light"]. Anything drawn in
- * script (the homepage tree) listens for the "themechange" event on document.
+ * Style light mode with :root[data-theme="light"]. Anything drawn in script listens
+ * for "themechange" on document.
  */
 (function () {
   'use strict';

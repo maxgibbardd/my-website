@@ -87,17 +87,15 @@
   </nav>
 </header>
 
-<!-- The tree reads these, left to right: the left branch's two (Travel,
-     Training), the middle branch (Projects), the right branch's two (Kitchen,
-     Library). Give a section an href when its page exists. These are also the
-     names you see on the tree: grove.js puts each one at its branch. -->
+<!-- The tree reads these left to right (home/grove.js) and shows each name at its
+     branch. Give a section an href when its page exists. -->
 <nav class="limbs" aria-label="Sections">
   <a href="travel/" data-note="Where I've been, trip by trip">Travel</a>
   <a role="link" aria-disabled="true" tabindex="0" data-note="Swim, bike, run">Training</a>
   <a href="projects/" data-note="Things I've built, and what they run on">Projects</a>
   <a href="kitchen/" data-note="The cookbook. Simple food, full plates">Kitchen</a>
   <a href="library/" data-note="What I'm reading, in order">Library</a>
-  <!-- Not a branch: the stump beside the tree (home/stump.js). -->
+  <!-- Not a branch: the stump beside the tree (home/stump.js) -->
   <a class="on-ground" href="music/" data-note="My years of listening">Music</a>
 </nav>
 

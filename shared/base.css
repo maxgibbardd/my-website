@@ -1,7 +1,6 @@
 /*
- * base.css — things every page shares: reset, rhythm, the tree panel, nav.
- * Per-section looks live in their own stylesheet (home.css, blueprint.css, ...)
- * and only override the custom properties declared here.
+ * base.css: the reset, base tokens, header and tree panel. The private index uses
+ * it as it is; public pages load house.css over it.
  */
 
 :root {
@@ -64,7 +63,7 @@ a {
   padding: 0 var(--gutter);
 }
 
-/* Header shared by every page ------------------------------------------- */
+/* Header ------------------------------------------------------------------- */
 
 .topbar {
   display: flex;
@@ -103,7 +102,7 @@ a {
   height: 24px;
 }
 
-/* The tree panel -------------------------------------------------------- */
+/* The tree panel ----------------------------------------------------------- */
 
 .tree-panel {
   margin: 0;
@@ -111,8 +110,8 @@ a {
   background: var(--ground);
 }
 
-/* The whole drawing is the click target. It is a real button with the
-   chrome stripped off, so it works on Tab and Enter and announces itself. */
+/* The whole drawing is the click target: a real button with its chrome stripped, so
+   it works with Tab and Enter and announces itself. */
 .tree-hit {
   display: block;
   width: 100%;

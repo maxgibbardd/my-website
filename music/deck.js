@@ -1,21 +1,23 @@
 /*
- * deck.js: the turntable in 3D, seen from the front at an angle.
+ * deck.js: the turntable in 3D (WebGL 2, no library).
  *
- * Real geometry (plinth, platter, record, arm) with one light, its shadows and
- * no library. The units and the arm's sizes are the same as in needle.js, which
- * takes over for the last stretch down to the needle: the record's radius is 1,
- * its top is y = 0, x is right, y is up, z is toward you.
+ * Real geometry with one light and its shadows. needle.js takes over for the last
+ * stretch down to the needle and shares these units: the record's radius is 1, its
+ * top is y = 0, x is right, y is up, z is toward you.
  *
- *   var deck = DeckView(canvas);           null without WebGL 2
- *   deck.face(canvas, isSong);             the record's top, as a picture
- *   deck.draw({ t, el, spin, needle, lift, record, year, played, power, hot, light, look });
- *     t: 0 at the angle, 1 beside the needle    el: added tilt, for the arrival
- *     look: { hue, steel, floor, floorLight }, the live color, the metal and the shelf, as linear RGB
- *     needle: the arm's place, as a radius      record: whether one is on
- *   deck.project([x, y, z])                a point on the deck, in CSS pixels on the canvas
- *   deck.pick(x, y)                        CSS pixels to { r } on the record, or { button: true }
- *     unseen: only move the camera, draw nothing
- *   deck.camera                            the last camera, for needle.js
+ *   var deck = DeckView(canvas);    null without WebGL 2 (use FlatDeck)
+ *   deck.face(canvas, isSong);      the record's top, as a picture
+ *   deck.project([x, y, z]);        a point on the deck, in CSS pixels on the canvas
+ *   deck.pick(x, y);                CSS pixels to { r } on the record, or { button: true }
+ *   deck.camera                     the last camera, for needle.js
+ *   deck.draw({ ... });
+ *     t               0 at the angle, 1 beside the needle
+ *     el              added tilt, for the arrival
+ *     needle, lift    the arm's place (as a radius) and height
+ *     record, spin    whether a record is on, and its turn
+ *     look            { hue, steel, floor, floorLight }: live color, metal and shelf, as linear RGB
+ *     unseen          only move the camera, draw nothing
+ *     year, played, power, hot, light
  */
 window.DeckView = function (canvas) {
   'use strict';
@@ -26,7 +28,7 @@ window.DeckView = function (canvas) {
   var TOPY = -0.115, PL = { x: 0.13, y: -0.275, z: 0, w: 1.45, h: 0.16, d: 1.29 }, FLOOR = -0.505, BUTTON = [-1.1, 1.06];
   var WOOD = 1, METAL = 2, RUBBER = 3, RIM = 4, FACE = 5, LIVE = 6, BLACK = 7, SHELF = 8, LAMP = 9, EDGE = 10;
 
-  /* Shapes: each vertex is a place, a direction and a material -------------------- */
+  /* Shapes: each vertex is a place, a direction and a material ------------- */
   function put(out, p, n, m) { out.push(p[0], p[1], p[2], n[0], n[1], n[2], m); }
   function tri(out, a, b, c, na, nb, nc, m) { put(out, a, na, m); put(out, b, nb, m); put(out, c, nc, m); }
   // A block with rounded edges. w2 narrows it toward its +x end.
@@ -104,7 +106,7 @@ window.DeckView = function (canvas) {
     var f = 9; tri(parts.floor = [], [-f, FLOOR, -f], [f, FLOOR, -f], [f, FLOOR, f], [0, 1, 0], [0, 1, 0], [0, 1, 0], SHELF); tri(parts.floor, [-f, FLOOR, -f], [f, FLOOR, f], [-f, FLOOR, f], [0, 1, 0], [0, 1, 0], [0, 1, 0], SHELF);
   })();
 
-  /* Shaders ----------------------------------------------------------------------- */
+  /* Shaders ---------------------------------------------------------------- */
   var MOVE = `uniform int kind; uniform float spin, arm, tip, press; uniform vec2 piv;
 void place(inout vec3 p,inout vec3 n){
   if(kind==1){float c=cos(spin),s=sin(spin);p.xz=mat2(c,s,-s,c)*p.xz;n.xz=mat2(c,s,-s,c)*n.xz;}
@@ -203,7 +205,7 @@ void main(){
     if (pic) me.face(pic, song);
   }
 
-  /* The light's own view of the deck, for shadows ---------------------------------- */
+  /* The light's own view of the deck, for shadows -------------------------- */
   var SUN = (function () {
     var L = [-0.55, 0.75, 0.28], n = Math.hypot(L[0], L[1], L[2]); L = L.map(function (x) { return x / n; });
     var X = [L[2], 0, -L[0]], k = Math.hypot(X[0], X[2]); X = [X[0] / k, 0, X[2] / k];
@@ -212,7 +214,7 @@ void main(){
     return new Float32Array([X[0] * q, Y[0] * q, -L[0] * z, 0, X[1] * q, Y[1] * q, -L[1] * z, 0, X[2] * q, Y[2] * q, -L[2] * z, 0, -dot(X) * q, -dot(Y) * q, dot(L) * z, 1]);
   })();
 
-  /* The camera ---------------------------------------------------------------------- */
+  /* The camera ------------------------------------------------------------- */
   function mix(a, b, k) { return a + (b - a) * k; }
   function ease(k) { k = Math.min(1, Math.max(0, k)); return k * k * k * (k * (k * 6 - 15) + 10); }
   var EL = 0.8;                                    // the angle you look down at it from: about 46 degrees

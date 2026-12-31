@@ -1,5 +1,8 @@
-/* make-sample.mjs: a made-up export in Spotify's own format, so the page can be
-   built before the real one arrives.  node make-sample.mjs <folder> */
+/*
+ * make-sample.mjs: a made-up export in Spotify's own format, for trying the page.
+ *
+ *   node music/tools/make-sample.mjs <folder>
+ */
 import { mkdirSync, writeFileSync } from 'node:fs';
 const dir = process.argv[2]; mkdirSync(dir, { recursive: true });
 let s = 20261226; const R = () => ((s = (s * 48271) % 2147483647) / 2147483647);

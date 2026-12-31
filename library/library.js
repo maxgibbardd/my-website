@@ -1,26 +1,13 @@
 /*
- * library.js: the bookcase and the desk.
+ * library.js: the bookcase, the desk, and the book that flies between them.
  *
- * Books are drawn to scale from books.js (height in inches, page count), so a
- * thin essay looks thin and a fat novel looks fat.
+ * Books are drawn to scale from books.js. The one being taken is a small 3D box
+ * (cover, spine, page edges) moved with transforms only, in page coordinates, so
+ * scrolling mid-flight can't throw it off. The desk never changes size, so nothing
+ * on the page jumps.
  *
- * The bookcase has a shelf for what I'm reading (and what's next) and one below
- * for what I've finished. When a shelf fills up another is added. Plants stand
- * where there's room and give it up as books arrive.
- *
- * Taking a book: it tilts off the shelf toward you, then glides to the desk while
- * turning, so its spine rotates round to its cover the way a real book does in
- * your hand. The flying book is a small 3D box (cover, spine, page
- * edges) moved with transforms only, and it's placed in page coordinates, so
- * the page can scroll mid-flight without throwing it off.
- *
- * The desk keeps its size whether or not a book is open, so nothing on the
- * page jumps when a book is taken or put back. Choosing another book while one
- * is out sends the first one home and the new one out at the same time.
- *
- * The book I'm reading now starts out open on the desk. Taking or returning a
- * book sends 'book:take' / 'book:back' events (critters.js listens).
- * With reduced motion, books open and close without flying.
+ * Taking or returning a book sends 'book:take' or 'book:back' (critters.js
+ * listens). With reduced motion, books open and close without flying.
  */
 (function () {
   'use strict';
@@ -42,9 +29,8 @@
   var SPINE = 23;
   var COVER = narrow ? 17 : 24;
 
-  // How far a book leans off the shelf, in degrees: under the cursor, and as
-  // it's taken (L5).
-  // LIFTED is the lean in the flight's 3D that looks the same as TILT on the shelf.
+  // How far a book leans off the shelf, in degrees: under the cursor, and as it's
+  // taken. LIFTED is the lean in the flight's 3D that looks the same as TILT.
   var TILT = 7, LIFTED = 11, TAKEN = 16;
 
   var STATE = { read: 'Read', reading: 'Reading now', next: 'Up next' };
@@ -56,9 +42,8 @@
     return n;
   }
 
-  // On a phone the books are a little thicker, all by the same amount, so their
-  // titles can be read and a finger can pick one out (L1).
-  // Real proportions: height from inches, thickness from page count, covers 2:3.
+  // Real proportions: height from inches, thickness from page count, covers 2:3. On
+  // a phone every book is thicker by the same amount, so it can be read and tapped.
   function measure(b) {
     var inches = b.height || 8.5;
     var pages = b.pages || 300;
@@ -75,9 +60,8 @@
 
   var dims = books.map(measure);
 
-  // A long word on a small cover ("Transparency" on a 7-inch book on a phone)
-  // can run past the edge. Once the fonts are in, step each cover's type down
-  // until its longest word fits.
+  // A long word on a small cover ("Transparency" on a 7-inch book) can run past the
+  // edge. Once the fonts are in, step each cover's type down until it fits.
   function fitCovers() {
     var probe = el('div', 'cover');
     probe.style.cssText = 'position:absolute;left:-9999px;top:0;visibility:hidden';
@@ -109,10 +93,10 @@
   if (document.fonts && document.fonts.ready) document.fonts.ready.then(fitCovers);
   else fitCovers();
 
-  /* The bookcase ------------------------------------------------------------ */
+  /* The bookcase ----------------------------------------------------------- */
 
-  // A spine's words, top to bottom the way English-language spines read. The
-  // author's last name goes at the foot when there's room for both.
+  // A spine's words, top to bottom. The author's last name goes at the foot when
+  // there's room for both.
   function letter(node, i) {
     var b = books[i], d = dims[i], size = titleSize(d.T);
     node.classList.toggle('hard', (b.height || 8.5) >= 9 && b.status !== 'next');
@@ -150,8 +134,8 @@
   var OPENING = Math.max.apply(null, dims.map(function (d) { return d.H; })) + 48;   // room to tilt under the name
   var bays = [], shape = '';
 
-  // Books to shelves: on top what I'm reading and what's next, below that what
-  // I've read. A full shelf spills onto a new one.
+  // Books to shelves: what I'm reading and what's next on top, what I've read below.
+  // A full shelf spills onto a new one.
   function shelve(room) {
     var rows = [];
     [function (b) { return b.status !== 'read'; }, function (b) { return b.status === 'read'; }].forEach(function (mine) {
@@ -277,9 +261,8 @@
       '<g transform="translate(0 ' + (H - 34) + ')"><path class="pot b" d="M20 0H56L53 31Q52.600 34 49 34H27Q23.400 34 23 31Z"/><path class="pot-shade" d="M44 0H56L53 31Q52.600 34 49 34H41Z"/></g></svg>';
   }
 
-  // Every book aims for a target 44px wide (L1). A thin one borrows what its
-  // neighbors can spare, and the end ones reach past themselves. Targets meet
-  // but never overlap, so a tap always picks the nearest book.
+  // Every book aims for a target 44px wide. A thin one borrows what its neighbors
+  // can spare. Targets meet but never overlap, so a tap picks the nearest book.
   function targets(row) {
     var MIN = 44, at = [], x = 0, i;
     row.forEach(function (b) { var T = dims[b].T; at.push({ l: x - GAP / 2, r: x + T + GAP / 2, x: x, T: T }); x += T + GAP; });
@@ -304,8 +287,8 @@
     });
   }
 
-  // The book under the cursor (or keyboard focus) says its name, level and easy
-  // to read, above the books on its shelf (L2).
+  // The book under the cursor (or keyboard focus) shows its name, level, above its
+  // shelf.
   var name = el('div', 'spine-name');
   name.setAttribute('aria-hidden', 'true');
   shelf.parentNode.appendChild(name);
@@ -330,8 +313,8 @@
     s.addEventListener('blur', hideName);
   });
 
-  // The labels on a shelf's front edge. Each sits as near its books as the
-  // others allow, with a fine inlaid line from it up to a bracket under them.
+  // The labels on a shelf's front edge. Each sits as near its books as the others
+  // allow, with an inlaid line up to a bracket under them.
   function align() {
     bays.forEach(function (bay) {
       var DROP = 17, gap = 16, base = bay.rail.getBoundingClientRect().left, room = bay.rail.clientWidth;
@@ -386,7 +369,7 @@
   slot.style.height = maxH + 'px';
   desk.classList.add('is-empty');
 
-  /* The desk ---------------------------------------------------------------- */
+  /* The desk --------------------------------------------------------------- */
 
   var open = -1;     // which book is on the desk
   var flying = 0;    // books in the air right now
@@ -444,7 +427,7 @@
     }, reduced ? 0 : 160);
   }
 
-  /* The flying book --------------------------------------------------------- */
+  /* The flying book -------------------------------------------------------- */
 
   // A small 3D box: front cover, back, spine, page edges, top and bottom.
   function book3d(i) {
@@ -522,7 +505,7 @@
     return box.animate(frames, { duration: home ? 700 : 760, fill: 'forwards' }).finished;
   }
 
-  /* Taking and putting back ------------------------------------------------- */
+  /* Taking and putting back ------------------------------------------------ */
 
   function take(i, instant) {
     var s = spines[i];
@@ -591,8 +574,8 @@
     });
   }
 
-  // Taps don't get lost while a book is flying: the latest one waits for the
-  // books to land, then happens.
+  // A tap made while a book is flying isn't lost: the latest one waits for the books
+  // to land, then happens.
   function landed() {
     flying--;
     if (flying || !queued) return;
@@ -632,8 +615,7 @@
     if (ev.key === 'Escape' && open >= 0) putBack();
   });
 
-  // The book I'm reading right now starts out on the desk, open, so the page
-  // opens on my words rather than an empty desk.
+  // The book I'm reading starts out open, so the page opens on my words.
   var current = books.map(function (b, i) { return b.status === 'reading' ? i : -1; }).filter(function (i) { return i >= 0; })[0];
   if (current != null) take(current, true);
 })();

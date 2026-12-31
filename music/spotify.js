@@ -1,34 +1,30 @@
 /*
  * spotify.js: plays the top songs through Spotify's own embed player.
  *
- * Spotify streams the music and its player stays visible on the page; nothing
- * is hosted here. Its script is only fetched once someone reaches for a song.
- * Visitors signed in to Spotify may hear whole songs, others hear a preview.
- *
  *   var sp = SpotifyPlayer(box, function (e) { ... });
- *   sp.warm(); sp.play(trackId, fromTheStart, otherIds); sp.pause(); sp.seek(0.5);
- *   e.type: 'state'   sp.state is now 'loading' | 'ready' | 'blocked'
- *           'waiting' | 'playing' | 'paused' | 'ended' | 'refused', with e.id and e.at (0 to 1)
+ *   sp.warm();  sp.play(trackId, fromTheStart, otherIds);  sp.pause();  sp.seek(0.5);
+ *   e.type: 'state'   sp.state is now 'loading', 'ready' or 'blocked'
+ *           'waiting', 'playing', 'paused', 'ended' or 'refused', with e.id and e.at (0 to 1)
  *
- * Spotify answers late, and its answers can be about something asked for a
- * moment ago. So this keeps what was asked for last, and compares every update
- * with it. Updates about another song, or from before a jump, are dropped. One
- * that disagrees right after a request is given time to catch up, and then the
- * request is made again. Only later than that does it count as someone using
- * Spotify's own buttons.
+ * Spotify answers late, sometimes about something asked for a moment ago. So this keeps
+ * the last request and checks every update against it. One about another song, or from
+ * before a jump, is dropped. One that disagrees gets time to catch up, then the request is
+ * made again. Only after that does it count as someone using Spotify's own buttons.
  *
- * Some songs just don't play in the embed: their ID was replaced by a re-release,
- * or Spotify has no preview for a listener who isn't signed in. Each song can
- * have other IDs, tried in turn. If none plays, 'refused', and the next time it's
- * asked for the answer is straight away no (and after that it tries again).
+ * Some songs won't play in the embed (README.md, "When a song won't play"). A song's other
+ * IDs are tried in turn. If none works it's 'refused', and the next request is refused at
+ * once; the one after that tries again.
  */
 window.SpotifyPlayer = function (box, onChange) {
   'use strict';
   var LAG = 2500, TRIES = 2;
   var me = { state: 'idle', length: 0, id: null }, ctl = null, api = null, making = false;
-  var list = [], nth = 0, everPlayed = false, dead = {};  // the song's IDs, the one in use, whether this browser lets us start anything, songs that wouldn't
-  var loaded = null, known = {}, go = false;              // the song in the player, every song it has had, and whether it should be playing
-  var asked = 0, agreed = false, tries = 0, timer = 0;    // the last request, and whether Spotify has done it yet
+  // The song's IDs, the one in use, whether this browser lets us start anything, and songs that wouldn't play.
+  var list = [], nth = 0, everPlayed = false, dead = {};
+  // The song in the player, every song it has had, and whether it should be playing.
+  var loaded = null, known = {}, go = false;
+  // The last request, and whether Spotify has done it yet.
+  var asked = 0, agreed = false, tries = 0, timer = 0;
   var going = false, begun = false, last = 0, expect = null;
 
   function set(s) { me.state = s; onChange({ type: 'state', state: s }); }

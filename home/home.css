@@ -1,5 +1,7 @@
-/* home.css: the tree is the page. Colors, type and the masthead come from
-   house.css; this adds the tree's own colors, the glow, and the hover label. */
+/*
+ * home.css: the homepage. The tree's colors, the glow behind it, the section
+ * names and the hover label. Type and the masthead come from house.css.
+ */
 
 :root {
   --tree: #f7f0e3;
@@ -79,8 +81,8 @@ body.home {
   pointer-events: none;
 }
 
-/* "About me" under the name: a quiet toggle that opens a few lines about me.
-   Collapsed by default so the tree stays the page; still read by search. */
+/* "About me" under the name: a quiet toggle that opens a short bio. Collapsed,
+   so the tree stays the page, but search engines still read it. */
 .home .sign {
   position: relative;
   z-index: 1;
@@ -162,9 +164,10 @@ body.home {
   pointer-events: auto;
 }
 
-/* Section names on the tree. Real links, always showing: faint at rest,
-   full strength in the section's leaf color when it or its branch is hovered
-   or focused. grove.js places them. ---------------------------------------- */
+/* Section names on the tree ------------------------------------------------ */
+
+/* Real links, faint at rest. Hovering or focusing one, or its branch, brings it up
+   in the section's leaf color. grove.js places them. */
 
 .limbs a {
   position: fixed;
@@ -201,7 +204,7 @@ body.home {
   opacity: 1;
 }
 
-/* A bird has just landed on its branch. */
+/* An animal has just landed on its branch. */
 .limbs a.is-placed.is-greeted {
   color: var(--leaf);
   opacity: 1;
@@ -260,7 +263,9 @@ body.home {
   pointer-events: none;
 }
 
-/* Family's hover label: no box, just the name settling in beside the trunk. -- */
+/* Family's hover label ----------------------------------------------------- */
+
+/* No box, just the name settling in beside the trunk. */
 
 .tag {
   position: fixed;

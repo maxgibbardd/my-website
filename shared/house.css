@@ -1,10 +1,7 @@
 /*
- * house.css: what every public page shares, so the site feels like one house
- * with differently decorated rooms. Colors, type, and the masthead (name top
- * left, links top right). Each page adds its own stylesheet for its one or two
- * twists and should leave these alone.
- *
- * Load after base.css (which the private side still uses as-is).
+ * house.css: what every public page shares, so the site feels like one house with
+ * differently decorated rooms: colors, type and the masthead. Load it after
+ * base.css and before the page's own stylesheet.
  */
 
 :root {
@@ -21,8 +18,8 @@
   --mono: "IBM Plex Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
 }
 
-/* Light mode (shared/theme.js sets data-theme on <html>): warm cream ground,
-   espresso ink, a deeper green so it holds up on a light background. */
+/* Light mode (theme.js sets data-theme on <html>): cream ground, espresso ink, and a
+   deeper green so it holds up on a light background. */
 :root[data-theme="light"] {
   --ground: #f5efe4;
   --ground-glow: #fbf8f2;
@@ -48,10 +45,9 @@
   navigation: auto;
 }
 
-/* Into a section and back out. The homepage tree does the flying
-   (home/grove.js) and has left the screen by the time the page changes; here
-   the new page just comes up from a little further off, and leaving steps back
-   again. The name and links hold still. */
+/* Into a section and back out. The homepage tree does the flying (home/grove.js) and
+   is off the screen by the time the page changes. The new page comes up from a little
+   further off, and leaving steps back. The name and links hold still. */
 @media (prefers-reduced-motion: no-preference) {
   .sign h1,
   .sign .name {
@@ -117,7 +113,7 @@ body.house {
   font-variation-settings: "SOFT" 100;
 }
 
-/* Masthead ---------------------------------------------------------------- */
+/* Masthead ----------------------------------------------------------------- */
 
 .masthead {
   display: flex;
@@ -179,8 +175,8 @@ body.house {
   color: var(--ink-mute);
 }
 
-/* The links are icons (shared/icons). Each is a mask, so it takes the link's color
-   in either theme; the name is in the link's aria-label and title. */
+/* The links are icons (shared/icons). Each is a mask, so it takes the link's color in
+   either theme; its name is in aria-label and title. */
 .ico {
   display: inline-flex;
   align-items: center;

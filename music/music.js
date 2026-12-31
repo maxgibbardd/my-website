@@ -1,21 +1,12 @@
 /*
- * music.js: a stereo. A turntable (deck.js), a receiver with a tuner dial and
+ * music.js: the stereo. A turntable (deck.js), a receiver with a tuner dial and
  * meters, and a shelf of six records.
  *
- * The first record is the year: 52 still grooves, one a week; the angle is the
- * hour of day. Playing it plays the year as a melody: one note a week, higher
- * for more listening. The other five are the top songs. Pick one (or drag it
- * onto the deck) and the records trade places.
+ * The first record is the year: 52 grooves, one a week, played as a melody. The other
+ * five are the top songs, streamed through Spotify's player (spotify.js).
  *
- * The dial is the year: a note a week, higher for more listening. It tunes to a
- * week, and with a song on it lights the weeks that song was played.
- *
- * Songs stream through Spotify's embed player (spotify.js), and the needle
- * follows its position. Where that can't load, there is a link to the song.
- *
- * The player is always in exactly one state (see "The player" below, and the
- * table in README.md); every button, record and message from Spotify goes
- * through it.
+ * The player is always in exactly one state. Every button, record and message from
+ * Spotify goes through to(). The states are in MOVES below and in README.md.
  */
 (function () {
   'use strict';
@@ -31,20 +22,23 @@
   var songs = function () { return D.years[year].topSongs.slice(0, 5); };
   function secs(s) { var p = (s.length || '').split(':'); return p[1] ? p[0] * 60 + +p[1] : 120 + [].reduce.call(s.song, function (t, c) { return (t * 31 + c.charCodeAt(0)) % 240; }, 7); }
 
-  /* on = the record on the deck (YEAR or a song), or null mid-swap; want = the one asked for last.
-     pos = how far into the song, or into the week's beat ------------------------- */
+  // on: the record on the deck (YEAR or a song), or null mid-swap. want: the one asked
+  // for last. pos: how far into the song, or into the week's beat.
   var on = YEAR, want = YEAR, week = 0, pos = 0, behind = 0, fresh = true;
   var needle = 1.13, lift = 0, near = false, zoom = 0, shown = 0, seen = true, spin = 0, speed = 0, job = 0, looping = false, lastT = 0, hot = false;
 
-  /* Geometry: the record's radius is 1 ------------------------------------------ */
+  /* Geometry --------------------------------------------------------------- */
+
+  // The record's radius is 1.
   var cv = $('deck'), deck = window.DeckView && DeckView(cv), flat = !deck, S = 0, dpr = 1;
   if (flat) { var fresh_ = cv.cloneNode(); cv.replaceWith(fresh_); cv = fresh_; deck = FlatDeck(cv); }
   var R_OUT = 0.955, R_IN = 0.42, STEP = (R_OUT - R_IN) / (WEEKS - 1), R_LABEL = 0.33, REST = 1.13;
   var radius = function (w) { return R_OUT - w * STEP; };
   var target = function () { return on === YEAR ? radius(week) : R_OUT - (R_OUT - R_IN) * pos; };
 
-  // Colors for what's drawn here; music.css has the rest. heat: a groove from quiet to loud. label: the year's
-  // record. sleeve: its cover. The others are for the 3D views, as linear RGB.
+  // Colors for what's drawn here; music.css has the rest. heat: a groove, quiet to loud.
+  // label: the year's record. sleeve: its cover. The others are for the 3D views, as
+  // linear RGB.
   var look = { heat: [[0, 33, 40, 54], [0.3, 40, 78, 132], [0.68, 112, 180, 245], [1, 234, 246, 255]], label: ['#e3ebf1', '#14243a'], sleeve: ['#1b3554', '#8ecbff'], hue: [0.2, 0.52, 1], steel: [0.5, 0.52, 0.55], floor: [0.0135, 0.0175, 0.027], floorLight: [0.4, 0.46, 0.52], room: [0.0042, 0.0062, 0.0115] };
   function heat(v) {
     v = Math.min(1, v);
@@ -65,8 +59,9 @@
     }
   }
 
-  /* Records and covers ------------------------------------------------------------ */
-  // A cover's two colors come from the song's album (tools/cover-colors.py). Until they're in, each year has its own set.
+  /* Records and covers ----------------------------------------------------- */
+  // A cover's two colors come from the song's album (tools/cover-colors.py). These stand in
+  // for any song without them.
   var INKS = {
     2022: [['#d9673f', '#2b120c'], ['#2c3e34', '#e7d9b0'], ['#e3c9a0', '#5a2a22'], ['#4b3a6b', '#f0c8a0'], ['#7fa3b5', '#18262f']],
     2023: [['#e7b94c', '#57201a'], ['#7c2f35', '#f3cfae'], ['#9db08a', '#232c1c'], ['#ece4d6', '#3f4a56'], ['#e08a4b', '#3b1710']],
@@ -113,7 +108,7 @@
     return cn;
   }
 
-  /* Drawing the deck ---------------------------------------------------------------- */
+  /* Drawing the deck ------------------------------------------------------- */
   var inked = null, settle_ = 0, lamp = 0;
   function pic(n) { return faces[n] || (faces[n] = press(n)); }
   function draw() {
@@ -134,8 +129,8 @@
     });
   }
 
-  /* Movement --------------------------------------------------------------------------- */
-  function tween(id, ms, f) {          // a newer job simply abandons the older one
+  /* Movement --------------------------------------------------------------- */
+  function tween(id, ms, f) {          // a newer job abandons the older one
     return new Promise(function (done) {
       if (document.hidden) { if (id === job) { f(1); done(); } return; }     // no frames in a background tab
       if (still.matches) ms = 0; var t0 = performance.now();
@@ -154,8 +149,8 @@
     return lp ? { x: b.left, y: b.top, w: b.width } : { x: b.left + b.width * 0.38 + w * 0.67, y: b.top + b.width * 0.05, w: w };    // its cover is still being made
   }
   function copy(n) { var c = document.createElement('canvas'), f = pic(n); c.width = c.height = f.width; c.getContext('2d').drawImage(f, 0, 0); c.className = 'flying'; c.style.width = c.style.height = '480px'; return c; }
-  // A flying record is a flat picture pulled to four corners: square on at the shelf, tilted like the
-  // platter when it gets there, so it lands without a seam.
+  // A flying record is a flat picture pulled to four corners: square on at the shelf, tilted
+  // like the platter when it gets there, so it lands without a seam.
   var CORNERS = [[-1.01, -1.01], [1.01, -1.01], [1.01, 1.01], [-1.01, 1.01]];
   function flatQuad(b, turn) { var h = b.w / 2.02, C = Math.cos(turn || 0), Z = Math.sin(turn || 0); return CORNERS.map(function (q) { return [b.x + b.w / 2 + (C * q[0] - Z * q[1]) * h, b.y + b.w / 2 + (Z * q[0] + C * q[1]) * h]; }); }
   function deckQuad(up, turn) { var b = cv.getBoundingClientRect(), C = Math.cos(turn), Z = Math.sin(turn); return CORNERS.map(function (q) { var p = deck.project([C * q[0] - Z * q[1], up, Z * q[0] + C * q[1]]); return [p[0] + b.left, p[1] + b.top]; }); }
@@ -185,9 +180,10 @@
   var homing = null, leaving = null;
   function slots() { [].forEach.call($('crate').children, function (li, i) { li.classList.toggle('out', on === i - 1 || homing === i - 1 || (on === null && leaving === i - 1)); li.classList.toggle('pull', homing === i - 1 || leaving === i - 1); li.firstChild.setAttribute('aria-pressed', want === i - 1); }); }
 
-  /* The player --------------------------------------------------------------------------
-     One state at a time, and the only ways out of each. "go" is what the button says:
-     whether it should be playing once it can. */
+  /* The player ------------------------------------------------------------- */
+
+  // One state at a time, and the only ways out of each. go is what the button says: whether
+  // it should be playing once it can.
   var MOVES = {
     paused: ['changing', 'waiting', 'playing'],
     changing: ['paused', 'waiting', 'playing', 'stuck'],
@@ -204,7 +200,7 @@
     clearTimeout(hiss); if (next === 'waiting') { crackleOn(); hiss = setTimeout(quiet, 4000); patience = setTimeout(function () { to('stuck'); }, 22000); } else quiet();
     icon(); offline(); loop();
   }
-  // A record, or the one that's on: the button, the crate and the end of a song all come here.
+  // Play a record. The button, the shelf and the end of a song all come here.
   function play(n, held, from) {
     wake();
     if (n !== want) { hush(); want = n; pos = 0; fresh = true; if (n === YEAR) week = 0; go = true; to('changing'); words(); swap(held, from); return; }
@@ -225,9 +221,10 @@
     if (go) start(); else to('paused');
   }
 
-  /* Changing the year. Its cover is the lid of a box set: the songs slide back in behind it, the
-     box goes, the next year's is pulled out in its place, the lid swings open and its songs come
-     out to their spots on the shelf. ---------------------------------------------------------- */
+  /* Changing the year ------------------------------------------------------ */
+
+  // A year is a box set and its cover is the lid. The songs slide in behind it, the box is
+  // swapped for the next year's, the lid opens, and the new songs come out.
   var wait = function (ms) { return new Promise(function (r) { setTimeout(r, still.matches || document.hidden ? 0 : ms); }); };
   function move(e, frames, ms, delay, ease) {
     if (!e || still.matches || document.hidden) return Promise.resolve();
@@ -255,8 +252,8 @@
     await wait(180);
   }
 
-  // Trade records until the one on the deck is the one asked for last: arm up and
-  // away, the old one home to its cover, the new one down.
+  // Trade records until the one on the deck is the one asked for last: arm up and away, the
+  // old one home to its cover, the new one down.
   var swapping = null, turnTo = null;       // turnTo: a year picked, not yet on the page
   function swap(held, from) {
     if (swapping) { if (held) held.remove(); return; }
@@ -334,10 +331,10 @@
     if (on === YEAR && !swapping) { job++; to('paused'); lift = 0; needle = radius(w); if (near) loop(); else draw(); }
   }
 
-  /* The view from the side ------------------------------------------------------------- */
+  /* The view from the side ------------------------------------------------- */
   var view = window.NeedleView && NeedleView($('close')), moving = false, trip = 0, sharp = 1, slow = 0, lastNear = 0;
-  // Which groove the needle is in. A song's grooves run inward with the arm, like a real record's
-  // spiral. The year's are its weeks, so there the needle hops from one to the next.
+  // Which groove the needle is in. A song's grooves run inward with the arm. The year's are
+  // its weeks, so the needle hops from one to the next.
   function follow(dt) { var d = on === YEAR ? week - shown : 0; shown = on === YEAR ? (Math.abs(d) < 0.004 ? week : shown + d * Math.min(1, dt * 16)) : 0; return shown !== (on === YEAR ? week : 0); }
   function drawNear(now) {
     if (!moving && (!seen || now - lastNear < 12)) return;       // off the screen, or a screen faster than 60 a second
@@ -384,7 +381,9 @@
     $('close').addEventListener('webglcontextlost', function () { leave(true); $('view').hidden = true; });
   }
 
-  /* Sound, all made here --------------------------------------------------------------- */
+  /* Sound ------------------------------------------------------------------ */
+
+  // Everything but the songs is made here.
   var ac, out, crackle, SCALE = [0, 2, 4, 7, 9];
   function wake() {                  // has to start inside a click or key press
     try {
@@ -418,8 +417,8 @@
   // The top three weeks share the top note, so one huge week doesn't press the rest of the tune flat.
   var level = function (w) { var m = D.years[year].weeks.map(function (x) { return x.minutes; }), up = m.slice().sort(function (a, b) { return a - b; }), lo = up[0], hi = up[WEEKS - 3]; return Math.min(1, (m[w] - lo) / (hi - lo || 1)); };
   var monthOf = function (w) { return new Date(Date.UTC(+year, 0, 1 + w * 7)).getUTCMonth(); };
-  // A note a week: the more minutes, the higher. It keeps to five notes of A major, so any year is a tune, and
-  // a quiet rolled chord opens each month. The chords only use notes that sit under all five.
+  // A note a week: the more minutes, the higher. Five notes of A major, so any year is a tune.
+  // A quiet rolled chord opens each month, from notes that sit under all five.
   var CHORDS = [[45, 52, 61], [42, 49, 57], [38, 50, 57], [40, 52, 59]];      // A, F sharp minor, D, E without its third
   function chord(c, vol) { c.forEach(function (m, i) { piano(m, vol, i * 0.045); }); }
   function note(w, vol) {
@@ -450,7 +449,7 @@
   function hush() { if (sp) sp.pause(); quiet(); }
   function quiet() { if (ac) crackle.gain.setTargetAtTime(0, ac.currentTime, 0.05); }
 
-  /* Words ------------------------------------------------------------------------------- */
+  /* Words ------------------------------------------------------------------ */
   function span(w) {
     var a = Date.UTC(+year, 0, 1 + w * 7), b = w === WEEKS - 1 ? Date.UTC(+year, 11, 31) : a + 6 * DAY;
     return fmtDate(a) + ' to ' + (new Date(a).getUTCMonth() === new Date(b).getUTCMonth() ? new Date(b).getUTCDate() : fmtDate(b));
@@ -462,8 +461,10 @@
   var marks = [], cursor;
   function MONTH(s) { var m = MONTHS.map(function () { return 0; }); s.weeks.forEach(function (n, w) { m[monthOf(w)] += n; }); return new Date(Date.UTC(2000, m.indexOf(Math.max.apply(null, m)), 1)).toLocaleDateString('en-US', { timeZone: 'UTC', month: 'long' }); }
 
-  /* The meters: real numbers on a needle. A scale tops out at the year's third biggest week, so one
-     huge week pins the needle, and the number underneath still says how far past it went. ------- */
+  /* The meters ------------------------------------------------------------- */
+
+  // A scale tops out at the year's third biggest week. One huge week pins the needle, and the
+  // number under it still says how far past it went.
   var third = function (y, k) { return y.weeks.map(function (w) { return w[k]; }).sort(function (a, b) { return b - a; })[2]; };
   var nice = function (v) { var p = Math.pow(10, Math.floor(Math.log10(v))); return [1, 1.5, 2, 3, 4, 5, 6, 8, 10].filter(function (k) { return k * p >= v; })[0] * p; };
   function gauge(i, label, value, top) {
@@ -481,7 +482,9 @@
     m.querySelector('b').textContent = num(value); m.querySelector('span').textContent = label.toLowerCase();
   }
 
-  /* The tape counter: a wheel for every digit, and it rolls when the year changes. ------------- */
+  /* The tape counter ------------------------------------------------------- */
+
+  // A wheel for every digit. They roll when the year changes.
   function reels(list) {
     var dl = $('numbers');
     if (!dl.firstChild) list.forEach(function (p) { var d = el('div'), dd = el('dd'), box = el('span', null, 'reel'); box.setAttribute('aria-hidden', 'true'); for (var i = 0; i < 5; i++) { var w = el('span', null, 'wheel'), s = el('span'); for (var k = 0; k < 10; k++) s.append(el('i', k)); w.append(s); box.append(w); } dd.append(el('span', null, 'sr'), box); d.append(el('dt', p[0]), dd); dl.append(d); });
@@ -504,7 +507,7 @@
     slots(); icon(); offline();
   }
 
-  /* The stave, which is also the way through the year ------------------------------------ */
+  /* The tuner dial --------------------------------------------------------- */
   var NS = 'http://www.w3.org/2000/svg', x0, step;
   function svg(tag, at, text) { var e = document.createElementNS(NS, tag); for (var k in at) e.setAttribute(k, at[k]); if (text) e.textContent = text; return e; }
   function engrave() {
@@ -530,7 +533,7 @@
     s.append(cursor);
   }
 
-  /* The rest of the page --------------------------------------------------------------------- */
+  /* The rest of the page --------------------------------------------------- */
   function fill(n, li) {             // a cover and the record inside it
     var sl = li.querySelector('.sleeve'), lp = el('canvas', null, 'lp'), d = Math.min(300, faces[n].width); lp.width = lp.height = d;
     var c = lp.getContext('2d'); c.imageSmoothingQuality = 'high'; c.drawImage(faces[n], 0, 0, d, d);
@@ -561,13 +564,13 @@
       return li;
     }));
   }
-  // The faces are pressed one after another, so the page never holds its breath for all six.
+  // The faces are pressed one at a time, so six of them never hold up the page.
   var pressing = 0, pressed = Promise.resolve();
   function repress() {
     if (!S) return; var id = ++pressing; faces = {}; inked = null; slots(); draw();
     pressed = new Promise(function (done) { (function one(n) { if (id !== pressing) return done(); pic(n); fill(n, cell(n)); if (n < 4) setTimeout(one, 30, n + 1); else done(); })(YEAR); });
   }
-  // The genres, as a graphic equalizer: a band each, a light for every percent of the year's minutes.
+  // The genres as a graphic equalizer: a light for every percent of the year's minutes.
   function bands(list) {
     var dl = $('genres');
     if (!dl.firstChild) list.forEach(function () { var d = el('div'), dd = el('dd'); dd.append(el('b'), el('i')); d.append(el('dt'), dd); dl.append(d); });
@@ -590,7 +593,7 @@
     var was = S; cv.width = cw; cv.height = ch; S = Math.min(560, Math.max(280, cw / 2.5)); if (Math.abs(S - was) > 40) repress(); else draw();
   }
 
-  /* Input ------------------------------------------------------------------------------------- */
+  /* Input ------------------------------------------------------------------ */
   function hitAt(ev) { var b = cv.getBoundingClientRect(), p = near ? {} : deck.pick(ev.clientX - b.left, ev.clientY - b.top), r = p.r; cv.classList.toggle('press', !!p.button); return p.button || r === undefined || r > 1.02 || r < R_LABEL ? null : r; }
   function scrub(node, weekAt, touch) {
     var live = false;
@@ -606,7 +609,7 @@
   $('week').addEventListener('input', function () { if (go) pause(); goWeek(+this.value, true); });
   $('play').addEventListener('click', toggle);
 
-  // The tuning knob: turn it, or drag along the dial, or use the arrow keys on the dial.
+  // The tuning knob. Turn it, drag along the dial, or use the arrow keys.
   (function () {
     for (var i = 0; i <= 30; i++) { var a = (i * 10 - 150) * Math.PI / 180, r1 = i % 5 ? 53 : 51; $('ticks').append(svg('path', { d: 'M' + (60 + Math.sin(a) * r1).toFixed(1) + ' ' + (60 - Math.cos(a) * r1).toFixed(1) + 'L' + (60 + Math.sin(a) * 58).toFixed(1) + ' ' + (60 - Math.cos(a) * 58).toFixed(1) })); }
     var k = $('tuning'), last = null, turned = 0;
@@ -616,9 +619,9 @@
     ['pointerup', 'pointercancel'].forEach(function (n) { k.addEventListener(n, function () { last = null; }); });
   })();
 
-  // Scrolled past the receiver with something playing: a small way to stop it.
+  // Scrolled past the receiver, a small way to stop or restart what's playing.
   var away = false, played = false;
-  function mini() {                  // it stays once something has been played, so it can start it again too
+  function mini() {
     played = played || go; $('mini').hidden = !(played && away); $('mini-song').textContent = $('song').textContent;
     $('mini-icon').setAttribute('d', $('play-icon').getAttribute('d')); $('mini-play').setAttribute('aria-label', $('play').getAttribute('aria-label'));
   }
@@ -634,7 +637,7 @@
   });
 
   show(year);
-  // Arriving: the lamps come on, you come down from overhead to where you'd stand, and the arm goes to January.
+  // Arriving: you come down from overhead to standing height as the lamps come on.
   if (!still.matches && !document.hidden && !flat) (function () {
     var t0 = performance.now(); settle_ = 0.62;
     (function step(now) { var k = Math.min(1, Math.max(0, (now - t0) / 1500)); settle_ = 0.62 * Math.pow(1 - k, 3); if (!near) draw(); if (k < 1) requestAnimationFrame(step); else settle_ = 0; })(t0);

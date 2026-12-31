@@ -1,25 +1,13 @@
 /*
- * critters.js: a little bird that lives on the shelf, and a mouse that
- * sometimes hides behind a book. Both are small and quiet on purpose: things
- * to notice, never the point of the page.
+ * critters.js: a small bird that lives on the shelf, and a mouse that sometimes
+ * hides behind a book. Things to notice, never the point of the page.
  *
- * The bird perches on top of a book. It moves the way small birds do: still
- * most of the time, then a few quick things in a row (darting head turns, a
- * tail flick, a blink, a preen, a fluff, a tiny hop to turn round). Every so
- * often it hops along a book or three. Every jump starts with a crouch and
- * ends with a squash and a lifted tail; flights bound along in bursts of
- * wingbeats and short glides, and flare to brake before landing. When
- * you take a book off the shelf it flutters up (with one soft chirp, only if
- * the page is allowed to make sound) and settles somewhere else: another book,
- * or the top edge of the desk to look at what you picked. When the book goes
- * back it may wander home.
+ * The bird moves the way small birds do: still, then a few quick things in a row.
+ * Take its book and it flutters off to another perch. The mouse startles when its
+ * book is lifted and runs, at most twice a visit.
  *
- * Once in a while, lifting a book uncovers a mouse sitting behind it. It
- * startles, then scurries along the shelf and out of sight. At most twice a
- * visit.
- *
- * library.js tells us what happens with 'book:take' and 'book:back' events.
- * With reduced motion the bird just sits still and the mouse stays hidden.
+ * library.js announces 'book:take' and 'book:back'. With reduced motion the bird
+ * sits still and the mouse stays hidden.
  */
 (function () {
   'use strict';
@@ -31,7 +19,7 @@
 
   var reduced = false;
   try { reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches; } catch (e) {}
-  // For checking the page: ?mouse=always uncovers the mouse every time.
+  // For checking: ?mouse=always uncovers the mouse every time.
   var forceMouse = /[?&]mouse=always\b/.test(location.search);
 
   var layer = document.createElement('div');
@@ -46,9 +34,8 @@
 
   /* The bird --------------------------------------------------------------- */
 
-  // A small songbird seen from the side, about 26px long, feet at (20, 30) of
-  // the drawing so it stands exactly on whatever it perches on. Brown back,
-  // pale breast, a darker cap, folded wing with two pale bars.
+  // Seen from the side, about 26px long. Its feet are at (20, 30) of the drawing, so
+  // it stands exactly on whatever it perches on.
   var bird = document.createElement('div');
   bird.className = 'bird';
   bird.innerHTML =
@@ -96,8 +83,7 @@
   }
 
   // The body's pose: how far it tips nose-up (pitch, degrees) and how much it
-  // squashes or stretches. Squash happens about the feet so it stays planted;
-  // the tip happens about the middle of the body, as it does in the air.
+  // squashes or stretches. It squashes about the feet and tips about the middle.
   var P = { p: 0, sx: 1, sy: 1 };
   function pose(o) {
     for (var k in o) P[k] = o[k];
@@ -152,9 +138,8 @@
     return pick(books.length ? books : list);
   }
 
-  // Called whenever the bird finishes moving, and every so often while it
-  // sits: books get taken and put back quickly, so make sure there's still
-  // something under its feet.
+  // Books get taken and put back quickly, so whenever the bird stops moving, and
+  // every so often while it sits, make sure there's still something under its feet.
   function check() {
     if (busy || !at) return;
     var p = current(at);
@@ -174,11 +159,10 @@
     place(at.x, at.y);
   }
 
-  /* Small things while sitting ---------------------------------------------- */
+  /* Small things while sitting --------------------------------------------- */
 
-  // Real small birds are still most of the time, then do a few quick things
-  // in a row. Head turns are darts that hold, not slow sweeps.
-  // Head darts give way the moment the bird has somewhere to be.
+  // Head turns are darts that hold, not slow sweeps. They give way the moment the
+  // bird has somewhere to be.
   function glance(deg) { if (!busy) lookAt(deg); }
   var fidgeting = false;
   var moves = {
@@ -259,7 +243,7 @@
     }, rand(16000, 30000));
   }
 
-  /* Moving ------------------------------------------------------------------ */
+  /* Moving ----------------------------------------------------------------- */
 
   function frames(ms, step) {
     return new Promise(function (done) {
@@ -326,8 +310,7 @@
     });
   }
 
-  // The spot it was landing on is gone: keep going, straight into a flight
-  // somewhere else, without touching down on thin air.
+  // The spot it was landing on is gone: carry on into a flight somewhere else.
   function onward(gone) {
     bird.classList.remove('air', 'tuck', 'flap', 'glide', 'flare');
     var to = elsewhere(gone);
@@ -336,9 +319,8 @@
     return fly(to, false, true, true);
   }
 
-  // A flight: a jump into a burst of wingbeats, a glide or two with the wings
-  // tucked (small birds bound along like this), the body tipping with the
-  // path, then wings flared and legs down to brake before it touches down.
+  // A flight: a jump, bursts of wingbeats with short glides between, then wings
+  // flared and legs down to brake. The body tips with the path.
   function fly(to, startled, quiet, airborne) {
     busy = true;
     lookAt(0);
@@ -391,11 +373,10 @@
     });
   }
 
-  /* One soft chirp ------------------------------------------------------------ */
+  /* One soft chirp --------------------------------------------------------- */
 
-  // Two quick, quiet whistles, made on the spot. Browsers only allow sound
-  // after the visitor has clicked something, so the first chirp comes after
-  // taking a book, and never on load.
+  // Two quick, quiet whistles, made on the spot. Browsers only allow sound after a
+  // click, so the first can only follow taking a book.
   var audio = null;
   function chirp() {
     try {
@@ -416,7 +397,7 @@
     } catch (e) {}
   }
 
-  /* The mouse ------------------------------------------------------------------ */
+  /* The mouse -------------------------------------------------------------- */
 
   var mice = 0;
   function mouse(spine) {
@@ -464,7 +445,7 @@
     }).then(function () { run.remove(); });
   }
 
-  /* What happens on the shelf ------------------------------------------------ */
+  /* What happens on the shelf ---------------------------------------------- */
 
   document.addEventListener('book:take', function (ev) {
     var spine = ev.detail && ev.detail.spine;
@@ -500,7 +481,7 @@
     }, rand(900, 2200));
   });
 
-  /* Start ---------------------------------------------------------------------- */
+  /* Start ------------------------------------------------------------------ */
 
   function start() {
     settleSomewhere();
