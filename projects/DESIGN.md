@@ -1,51 +1,60 @@
 # Design direction: Projects
 
-<!-- Written with the petal-ui skill. Tried on the experimental-ui branch first (see EXPERIMENTS.md there, P1 to P15). -->
+Made with [Petal UI](https://github.com/maxgibbardd/petal-ui), inside the house rules in
+[`shared/`](../shared/#one-house-different-rooms). Read it before changing how the page looks.
 
 ## Feeling
-A short technical presentation by someone who cares about the details: easy to follow, never a
-wall, and each project shows its work.
+
+A short technical presentation by someone who cares about the details: easy to follow, never a wall, and each project
+shows its work.
 
 ## Who and when
-Someone who came from the tree wanting the technical side: what I built, what it looks like, and
-why I made the choices I made.
+
+Someone who came from the tree for the technical side: what I built, what it looks like, and why I made the choices I
+made.
 
 ## Restraint: what we leave out
-- The list stays one calm column; nothing extra shows until a project is opened.
-- Decisions are a name and one or two sentences. No marketing words.
-- At most four decisions per project.
+
+- One calm column. Nothing extra shows until a project is opened.
+- Decisions are a name and one or two sentences, four at most per project.
+- No marketing words.
 
 ## Signature
-**The column opens into a stage.** When a project expands, its writing stays in the column, and
-its demo and pictures widen out to nearly the full screen, followed by numbered decisions.
 
-Where it recurs:
-1. Every expandable project: the widening on open (clip from the column's width to the stage's).
-2. Every stage: numbered decisions in the same four-across grid.
-3. The status light is a small leaf from the homepage tree.
+**The column opens into a stage.** When a project expands, its writing stays in the column while its demo and pictures
+widen out to nearly the full screen, followed by numbered decisions.
+
+1. Every expandable project widens the same way.
+2. Every stage lays its decisions out in the same four-across grid.
+3. The status light is a small leaf from the homepage's tree.
 
 ## Focus
+
 | Screen | The person's main thing | How it survives |
-|---|---|---|
-| Projects | Reading one project's story | Opening one never moves the others; text stays at reading width; Folio's focus mode fades the page and Esc always brings it back |
+| --- | --- | --- |
+| Projects | Reading one project's story | Opening one never moves the others; text stays at reading width; Esc always leaves Folio's focus mode |
 
 ## Palette
-Terminal Pro, unchanged. The Folio miniature uses Folio's own tokens from its src/styles.css.
+
+macOS Terminal's Pro profile, and its Basic profile in light mode. Folio's miniature uses Folio's own tokens, from its
+`src/styles.css`.
 
 ## Type
-IBM Plex Sans for writing, mono for labels, as before. Inter inside the Folio miniature (Folio's
-UI and default document font).
 
-## Motion vocabulary
+- **Writing**: IBM Plex Sans.
+- **Labels, links and demos**: mono.
+- **Inside Folio's miniature**: Inter, its UI and default document font.
+
+## Motion
+
 | Name | Used for | Duration | Easing |
-|---|---|---|---|
-| widen | the stage opening out of the column | 560ms | cubic-bezier(0.2, 0.7, 0.2, 1) |
-| type-swap | "# Chapter one" becoming a heading | 4s loop | ease in-out |
+| --- | --- | --- | --- |
+| widen | The stage opening out of the column | 560ms | cubic-bezier(0.2, 0.7, 0.2, 1) |
+| type-swap | "# Chapter one" becoming a heading | 4s loop | Ease in-out |
 
-## Decisions log
-- 2026-12-17: Max: more visuals (bike photos later); a higher-fidelity Folio demo; show the UI and
-  UX decisions, each brief, with a picture, demo or video; not overwhelming; when a project
-  expands, the demo and images go full width while the column stays the column; like a technical
-  presentation.
-- 2026-12-17: Decision copy is a first draft drawn from each project's README and existing text;
-  Max to check the wording and reasons are his.
+## Decisions
+
+| Date | Decision | Why |
+| --- | --- | --- |
+| 2026-12-17 | Demos and pictures go full width while the writing stays in the column | More to see, without it getting overwhelming |
+| 2026-12-17 | A working Folio miniature, and each project's UI decisions with a picture or demo | It should read like a technical presentation |
