@@ -3,6 +3,8 @@
  *
  *   cd kitchen/tools && npm install && npm run cards
  *
+ * Needs Playwright with Chromium too, which package.json leaves out.
+ *
  * Run it after adding or changing a recipe. It reads SEED_RECIPES and writes
  * r/<id>/index.html (Open Graph tags, then on to /kitchen/#<id>) and share/<id>.jpg.
  */
