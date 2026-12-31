@@ -16,9 +16,13 @@ window.NeedleView = function (canvas) {
   'use strict';
   var gl = canvas.getContext('webgl2', { alpha: true, antialias: false, premultipliedAlpha: true });
   if (!gl) return null;
-  var STEP = (0.955 - 0.42) / 51, R_OUT = 0.955, P = { x: 1.12, z: -0.87 }, ARM = 1.5;
-  var REACH = Math.hypot(P.x, P.z), HOME = Math.atan2(-P.z, -P.x);
-  var FOV = 0.2867;       // half-height of the view at distance 1
+  var STEP = (0.955 - 0.42) / 51,
+    R_OUT = 0.955,
+    P = { x: 1.12, z: -0.87 },
+    ARM = 1.5;
+  var REACH = Math.hypot(P.x, P.z),
+    HOME = Math.atan2(-P.z, -P.x);
+  var FOV = 0.2867; // half-height of the view at distance 1
 
   var VS = '#version 300 es\nin vec2 a;out vec2 q;void main(){q=a;gl_Position=vec4(a,0.,1.);}';
   var FS = `#version 300 es
@@ -172,34 +176,129 @@ void main(){
   float v=length(q*vec2(.9,1.)); col*=1.-t*.32*smoothstep(.75,1.4,v);
   o=vec4(col*al,al);
 }`;
-  function sh(type, src) { var s = gl.createShader(type); gl.shaderSource(s, src); gl.compileShader(s); if (!gl.getShaderParameter(s, gl.COMPILE_STATUS)) throw new Error(gl.getShaderInfoLog(s)); return s; }
+  function sh(type, src) {
+    var s = gl.createShader(type);
+    gl.shaderSource(s, src);
+    gl.compileShader(s);
+    if (!gl.getShaderParameter(s, gl.COMPILE_STATUS)) throw new Error(gl.getShaderInfoLog(s));
+    return s;
+  }
   var pr = gl.createProgram();
-  try { gl.attachShader(pr, sh(gl.VERTEX_SHADER, VS)); gl.attachShader(pr, sh(gl.FRAGMENT_SHADER, FS)); gl.linkProgram(pr); if (!gl.getProgramParameter(pr, gl.LINK_STATUS)) throw new Error(gl.getProgramInfoLog(pr)); } catch (e) { console.warn('needle.js', e.message); return null; }
+  try {
+    gl.attachShader(pr, sh(gl.VERTEX_SHADER, VS));
+    gl.attachShader(pr, sh(gl.FRAGMENT_SHADER, FS));
+    gl.linkProgram(pr);
+    if (!gl.getProgramParameter(pr, gl.LINK_STATUS)) throw new Error(gl.getProgramInfoLog(pr));
+  } catch (e) {
+    console.warn('needle.js', e.message);
+    return null;
+  }
   gl.useProgram(pr);
-  gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer()); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW); gl.enableVertexAttribArray(0); gl.bindAttribLocation(pr, 0, 'a'); gl.vertexAttribPointer(gl.getAttribLocation(pr, 'a'), 2, gl.FLOAT, false, 0, 0);
+  gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer());
+  gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW);
+  gl.enableVertexAttribArray(0);
+  gl.bindAttribLocation(pr, 0, 'a');
+  gl.vertexAttribPointer(gl.getAttribLocation(pr, 'a'), 2, gl.FLOAT, false, 0, 0);
   gl.bindTexture(gl.TEXTURE_2D, gl.createTexture());
-  var at = {}; ['cam', 'R', 'U', 'F', 'tip', 'bg', 'hue', 'ax', 'off', 'piv', 'asp', 't', 'spin', 'px', 'song', 'run', 'done'].forEach(function (n) { at[n] = gl.getUniformLocation(pr, n); });
+  var at = {};
+  [
+    'cam',
+    'R',
+    'U',
+    'F',
+    'tip',
+    'bg',
+    'hue',
+    'ax',
+    'off',
+    'piv',
+    'asp',
+    't',
+    'spin',
+    'px',
+    'song',
+    'run',
+    'done'
+  ].forEach(function (n) {
+    at[n] = gl.getUniformLocation(pr, n);
+  });
 
   // The same two waves as in the shader, so the needle sits in the groove it's drawn in.
-  function wig(n, a) { return 0.0012 * (0.62 * Math.sin(61 * a + n * 1.7) + 0.3 * Math.sin(113 * a + n * 4.1) + 0.08 * Math.sin(197 * a + n * 2.3)); }
-  function deep(n, a) { return 0.0046 * (0.86 + 0.14 * Math.sin(97 * a + n * 3.1)); }
-  function armAngle(r) { return HOME - Math.acos((REACH * REACH + ARM * ARM - r * r) / (2 * REACH * ARM)); }
-  function step(a, b, x) { var k = Math.min(1, Math.max(0, (x - a) / (b - a))); return k * k * (3 - 2 * k); }
-  function mix(a, b, k) { return a + (b - a) * k; }
+  function wig(n, a) {
+    return (
+      0.0012 *
+      (0.62 * Math.sin(61 * a + n * 1.7) + 0.3 * Math.sin(113 * a + n * 4.1) + 0.08 * Math.sin(197 * a + n * 2.3))
+    );
+  }
+  function deep(n, a) {
+    return 0.0046 * (0.86 + 0.14 * Math.sin(97 * a + n * 3.1));
+  }
+  function armAngle(r) {
+    return HOME - Math.acos((REACH * REACH + ARM * ARM - r * r) / (2 * REACH * ARM));
+  }
+  function step(a, b, x) {
+    var k = Math.min(1, Math.max(0, (x - a) / (b - a)));
+    return k * k * (3 - 2 * k);
+  }
+  function mix(a, b, k) {
+    return a + (b - a) * k;
+  }
 
   var song = 0;
   return {
-    face: function (c, isSong) { song = isSong ? 1 : 0; gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, c); gl.generateMipmap(gl.TEXTURE_2D); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE); },
-    size: function (w, h) { if (canvas.width !== w || canvas.height !== h) { canvas.width = w; canvas.height = h; } },
+    face: function (c, isSong) {
+      song = isSong ? 1 : 0;
+      gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, c);
+      gl.generateMipmap(gl.TEXTURE_2D);
+      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR);
+      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
+      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+    },
+    size: function (w, h) {
+      if (canvas.width !== w || canvas.height !== h) {
+        canvas.width = w;
+        canvas.height = h;
+      }
+    },
     draw: function (u) {
-      var W = canvas.width, H = canvas.height, C = u.camera, F = C.F, R = C.R, U = C.U, year = u.week !== null, GR = year ? u.week : 18, r = year ? R_OUT - GR * STEP : u.needle, a = armAngle(r);
-      var tx = P.x + ARM * Math.cos(a), tz = P.z + ARM * Math.sin(a), th = Math.atan2(tz, tx) - u.spin, w = wig(Math.round(GR), th), rr = Math.hypot(tx, tz);
-      var along = (R_OUT - r) / STEP, cut = year ? 1 : step(0, 1.6, along) * step(51, 49.4, along);     // how deep its groove is here
-      gl.viewport(0, 0, W, H); gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT);
-      gl.uniform3fv(at.cam, C.cam); gl.uniform3fv(at.R, R); gl.uniform3fv(at.U, U); gl.uniform3fv(at.F, F);
+      var W = canvas.width,
+        H = canvas.height,
+        C = u.camera,
+        F = C.F,
+        R = C.R,
+        U = C.U,
+        year = u.week !== null,
+        GR = year ? u.week : 18,
+        r = year ? R_OUT - GR * STEP : u.needle,
+        a = armAngle(r);
+      var tx = P.x + ARM * Math.cos(a),
+        tz = P.z + ARM * Math.sin(a),
+        th = Math.atan2(tz, tx) - u.spin,
+        w = wig(Math.round(GR), th),
+        rr = Math.hypot(tx, tz);
+      var along = (R_OUT - r) / STEP,
+        cut = year ? 1 : step(0, 1.6, along) * step(51, 49.4, along); // how deep its groove is here
+      gl.viewport(0, 0, W, H);
+      gl.clearColor(0, 0, 0, 0);
+      gl.clear(gl.COLOR_BUFFER_BIT);
+      gl.uniform3fv(at.cam, C.cam);
+      gl.uniform3fv(at.R, R);
+      gl.uniform3fv(at.U, U);
+      gl.uniform3fv(at.F, F);
       // Down in the V: the round tip touches both walls, so it rides just clear of the bottom.
-      gl.uniform3f(at.tip, tx, mix(-deep(Math.round(GR), th) * cut + 0.0006, 0.002, year ? u.hop : 0), tz); gl.uniform2f(at.ax, -Math.cos(a), -Math.sin(a)); gl.uniform2f(at.off, tx / rr * w, tz / rr * w); gl.uniform2f(at.piv, P.x, P.z);
-      gl.uniform3fv(at.bg, u.look.room); gl.uniform3fv(at.hue, u.look.hue); gl.uniform1f(at.asp, W / H); gl.uniform1f(at.t, 1); gl.uniform1f(at.spin, u.spin); gl.uniform1f(at.px, 2 * FOV / H); gl.uniform1f(at.song, song); gl.uniform1f(at.run, year ? 0 : (R_OUT - r) / STEP - GR); gl.uniform1f(at.done, u.needle);
+      gl.uniform3f(at.tip, tx, mix(-deep(Math.round(GR), th) * cut + 0.0006, 0.002, year ? u.hop : 0), tz);
+      gl.uniform2f(at.ax, -Math.cos(a), -Math.sin(a));
+      gl.uniform2f(at.off, (tx / rr) * w, (tz / rr) * w);
+      gl.uniform2f(at.piv, P.x, P.z);
+      gl.uniform3fv(at.bg, u.look.room);
+      gl.uniform3fv(at.hue, u.look.hue);
+      gl.uniform1f(at.asp, W / H);
+      gl.uniform1f(at.t, 1);
+      gl.uniform1f(at.spin, u.spin);
+      gl.uniform1f(at.px, (2 * FOV) / H);
+      gl.uniform1f(at.song, song);
+      gl.uniform1f(at.run, year ? 0 : (R_OUT - r) / STEP - GR);
+      gl.uniform1f(at.done, u.needle);
       gl.drawArrays(gl.TRIANGLES, 0, 3);
     }
   };
