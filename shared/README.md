@@ -2,87 +2,75 @@
 
 What more than one page uses.
 
-    base.css    reset and base tokens; the private side uses it as-is
-    house.css   what every public page shares: colors, type, the masthead
-    tree.js     the original Processing fractal tree, ported (shown on Projects)
-    theme.js    the light/dark switch in every masthead; remembers the choice
-    arrive.js   lets a page show itself before its heavy scripts run
-    icons/      the masthead's icons, from Font Awesome Free (CC BY 4.0)
-
-## Light and dark
-
-Every public page loads `theme.js` in its `<head>`. It sets `data-theme` on
-`<html>` before the page paints (dark by default, or whatever the visitor last
-picked), adds a sun/moon button to the masthead links, and saves the choice so
-it carries across pages and visits. Light mode lives under
-`:root[data-theme="light"]`: the house tokens in `house.css`, plus each room's
-own light look (cream for home and the Library, Terminal's Basic profile for
-Projects, the cookbook's own light colors in the Kitchen). Script-drawn things
-listen for the `themechange` event; the homepage tree uses it to recolor.
+| File | What it does |
+| --- | --- |
+| `base.css` | The reset and base tokens |
+| `house.css` | What every public page shares: colors, type, the masthead |
+| `theme.js` | The light/dark switch, remembered across pages and visits |
+| `arrive.js` | Lets a page show itself before its heavy scripts run |
+| `tree.js` | The original Processing fractal tree, ported (shown on Projects) |
+| `icons/` | The masthead's icons, from Font Awesome Free (CC BY 4.0) |
 
 ## One house, different rooms
 
-Every public page loads `base.css`, then `house.css`, then its own
-stylesheet. `house.css` holds what stays the same everywhere: espresso ground,
-cream ink, green for anything you can follow, Fraunces (a soft, warm serif) for
-the type, and the masthead (name top left linking back to the tree; icons for
-GitHub, LinkedIn, Email and Private top right; stacked on a phone). Copy the masthead markup from
-`projects/index.html` into each new page.
+Every public page loads `base.css`, `house.css`, then its own stylesheet. (The Kitchen carries its own reset, so it skips
+`base.css`.)
 
-Each page then gets one or two twists of its own and nothing more. Projects
-keeps the house masthead, then fades from espresso to black and switches to
-macOS Terminal's Pro colors in monospace (SF Mono on a Mac, IBM Plex Mono
-elsewhere), like an editor in dark mode. A new section should pick its own
-small twist the same way rather than restyle the house.
+**The house stays the same everywhere**: espresso ground, cream ink, green for anything you can follow, Fraunces for the
+type, and the masthead. Copy the masthead's markup from `projects/index.html`.
 
-Navigating between pages cross-fades in browsers that support view
-transitions (`@view-transition` in `house.css`). Between the homepage
-and a section, the tree flies into that section's branch and back out
-(`home/grove.js`, "The dive").
+**Each room gets one or two twists of its own** and nothing more. Projects, for example, fades from espresso to black and
+switches to macOS Terminal's Pro colors, like an editor in dark mode.
+
+Moving between pages cross-fades in browsers that support view transitions. From the homepage, the tree does the flying
+([`home/`](../home/#how-it-works)).
+
+## Light and dark
+
+`theme.js` sets `data-theme` on `<html>` before the page paints. Dark is the default. Light mode lives under
+`:root[data-theme="light"]`: the house's in `house.css`, each room's in its own stylesheet. Anything drawn in script
+listens for the `themechange` event.
 
 ## The tree
 
-`tree.js` is the original Processing sketch, ported. It runs small on
-the Projects page, under "This site". What carried over
-unchanged:
+`tree.js` is the first fractal tree I made, a Processing sketch, ported to the browser.
 
-- two independent offsets seeded at `random(-1, 1)`, so the tree is never symmetric
-- `random(-3, 3)` on click, as in `mousePressed`
-- length ratio `0.67` per generation, recursion while `len > minLen` (the sketch used 2)
+**Kept from the sketch**
+
+- two independent offsets, seeded at `random(-1, 1)`, so the tree is never symmetric
+- `random(-3, 3)` on click
+- each branch `0.67` the length of the last, down to `minLen` (the sketch used 2)
 - branch width from `map(len, h/5, 1, 12, 0.5)`
-- `rotation = PI * (x + y) * 4 / width + PI` from pointer position
+- `rotation = PI * (x + y) * 4 / width + PI`, from the pointer
 
-What is different, and why:
+**Changed, and why**
 
-- **Canvas, not SVG.** At `minLen: 2` a full tree is roughly 2,000 strokes, and the
-  pointer moves constantly. DOM nodes would not survive that; a canvas does not care.
-- **Redraws on change, not every frame.** The sketch's `draw()` ran at 60fps whether
-  anything moved or not. Here a pointer move, a scroll, a resize or a re-roll queues
-  one frame.
-- **Device pixel ratio.** The canvas backing store is scaled so branches stay crisp
-  on a retina screen.
-- **Slow-device guard.** If a frame takes over 26ms, the stopping length rises so the
-  tree sheds its finest generation, and it drops back when there is headroom again.
-- **prefers-reduced-motion.** Pointer and scroll listeners are not attached; the tree
-  is drawn once and holds still.
+- **Canvas, not SVG.** A full tree is about 2,000 strokes and the pointer moves constantly, which is too much for DOM
+  nodes.
+- **Redraws on change**, not 60 times a second whether anything moved or not.
+- **Scaled for the screen's pixel ratio**, so branches stay crisp.
+- **A slow-device guard.** If a frame takes over 26ms the finest generation goes, and comes back when there's headroom.
+- **`prefers-reduced-motion`** draws it once and holds still.
 
 ### Usage
 
-    new FractalTree('#tree', {
-      stroke: '#7fd4f5',      // branch color
-      rerollOn: '#tree-hit',  // element whose click re-rolls the offsets
-      swing: 0.7,             // damping on the pointer angle (1 = the original)
-      minLen: 2,              // stop recursing below this branch length
-      trunk: 0.26,            // trunk length as a fraction of canvas height
-      rootY: 0.93,            // root position, fraction of height (sketch: 0.8)
-      growWithScroll: true,   // reveal a generation at a time as the page scrolls
-      fade: 0.05,             // optional: tips draw lighter
-      onDraw: function (tree) { /* tree.rotation, offset1, offset2, branchCount */ }
-    });
+```js
+new FractalTree('#tree', {
+  stroke: '#7fd4f5',      // branch color
+  rerollOn: '#tree-hit',  // clicking this re-rolls the offsets
+  swing: 0.7,             // damping on the pointer's angle (1 = the original)
+  minLen: 2,              // stop below this branch length
+  trunk: 0.26,            // trunk length, as a fraction of the height
+  rootY: 0.93,            // root position, as a fraction of the height
+  steady: true,           // the trunk stays planted while the crown turns
+  wild: true,             // start from the (-3, 3) range, for stranger shapes
+  growWithScroll: true,   // reveal a generation at a time as the page scrolls
+  fade: 0.05,             // tips draw lighter
+  onDraw: function (tree) { /* tree.rotation, offset1, offset2, branchCount */ }
+});
+```
 
-Instance methods: `reroll()`, `invalidate()`, `draw()`, `destroy()`.
+Methods: `reroll()`, `invalidate()`, `draw()`, `destroy()`.
 
-The click target is a real `<button class="tree-hit">` wrapping the canvas, with
-its chrome stripped in CSS. A canvas with a click handler is invisible to the
-keyboard and to screen readers; the button keeps Tab and Enter working and
-carries the label.
+Wrap the canvas in a real `<button class="tree-hit">`. A canvas with a click handler is invisible to the keyboard and to
+screen readers; the button keeps Tab and Enter working and carries the label.
