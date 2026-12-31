@@ -71,7 +71,10 @@ const tally = (m, k, r) => {
 };
 
 // Two colors from each top song's album, if cover-colors.py has been run.
-const inks = (() => { try { return JSON.parse(readFileSync(join(dirname(fileURLToPath(import.meta.url)), 'cover-colors.json'), 'utf8')); } catch { return {}; } })();
+const beside = f => { try { return JSON.parse(readFileSync(join(dirname(fileURLToPath(import.meta.url)), f), 'utf8')); } catch { return {}; } };
+const inks = beside('cover-colors.json');
+const versions = beside('other-versions.json');       // a track ID, and the ones to try for it in order, found by hand
+const lastPlay = new Map(); for (const r of rows) if (r.play) lastPlay.set(r.uri, r.start);
 
 const out = {};
 for (const y of years) {
@@ -97,7 +100,13 @@ for (const y of years) {
   const skip = [...songs.values()].sort((a, b) => b.skips - a.skips)[0];
   const binge = [...days.values()].sort((a, b) => b.plays - a.plays)[0];
 
-  const id = uris => (/^spotify:track:(\w{22})$/.exec(most(uris) || '') || [])[1];
+  // Spotify swaps a song's ID when it's re-released, and the old one can stop playing. So: the version played
+  // most recently (of those played at least three times), then the others for the page to fall back on.
+  const ids = e => {
+    const mine = [...e.uris].map(([u, n]) => ({ t: (/^spotify:track:(\w{22})$/.exec(u || '') || [])[1], n, last: lastPlay.get(u) })).filter(v => v.t).sort((a, b) => (b.n >= 3) - (a.n >= 3) || b.last - a.last).map(v => v.t);
+    const own = mine[0], all = [...new Set(mine.flatMap(t => versions[t] || [t]))].slice(0, 3);
+    return Object.assign(all, { own });
+  };
   out[y] = {
     through: rows.at(-1).year > y ? `${y}-12-31` : iso(mine.at(-1).day),
     minutes: min(mine.reduce((s, r) => s + r.ms, 0)),
@@ -109,7 +118,7 @@ for (const y of years) {
       const t = top(m, 1)[0];
       return { minutes: min(grid[i].reduce((a, b) => a + b, 0)), song: t?.song, artist: t?.artist, plays: t?.plays || 0, songs: [...m.values()].filter(e => e.plays).length };
     }),
-    topSongs: top(songs, 12).map(({ song, artist, plays, by, uris, ends }, i) => ({ song, artist, plays, weeks: i < 5 ? by : undefined, length: clock(most(ends)), spotify: id(uris), ink: i < 5 ? inks[id(uris)] : undefined })),
+    topSongs: top(songs, 12).map((e, i) => ({ e, i, t: ids(e) })).map(({ e: { song, artist, plays, by, ends }, i, t }) => ({ song, artist, plays, weeks: i < 5 ? by : undefined, length: clock(most(ends)), spotify: t[0], also: t.length > 1 ? t.slice(1) : undefined, art: t.own !== t[0] ? t.own : undefined, ink: i < 5 ? inks[t.own] : undefined })),
     topArtists: [...artists.values()].sort((a, b) => b.ms - a.ms).slice(0, 5).map(a => ({ artist: a.artist, minutes: min(a.ms), songs: top(new Map([...songs].filter(([, s]) => s.artist === a.artist)), 2).map(s => s.song) })),
     skipped: skip?.skips ? { song: skip.song, artist: skip.artist, times: skip.skips } : null,
     binge: binge && { song: binge.song, artist: binge.artist, plays: binge.plays, day: iso(binge.day) },

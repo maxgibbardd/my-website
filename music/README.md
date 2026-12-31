@@ -50,3 +50,10 @@ Songs always stream from Spotify; no audio files live here. A top song needs its
 (`spotify` in `data.js`), which the export carries. Spotify's script loads only when someone reaches
 for a song. Visitors who aren't signed in hear a preview. Where Spotify can't load, the page links to
 the song instead.
+
+## When a song won't play
+
+Spotify's embedded player skips some songs: an old ID after a re-release, or no preview for someone who isn't
+signed in. `build-music.mjs` uses the version played most recently and lists the others (`also`); the page tries
+them in turn, then says so and links to Spotify. IDs found by hand go in `tools/other-versions.json`, in the
+order to try them.

@@ -194,14 +194,14 @@
     playing: ['changing', 'waiting', 'paused'],
     stuck: ['changing', 'waiting', 'playing', 'paused']
   };
-  var state = 'paused', go = false, patience = 0, stall = 0;
+  var state = 'paused', go = false, patience = 0, stall = 0, hiss = 0;
   function to(next) {
     if (next === state) { icon(); return; }
     if (MOVES[state].indexOf(next) < 0) return;
     state = next; clearTimeout(patience); clearTimeout(stall);
     if (next !== 'changing') go = next === 'playing' || next === 'waiting';
-    if (next === 'waiting') { crackleOn(); patience = setTimeout(function () { to('stuck'); }, 12000); } else quiet();
-    icon(); loop();
+    clearTimeout(hiss); if (next === 'waiting') { crackleOn(); hiss = setTimeout(quiet, 4000); patience = setTimeout(function () { to('stuck'); }, 22000); } else quiet();
+    icon(); offline(); loop();
   }
   // A record, or the one that's on: the button, the crate and the end of a song all come here.
   function play(n, held, from) {
@@ -217,7 +217,7 @@
     var s = on === YEAR ? null : songs()[on], first = fresh; fresh = false;
     if (!s) { to('playing'); note(week, 1); words(); }
     else if (!s.spotify || !sp) to('playing');
-    else { to('waiting'); if (!sp.play(s.spotify, first)) to('stuck'); offline(); }
+    else { to('waiting'); if (!sp.play(s.spotify, first, s.also)) to('stuck'); offline(); }
   }
   async function settle(id) {         // the arm comes down where the music will start
     if (near) needle = target(); else { await raise(id, 1); await armTo(id, target); await raise(id, 0); }
@@ -441,8 +441,9 @@
     to(e.type); loop();
   });
   function offline() {
-    var s = want === YEAR ? null : songs()[want], off = !!(s && s.spotify && sp && sp.state === 'blocked');
-    $('offline').hidden = !off; if (off) $('open-song').href = 'https://open.spotify.com/track/' + s.spotify;
+    var s = want === YEAR ? null : songs()[want], off = !!(s && s.spotify && sp && sp.state === 'blocked'), no = off || !!(s && s.spotify && state === 'stuck');
+    $('offline').hidden = !no; $('why').textContent = off ? "Spotify can't load here." : "Spotify won't play this one here.";
+    if (no) $('open-song').href = 'https://open.spotify.com/track/' + s.spotify;
     $('player').hidden = off; $('drawer').classList.toggle('open', !!(s && s.spotify));
   }
   function hush() { if (sp) sp.pause(); quiet(); }

@@ -118,3 +118,5 @@ bays are the cabinet's boards. A flying record is drawn in the deck's own perspe
   player can't fade or change songs without a gap.
 - 2026-12-31: Fixed: grooves popping in at the record's rim up close; the played part twitching backward; the small
   pause button vanishing when paused (it stays, as play).
+- 2026-12-31: Some songs wouldn't play for Max. Newer IDs where there are any, other versions tried in turn, the
+  crackle capped at 4 seconds, and a plain line with a link when Spotify won't play one.

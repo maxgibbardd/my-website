@@ -66,7 +66,7 @@ def main():
     have = json.loads(OUT.read_text()) if OUT.exists() else {}
     for y in data['years'].values():
         for s in y['topSongs'][:5]:
-            t = s.get('spotify')
+            t = s.get('art') or s.get('spotify')   # the album it was played from
             if not t or t in have:
                 continue
             info = json.loads(get('https://open.spotify.com/oembed?url=https://open.spotify.com/track/' + t))
