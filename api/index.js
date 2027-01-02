@@ -19,6 +19,8 @@ import { ensureSeed } from './_lib/seed.js';
 import * as fin from './_lib/finance.js';
 import * as market from './_lib/market.js';
 import * as bank from './_lib/simplefin.js';
+import * as plaid from './_lib/plaid.js';
+import * as feeds from './_lib/feeds.js';
 import * as spend from './_lib/spending.js';
 
 /* ------------------------------------------------------------------ Setup */
@@ -253,7 +255,7 @@ route(
 
 /* Finances ---------------------------------------------------------------- */
 
-route('GET', 'finance', async (c) => Object.assign(await fin.snapshot(c.store), await bank.summary(c)));
+route('GET', 'finance', async (c) => Object.assign(await fin.snapshot(c.store), await feeds.summary(c)));
 
 route('POST', 'finance/accounts', async function (c) {
   return { account: await fin.createAccount(c.store, await readJSON(c.req)) };
@@ -280,13 +282,23 @@ route('POST', 'finance/accounts/:id/absorb', async function (c) {
   return { account: account };
 });
 
-/* Linked bank accounts */
+/* Linked bank accounts, through Plaid */
+
+route('POST', 'finance/plaid/start', async (c) => plaid.startLink(c, await readJSON(c.req), originOf(c.req, c.env)));
+route('POST', 'finance/plaid/finish', async (c) => plaid.finishLink(c, { tz: (await readJSON(c.req)).tz }));
+
+route('DELETE', 'finance/plaid/:item', async function (c) {
+  if (!(await plaid.removeItem(c, c.params.item))) throw new HttpError(404, 'That bank is not linked.');
+  return { removed: true };
+});
+
+/* Linked bank accounts, through SimpleFIN: no longer offered, but a link made earlier keeps working */
 
 route('POST', 'finance/link', async (c) => ({ result: await bank.connect(c, await readJSON(c.req)) }));
 
 route('POST', 'finance/link/sync', async function (c) {
   const body = await readJSON(c.req);
-  return { result: await bank.sync(c, { force: Boolean(body.force), tz: body.tz }) };
+  return { result: await feeds.sync(c, { force: Boolean(body.force), tz: body.tz }) };
 });
 
 route('DELETE', 'finance/link', async function (c) {
@@ -327,7 +339,7 @@ route('DELETE', 'finance/watch/:symbol', async function (c) {
 
 /* Spending, from pasted statements */
 
-route('GET', 'finance/spending', async (c) => spend.snapshot(c.store));
+route('GET', 'finance/spending', async (c) => Object.assign(await spend.snapshot(c.store), { linked: await feeds.spending(c) }));
 
 route('POST', 'finance/spending/import', async (c) => spend.importText(c.store, await readJSON(c.req)));
 
@@ -368,8 +380,8 @@ route(
       out.error = 'strava sync failed';
     }
     try {
-      const linked = (await bank.summary(c)).link.connected;
-      out.bank = linked ? await bank.sync(c, {}) : { skipped: 'no accounts linked' };
+      const linked = (await feeds.summary(c)).link.connected;
+      out.bank = linked ? await feeds.sync(c, {}) : { skipped: 'no accounts linked' };
     } catch (err) {
       console.error('cron bank:', err.message);
       out.bank = { error: 'sync failed' };

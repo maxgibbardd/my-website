@@ -41,7 +41,7 @@ test('finance: every route is closed without a session', async function () {
 
 test('finance: starts empty, with no numbers of its own', async function () {
   const c = await signedIn();
-  assert.deepEqual(await book(c), { accounts: [], flow: {}, link: { connected: false, connected_at: null, last_sync: null, connections: [], skipped: [], from: null }, auto: {} });
+  assert.deepEqual(await book(c), { accounts: [], flow: {}, link: { connected: false, connected_at: null, last_sync: null, connections: [], skipped: [], from: null, simplefin: false, plaid: { configured: false, sandbox: false, pending: false, filling: false, items: [] } }, auto: {} });
 });
 
 test('accounts: created with an opening balance, listed with history oldest first', async function () {

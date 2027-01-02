@@ -538,7 +538,7 @@ test('bank over HTTP: connect, see it in the ledger, change a side, delete, expo
   sf.state.now = null;
   for (const a of sf.state.accounts) a['balance-date'] = Math.floor(Date.now() / 1000);
   const c = await site();
-  assert.deepEqual((await c.get('/api/finance')).json.link, { connected: false, connected_at: null, last_sync: null, connections: [], skipped: [], from: null });
+  assert.deepEqual((await c.get('/api/finance')).json.link, { connected: false, connected_at: null, last_sync: null, connections: [], skipped: [], from: null, simplefin: false, plaid: { configured: false, sandbox: false, pending: false, filling: false, items: [] } });
   assert.equal((await c.post('/api/finance/link', { token: 'nonsense' })).status, 400);
   assert.equal((await c.post('/api/finance/link/sync', {})).status, 409);
 

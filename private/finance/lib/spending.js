@@ -2,9 +2,11 @@
  * spending.js — what the money went on, month by month, and which of it is a
  * subscription.
  *
- * Input is the transactions read off pasted card statements: { date, desc,
- * cents, card }, a purchase positive and a payment or refund negative, as the
- * bank prints them. Everything here is worked out in the browser from that and
+ * Input is the transactions read off linked accounts and pasted card
+ * statements: { date, desc, cents, card }, a purchase positive and a payment or
+ * refund negative, as a card statement prints them. One from a linked account
+ * also carries `group`, the feed's own category, and `sure`, meaning it has
+ * already been judged to be spending (lib/linked-spending.js). Everything here is worked out in the browser from that and
  * from three small sets of choices kept on the server: a category for a
  * merchant, and whether a subscription is tracked, kept or removed.
  *
@@ -31,6 +33,7 @@ export const CATEGORIES = [
   { id: 'fun', name: 'Events & fun' },
   { id: 'personal', name: 'Health & personal' },
   { id: 'home', name: 'Car & home' },
+  { id: 'rent', name: 'Rent & loans' },
   { id: 'fees', name: 'Fees & interest' },
   { id: 'other', name: 'Other' }
 ];
@@ -108,6 +111,35 @@ const RULES = [
   ['travel', /\b(CZE|AUT|POL|DEU|FRA|GBR|ITA|ESP|NLD|PRT|GRC|IRL|CHE|BEL|DNK|SWE|NOR|HUN|HRV|ISL|JPN|MEX)\s*$|\b(PRAHA|PRAGUE|WIEN|VIENNA|WARSZAWA|WARSAW|ZAKOPANE|KRAKOW|BERLIN|PARIS|LONDON|ROME|MADRID|AMSTERDAM)\b/]
 ];
 
+/* The feed's own categories, for a line none of the rules above know. First prefix wins. */
+const GROUPS = [
+  ['FOOD_AND_DRINK_GROCERIES', 'groceries'],
+  ['FOOD_AND_DRINK_COFFEE', 'coffee'],
+  ['FOOD_AND_DRINK_VENDING', 'coffee'],
+  ['FOOD_AND_DRINK', 'dining'],
+  ['TRANSPORTATION_GAS', 'gas'],
+  ['TRANSPORTATION', 'transit'],
+  ['TRAVEL', 'travel'],
+  ['ENTERTAINMENT', 'fun'],
+  ['GENERAL_MERCHANDISE_CONVENIENCE', 'convenience'],
+  ['GENERAL_MERCHANDISE', 'shopping'],
+  ['PERSONAL_CARE_GYMS', 'fitness'],
+  ['PERSONAL_CARE', 'personal'],
+  ['MEDICAL', 'personal'],
+  ['HOME_IMPROVEMENT', 'home'],
+  ['GENERAL_SERVICES_AUTOMOTIVE', 'home'],
+  ['RENT_AND_UTILITIES_RENT', 'rent'],
+  ['RENT_AND_UTILITIES', 'home'],
+  ['LOAN_PAYMENTS', 'rent'],
+  ['LOAN_DISBURSEMENTS', 'rent'],
+  ['BANK_FEES', 'fees']
+];
+
+function fromGroup(group) {
+  for (const [prefix, cat] of GROUPS) if (String(group || '').startsWith(prefix)) return cat;
+  return 'other';
+}
+
 /* -------------------------------------------------------------- Merchants */
 
 function knownSub(desc) {
@@ -175,12 +207,18 @@ export function autoCategory(desc) {
   return 'other';
 }
 
+/** Is this line a payment to a card rather than spending? One from a linked account has been judged already. */
+const settles = (tx) => !tx.sure && isPayment(tx.desc);
+
 /** The category with the owner's choices applied: `rules` maps merchant key to category id. */
 export function categoryOf(tx, rules) {
-  if (isPayment(tx.desc)) return PAYMENT;
+  if (settles(tx)) return PAYMENT;
   const chosen = rules && rules[merchantKey(tx.desc)];
   if (chosen && CATEGORY_NAME[chosen]) return chosen;
-  return autoCategory(tx.desc);
+  // Rent and loans are told by the feed better than by any wording.
+  if (fromGroup(tx.group) === 'rent') return 'rent';
+  const auto = autoCategory(tx.desc);
+  return auto === 'other' || auto === PAYMENT ? fromGroup(tx.group) : auto;
 }
 
 /* ------------------------------------------------------------------- Days */
@@ -316,9 +354,10 @@ export function subscriptions(txs, prefs, asOf) {
   prefs = prefs || {};
   const groups = new Map();
   for (const t of txs) {
-    if (t.cents <= 0 || isPayment(t.desc)) continue;
+    if (t.cents <= 0 || settles(t)) continue;
     const key = merchantKey(t.desc);
-    if (!groups.has(key)) groups.set(key, { key: key, name: merchantName(t.desc), known: knownSub(t.desc), charges: [] });
+    if (!groups.has(key)) groups.set(key, { key: key, name: merchantName(t.desc), known: knownSub(t.desc), owed: false, charges: [] });
+    if (fromGroup(t.group) === 'rent') groups.get(key).owed = true;
     groups.get(key).charges.push({ date: t.date, cents: t.cents });
   }
 
@@ -335,6 +374,8 @@ export function subscriptions(txs, prefs, asOf) {
       days = g.known.days;
     } else if (pref && pref.state === 'track') {
       why = 'marked';
+    } else if (g.owed) {
+      continue; // rent and loan payments are steady too, but nobody cancels them from a list
     } else {
       run = steadyRun(charges);
       if (run.length < 3) continue;
