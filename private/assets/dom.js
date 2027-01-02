@@ -57,7 +57,10 @@ const ICONS = {
   edit: 'M4 20h4L19 9l-4-4L4 16zM13 7l4 4',
   link: 'M10 14a4 4 0 005.7 0l3-3a4 4 0 00-5.7-5.7l-1 1M14 10a4 4 0 00-5.7 0l-3 3a4 4 0 005.7 5.7l1-1',
   merge: 'M6 4v6a6 6 0 006 6h6M6 20v-4M15 13l3 3-3 3',
-  download: 'M12 4v11M7 11l5 5 5-5M5 20h14'
+  download: 'M12 4v11M7 11l5 5 5-5M5 20h14',
+  next: 'M9 6l6 6-6 6',
+  bank: 'M4 10l8-5 8 5M5.5 10v8M10 10v8M14 10v8M18.5 10v8M4 20h16',
+  chart: 'M4 19h16M5 15l4.500-5 4 3L19 6M15 6h4v4'
 };
 
 export function icon(name, size) {

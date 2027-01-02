@@ -324,6 +324,10 @@ export function spendChart(months, opts) {
   const cx = (i) => pad.left + band * i + band / 2;
   const base = py(0);
 
+  const avgY = average !== null && whole.length > 1 ? py(average) : null;
+  // The picked bar's figure sits just above it, or clear of the average line if that runs through it.
+  const markY = (tip) => Math.max(12, avgY !== null && tip - 18 < avgY && tip - 4 > avgY ? avgY - 7 : tip - 7);
+
   const svg = h('svg', { class: 'chart chart-spend', width: width, height: height, viewBox: '0 0 ' + width + ' ' + height, role: 'img', 'aria-label': opts.label });
   for (const v of y.ticks) {
     svg.appendChild(h('line', { class: v === 0 ? 'grid is-zero' : 'grid', x1: pad.left, x2: width - pad.right, y1: py(v), y2: py(v) }));
@@ -339,7 +343,7 @@ export function spendChart(months, opts) {
       const r = Math.min(4, bw / 2, base - tip);
       const d = ['M', x0, base, 'V', tip + r, 'Q', x0, tip, x0 + r, tip, 'H', x0 + bw - r, 'Q', x0 + bw, tip, x0 + bw, tip + r, 'V', base, 'Z'].join(' ');
       svg.appendChild(h('path', { class: 'bar is-minus' + (m.partial ? ' is-partial' : '') + (picked ? ' is-picked' : ''), d: d }));
-      if (picked) svg.appendChild(h('text', { class: 'mark', x: Math.min(width - pad.right - 4, Math.max(pad.left + 22, cx(i))), y: Math.max(12, tip - 7), 'text-anchor': 'middle' }, compact(m.total)));
+      if (picked) svg.appendChild(h('text', { class: 'mark', x: Math.min(width - pad.right - 4, Math.max(pad.left + 22, cx(i))), y: markY(tip), 'text-anchor': 'middle' }, compact(m.total)));
     }
     if (picked || (months.length - 1 - i) % every === 0) {
       const jan = m.month.slice(5) === '01';
@@ -347,8 +351,8 @@ export function spendChart(months, opts) {
     }
   });
 
-  if (average !== null && whole.length > 1) {
-    const ya = py(average);
+  if (avgY !== null) {
+    const ya = avgY;
     svg.appendChild(h('line', { class: 'avg', x1: pad.left, x2: width - pad.right, y1: ya, y2: ya }));
     svg.appendChild(h('text', { class: 'avg-label', x: pad.left + 2, y: ya - 5 }, 'avg ' + compact(average)));
   }
@@ -358,7 +362,7 @@ export function spendChart(months, opts) {
     const hit = h('rect', { class: 'hit', x: cx(i) - band / 2, y: pad.top, width: band, height: innerH, tabindex: 0, role: 'button', 'aria-label': label + ', ' + dollars(m.total) + (m.partial ? ', partial' : '') });
     const lines = [h('span', { class: 'tip-row' }, h('i', { class: 'tip-key is-minus' }), h('b', null, dollars(m.total)), ' spent')];
     for (const [name, cents] of (m.top || []).slice(0, 3)) lines.push(name + ' ' + dollars(cents));
-    if (m.partial) lines.push('Not every card has a statement covering all of this month yet.');
+    if (m.partial) lines.push('Not every charge for this month is in yet.');
     tipOn(hit, label, lines);
     if (opts.onPick) {
       hit.addEventListener('click', () => opts.onPick(m.month));

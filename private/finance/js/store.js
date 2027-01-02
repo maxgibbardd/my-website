@@ -7,14 +7,16 @@
 
 import { api } from '/private/assets/session.js';
 import { isoDate } from '../lib/compute.js';
+import { mergeSpending } from '../lib/linked-spending.js';
 
 export const state = {
   ready: false,
   accounts: [],
   flow: {}, // month totals typed by hand
   auto: {}, // month totals worked out from linked accounts
-  link: { connected: false, last_sync: null, connections: [], skipped: [], from: null },
+  link: { connected: false, simplefin: false, last_sync: null, connections: [], skipped: [], from: null, plaid: { configured: false, sandbox: false, pending: false, filling: false, items: [] } },
   syncing: false,
+  connecting: false, // back from Plaid, finding out how it went
   market: null, // null until the Markets tab is first opened
   marketBusy: false,
   marketError: null,
@@ -56,10 +58,30 @@ const zone = () => {
   }
 };
 
-export async function connectBank(token) {
-  const out = await api('finance/link', { method: 'POST', body: { token: token, tz: zone() } });
+/** Leave for Plaid's own sign-in page. `input`: { kind: 'bank' | 'invest' } or { item } to sign in to one again. */
+export async function goToBank(input) {
+  const out = await api('finance/plaid/start', { method: 'POST', body: input });
+  location.assign(out.url);
+}
+
+/** Back from Plaid: finish what was started there, if anything was. */
+export async function finishBank() {
+  if (!state.link.plaid.pending || state.connecting) return null;
+  state.connecting = true;
+  changed();
+  try {
+    const out = await api('finance/plaid/finish', { method: 'POST', body: { tz: zone() } });
+    if (out.done) await Promise.all([load(), state.spending ? loadSpending() : null]);
+    return out;
+  } finally {
+    state.connecting = false;
+    changed();
+  }
+}
+
+export async function removeBank(id) {
+  await api('finance/plaid/' + encodeURIComponent(id), { method: 'DELETE' });
   await load();
-  return out.result;
 }
 
 /** Ask the bank link for anything new. `force` is the owner asking; without it the server decides if it is too soon. */
@@ -69,7 +91,7 @@ export async function syncBank(force) {
   changed();
   try {
     const out = await api('finance/link/sync', { method: 'POST', body: { force: Boolean(force), tz: zone() } });
-    if (out.result.ran) await load();
+    if (out.result.ran) await Promise.all([load(), state.spending ? loadSpending() : null]);
     return out.result;
   } finally {
     state.syncing = false;
@@ -187,13 +209,16 @@ export async function removeCompany(symbol) {
 
 /* --------------------------------------------------------------- Spending */
 
-/** Card statements pasted in by hand. Transactions come back as { k, c, d, n, t }; renamed here to read plainly. */
+/**
+ * Linked accounts' spending and any card statements pasted in by hand, as one
+ * list. Transactions come back as { k, c, d, n, t }; renamed here to read plainly.
+ */
 export async function loadSpending() {
   state.spendingError = null;
   try {
     const out = await api('finance/spending');
     out.transactions = out.transactions.map((t) => ({ key: t.k, card: t.c, date: t.d, cents: t.n, desc: t.t }));
-    state.spending = out;
+    state.spending = Object.assign(out, mergeSpending(out, out.linked));
   } catch (err) {
     state.spendingError = err.message;
   }

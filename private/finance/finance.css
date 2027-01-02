@@ -1,67 +1,18 @@
 /*
- * finance.css — the finance page. A ledger: paper ground, dark ink, ruled
- * lines, totals with a double rule under them. It uses the kit's components
- * (/private/assets/app.css) and gives them its own palette by redefining the
- * kit's tokens here.
+ * finance.css — what is particular to the finance page. The kit it is built
+ * from is /private/assets/app.css; the look is set out in private/DESIGN.md.
  *
- * Three inks carry meaning and they mean the same thing everywhere on the
- * page: blue is what is owned or comes in, red is what is owed or goes out,
- * and black is what is left, as in "in the black". Blue and red were checked
- * as a pair on this paper for contrast and colour-blind separation; black is
- * told from both by how dark it is rather than by hue.
+ * Three inks carry meaning on the Money tab and mean the same thing
+ * everywhere on it: green is what is owned or comes in, coral is what is owed
+ * or goes out, and white is what is left. They differ in lightness as well as
+ * hue and always sit beside a word. Spending is all one direction, so there
+ * the light only marks the month being looked at.
  */
 
 :root {
-  --ground: #f1ecdf;
-  --panel: #faf7ee;
-  --raised: #efe9d9;
-  --field: #fffdf7;
-  --rule: #ddd5c1;
-  --rule-strong: #b9ae95;
-  --ink: #17271d;
-  --ink-soft: #33443a;
-  --ink-mute: #5d695f;
-  --ink-faint: #747b6c;
-  --accent: #1f5a3c;
-  --accent-dim: #8fb09c;
-  --on-accent: #faf7ee;
-  --warn: #8a5a00;
-  --bad: #b3261e;
-
-  --accent-hover: #17492f;
-  --accent-wash: rgba(31, 90, 60, 0.1);
-  --accent-wash-faint: rgba(31, 90, 60, 0.06);
-  --accent-edge: rgba(31, 90, 60, 0.35);
-  --bar-ground: rgba(241, 236, 223, 0.93);
-  --hover: rgba(23, 39, 29, 0.05);
-  --float: #fffdf7;
-  --shade: rgba(70, 58, 24, 0.2);
-  --shade-strong: rgba(70, 58, 24, 0.24);
-
-  --plus: #2a66b8;
-  --minus: #c8452c;
+  --plus: #35e0a1;
+  --minus: #ff8266;
   --result: var(--ink);
-  color-scheme: light;
-}
-
-/* Faint ruling across the page, the way ledger paper is ruled. */
-body {
-  background-image: repeating-linear-gradient(to bottom, transparent 0 31px, rgba(23, 39, 29, 0.035) 31px 32px);
-}
-
-.sheet::backdrop {
-  background: rgba(46, 40, 22, 0.42);
-}
-
-/* A statement, not a dashboard tile: every block hangs from a heavy top rule. */
-.panel,
-.now,
-.ledger-col {
-  border-top: 2px solid var(--ink);
-}
-
-.page > .toolbar:first-child {
-  margin-top: 4px;
 }
 
 #act .short {
@@ -107,7 +58,7 @@ body {
 }
 
 .key.is-wash {
-  background: rgba(23, 39, 29, 0.16);
+  background: rgba(238, 245, 244, 0.16);
 }
 
 .legend {
@@ -161,104 +112,99 @@ body {
   background: var(--ink-faint);
 }
 
-/* Where things stand: the balance sheet as one line of arithmetic ---------- */
+/* The one figure a tab is about, and how it has moved ---------------------- */
 
-.now {
-  margin-top: 24px;
-  padding: 24px 24px 22px;
-}
-
-.eq {
+.figure {
   display: flex;
   flex-wrap: wrap;
-  align-items: flex-end;
-  gap: 16px 30px;
-}
-
-.eq-term {
-  display: flex;
-  flex-direction: column;
-  gap: 7px;
-  min-width: 0;
-}
-
-.eq-label {
-  display: flex;
   align-items: center;
-  gap: 8px;
-  font-family: var(--mono);
-  font-size: 11px;
-  letter-spacing: 0.16em;
-  text-transform: uppercase;
+  gap: 8px 16px;
+  margin-top: 6px;
+}
+
+.figure-n {
+  font-size: clamp(50px, 6.4vw, 76px);
+  font-weight: 600;
+  line-height: 1;
+  letter-spacing: -0.045em;
+}
+
+.figure-n.is-neg {
+  color: var(--minus);
+}
+
+.move {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  min-height: 30px;
+  padding: 0 12px 0 9px;
+  border-radius: 999px;
+  font-size: 14px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+.move.is-good {
+  background: var(--accent-wash);
+  color: var(--accent);
+}
+
+.move.is-poor {
+  background: rgba(255, 130, 102, 0.13);
+  color: var(--minus);
+}
+
+.now {
+  margin-top: 16px;
+  padding: 26px;
+}
+
+.sum {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 6px 14px;
+  margin-top: 20px;
+  font-size: 15px;
   color: var(--ink-mute);
 }
 
-.eq-n {
-  font-size: 32px;
-  font-weight: 800;
-  line-height: 1;
-  letter-spacing: -0.025em;
+.sum-term {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 7px;
 }
 
-.eq-term small {
-  font-family: var(--mono);
-  font-size: 11px;
-  color: var(--ink-faint);
-}
-
-.eq-op {
-  padding-bottom: 20px;
-  font-size: 30px;
-  font-weight: 500;
-  line-height: 1;
-  color: var(--ink-faint);
-}
-
-/* The bottom line, with the double rule a bookkeeper draws under a final total. */
-.eq-term.is-result .eq-n {
-  padding-bottom: 6px;
-  border-bottom: 5px double var(--ink);
-  font-size: clamp(52px, 7.4vw, 76px);
-  font-weight: 900;
-  line-height: 0.92;
-  letter-spacing: -0.045em;
+.sum-term b {
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
   color: var(--ink);
 }
 
-/* In the red. */
-.eq-term.is-result.is-neg .eq-n {
-  border-bottom-color: var(--minus);
-  color: var(--minus);
+.sum-op {
+  color: var(--ink-faint);
 }
 
 .split {
   display: flex;
   gap: 2px;
-  height: 28px;
-  margin-top: 24px;
+  height: 10px;
+  margin-top: 14px;
 }
 
 .split-part {
   flex: 1 1 0;
   min-width: 3px;
-  border-radius: 4px;
-  overflow: visible;
-  font: 600 12px/28px var(--mono);
-  white-space: nowrap;
-}
-
-.split-part span {
-  padding-left: 9px;
+  border-radius: 5px;
 }
 
 .split-part.is-plus {
   background: var(--plus);
-  color: #fff;
 }
 
 .split-part.is-minus {
   background: var(--minus);
-  color: #fff;
 }
 
 .split-part.is-result {
@@ -282,20 +228,8 @@ body {
   filter: brightness(1.12);
 }
 
-.now-foot {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: baseline;
-  justify-content: space-between;
-  gap: 6px 28px;
-  margin-top: 12px;
-}
-
-.now-foot .legend {
-  margin-top: 0;
-}
-
 .now-note {
+  margin-top: 12px;
   font-size: 13.5px;
   line-height: 1.5;
   color: var(--ink-mute);
@@ -460,8 +394,7 @@ body {
 .as-table summary {
   display: inline-block;
   padding: 6px 0;
-  font-family: var(--mono);
-  font-size: 11.5px;
+  font-size: 13px;
   color: var(--ink-mute);
   cursor: pointer;
 }
@@ -498,9 +431,7 @@ body {
   position: sticky;
   top: 0;
   background: var(--panel);
-  font-size: 10.5px;
-  letter-spacing: 0.1em;
-  text-transform: uppercase;
+  font-size: 13px;
   color: var(--ink-faint);
 }
 
@@ -519,10 +450,7 @@ body {
 
 .flow-line span {
   margin-right: 14px;
-  font-family: var(--mono);
-  font-size: 11px;
-  letter-spacing: 0.14em;
-  text-transform: uppercase;
+  font-size: 13px;
   color: var(--ink-mute);
 }
 
@@ -542,12 +470,14 @@ body {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
   align-items: start;
-  gap: 12px;
-  margin-top: 28px;
+  gap: 16px;
+  margin-top: 16px;
 }
 
 .ledger-col {
+  overflow: hidden;
   border: 1px solid var(--rule);
+  border-radius: var(--r-panel);
   background: var(--panel);
 }
 
@@ -566,7 +496,7 @@ body {
   align-items: baseline;
   gap: 4px 9px;
   font-size: 17px;
-  font-weight: 800;
+  font-weight: 640;
 }
 
 .ledger-col h3 .key {
@@ -574,17 +504,14 @@ body {
 }
 
 .ledger-col h3 small {
-  font-family: var(--mono);
-  font-size: 11px;
+  font-size: 13px;
   font-weight: 400;
   color: var(--ink-faint);
 }
 
 .ledger-col header b {
-  padding-bottom: 2px;
-  border-bottom: 3px double var(--ink);
   font-size: 20px;
-  font-weight: 800;
+  font-weight: 640;
   letter-spacing: -0.015em;
 }
 
@@ -602,7 +529,7 @@ body {
   width: 100%;
   padding: 11px 20px;
   border: 0;
-  border-bottom: 1px dotted var(--rule-strong);
+  border-bottom: 1px solid var(--rule);
   background: none;
   text-align: left;
 }
@@ -623,7 +550,7 @@ body {
   display: block;
   overflow: hidden;
   font-size: 15.5px;
-  font-weight: 700;
+  font-weight: 600;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
@@ -631,8 +558,7 @@ body {
 .acct-name small {
   display: block;
   overflow: hidden;
-  font-family: var(--mono);
-  font-size: 11.5px;
+  font-size: 13px;
   color: var(--ink-mute);
   text-overflow: ellipsis;
   white-space: nowrap;
@@ -689,10 +615,7 @@ body {
   margin-top: 18px;
   padding: 0 12px 9px;
   border-bottom: 1px solid var(--rule);
-  font-family: var(--mono);
-  font-size: 10.5px;
-  letter-spacing: 0.12em;
-  text-transform: uppercase;
+  font-size: 13px;
   color: var(--ink-faint);
 }
 
@@ -733,15 +656,14 @@ body {
 .wl-co b {
   display: block;
   font-size: 17px;
-  font-weight: 800;
+  font-weight: 640;
   letter-spacing: -0.01em;
 }
 
 .wl-co small {
   display: block;
   overflow: hidden;
-  font-family: var(--mono);
-  font-size: 11.5px;
+  font-size: 13px;
   color: var(--ink-mute);
   text-overflow: ellipsis;
   white-space: nowrap;
@@ -794,7 +716,7 @@ body {
   height: 4px;
   margin-top: 7px;
   border-radius: 2px;
-  background: rgba(42, 102, 184, 0.18);
+  background: var(--rule);
 }
 
 .capbar i {
@@ -814,6 +736,7 @@ body {
 }
 
 .wl-detail {
+  border-radius: 0 0 var(--r-ctl) var(--r-ctl);
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
   align-items: start;
@@ -829,6 +752,7 @@ body {
 
 .work {
   height: 100%;
+  border-radius: var(--r-ctl);
   padding: 16px 18px 18px;
   border: 1px solid var(--rule);
   background: var(--ground);
@@ -861,8 +785,7 @@ body {
 
 .wl-status {
   margin-top: 14px;
-  font-family: var(--mono);
-  font-size: 11.5px;
+  font-size: 13px;
   line-height: 1.7;
   color: var(--ink-mute);
 }
@@ -906,14 +829,13 @@ input.is-bad {
   display: block;
   overflow: hidden;
   font-size: 15.5px;
-  font-weight: 700;
+  font-weight: 600;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
 
 .upd-name small {
-  font-family: var(--mono);
-  font-size: 11.5px;
+  font-size: 13px;
   color: var(--ink-mute);
 }
 
@@ -968,7 +890,7 @@ input.is-bad {
   gap: 12px;
   padding: 11px 14px;
   border: 1px solid var(--rule-strong);
-  border-radius: 3px;
+  border-radius: var(--r-ctl);
   background: none;
   text-align: left;
 }
@@ -1029,7 +951,7 @@ input.is-bad {
 }
 
 .steps a {
-  font-weight: 700;
+  font-weight: 600;
   color: var(--accent);
 }
 
@@ -1075,7 +997,7 @@ input.is-bad {
   align-items: center;
   gap: 10px;
   padding: 7px 0;
-  border-bottom: 1px dotted var(--rule-strong);
+  border-bottom: 1px solid var(--rule);
 }
 
 .tx-date {
@@ -1102,8 +1024,7 @@ input.is-bad {
 }
 
 .tx-what small {
-  font-family: var(--mono);
-  font-size: 11px;
+  font-size: 13px;
   color: var(--ink-mute);
 }
 
@@ -1184,38 +1105,15 @@ input.is-bad {
     display: inline;
   }
 
-  .toolbar .primary {
-    min-height: 40px;
+  .toolbar .primary,
+  .toolbar .secondary {
+    min-height: 44px;
     padding: 0 14px;
   }
 
   .now {
     margin-top: 18px;
     padding: 18px 16px;
-  }
-
-  .eq {
-    display: grid;
-    grid-template-columns: 20px minmax(0, 1fr);
-    align-items: end;
-    gap: 16px 8px;
-  }
-
-  .eq-term:first-child {
-    grid-column: 2;
-  }
-
-  .eq-n {
-    font-size: 28px;
-  }
-
-  .eq-op {
-    padding-bottom: 19px;
-    font-size: 24px;
-  }
-
-  .eq-term.is-result .eq-n {
-    font-size: 54px;
   }
 
   .ledger {
@@ -1292,10 +1190,8 @@ input.is-bad {
   .wl-cap > span::before,
   .wl-pe > span::before {
     content: attr(data-label) " ";
-    font-size: 10.5px;
+    font-size: 13px;
     font-weight: 400;
-    letter-spacing: 0.08em;
-    text-transform: uppercase;
     color: var(--ink-faint);
   }
 
@@ -1343,35 +1239,77 @@ input.is-bad {
   }
 }
 
-/* Spending ------------------------------------------------------------------
- * Money going out is the red ink here as everywhere on the page. The one other
- * colour is the subscription badge: the kit's green when a payment is on time,
- * amber when the next one is overdue, and faint ink once it is taken as gone.
- */
+/* Spending ----------------------------------------------------------------- */
 
-.sp-tiles {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 1px;
-  border: 1px solid var(--rule);
-  border-top: 2px solid var(--ink);
-  background: var(--rule);
+.lead {
+  padding-bottom: 20px;
 }
 
-.sp-tiles .tile {
-  border: 0;
+.lead-top {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 22px 48px;
+}
+
+.lead-side {
+  display: flex;
+  gap: 40px;
+  margin: 0;
+}
+
+.lead-side dt {
+  font-size: 13px;
+  color: var(--ink-mute);
+}
+
+.lead-side dd {
+  margin: 8px 0 0;
+  font-size: 24px;
+  font-weight: 600;
+  line-height: 1.05;
+  letter-spacing: -0.025em;
+}
+
+.lead-side dd small {
+  font-size: 14px;
+  font-weight: 500;
+  letter-spacing: 0;
+  color: var(--ink-mute);
+}
+
+.lead-side .sub-note {
+  margin-top: 6px;
+  font-size: 13px;
+  font-weight: 400;
+  letter-spacing: 0;
+  color: var(--ink-mute);
+}
+
+.pair {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  align-items: start;
+  gap: 16px;
+}
+
+.pair > .panel {
+  container-type: inline-size;
 }
 
 .chart-spend .bar.is-minus {
-  opacity: 0.42;
+  fill: var(--quiet-bar);
+  transition: fill 140ms ease;
 }
 
 .chart-spend .bar.is-minus.is-partial {
-  opacity: 0.2;
+  opacity: 0.55;
 }
 
 .chart-spend .bar.is-picked,
 .chart-spend .bar.is-picked.is-partial {
+  fill: var(--accent);
   opacity: 1;
 }
 
@@ -1381,9 +1319,9 @@ input.is-bad {
 }
 
 .chart-spend .avg {
-  stroke: var(--ink);
+  stroke: var(--ink-mute);
   stroke-width: 1;
-  stroke-dasharray: 3 4;
+  stroke-dasharray: 2 5;
 }
 
 .chart-spend .avg-label {
@@ -1405,12 +1343,12 @@ input.is-bad {
 }
 
 .cat {
-  border-bottom: 1px dotted var(--rule-strong);
+  border-bottom: 1px solid var(--rule);
 }
 
 .cat-row {
   display: grid;
-  grid-template-columns: minmax(130px, 200px) minmax(0, 1fr) 84px 52px;
+  grid-template-columns: minmax(130px, 190px) minmax(0, 1fr) 76px 48px;
   align-items: center;
   gap: 14px;
   width: 100%;
@@ -1434,19 +1372,18 @@ input.is-bad {
 }
 
 .cat-bar {
-  height: 8px;
+  height: 6px;
 }
 
 .cat-bar i {
   display: block;
   height: 100%;
-  background: var(--minus);
-  opacity: 0.55;
-  border-radius: 0 2px 2px 0;
+  background: var(--ink-faint);
+  border-radius: 4px;
 }
 
 .cat.is-open .cat-bar i {
-  opacity: 1;
+  background: var(--accent);
 }
 
 .cat-n {
@@ -1489,7 +1426,7 @@ input.is-bad {
   align-items: center;
   gap: 14px;
   padding: 11px 0;
-  border-bottom: 1px dotted var(--rule-strong);
+  border-bottom: 1px solid var(--rule);
 }
 
 .sub-what {
@@ -1506,13 +1443,12 @@ input.is-bad {
 
 .sub-what b {
   font-size: 15px;
-  font-weight: 650;
+  font-weight: 600;
 }
 
 .sub-what small {
   margin-top: 2px;
-  font-family: var(--mono);
-  font-size: 11px;
+  font-size: 13px;
   color: var(--ink-mute);
 }
 
@@ -1539,7 +1475,7 @@ input.is-bad {
 
 .paid.is-late > i {
   background: var(--warn);
-  box-shadow: 0 0 0 3px rgba(138, 90, 0, 0.14);
+  box-shadow: 0 0 0 3px rgba(255, 193, 77, 0.14);
 }
 
 .paid.is-gone > i {
@@ -1559,8 +1495,7 @@ input.is-bad {
 }
 
 .paid small {
-  font-family: var(--mono);
-  font-size: 11px;
+  font-size: 13px;
   color: var(--ink-mute);
 }
 
@@ -1622,9 +1557,9 @@ input.is-bad {
 
 .stmt-card h4 {
   padding-bottom: 6px;
-  border-bottom: 1px solid var(--ink);
+  border-bottom: 1px solid var(--rule-strong);
   font-size: 14px;
-  font-weight: 700;
+  font-weight: 600;
 }
 
 .stmts {
@@ -1642,7 +1577,7 @@ input.is-bad {
   align-items: center;
   column-gap: 10px;
   padding: 7px 0;
-  border-bottom: 1px dotted var(--rule-strong);
+  border-bottom: 1px solid var(--rule);
 }
 
 .stmts li > span {
@@ -1670,6 +1605,7 @@ input.is-bad {
   min-height: 170px;
   padding: 12px;
   border: 1px solid var(--rule-strong);
+  border-radius: var(--r-ctl);
   background: var(--field);
   font-family: var(--mono);
   font-size: 12px;
@@ -1690,7 +1626,7 @@ input.is-bad {
 
 .paste-stmt {
   padding: 12px 0 4px;
-  border-top: 2px solid var(--ink);
+  border-top: 1px solid var(--rule-strong);
 }
 
 .paste-stmt + .paste-stmt {
@@ -1750,11 +1686,7 @@ input.is-bad {
   gap: 8px;
 }
 
-@media (max-width: 720px) {
-  .sp-tiles {
-    grid-template-columns: minmax(0, 1fr);
-  }
-
+@container (max-width: 560px) {
   .cat-row {
     grid-template-columns: minmax(0, 1fr) 80px 46px;
     grid-template-areas:
@@ -1807,4 +1739,142 @@ input.is-bad {
   .sub .textbtn {
     grid-area: act;
   }
+}
+
+@media (max-width: 960px) {
+  .pair {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0;
+  }
+}
+
+@media (max-width: 720px) {
+  .lead-side {
+    width: 100%;
+    gap: 16px;
+  }
+
+  .lead-side > div {
+    flex: 1 1 0;
+  }
+}
+
+/* Something at a bank needs the owner. */
+.notice {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 4px 16px;
+  margin-top: 16px;
+  padding: 6px 18px;
+  border: 1px solid rgba(255, 193, 77, 0.35);
+  border-radius: var(--r-ctl);
+  background: rgba(255, 193, 77, 0.06);
+  font-size: 15px;
+  color: var(--warn);
+}
+
+/* Banks -------------------------------------------------------------------- */
+
+.ways {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  width: 100%;
+}
+
+.way {
+  display: grid;
+  grid-template-columns: 24px minmax(0, 1fr) 18px;
+  align-items: center;
+  gap: 16px;
+  min-height: 72px;
+  padding: 14px 18px;
+  border: 1px solid var(--rule-strong);
+  border-radius: 14px;
+  background: var(--raised);
+  text-align: left;
+  color: var(--ink-mute);
+  transition: border-color 140ms ease, color 140ms ease;
+}
+
+.way:hover {
+  border-color: var(--accent);
+  color: var(--accent);
+}
+
+.way[disabled] {
+  opacity: 0.6;
+  cursor: progress;
+}
+
+.way b {
+  display: block;
+  font-size: 16px;
+  font-weight: 600;
+  color: var(--ink);
+}
+
+.way small {
+  font-size: 14px;
+  color: var(--ink-mute);
+}
+
+.steps code {
+  font-family: var(--mono);
+  font-size: 0.92em;
+  color: var(--ink);
+}
+
+.banks {
+  width: 100%;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.bank {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  min-height: 64px;
+  border-bottom: 1px solid var(--rule);
+}
+
+.bank-what {
+  flex: 1;
+  min-width: 0;
+}
+
+.bank-what b {
+  display: block;
+  font-size: 16px;
+  font-weight: 600;
+}
+
+.bank-what small {
+  font-size: 13px;
+  color: var(--ink-mute);
+}
+
+.bank-dot {
+  flex: none;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--accent);
+}
+
+.bank[data-state="bad"] .bank-dot {
+  background: var(--warn);
+}
+
+.bank[data-state="bad"] small {
+  color: var(--warn);
+}
+
+.bank[data-state="busy"] .bank-dot {
+  background: none;
+  box-shadow: inset 0 0 0 2px var(--accent);
 }

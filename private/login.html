@@ -2,57 +2,42 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="robots" content="noindex, nofollow">
 <title>Max Gibbard</title>
 <link rel="icon" type="image/svg+xml" href="/private/assets/icon.svg">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght,SOFT@0,9..144,300..700,0..100;1,9..144,300..700,0..100&family=IBM+Plex+Mono:wght@400;500&display=swap">
-<meta name="theme-color" content="#1b140f">
-<link rel="stylesheet" href="/shared/base.css">
-<link rel="stylesheet" href="/shared/house.css">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist+Mono:wght@400..600&family=Hanken+Grotesk:wght@400..800&display=swap">
+<meta name="theme-color" content="#070a0c">
+<link rel="stylesheet" href="/private/assets/app.css">
 <link rel="stylesheet" href="/private/assets/private.css">
-<script src="/shared/theme.js"></script>
 </head>
-<body class="house signin">
+<body class="door">
 
-<header class="masthead">
-  <div class="sign">
-    <a class="name" href="/">Max Gibbard</a>
-    <p>Software engineer &middot; Philadelphia</p>
-  </div>
-  <nav class="elsewhere" aria-label="Elsewhere">
-    <a class="ico ico-github" href="https://github.com/maxgibbardd" aria-label="GitHub" title="GitHub"></a>
-    <a class="ico ico-linkedin" href="https://www.linkedin.com/in/maxwellgibbard/" aria-label="LinkedIn" title="LinkedIn"></a>
-    <a class="ico ico-email" href="mailto:maxwellgibbard@gmail.com" aria-label="Email" title="Email"></a>
-    <a class="ico ico-private quiet" href="/private/" aria-current="page" aria-label="Private" title="Private"></a>
-  </nav>
+<canvas class="roots" id="roots" aria-hidden="true"></canvas>
+
+<header class="bar is-clear">
+  <a class="bar-back" href="/"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path stroke-width="2.3" d="M12 22.500V15"/><path stroke-width="1.800" d="M12 15 7.200 10M12 15V8.500M12 15l4.800-5"/><path stroke-width="1.400" d="M7.200 10 2.300 9.800M7.200 10 6 5M12 8.500 9.500 3M12 8.500 14.500 3M16.800 10 18 5M16.800 10l4.900-.2"/></svg><span>Home</span></a>
 </header>
 
-<main class="signin-room">
-  <nav class="path" aria-label="Breadcrumb"><a href="/">tree</a><span aria-hidden="true">/</span>private</nav>
+<main class="gate">
+  <form id="login" autocomplete="on">
+    <!-- Lets a password manager file this under one account. -->
+    <input type="text" name="username" value="max" autocomplete="username" hidden>
+    <label class="gate-label" for="password">Enter the password</label>
+    <div class="gate-row" id="lock">
+      <input id="password" name="password" type="password" autocomplete="current-password" required autocapitalize="off" spellcheck="false">
+      <button id="submit" type="submit" aria-label="Enter"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button>
+    </div>
+    <p class="gate-msg" id="msg" role="alert"></p>
+  </form>
 
-  <div class="gate">
-  <div class="gate-inner">
-    <form id="login" autocomplete="on">
-      <!-- Lets a password manager file this under one account. -->
-      <input type="text" name="username" value="max" autocomplete="username" hidden>
-      <label class="gate-label" for="password">Enter the password</label>
-      <div class="gate-row">
-        <input id="password" name="password" type="password" autocomplete="current-password" required autocapitalize="off" spellcheck="false">
-        <button id="submit" type="submit">Enter</button>
-      </div>
-      <p class="gate-msg" id="msg" role="alert"></p>
-    </form>
-
-    <section class="setup" id="setup" hidden>
-      <h2>Not set up yet</h2>
-      <p>The server is missing settings it will not run without. Add these in Vercel under Project Settings, Environment Variables, then redeploy. The README walks through each one.</p>
-      <ul></ul>
-    </section>
-  </div>
-  </div>
+  <section class="setup" id="setup" hidden>
+    <h2>Not set up yet</h2>
+    <p>The server is missing settings it will not run without. Add these in Vercel under Project Settings, Environment Variables, then redeploy. The README walks through each one.</p>
+    <ul></ul>
+  </section>
 </main>
 
 <script type="module" src="/private/assets/login.js"></script>

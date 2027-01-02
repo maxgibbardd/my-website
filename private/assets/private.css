@@ -1,216 +1,139 @@
 /*
- * private.css — the sign-in page and the private index. The sign-in page
- * wears the public house (shared/house.css: masthead, path, Fraunces, the
- * espresso or cream ground) so it's consistent with every other page. Each
- * app behind it brings its own stylesheet.
+ * private.css — the door and the private index. The kit is app.css; the look
+ * is set out in private/DESIGN.md. Both pages are mostly one drawing, the
+ * roots (assets/roots.js), with the few things you can touch laid over it.
  */
 
-.gate {
-  min-height: calc(100vh - 70px);
-  min-height: calc(100dvh - 70px);
+.door,
+.lair {
+  min-height: 100vh;
+  min-height: 100dvh;
   display: flex;
-  align-items: center;
-  padding: 48px 0 96px;
+  flex-direction: column;
 }
 
-.gate-inner {
+.roots {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
   width: 100%;
-  max-width: 340px;
-  margin: 0 auto;
+  height: 100%;
+  pointer-events: none;
 }
 
-/* The sign-in page wears the public house (masthead, path, colors from
-   shared/house.css); the box itself is one quiet line and one field. */
-.signin-room {
-  max-width: 1000px;
-  margin: 0 auto;
-  padding: 72px var(--gutter) 48px;
+/* The door ----------------------------------------------------------------- */
+
+.door {
+  overflow: hidden;
 }
 
-.signin .path {
-  margin: 0;
-  font-size: 15px;
-  font-style: italic;
-  color: var(--ink-faint);
-}
-
-.signin .path a {
-  color: var(--ink-mute);
-  text-decoration: none;
-}
-
-.signin .path a:hover {
-  color: var(--accent);
-}
-
-.signin .path span {
-  margin: 0 8px;
-}
-
-.signin .gate {
-  min-height: 52vh;
-  min-height: 52dvh;
-  padding: 24px 0 64px;
+.gate {
+  flex: 1;
+  display: grid;
+  place-content: center;
+  grid-template-columns: minmax(0, 380px);
+  padding: 24px var(--gutter) 22vh;
 }
 
 .gate-label {
   display: block;
-  margin: 0 0 14px;
+  margin-bottom: 14px;
   font-size: 18px;
+  font-weight: 500;
+  text-align: center;
   color: var(--ink-soft);
 }
 
 .gate-row {
   display: flex;
+  align-items: center;
+  padding: 6px;
+  border: 1px solid var(--rule-strong);
+  border-radius: 18px;
+  background: var(--panel);
+  transition: border-color 200ms ease, box-shadow 200ms ease;
 }
 
-.gate-row input {
+.gate-row:focus-within {
+  border-color: var(--accent);
+}
+
+.gate-row input[type="password"] {
   flex: 1;
   min-width: 0;
   height: 48px;
   padding: 0 14px;
-  border: 1px solid color-mix(in srgb, var(--ink) 20%, transparent);
-  border-right: 0;
-  border-radius: 6px 0 0 6px;
-  background: color-mix(in srgb, var(--ink) 4%, transparent);
+  border: 0;
+  background: none;
+  font: 500 17px var(--mono);
+  letter-spacing: 0.1em;
   color: var(--ink);
-  font: 500 16px var(--mono);
-  letter-spacing: 0.08em;
+}
+
+.gate-row input[type="password"]:focus-visible {
+  outline: 0;
+  box-shadow: none;
 }
 
 .gate-row button {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 48px;
   height: 48px;
-  padding: 0 18px;
-  border: 1px solid color-mix(in srgb, var(--ink) 20%, transparent);
-  border-radius: 0 6px 6px 0;
-  background: transparent;
-  color: var(--ink-mute);
-  font: 420 16px var(--serif);
-  font-variation-settings: "SOFT" 100;
-  cursor: pointer;
-  transition: color 140ms ease, border-color 140ms ease;
+  border: 0;
+  border-radius: 12px;
+  background: var(--accent);
+  color: var(--on-accent);
+  transition: background 140ms ease;
 }
 
 .gate-row button:hover {
-  color: var(--accent);
+  background: var(--accent-hover);
 }
 
 .gate-row button[disabled] {
-  opacity: 0.5;
-  cursor: progress;
-}
-
-.gate-row input:focus-visible,
-.gate-row button:focus-visible {
-  outline: 2px solid color-mix(in srgb, var(--accent) 60%, transparent);
-  outline-offset: 1px;
-}
-
-@media (max-width: 640px) {
-  .signin-room {
-    padding-top: 48px;
-  }
-}
-
-.gate h1,
-.hub h1 {
-  margin: 0;
-  font-size: clamp(44px, 9vw, 84px);
-  line-height: 0.94;
-  font-weight: 900;
-  letter-spacing: -0.035em;
-}
-
-.gate p.lede,
-.hub p.lede {
-  max-width: 520px;
-  margin: 24px 0 0;
-  font-size: 17px;
-  line-height: 1.6;
-  color: var(--ink-soft);
-}
-
-.field label {
-  display: block;
-  margin-bottom: 10px;
-  font-family: var(--mono);
-  font-size: 11px;
-  letter-spacing: 0.16em;
-  text-transform: uppercase;
-  color: var(--ink-mute);
-}
-
-.field input {
-  display: block;
-  width: 100%;
-  height: 56px;
-  padding: 0 18px;
-  border: 1px solid #34343a;
-  border-radius: 0;
-  background: #0b0b0c;
-  color: var(--ink);
-  font: 500 18px var(--mono);
-  letter-spacing: 0.08em;
-}
-
-.field input:focus-visible {
-  outline: 2px solid var(--accent);
-  outline-offset: 0;
-  border-color: var(--accent);
-}
-
-.btn {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 12px;
-  min-height: 52px;
-  padding: 0 26px;
-  border: 1px solid var(--accent);
-  background: var(--accent);
-  color: #120500;
-  font: 800 15px var(--sans);
-  letter-spacing: 0.02em;
-  cursor: pointer;
-  transition: background 140ms ease, color 140ms ease;
-}
-
-.btn:hover {
-  background: transparent;
-  color: var(--accent);
-}
-
-.btn[disabled] {
-  opacity: 0.5;
+  opacity: 0.6;
   cursor: progress;
 }
 
 .gate-msg {
   min-height: 24px;
-  margin: 16px 0 0;
+  margin-top: 14px;
   font-size: 15px;
-  font-style: italic;
-  line-height: 1.6;
-  color: var(--ink-mute);
+  line-height: 1.5;
+  text-align: center;
+  color: var(--bad);
+}
+
+/* Open: the box takes the light and the words step aside before the page goes. */
+.door[data-open] .gate-row {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 4px var(--accent-wash);
+}
+
+.door[data-open] .gate-label {
+  opacity: 0;
+  transition: opacity 200ms ease;
 }
 
 /* Shown instead of the form when the server has not been given its settings. */
 .setup {
-  margin-top: 36px;
   padding: 24px;
-  border: 1px solid var(--rule);
+  border: 1px solid var(--rule-strong);
+  border-radius: var(--r-panel);
+  background: var(--panel);
 }
 
 .setup h2 {
-  margin: 0 0 12px;
-  font-size: 20px;
-  font-weight: 800;
+  font-size: 18px;
+  font-weight: 600;
 }
 
 .setup p {
-  margin: 0 0 14px;
+  margin: 10px 0 14px;
   font-size: 15px;
-  line-height: 1.6;
+  line-height: 1.55;
   color: var(--ink-soft);
 }
 
@@ -221,78 +144,148 @@
   font-family: var(--mono);
   font-size: 13px;
   line-height: 2;
-  color: var(--ink);
-}
-
-.setup li::before {
-  content: "\2717\00a0\00a0";
-  color: var(--accent);
+  color: var(--warn);
 }
 
 /* The private index -------------------------------------------------------- */
 
-.hub {
-  padding: 72px 0 0;
+.rooms {
+  flex: 1;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  align-content: center;
+  gap: 20px;
+  width: 100%;
+  max-width: 1180px;
+  margin: 0 auto;
+  padding: 26vh var(--gutter) 72px;
 }
 
-.hub .index {
-  margin-top: 56px;
-  border-top: 1px solid var(--rule);
+.room {
+  display: flex;
+  flex-direction: column;
+  min-height: 248px;
+  padding: 24px 26px 26px;
+  border: 1px solid var(--rule-strong);
+  border-radius: 20px;
+  background: var(--panel);
+  text-decoration: none;
+  transition: border-color 160ms ease, background 160ms ease;
 }
 
-.sw-log {
-  background: #08110d;
-  border: 1px solid #1c3024;
-  color: #b8f23a;
-  font-family: var(--mono);
+a.room:hover {
+  border-color: var(--accent);
+  background: var(--raised);
 }
 
-.sw-ledger {
-  background: #f1ecdf;
-  border: 1px solid #ddd5c1;
-  color: #17271d;
-  font-family: var(--mono);
+a.room:focus-visible {
+  outline-offset: 4px;
 }
 
-.sw-notes {
-  background: #fbfaf6;
-  border: 1px solid #dedad0;
-  color: #2a2a2a;
-  font-family: Georgia, "Times New Roman", serif;
-  font-size: 18px;
-  font-style: italic;
-  letter-spacing: 0;
-  text-transform: none;
+.room-art {
+  flex: 1;
+  min-height: 64px;
+  max-height: 84px;
+  margin-bottom: auto;
 }
 
-.topbar button.linklike {
-  padding: 0;
-  border: 0;
-  background: none;
-  color: inherit;
-  font: inherit;
-  letter-spacing: inherit;
-  text-transform: inherit;
-  cursor: pointer;
+.room-art svg {
+  display: block;
+  width: 100%;
+  height: 100%;
 }
 
-.topbar button.linklike:hover {
-  color: var(--ink);
+.room-art rect {
+  fill: var(--quiet-bar);
 }
 
-.hub-foot {
-  margin-top: 56px;
-  padding: 28px 0 72px;
-  border-top: 1px solid var(--rule);
-  font-family: var(--mono);
-  font-size: 12px;
-  line-height: 1.8;
+.room-art rect.is-lit {
+  fill: var(--accent);
+}
+
+.room-art polyline {
+  fill: none;
+  stroke: var(--accent);
+  stroke-width: 2;
+  stroke-linejoin: round;
+  stroke-linecap: round;
+}
+
+.room-name {
+  margin-top: 28px;
+  font-size: 26px;
+  font-weight: 600;
+  letter-spacing: -0.025em;
+}
+
+.room-live {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  min-height: 22px;
+  margin-top: 6px;
+  font-size: 15px;
+  color: var(--ink-mute);
+}
+
+.room-live i {
+  display: none;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+}
+
+.room-live[data-tone="good"] i {
+  display: block;
+  background: var(--accent);
+}
+
+.room-live[data-tone="warn"] i {
+  display: block;
+  background: var(--warn);
+}
+
+.room.is-dark {
+  border-color: var(--rule);
+  background: var(--ground);
+}
+
+.room.is-dark .room-name {
   color: var(--ink-faint);
 }
 
-@media (max-width: 640px) {
-  .band .swatch {
-    width: 100%;
+.room.is-dark .room-live {
+  color: var(--ink-faint);
+}
+
+@media (max-width: 820px) {
+  .rooms {
+    grid-template-columns: minmax(0, 1fr);
+    align-content: start;
+    gap: 14px;
+    padding: 20px 16px 40px 48px;
+  }
+
+  .room {
+    min-height: 0;
+    padding: 20px 20px 22px;
+  }
+
+  .room-art {
+    flex: none;
     height: 56px;
+  }
+
+  .room.is-dark .room-art {
+    display: none;
+  }
+
+  .room-name {
+    margin-top: 20px;
+    font-size: 23px;
+  }
+
+  .room.is-dark .room-name {
+    margin-top: 0;
   }
 }

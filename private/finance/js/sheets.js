@@ -6,7 +6,7 @@
 
 import { h, mount, icon, toast } from '/private/assets/dom.js';
 import { signOut } from '/private/assets/session.js';
-import { state, addAccount, saveAccount, removeAccount, saveBalances, saveMonth, removeMonth, addCompany, connectBank, syncBank, disconnectBank, trackAgain, foldTogether, monthTransactions, overrule } from './store.js';
+import { state, addAccount, saveAccount, removeAccount, saveBalances, saveMonth, removeMonth, addCompany, goToBank, removeBank, syncBank, disconnectBank, trackAgain, foldTogether, monthTransactions, overrule } from './store.js';
 import { parseMoney, dollars, editable, day, month as monthName, percent, ago } from '../lib/money.js';
 import { latestEntry, savingsRate, addMonths } from '../lib/compute.js';
 
@@ -107,7 +107,11 @@ const thisYear = () => Number(state.today.slice(0, 4));
 /** What went wrong with the bank link, in a sentence the owner can act on. */
 export function linkProblem(last) {
   if (!last || last.ok) return null;
-  if (last.problem === 'revoked') return 'SimpleFIN no longer accepts this site’s access. Disconnect, then connect again with a new token.';
+  const bank = last.bank || 'A bank';
+  if (last.problem === 'login') return bank + ' wants you to sign in again.';
+  if (last.problem === 'gone') return bank + ' has ended this site’s access. Remove it in Settings, then connect it again.';
+  if (last.problem === 'down') return bank + ' could not be reached. Nothing is lost; it will be tried again.';
+  if (last.problem === 'revoked') return 'SimpleFIN no longer accepts this site’s access. Disconnect it in Settings.';
   if (last.problem === 'payment') return 'SimpleFIN says its subscription needs paying before it will hand over anything new.';
   return 'SimpleFIN could not be reached. Nothing is lost; it will be tried again.';
 }
@@ -125,7 +129,8 @@ export async function syncNow() {
   }
 }
 
-const isLinked = (a) => Boolean(a.source) && state.link.connected;
+/** Is this account being fed by a bank right now? One that was cut off is kept by hand until it comes back. */
+export const isLinked = (a) => Boolean(a.source) && !a.source.off && (a.source.provider === 'plaid' || state.link.simplefin);
 
 export function openUpdate() {
   const linked = state.accounts.filter((a) => !a.closed && isLinked(a)).length;
@@ -207,7 +212,7 @@ export function openAccount(account) {
           ? h(
               'div',
               { class: 'banner' },
-              h('span', null, icon('link', 16), ' Linked through SimpleFIN' + (account.source.conn ? ' · ' + account.source.conn : '') + '. ' + (state.link.connected ? 'Its balance and transactions update on their own.' : 'The link is disconnected, so it is updated by hand for now.'))
+              h('span', null, icon('link', 16), ' ' + (account.source.conn || 'Linked') + (account.source.mask ? ' ending ' + account.source.mask : '') + '. ' + (isLinked(account) ? 'Its balance and transactions update on their own.' : 'No longer connected, so it is updated by hand for now.'))
             )
           : null,
         field('Name', name),
@@ -575,64 +580,109 @@ export function openCompany() {
   input.focus();
 }
 
+/* --------------------------------------------------------- Connect a bank */
+
+/** Off to Plaid. The button stays busy until the page has gone. */
+async function leaveFor(button, input) {
+  button.disabled = true;
+  try {
+    await goToBank(input);
+  } catch (err) {
+    button.disabled = false;
+    toast(err.message, 'error');
+  }
+}
+
+/** The two ways in, or what is missing on the server. */
+function connectChoices() {
+  const p = state.link.plaid;
+  if (!p.configured) {
+    return h(
+      'ol',
+      { class: 'steps' },
+      h('li', null, 'Make a free account at ', h('a', { href: 'https://dashboard.plaid.com/signup', target: '_blank', rel: 'noopener noreferrer' }, 'dashboard.plaid.com'), ' and start the Trial plan. It covers ten banks.'),
+      h('li', null, 'Under Developers, Keys, copy the client ID and the production secret.'),
+      h('li', null, 'In Vercel, add them to this project’s environment variables as ', h('code', null, 'PLAID_CLIENT_ID'), ' and ', h('code', null, 'PLAID_SECRET'), ', then redeploy.')
+    );
+  }
+  const choice = (kind, ico, name, what) =>
+    h('button', { class: 'way', type: 'button', onclick: (e) => leaveFor(e.currentTarget, { kind: kind }) }, icon(ico, 22), h('span', null, h('b', null, name), h('small', null, what)), icon('next', 18));
+  return h('div', { class: 'ways' }, choice('bank', 'bank', 'Bank or card', 'Checking, savings, credit cards, loans'), choice('invest', 'chart', 'Brokerage or retirement', 'Balances only'));
+}
+
+export function openConnect() {
+  const p = state.link.plaid;
+  show('Connect a bank', [
+    connectChoices(),
+    p.configured ? h('p', { class: 'set-p' }, 'You sign in on Plaid’s page, never here. This site gets to read balances and transactions. It cannot move money.') : null,
+    p.sandbox ? h('p', { class: 'fld-hint' }, 'Plaid is in sandbox mode, so only its made-up banks will connect.') : null
+  ]);
+}
+
 /* --------------------------------------------------------------- Settings */
 
 export function openSettings() {
   let confirming = false;
 
-  function linkedAccounts() {
-    const link = state.link;
-    if (!link.connected) {
-      const token = h('textarea', { rows: 3, class: 'in-token', spellcheck: 'false', autocomplete: 'off', placeholder: 'Paste the setup token here', 'aria-label': 'SimpleFIN setup token' });
-      const msg = h('p', { class: 'fld-hint is-bad', role: 'alert' });
-      const button = h(
+  let removing = null; // the bank whose Remove has been pressed once
+
+  function bankRow(item) {
+    const status = item.problem === 'login' ? 'Needs you to sign in again' : item.problem === 'gone' ? 'Access ended' : item.problem === 'down' ? 'Could not be reached' : item.filling ? 'Bringing in history' : 'Synced ' + (item.last_ok ? ago(item.last_ok) : 'not yet');
+    return h(
+      'li',
+      { class: 'bank', dataset: { state: item.problem ? 'bad' : item.filling ? 'busy' : 'ok' } },
+      h('i', { class: 'bank-dot', 'aria-hidden': 'true' }),
+      h('span', { class: 'bank-what' }, h('b', null, item.name), h('small', null, item.problem ? status : status + ', ' + (item.accounts === 1 ? '1 account' : item.accounts + ' accounts'))),
+      item.problem === 'login' ? h('button', { class: 'secondary', type: 'button', onclick: (e) => leaveFor(e.currentTarget, { item: item.id }) }, 'Sign in') : null,
+      h(
         'button',
         {
-          class: 'primary',
+          class: 'textbtn' + (removing === item.id ? ' danger' : ' is-quiet'),
           type: 'button',
           onclick: async function () {
-            msg.textContent = '';
-            if (!token.value.trim()) return (msg.textContent = 'Paste the token from SimpleFIN first.');
-            button.disabled = true;
-            try {
-              const out = await connectBank(token.value);
-              if (out.ok) toast(out.accounts === 1 ? 'Linked 1 account.' : 'Linked ' + out.accounts + ' accounts.');
-              else toast('Connected, but the first sync did not get through. ' + linkProblem(state.link.last_sync), 'error');
-              draw();
-            } catch (err) {
-              msg.textContent = err.message;
-            } finally {
-              button.disabled = false;
+            if (removing !== item.id) {
+              removing = item.id;
+              return draw();
             }
+            removing = null;
+            try {
+              await removeBank(item.id);
+              toast(item.name + ' is disconnected. Its history stays.');
+            } catch (err) {
+              toast(err.message, 'error');
+            }
+            draw();
           }
         },
-        icon('link', 16),
-        'Connect'
-      );
-      return h(
-        'section',
-        { class: 'set-sec' },
-        h('h3', null, 'Linked accounts'),
-        h('p', { class: 'set-p' }, 'Balances and transactions can come straight from your banks through SimpleFIN Bridge, a read-only feed. You sign in to your banks on SimpleFIN’s site, never here, and nothing on this page can move money. SimpleFIN charges $1.50 a month or $15 a year.'),
-        h(
-          'ol',
-          { class: 'steps' },
-          h('li', null, h('a', { href: 'https://bridge.simplefin.org/simplefin/create', target: '_blank', rel: 'noopener noreferrer' }, 'Open SimpleFIN Bridge'), ', connect your banks, and create a setup token for a new app.'),
-          h('li', null, 'Paste the token below. It works once; this site trades it for its own access and keeps that encrypted.')
-        ),
-        token,
-        msg,
-        button,
-        link.skipped.length ? leftOut() : null
-      );
-    }
+        removing === item.id ? 'Remove ' + item.name : 'Remove'
+      )
+    );
+  }
 
+  function linkedAccounts() {
+    const p = state.link.plaid;
+    return h(
+      'section',
+      { class: 'set-sec' },
+      h('h3', null, 'Banks'),
+      p.items.length ? h('ul', { class: 'banks' }, p.items.map(bankRow)) : null,
+      state.link.last_sync && state.link.last_sync.errors.length ? h('ul', { class: 'link-errors' }, state.link.last_sync.errors.map((e) => h('li', null, e.msg))) : null,
+      connectChoices(),
+      p.items.length ? h('p', { class: 'fld-hint' }, 'Syncs when you open this page and once a night. Removing a bank ends its access at Plaid and keeps what was recorded.') : null,
+      state.link.skipped.length ? leftOut() : null
+    );
+  }
+
+  /** A link made before Plaid was added. Shown only while there is one. */
+  function olderLink() {
+    const link = state.link;
+    if (!link.simplefin) return null;
     const last = link.last_sync;
     const problem = linkProblem(last);
     return h(
       'section',
       { class: 'set-sec' },
-      h('h3', null, 'Linked accounts'),
+      h('h3', null, 'SimpleFIN'),
       h(
         'dl',
         { class: 'kv' },
@@ -669,8 +719,7 @@ export function openSettings() {
           confirming ? 'Disconnect? Accounts and history stay.' : 'Disconnect'
         )
       ),
-      h('p', { class: 'fld-hint' }, 'To cut access at the source as well, disable this app on SimpleFIN’s site.'),
-      link.skipped.length ? leftOut() : null
+      h('p', { class: 'fld-hint' }, 'To cut access at the source as well, disable this app on SimpleFIN’s site.')
     );
   }
 
@@ -712,6 +761,7 @@ export function openSettings() {
     const m = state.market;
     show('Settings', [
       linkedAccounts(),
+      olderLink(),
       h(
         'section',
         { class: 'set-sec' },

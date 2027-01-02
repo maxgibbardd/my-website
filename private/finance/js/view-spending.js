@@ -2,15 +2,16 @@
  * view-spending.js — the Spending tab: what went out each month, by category,
  * and every subscription with when it was last paid.
  *
- * Everything on it is worked out here from the transactions read off pasted
- * statements (lib/spending.js has the rules). The tab keeps no state of its
+ * Everything on it is worked out here from the transactions off linked accounts
+ * and pasted statements (lib/spending.js has the rules). The tab keeps no state of its
  * own beyond which month is picked and which category is open.
  */
 
 import { h, mount, icon, toast } from '/private/assets/dom.js';
 import { monthly, coverageOf, byCategory, subscriptions, categoryOf, merchantName } from '../lib/spending.js';
-import { dollars, day, month as monthName, percent } from '../lib/money.js';
+import { dollars, day, month as monthName } from '../lib/money.js';
 import { spendChart } from './charts.js';
+import { linkProblem } from './sheets.js';
 import { pickMonth, setSubscription, undoImport } from './store.js';
 
 let openCategory = null; // which category's transactions are showing, in the picked month
@@ -30,9 +31,8 @@ function sinceWords(days) {
 export function workOut(spending) {
   const txs = spending.transactions;
   const rules = spending.rules || {};
-  const imports = spending.imports;
-  const coverage = coverageOf(imports);
-  const asOf = imports.length ? imports.map((i) => i.through).sort().pop() : txs.length ? txs[0].date : null;
+  const coverage = coverageOf(spending.spans);
+  const asOf = spending.spans.length ? spending.spans.map((i) => i.through).sort().pop() : txs.length ? txs[0].date : null;
   const months = monthly(txs, rules, coverage).map(function (m) {
     m.top = byCategory([m]).map((c) => [c.name, c.cents]);
     return m;
@@ -54,7 +54,9 @@ export function renderSpending(el, state, actions) {
   const picked = w.months.find((m) => m.month === state.pickedMonth) || w.months.find((m) => m.month === latestWhole) || w.months[w.months.length - 1];
   const average = whole.length ? Math.round(whole.reduce((s, m) => s + m.total, 0) / whole.length) : null;
 
-  mount(el, tiles(w, picked, average, whole.length), chartPanel(w, picked, actions), categoryPanel(w, picked, whole, state, actions), subsPanel(w, state, actions), statementsPanel(state, actions));
+  const trouble = state.link.connected && !state.syncing ? linkProblem(state.link.last_sync) : null;
+  const notice = trouble ? h('div', { class: 'notice' }, h('span', null, trouble), h('button', { class: 'textbtn', type: 'button', onclick: actions.settings }, 'Settings')) : null;
+  mount(el, notice, lead(w, picked, average, whole.length), h('div', { class: 'pair' }, categoryPanel(w, picked, whole, state, actions), subsPanel(w, state, actions)), statementsPanel(state, actions));
 }
 
 /* ------------------------------------------------------------------ Empty */
@@ -63,64 +65,50 @@ function emptyState(actions) {
   return h(
     'div',
     { class: 'empty' },
-    h('h3', null, 'Paste a statement to start'),
-    h(
-      'p',
-      null,
-      'Open a credit card statement, select everything, copy, and paste it here. Each month after that, paste the new one in and the charts and subscriptions bring themselves up to date.'
-    ),
-    h('button', { class: 'primary', type: 'button', onclick: () => actions.paste() }, icon('plus', 18), 'Paste a statement')
+    h('h3', null, 'Nothing spent here yet'),
+    h('p', null, 'Connect a bank or card and every charge lands here by month and by category, with your subscriptions picked out.'),
+    h('div', { class: 'empty-acts' }, h('button', { class: 'primary', type: 'button', onclick: actions.connect }, icon('link', 18), 'Connect a bank'), h('button', { class: 'secondary', type: 'button', onclick: () => actions.paste() }, 'Paste a statement'))
   );
 }
 
-/* ------------------------------------------------------------------ Tiles */
+/* ------------------------------------------------------- The month, large */
 
-function tiles(w, picked, average, wholeCount) {
+/** One panel: the picked month's figure, how it compares, and the chart that picks it. */
+function lead(w, picked, average, wholeCount) {
   const active = w.subs.filter((s) => !s.hidden && s.status !== 'lapsed');
   const subMonthly = active.reduce((sum, s) => sum + s.monthly, 0);
   const diff = average !== null && !picked.partial ? picked.total - average : null;
-  return h(
-    'div',
-    { class: 'sp-tiles' },
-    h(
-      'div',
-      { class: 'tile' },
-      h('div', { class: 'tile-label' }, monthName(picked.month, true) + (picked.partial ? ' so far' : '')),
-      h('div', { class: 'tile-value' }, dollars(picked.total)),
-      h('p', { class: 'tile-sub' }, diff === null ? (picked.partial ? 'Not every card has a statement for all of it yet' : picked.count + ' charges') : (diff > 0 ? dollars(diff) + ' over' : dollars(-diff) + ' under') + ' the average')
-    ),
-    h(
-      'div',
-      { class: 'tile' },
-      h('div', { class: 'tile-label' }, 'Monthly average'),
-      h('div', { class: 'tile-value' }, average === null ? '—' : dollars(average)),
-      h('p', { class: 'tile-sub' }, wholeCount ? 'over ' + wholeCount + ' whole month' + (wholeCount === 1 ? '' : 's') : 'needs one whole month on every card')
-    ),
-    h(
-      'div',
-      { class: 'tile' },
-      h('div', { class: 'tile-label' }, 'Subscriptions'),
-      h('div', { class: 'tile-value' }, dollars(subMonthly), h('span', { class: 'tile-unit' }, '/mo')),
-      h('p', { class: 'tile-sub' }, active.length + ' active' + (average ? ', ' + percent(subMonthly / average, 0).replace('+', '') + ' of a month' : ''))
-    )
-  );
-}
-
-/* ------------------------------------------------------------------ Chart */
-
-function chartPanel(w, picked, actions) {
   const box = h('div', { class: 'chart-box' });
   const panel = h(
     'section',
-    { class: 'panel' },
-    h('div', { class: 'panel-head' }, h('h3', null, 'Spending by month'), h('p', null, 'card purchases, fees and interest; payments to the card are left out')),
+    { class: 'panel lead', 'aria-label': 'Spending by month' },
+    h(
+      'div',
+      { class: 'lead-top' },
+      h(
+        'div',
+        { class: 'lead-main' },
+        h('p', { class: 'tile-label' }, monthName(picked.month, true) + (picked.partial ? ' so far' : '')),
+        h(
+          'div',
+          { class: 'figure' },
+          h('p', { class: 'figure-n' }, dollars(picked.total)),
+          diff ? h('span', { class: 'move ' + (diff > 0 ? 'is-poor' : 'is-good') }, icon(diff > 0 ? 'up' : 'down', 15), dollars(Math.abs(diff)) + (diff > 0 ? ' over' : ' under') + ' average') : null
+        )
+      ),
+      h(
+        'dl',
+        { class: 'lead-side' },
+        h('div', null, h('dt', null, 'Monthly average'), h('dd', null, average === null ? '—' : dollars(average)), h('dd', { class: 'sub-note' }, wholeCount ? 'over ' + wholeCount + (wholeCount === 1 ? ' whole month' : ' whole months') : 'needs one whole month')),
+        h('div', null, h('dt', null, 'Subscriptions'), h('dd', null, dollars(subMonthly), h('small', null, '/mo')), h('dd', { class: 'sub-note' }, active.length + ' active'))
+      )
+    ),
     box
   );
   // Drawn once the panel is on the page and has a width.
   requestAnimationFrame(function () {
     const width = Math.max(280, box.clientWidth);
-    const out = spendChart(w.months, { width: width, picked: picked.month, label: 'Spending by month', onPick: pickAndShow });
-    mount(box, out.svg);
+    mount(box, spendChart(w.months, { width: width, height: width < 560 ? 210 : 260, picked: picked.month, label: 'Spending by month', onPick: pickAndShow }).svg);
   });
   return panel;
 }
@@ -171,7 +159,7 @@ function categoryPanel(w, picked, whole, state, actions) {
 
 function categoryDetail(w, month, cat, state, actions) {
   const list = w.txs.filter((t) => t.date.slice(0, 7) === month && categoryOf(t, w.rules) === cat).sort((a, b) => (a.date < b.date ? 1 : -1));
-  const year = thisYear(state);
+  const year = Number(month.slice(0, 4)); // the heading already says which
   return h(
     'ul',
     { class: 'txs cat-txs' },
@@ -203,7 +191,7 @@ function subsPanel(w, state, actions) {
       'div',
       { class: 'panel-head' },
       h('h3', null, 'Subscriptions'),
-      h('p', null, w.asOf ? 'as of your newest statement, ' + day(w.asOf, year) : '')
+      h('p', null, w.asOf ? 'as of ' + day(w.asOf, year) : '')
     ),
     shown.length ? h('ul', { class: 'subs' }, shown.map((s) => subRow(s, year))) : h('p', { class: 'panel-empty' }, 'No subscriptions found yet. A charge at the same price on a steady cycle shows up here once it has repeated three times; a known service shows up straight away.'),
     lapsed.length
@@ -274,6 +262,7 @@ function subRow(s, year) {
 
 function statementsPanel(state, actions) {
   const sp = state.spending;
+  if (!sp.imports.length) return h('p', { class: 'sub-foot' }, 'A card Plaid cannot reach? ', h('button', { class: 'textbtn', type: 'button', onclick: () => actions.paste() }, 'Paste its statement'));
   const byCard = new Map();
   for (const i of sp.imports) {
     if (!byCard.has(i.card)) byCard.set(i.card, []);
@@ -283,7 +272,7 @@ function statementsPanel(state, actions) {
   return h(
     'section',
     { class: 'panel' },
-    h('div', { class: 'panel-head' }, h('h3', null, 'Statements'), h('button', { class: 'secondary', type: 'button', onclick: () => actions.paste() }, icon('plus', 16), 'Paste another')),
+    h('div', { class: 'panel-head' }, h('h3', null, 'Pasted statements'), h('button', { class: 'secondary', type: 'button', onclick: () => actions.paste() }, icon('plus', 16), 'Paste another')),
     h(
       'div',
       { class: 'stmt-cards' },

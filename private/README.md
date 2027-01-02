@@ -48,7 +48,7 @@ Everything behind the login: the door, the private index, and the apps. The data
 Notes is still a placeholder on the private index. Each app is a folder under
 `private/` plus routes in `api/index.js`. Auth, storage (`api/_lib/store.js`),
 the fetch wrapper (`private/assets/session.js`) and the look are already
-shared: `private/assets/app.css` is the instrument-panel kit (tokens, top bar,
+shared: [`DESIGN.md`](DESIGN.md) sets it out, and `private/assets/app.css` is the kit (tokens, top bar,
 tabs, buttons, forms, sheets, tiles, panels, chart furniture) and each app adds
 one stylesheet of its own after it. A new app starts at its own data and its
 own screens.
@@ -120,15 +120,14 @@ deleted.
 
 `/private/finance/`. Three tabs; Spending opens first.
 
-**Spending** is what went out each month, from card statements pasted in by
-hand. Open a statement PDF, select all, copy, and paste it into **Paste a
-statement**; once a month per card is the rhythm. From that the tab draws:
+**Spending** is what went out each month, read off the banks and cards linked
+through Plaid. From that the tab draws:
 
-- spending per calendar month, with the average of the whole months drawn
-  across it. A month that is not wholly covered by every card's statements is
-  drawn lighter, so half a month never passes for a cheap one;
-- the picked month by category, each against its monthly average, opening to
-  its charges. **Move** files a merchant under another category for good;
+- the picked month's total and how it compares with the average, over a chart
+  of every month that doubles as the month picker. A month not wholly covered
+  by every card is drawn lighter, so half a month never passes for a cheap one;
+- that month by category, each against its monthly average, opening to its
+  charges. **Move** files a merchant under another category for good;
 - every subscription, with when it was last paid and when the next charge is
   due. Its dot is green while payments arrive on time and amber once the next
   one is overdue. Nothing charged for three months (a cycle and a month for a
@@ -137,10 +136,24 @@ statement**; once a month per card is the rhythm. From that the tab draws:
   brings either back. A removed one that charges again comes back by itself,
   marked as such.
 
-What counts: purchases, refunds (taken off their category), fees and interest.
-Payments to the card are not spending: what they paid for already counted.
+What counts (`private/finance/lib/linked-spending.js`): on a card, purchases,
+refunds (taken off their category), fees and interest; on a checking account,
+money that left for good, like rent, a debit card or a payment to a friend.
+Paying a card is not spending, since what it paid for already counted, and
+neither is moving money to your own savings or investments.
 
-How a paste is read (`private/finance/lib/statement.js`):
+Subscriptions are spotted three ways (`private/finance/lib/spending.js`): a
+known service (Netflix, Spotify, Google One and about forty others), the same
+price charged at least three times on a steady cycle, or a merchant marked by
+hand from **Move**. Rent and loan payments are left off. Categories are rules
+written against real statement lines; anything they miss takes the category
+Plaid gives it, and is under Other until it is moved once.
+
+#### Pasted statements
+
+For a card Plaid cannot reach, or for history from before it was linked: open a
+statement PDF, select all, copy, and use **Paste a statement**. How a paste is
+read (`private/finance/lib/statement.js`):
 
 - A copied PDF loses its table. Depending on the viewer a row arrives on one
   line or one cell per line, so the text is read as a stream of dates,
@@ -149,32 +162,22 @@ How a paste is read (`private/finance/lib/statement.js`):
 - The statement's own printed totals are read too, and the preview says
   whether the lines add up to them. Some viewers move an amount a few rows
   from its line when copying; when that happens the preview says so instead
-  of saving short. The bank's **CSV download** (Chase and Capital One both
-  offer one) is always exact and can be pasted into the same box.
-- The card and billing period come off the statement. A CSV that does not
-  name its card asks which one.
-- Pasting something twice adds nothing: a transaction on the same card, day
-  and amount as one already stored is taken to be that one, so a month pasted
-  from the PDF and again from the CSV does not double.
-- Each paste can be undone from the Statements list.
+  of saving short. The bank's **CSV download** is always exact and can be
+  pasted into the same box.
+- Pasting something twice adds nothing, and each paste can be undone.
 
-Subscriptions are spotted three ways (`private/finance/lib/spending.js`): a
-known service (Netflix, Spotify, Google One and about forty others), the same
-price charged at least three times on a steady cycle, or a merchant marked by
-hand from **Move**. Categories are rules written against real statement lines;
-anything they miss is under Other until it is moved once.
+A card that is both pasted and linked is one card when the last four digits
+agree. A linked charge with a pasted one of the same amount within four days is
+taken to be the same charge, so nothing counts twice. Pasted transactions are
+stored apart from linked ones (`spend:*`, not `fin:tx:*`).
 
-Stored apart from the bank link's transactions (`spend:*`, not `fin:tx:*`), so
-pasting a card that is also linked through SimpleFIN would not count it twice
-in either place.
+**Money** is your own books. Linked accounts keep themselves current; anything
+else is added once by hand and kept up with **Update balances**. From that the
+page draws:
 
-**Money** is your own books. Add each account once (a name, whether you own it
-or owe on it, what it stands at), then **Update balances** whenever you look,
-once a month is plenty. From that the page draws:
-
-- the balance sheet as it stands, as one line of arithmetic: what you own −
-  what you owe = what is yours, with a bar showing how much of what you own is
-  the lender's and how much is yours;
+- net worth and how it has moved, then the balance sheet as one line of
+  arithmetic: what you own − what you owe = what is yours, with a bar showing
+  how much of what you own is the lender's and how much is yours;
 - net worth over time: the two lines and the gap between them;
 - cash flow: money in and out per month and what was left, from two totals you
   type per month.
@@ -193,57 +196,61 @@ than four quarters reported). It starts with BA, GOOGL, SPCX and LUNR.
 Money is stored as whole cents. Nothing is kept on the device, and the private
 index shows when the books were last updated but never an amount.
 
-The page has its own look, a ledger: ruled paper, blue ink for what is owned or
-comes in, red for what is owed or goes out, black for what is left. It is the
-same kit as the training log with the kit's colour tokens redefined in
-`private/finance/finance.css`.
-
 ### Linked accounts
 
-Balances and transactions can come from your banks through
-[SimpleFIN Bridge](https://bridge.simplefin.org), a read-only feed that costs
-$1.50 a month or $15 a year. Nothing needs setting on the server.
+Balances and transactions come from your banks through
+[Plaid](https://plaid.com). To set it up, once:
 
-1. On SimpleFIN's site, connect your banks and create a setup token.
-2. In Finances, open Settings, paste the token, Connect.
+1. Make an account at <https://dashboard.plaid.com> and start the Trial plan. It
+   is free and covers ten bank connections. Removing a bank does not give its
+   place back.
+2. Under Developers, Keys, copy the client ID and the **production** secret into
+   the Vercel project as `PLAID_CLIENT_ID` and `PLAID_SECRET`, and redeploy.
+3. In Finances, **Connect a bank**.
 
-The token works once. The site trades it for an access URL, stores that
-encrypted with `SESSION_SECRET`, and never sends it to the browser. Bank logins
-are only ever typed at SimpleFIN, and nothing here can move money. To cut
-access, Disconnect in Settings and disable the app on SimpleFIN's site.
+How connecting works (`api/_lib/plaid.js`): the site asks Plaid for a sign-in
+page and sends you there (Hosted Link), so bank logins are only ever typed on
+Plaid's own domain and the private pages load no outside script. Plaid sends you
+back, and the site trades the result for an access token, which is encrypted
+with `SESSION_SECRET` and never sent to the browser. Only transactions and
+balances are asked for. Account numbers are not, and nothing here can move
+money. Changing `SESSION_SECRET` makes the stored tokens unreadable, and every
+bank has to be removed and connected again.
 
-What a sync does (`api/_lib/simplefin.js`):
+What a sync does:
 
-- Each account from the feed is matched by its connection and id, never by
-  name, and created if it is new. Its side of the ledger is a first guess from
-  its name and whether its balance is below zero; change it if the guess is
-  wrong.
-- Its balance is recorded for the day the bank reported it, in your time zone.
-- Posted transactions are stored by month, and money in and out is worked out
-  from them (`private/finance/lib/flow.js`): only cash accounts and cards are
-  summed, and an amount leaving one of your accounts and arriving in another
-  within four days is a transfer, not spending. So a card payment or a move to
-  savings is not counted, and a loan payment is.
+- Each account is matched by its bank and id, never by name, and created if it
+  is new. Plaid says what kind it is; that can be changed here.
+- Its balance is recorded for that day, in your time zone.
+- Posted transactions are stored by month. Plaid keeps a cursor, so each sync
+  asks only for what was added, corrected or taken back since the last. The
+  first asks for two years; how much arrives is up to the bank, and it can take
+  a few minutes, during which the page keeps asking.
+- Money in and out is worked out from them (`private/finance/lib/flow.js`): only
+  cash accounts and cards are summed, and an amount leaving one of your accounts
+  and arriving in another within four days is a transfer, not spending.
 - A month's sheet lists what was counted. Any transaction can be left out or
   counted by hand, and a month you type yourself stands over the linked figures.
 
+The site syncs when Finances is opened after six hours, once a night, and when
+asked. A bank that wants a new sign-in says so, and the others carry on.
+
 Not counting anything twice:
 
+- The same bank connected a second time is refused.
 - A linked account that is one you already kept by hand: open it and fold the
   two together. The name and history you kept carry over.
-- A linked account you delete stays deleted through later syncs. Settings lists
-  what was left out and can bring it back.
+- A bank you remove ends its access at Plaid. Its accounts and history stay, and
+  pick up where they were if it is connected again.
+- A linked account you delete stays deleted. Settings can bring it back.
 
-SimpleFIN refreshes from banks about once a day and expects about 24 requests a
-day at most, so the site syncs when the page is opened after six hours, once a
-night, and when asked, with a ceiling of 20 a day. The first sync reaches back
-89 days, the most one request may ask for.
+Two feeds share the same books (`api/_lib/linked.js`). A SimpleFIN Bridge link
+made before Plaid was added keeps working and can be disconnected in Settings,
+but new ones are not offered.
 
-Banks disagree about how to write a debt: most report a card balance below
-zero, some above. An account on the "owe" side has that settled the first time
-it shows a balance, and its transactions are read accordingly. This was written
-to the published protocol and checked against SimpleFIN's demo account, which
-has no cards or loans in it, so look over the first sync of a real card.
+`npm test` runs all of this against a stand-in for Plaid
+(`test/support/fake-plaid.mjs`). To try it against Plaid's made-up banks, set
+`PLAID_ENV=sandbox` and the sandbox secret in `.env.local`.
 
 ### Price feed
 

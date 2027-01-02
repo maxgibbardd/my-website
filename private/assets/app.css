@@ -1,44 +1,48 @@
 /*
- * app.css — the kit every private app is built from: the top bar, tabs,
+ * app.css — the kit every private page is built from: the top bar, tabs,
  * buttons, form controls, sheets, tiles, panels, chart furniture and the toast.
  *
- * Everything is drawn from the tokens below. As written they are the training
- * log's instrument panel: green-black ground, one lime accent, mono numerals,
- * hairline rules. An app that wants its own look redefines the tokens in its
- * own stylesheet, loaded after this one, and keeps the components.
+ * The look is set out in private/DESIGN.md: a control room under the tree.
+ * Near-black with a little green in it, cool grey ink, and one light, which
+ * means live, done or go. Everything is drawn from the tokens below.
  */
 
 :root {
-  --ground: #08110d;
-  --panel: #0c1812;
-  --raised: #112119;
-  --field: #0a150f;
-  --rule: #1c3024;
-  --rule-strong: #2b4636;
-  --ink: #eaf3e6;
-  --ink-soft: #c5d3c4;
-  --ink-mute: #8fa697;
-  --ink-faint: #627b6b;
-  --accent: #b8f23a;
-  --accent-dim: #5a7a2b;
-  --on-accent: #0c1600;
-  --warn: #f2b84b;
-  --bad: #ff8466;
+  --ground: #070a0c;
+  --panel: #0c1114;
+  --raised: #131b1f;
+  --field: #0a0e11;
+  --rule: #182227;
+  --rule-strong: #2a3940;
+  --ink: #eef5f4;
+  --ink-soft: #c2cfd0;
+  --ink-mute: #8d9ea2;
+  --ink-faint: #74868b;
+  --accent: #35e0a1;
+  --accent-dim: #17694e;
+  --on-accent: #02140d;
+  --warn: #ffc14d;
+  --bad: #ff6f61;
 
-  /* Derived surfaces. An app with its own palette redefines these along with the colours above. */
-  --accent-hover: #cdfb62;
-  --accent-wash: rgba(184, 242, 58, 0.1);
-  --accent-wash-faint: rgba(184, 242, 58, 0.06);
-  --accent-edge: rgba(184, 242, 58, 0.3);
-  --bar-ground: rgba(8, 17, 13, 0.92);
-  --hover: rgba(255, 255, 255, 0.04);
-  --float: #050b08;
+  --accent-hover: #6aeebd;
+  --accent-wash: rgba(53, 224, 161, 0.12);
+  --accent-wash-faint: rgba(53, 224, 161, 0.05);
+  --accent-edge: rgba(53, 224, 161, 0.28);
+  --bar-ground: rgba(7, 10, 12, 0.86);
+  --hover: rgba(214, 240, 236, 0.045);
+  --float: #151e23;
   --shade: rgba(0, 0, 0, 0.5);
-  --shade-strong: rgba(0, 0, 0, 0.55);
+  --shade-strong: rgba(0, 0, 0, 0.6);
+  --quiet-bar: #2c3b42; /* a bar that is there for comparison */
 
-  --sans: Archivo, "Helvetica Neue", Arial, sans-serif;
-  --mono: "IBM Plex Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+  --r-panel: 16px;
+  --r-ctl: 10px;
+
+  --sans: "Hanken Grotesk", "Helvetica Neue", Arial, sans-serif;
+  --mono: "Geist Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
   --gutter: 28px;
+
+  --ease: cubic-bezier(0.2, 0.8, 0.2, 1);
   color-scheme: dark;
 }
 
@@ -63,6 +67,11 @@ body {
   font-family: var(--sans);
   font-synthesis-weight: none;
   -webkit-font-smoothing: antialiased;
+}
+
+::selection {
+  background: var(--accent);
+  color: var(--on-accent);
 }
 
 h1,
@@ -122,22 +131,64 @@ a {
   grid-template-columns: 1fr auto 1fr;
   align-items: center;
   gap: 16px;
-  height: 56px;
+  height: 60px;
   padding: 0 var(--gutter);
-  border-bottom: 1px solid var(--rule);
   background: var(--bar-ground);
-  backdrop-filter: blur(10px);
-  font-family: var(--mono);
-  font-size: 12px;
-  letter-spacing: 0.14em;
-  text-transform: uppercase;
+  backdrop-filter: blur(12px);
+  font-size: 15px;
   color: var(--ink-mute);
+}
+
+/* The bar's lower edge is a trace. While the page is talking to a bank or to Strava, light runs along it. */
+.bar::after {
+  content: "";
+  position: absolute;
+  inset: auto 0 0;
+  height: 1px;
+  background: var(--rule);
+}
+
+.bar[data-live="1"]::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  bottom: 0;
+  z-index: 1;
+  width: 180px;
+  height: 1px;
+  background: linear-gradient(to right, transparent, var(--accent));
+  animation: run 1.7s linear infinite;
+}
+
+@keyframes run {
+  from {
+    transform: translateX(-180px);
+  }
+  to {
+    transform: translateX(100vw);
+  }
+}
+
+/* On the pages with roots behind them, the bar is only its links. */
+.bar.is-clear {
+  background: none;
+  backdrop-filter: none;
+}
+
+.bar.is-clear::after {
+  display: none;
 }
 
 .bar-back {
   justify-self: start;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  margin-left: -6px;
+  padding: 0 6px;
   text-decoration: none;
-  padding: 10px 0;
+  transition: color 140ms ease;
 }
 
 .bar-back:hover {
@@ -145,33 +196,37 @@ a {
 }
 
 .bar-title {
-  font: inherit;
-  letter-spacing: 0.2em;
-  color: var(--accent);
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--ink);
   white-space: nowrap;
 }
 
 .bar-right {
+  grid-column: -2;
   justify-self: end;
   display: flex;
   align-items: center;
-  gap: 6px;
+  gap: 2px;
+  margin-right: -10px;
 }
 
+.bar-text,
 .bar-sync {
   display: flex;
   align-items: center;
   gap: 8px;
-  height: 36px;
+  min-height: 44px;
   padding: 0 10px;
   border: 0;
+  border-radius: var(--r-ctl);
   background: none;
-  font-size: 11px;
-  letter-spacing: 0.08em;
-  text-transform: none;
+  font-size: 14px;
   color: var(--ink-mute);
+  transition: color 140ms ease;
 }
 
+.bar-text:hover,
 .bar-sync:hover {
   color: var(--ink);
 }
@@ -183,11 +238,12 @@ a {
 .bar-btn {
   display: grid;
   place-items: center;
-  width: 40px;
-  height: 40px;
+  width: 44px;
+  height: 44px;
   border: 0;
   background: none;
   color: var(--ink-mute);
+  transition: color 140ms ease;
 }
 
 .bar-btn:hover {
@@ -203,39 +259,36 @@ a {
 /* Page --------------------------------------------------------------------- */
 
 .page {
-  max-width: 1120px;
+  max-width: 1180px;
   margin: 0 auto;
   padding: 28px var(--gutter) 120px;
 }
 
 .loading {
   padding: 48px 0;
-  font-family: var(--mono);
-  font-size: 13px;
+  font-size: 14px;
   color: var(--ink-faint);
 }
 
 .tile {
   min-width: 0;
-  padding: 18px 20px;
+  padding: 20px 22px;
   border: 1px solid var(--rule);
+  border-radius: var(--r-panel);
   background: var(--panel);
 }
 
 .tile-label {
-  font-family: var(--mono);
-  font-size: 11px;
-  letter-spacing: 0.16em;
-  text-transform: uppercase;
+  font-size: 13px;
   color: var(--ink-mute);
 }
 
 .tile-value {
   margin-top: 10px;
   font-size: 28px;
-  font-weight: 800;
+  font-weight: 640;
   line-height: 1.05;
-  letter-spacing: -0.02em;
+  letter-spacing: -0.025em;
 }
 
 .tile-value[data-tone="warn"] {
@@ -270,26 +323,28 @@ svg .axis {
 
 .toolbar {
   display: flex;
-  align-items: flex-end;
+  align-items: center;
   justify-content: space-between;
   gap: 16px;
   margin-top: 36px;
-  border-bottom: 1px solid var(--rule);
 }
 
 .tabs {
   display: flex;
-  gap: 4px;
+  gap: 22px;
 }
 
 .tabs button {
   position: relative;
-  padding: 14px 16px 15px;
+  min-height: 44px;
+  padding: 0;
   border: 0;
   background: none;
-  font-size: 17px;
-  font-weight: 700;
+  font-size: 22px;
+  font-weight: 600;
+  letter-spacing: -0.02em;
   color: var(--ink-faint);
+  transition: color 140ms ease;
 }
 
 .tabs button:hover {
@@ -298,28 +353,6 @@ svg .axis {
 
 .tabs button[aria-selected="true"] {
   color: var(--ink);
-}
-
-.tabs button[aria-selected="true"]::after {
-  content: "";
-  position: absolute;
-  left: 0;
-  right: 0;
-  bottom: -1px;
-  height: 2px;
-  background: var(--accent);
-}
-
-.tabs button:first-child {
-  padding-left: 0;
-}
-
-.tabs button:first-child::after {
-  right: 16px;
-}
-
-.toolbar .primary {
-  margin-bottom: 8px;
 }
 
 /* Buttons ------------------------------------------------------------------ */
@@ -333,9 +366,9 @@ svg .axis {
   min-height: 44px;
   padding: 0 18px;
   border: 1px solid var(--accent);
-  border-radius: 3px;
+  border-radius: var(--r-ctl);
   font-size: 15px;
-  font-weight: 700;
+  font-weight: 600;
   text-decoration: none;
   white-space: nowrap;
   transition: background 120ms ease, color 120ms ease, border-color 120ms ease;
@@ -397,7 +430,7 @@ svg .axis {
   width: 36px;
   height: 36px;
   border: 0;
-  border-radius: 3px;
+  border-radius: var(--r-ctl);
   background: none;
   color: var(--ink-mute);
   font-size: 18px;
@@ -423,7 +456,7 @@ svg .axis {
   border: 1px solid var(--rule-strong);
   border-radius: 999px;
   background: none;
-  font-size: 13px;
+  font-size: 14px;
   font-weight: 600;
   color: var(--ink-mute);
   white-space: nowrap;
@@ -440,15 +473,17 @@ svg .axis {
 }
 
 .empty {
-  margin-top: 28px;
-  padding: 48px 28px;
-  border: 1px dashed var(--rule-strong);
+  margin-top: 20px;
+  padding: 72px 28px;
+  border: 1px solid var(--rule);
+  border-radius: var(--r-panel);
+  background: var(--panel);
   text-align: center;
 }
 
 .empty h3 {
   font-size: 22px;
-  font-weight: 800;
+  font-weight: 640;
 }
 
 .empty p {
@@ -459,12 +494,20 @@ svg .axis {
   color: var(--ink-mute);
 }
 
+.empty-acts {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 10px;
+}
+
 /* Panels and chart furniture ----------------------------------------------- */
 
 .panel {
-  margin-top: 28px;
-  padding: 22px 24px 24px;
+  margin-top: 16px;
+  padding: 24px 26px 26px;
   border: 1px solid var(--rule);
+  border-radius: var(--r-panel);
   background: var(--panel);
 }
 
@@ -477,14 +520,13 @@ svg .axis {
 }
 
 .panel-head h3 {
-  font-size: 22px;
-  font-weight: 800;
-  letter-spacing: -0.015em;
+  font-size: 18px;
+  font-weight: 600;
+  letter-spacing: -0.01em;
 }
 
 .panel-head p {
-  font-family: var(--mono);
-  font-size: 12px;
+  font-size: 14px;
   color: var(--ink-mute);
 }
 
@@ -499,8 +541,9 @@ svg .axis {
 .panel-empty {
   margin-top: 18px;
   padding: 26px 20px;
-  border: 1px dashed var(--rule-strong);
-  font-size: 14.5px;
+  border-radius: var(--r-ctl);
+  background: var(--ground);
+  font-size: 15px;
   line-height: 1.55;
   color: var(--ink-mute);
   text-align: center;
@@ -543,9 +586,8 @@ svg .axis {
   display: flex;
   align-items: center;
   gap: 8px;
-  margin-top: 10px;
-  font-family: var(--mono);
-  font-size: 11.5px;
+  margin-top: 12px;
+  font-size: 13px;
   color: var(--ink-mute);
 }
 
@@ -562,12 +604,13 @@ svg .axis {
   flex-direction: column;
   gap: 2px;
   max-width: 260px;
-  padding: 9px 12px;
+  padding: 11px 14px;
   border: 1px solid var(--rule-strong);
+  border-radius: var(--r-ctl);
   background: var(--float);
-  box-shadow: 0 8px 24px var(--shade);
-  font-family: var(--mono);
-  font-size: 12px;
+  box-shadow: 0 12px 32px var(--shade);
+  font-size: 13px;
+  font-variant-numeric: tabular-nums;
   line-height: 1.45;
   color: var(--ink-mute);
   pointer-events: none;
@@ -580,7 +623,7 @@ svg .axis {
 .tip strong {
   font-family: var(--sans);
   font-size: 14px;
-  font-weight: 700;
+  font-weight: 600;
   color: var(--ink);
 }
 
@@ -594,7 +637,7 @@ textarea {
   min-height: 44px;
   padding: 0 12px;
   border: 1px solid var(--rule-strong);
-  border-radius: 3px;
+  border-radius: var(--r-ctl);
   background: var(--field);
   font-size: 16px;
 }
@@ -630,7 +673,7 @@ textarea:focus-visible {
 .seg {
   display: inline-flex;
   border: 1px solid var(--rule-strong);
-  border-radius: 3px;
+  border-radius: var(--r-ctl);
   overflow: hidden;
 }
 
@@ -654,8 +697,8 @@ textarea:focus-visible {
 }
 
 .seg-btn.is-on {
-  background: var(--accent);
-  color: var(--on-accent);
+  background: var(--ink);
+  color: var(--ground);
 }
 
 .fld {
@@ -667,10 +710,7 @@ textarea:focus-visible {
 }
 
 .fld-label {
-  font-family: var(--mono);
-  font-size: 11px;
-  letter-spacing: 0.14em;
-  text-transform: uppercase;
+  font-size: 13px;
   color: var(--ink-mute);
 }
 
@@ -688,26 +728,26 @@ textarea:focus-visible {
 
 .sheet {
   position: fixed;
-  inset: 0 0 0 auto;
-  width: min(600px, 100vw);
+  inset: 10px 10px 10px auto;
+  width: min(560px, 100vw);
   max-width: none;
-  height: 100vh;
-  height: 100dvh;
+  height: auto;
   max-height: none;
   margin: 0;
   padding: 0;
-  border: 0;
-  border-left: 1px solid var(--rule-strong);
-  background: var(--ground);
+  overflow: hidden;
+  border: 1px solid var(--rule-strong);
+  border-radius: 20px;
+  background: var(--panel);
   color: var(--ink);
 }
 
 .sheet::backdrop {
-  background: rgba(2, 6, 4, 0.72);
+  background: rgba(2, 4, 5, 0.7);
 }
 
 .sheet[open] {
-  animation: slide 180ms ease-out;
+  animation: slide 260ms var(--ease);
 }
 
 @keyframes slide {
@@ -735,7 +775,7 @@ textarea:focus-visible {
 
 .ed-head h2 {
   font-size: 19px;
-  font-weight: 800;
+  font-weight: 640;
 }
 
 .ed-body {
@@ -786,7 +826,7 @@ textarea:focus-visible {
   padding-top: 8px;
   border-top: 1px solid var(--rule);
   font-size: 17px;
-  font-weight: 800;
+  font-weight: 640;
 }
 
 .banner {
@@ -797,6 +837,7 @@ textarea:focus-visible {
   gap: 6px 16px;
   padding: 10px 14px;
   border: 1px solid var(--accent-edge);
+  border-radius: var(--r-ctl);
   background: var(--accent-wash-faint);
   font-size: 14px;
   line-height: 1.45;
@@ -820,7 +861,7 @@ textarea:focus-visible {
 
 .set-sec h3 {
   font-size: 17px;
-  font-weight: 800;
+  font-weight: 640;
 }
 
 .set-p {
@@ -855,13 +896,13 @@ textarea:focus-visible {
   align-items: center;
   gap: 4px;
   border: 1px solid var(--rule-strong);
-  border-radius: 3px;
+  border-radius: var(--r-ctl);
 }
 
 .stepper output {
   min-width: 44px;
   font-size: 22px;
-  font-weight: 800;
+  font-weight: 640;
   text-align: center;
 }
 
@@ -909,7 +950,7 @@ textarea:focus-visible {
   max-width: min(520px, calc(100vw - 32px));
   padding: 12px 18px;
   border: 1px solid var(--rule-strong);
-  border-radius: 3px;
+  border-radius: var(--r-ctl);
   background: var(--float);
   box-shadow: 0 10px 30px var(--shade-strong);
   font-size: 14.5px;
@@ -935,10 +976,6 @@ textarea:focus-visible {
     --gutter: 16px;
   }
 
-  .bar-back span {
-    display: none;
-  }
-
   .bar-sync span {
     display: none;
   }
@@ -948,16 +985,26 @@ textarea:focus-visible {
   }
 
   .toolbar {
-    margin-top: 28px;
+    margin-top: 20px;
+  }
+
+  .tabs {
+    gap: 16px;
+  }
+
+  .tabs button {
+    font-size: 18px;
   }
 
   .panel {
-    padding: 18px 16px 20px;
+    padding: 20px 18px 22px;
   }
 
   .sheet {
+    inset: 0;
     width: 100vw;
-    border-left: 0;
+    border: 0;
+    border-radius: 0;
   }
 
   .ed-head {

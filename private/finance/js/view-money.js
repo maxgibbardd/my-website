@@ -6,7 +6,7 @@
 import { h, mount, icon } from '/private/assets/dom.js';
 import { tipOn } from '/private/assets/tip.js';
 import { balanceChart, flowChart, spark } from './charts.js';
-import { TYPE_NAMES, linkProblem } from './sheets.js';
+import { TYPE_NAMES, linkProblem, isLinked } from './sheets.js';
 import { timeline, totalsAt, clip, changeOver, staleAccounts, flowMonths, mergeFlow, latestEntry, addDays, savingsRate } from '../lib/compute.js';
 import { dollars, day, month as monthName, percent } from '../lib/money.js';
 
@@ -16,27 +16,14 @@ const RANGES = [['6m', '6 months', 183, 6], ['1y', '1 year', 365, 12], ['all', '
 
 /* ------------------------------------------------------- The balance sheet */
 
-function term(kind, label, formal, value, big, negative) {
-  return h(
-    'div',
-    { class: 'eq-term' + (big ? ' is-result' : '') + (negative ? ' is-neg' : '') },
-    h('span', { class: 'eq-label' }, h('i', { class: 'key is-' + kind }), label),
-    h('b', { class: big ? 'eq-n hero-figure' : 'eq-n' }, value),
-    h('small', null, formal)
-  );
-}
-
-/** One whole split into its parts: a 28px bar, each part a block with its share printed where it fits. */
-function splitBar(parts, total, width, label) {
+/** One whole split into its parts, in proportion. */
+function splitBar(parts, total, label) {
   const bar = h('div', { class: 'split', role: 'img', 'aria-label': label });
   for (const p of parts) {
     if (p.value <= 0) continue;
-    const share = p.value / total;
     const block = h('div', { class: 'split-part is-' + p.kind, tabindex: 0 });
     block.style.flexGrow = String(p.value);
-    // The share is printed only where the block is comfortably wider than the text.
-    if (share * width >= 52) block.appendChild(h('span', null, Math.round(share * 100) + '%'));
-    tipOn(block, p.name, [dollars(p.value) + ' · ' + Math.round(share * 100) + '% of ' + p.of]);
+    tipOn(block, p.name, [dollars(p.value) + ' · ' + Math.round((p.value / total) * 100) + '% of ' + p.of]);
     bar.appendChild(block);
   }
   return bar;
@@ -47,22 +34,23 @@ function sheetNow(el, state, points, actions) {
   const year = Number(state.today.slice(0, 4));
   const positive = now.yours >= 0;
 
-  const eq = h(
-    'div',
-    { class: 'eq' },
-    term('plus', 'What you own', 'assets', dollars(now.own)),
-    h('span', { class: 'eq-op', 'aria-hidden': 'true' }, '−'),
-    term('minus', 'What you owe', 'liabilities', dollars(now.owe)),
-    h('span', { class: 'eq-op', 'aria-hidden': 'true' }, '='),
-    term('result', 'What’s yours', 'equity, or net worth', dollars(now.yours), true, !positive)
+  const change = changeOver(points, 30);
+  const sum = (kind, label, formal, value) => h('span', { class: 'sum-term' }, h('i', { class: 'key is-' + kind }), h('b', null, dollars(value)), h('span', null, label), h('span', { class: 'sr' }, ' (' + formal + ')'));
+  const tile = h(
+    'section',
+    { class: 'tile now', 'aria-label': 'Where things stand' },
+    h('p', { class: 'tile-label' }, 'Net worth'),
+    h(
+      'div',
+      { class: 'figure' },
+      h('p', { class: 'figure-n' + (positive ? '' : ' is-neg') }, dollars(now.yours)),
+      change && change.delta !== 0 ? h('span', { class: 'move ' + (change.delta > 0 ? 'is-good' : 'is-poor') }, icon(change.delta > 0 ? 'up' : 'down', 15), dollars(Math.abs(change.delta)) + ' since ' + day(change.from, year)) : null
+    ),
+    h('p', { class: 'sum' }, sum('plus', 'owned', 'assets', now.own), h('span', { class: 'sum-op' }, '−'), sum('minus', 'owed', 'liabilities', now.owe), h('span', { class: 'sum-op' }, '='), sum('result', 'yours', 'equity', now.yours))
   );
-
-  const tile = h('section', { class: 'tile now', 'aria-label': 'Where things stand' }, eq);
   el.appendChild(tile);
 
-  const width = tile.clientWidth - 48;
   let parts = null;
-  let legend = null;
   if (positive && now.own > 0) {
     parts = splitBar(
       [
@@ -70,10 +58,8 @@ function sheetNow(el, state, points, actions) {
         { kind: 'result', name: 'Yours', value: now.yours, of: 'what you own' }
       ],
       now.own,
-      width,
       'Of ' + dollars(now.own) + ' owned, ' + dollars(now.owe) + ' is owed to lenders and ' + dollars(now.yours) + ' is yours.'
     );
-    legend = [now.owe > 0 ? ['minus', 'Owed to lenders'] : null, ['result', 'Yours']];
   } else if (!positive) {
     const covered = Math.max(0, now.own);
     parts = splitBar(
@@ -82,38 +68,23 @@ function sheetNow(el, state, points, actions) {
         { kind: 'short', name: 'Not covered', value: now.owe - covered, of: 'what you owe' }
       ],
       now.owe,
-      width,
       'Of ' + dollars(now.owe) + ' owed, ' + dollars(covered) + ' is covered by what you own.'
     );
-    legend = [covered > 0 ? ['plus', 'Covered by what you own'] : null, ['short', 'Not covered']];
   }
   if (parts) {
     tile.appendChild(parts);
-    tile.appendChild(
-      h(
-        'div',
-        { class: 'now-foot' },
-        h('div', { class: 'legend' }, legend.filter(Boolean).map(([kind, name]) => h('span', { class: 'legend-item' }, h('i', { class: 'key is-' + kind }), name))),
-        h('p', { class: 'now-note' }, positive ? 'Everything you own is paid for by a lender or by you. Assets = liabilities + equity.' : 'You owe more than you own right now, so equity is below zero. It climbs as the debt comes down.')
-      )
-    );
+    tile.appendChild(h('p', { class: 'now-note' }, positive ? 'Everything you own is paid for by a lender or by you. Assets = liabilities + equity.' : 'You owe more than you own right now, so equity is below zero. It climbs as the debt comes down.'));
   }
 
-  const change = changeOver(points, 30);
   const stale = staleAccounts(state.accounts, state.today, 35);
   const notes = [];
-  if (change && change.delta !== 0) {
-    notes.push(
-      h('span', { class: 'delta' }, h('i', { class: 'arrow ' + (change.delta > 0 ? 'is-up' : 'is-down'), 'aria-hidden': 'true' }), dollars(Math.abs(change.delta)) + (change.delta > 0 ? ' up' : ' down') + ' since ' + day(change.from, year))
-    );
-  }
   const last = state.link.connected ? state.link.last_sync : null;
   const trouble = linkProblem(last) || (last && last.errors.length ? last.errors[0].msg : null);
   if (trouble) {
-    notes.push(h('span', { class: 'stale is-trouble' }, 'Bank link: ' + trouble + ' ', h('button', { class: 'textbtn', type: 'button', onclick: actions.settings }, 'Settings')));
+    notes.push(h('span', { class: 'stale is-trouble' }, trouble + ' ', h('button', { class: 'textbtn', type: 'button', onclick: actions.settings }, 'Settings')));
   }
   // New arrivals from the bank next to accounts kept by hand: the one case where something could be counted twice.
-  const byHand = state.accounts.filter((a) => !a.source && !a.closed).length;
+  const byHand = state.accounts.filter((a) => !isLinked(a) && !a.closed).length;
   if (last && last.ok && last.created.length && byHand) {
     notes.push(
       h(
@@ -204,7 +175,7 @@ function accountRow(a, state, actions) {
     h(
       'button',
       { class: 'acct' + (a.closed ? ' is-closed' : ''), type: 'button', onclick: () => actions.account(a), 'aria-label': a.name + ', ' + (last ? dollars(last[1]) : 'no balance yet') + '. Edit.' },
-      h('span', { class: 'acct-name' }, h('b', null, a.name), h('small', null, [TYPE_NAMES[a.type], a.source ? 'linked' + (a.source.conn ? ', ' + a.source.conn : '') : null, a.closed ? 'closed' : last ? day(last[0], year) : null].filter(Boolean).join(' · '))),
+      h('span', { class: 'acct-name' }, h('b', null, a.name), h('small', null, [TYPE_NAMES[a.type], a.source && a.source.conn ? a.source.conn + (a.source.mask ? ' ' + a.source.mask : '') : null, a.closed ? 'closed' : last ? day(last[0], year) : null].filter(Boolean).join(' · '))),
       spark(a.history.slice(-24).map((e) => e[1])),
       h('span', { class: 'acct-n' }, last ? dollars(last[1]) : '—')
     )
@@ -323,9 +294,9 @@ export function renderMoney(el, state, actions) {
       h(
         'div',
         { class: 'empty' },
-        h('h3', null, 'Start with what you have'),
-        h('p', null, 'Add each account once: a name, whether it is something you own or something you owe, and what it stands at today. After that, keeping this current is a minute a month.'),
-        h('button', { class: 'primary', type: 'button', onclick: () => actions.account(null) }, icon('plus', 18), 'Add your first account')
+        h('h3', null, 'No accounts yet'),
+        h('p', null, 'Connect a bank and its balances fill this in. Anything Plaid cannot reach, like a car, can be added by hand.'),
+        h('div', { class: 'empty-acts' }, h('button', { class: 'primary', type: 'button', onclick: actions.connect }, icon('link', 18), 'Connect a bank'), h('button', { class: 'secondary', type: 'button', onclick: () => actions.account(null) }, 'Add by hand'))
       )
     );
     cashFlow(el, state, actions);
