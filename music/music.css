@@ -9,7 +9,8 @@ body.music {
   --live: #8ecbff; --point: #ff9a5e; --bars: #7cb8ee; --mark: #1d4f86; --glow: 70,150,255; --on-live: #0f1520;
   --metal-hi: #e8ebee; --metal: #9aa4ad; --metal-low: #4d5660;
   --glide: cubic-bezier(.45, 0, .2, 1); --arrive: cubic-bezier(.2, .8, .2, 1);
-  background: linear-gradient(to bottom, var(--top) 0, var(--ground) 420px) no-repeat, var(--ground); min-height: 100vh;
+  --sky: linear-gradient(to bottom, var(--top) 0, var(--ground) 420px);
+  background: var(--sky) no-repeat, var(--ground); min-height: 100vh;
 }
 :root[data-theme="light"] body.music {
   --top: #f5efe4; --ground: #dde5ec; --ink: #14243a; --ink-soft: #33475e; --ink-mute: #43566b; --ink-faint: #4c5e72; --rule: #b3c2d0; --accent: #1a5690;

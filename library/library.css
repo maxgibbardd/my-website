@@ -3,7 +3,9 @@
    desk to open them on. */
 
 body.library {
+  /* The glow comes in below the way home, whose bar is the plain ground. */
   background:
+    linear-gradient(to bottom, var(--ground) 215px, transparent 480px),
     radial-gradient(ellipse 60% 45% at 50% 38%, var(--ground-glow), transparent 75%),
     var(--ground);
   --wood: #7a5438;

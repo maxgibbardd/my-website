@@ -298,37 +298,45 @@ html:has(.path.stays) {
   color: var(--ink-mute);
 }
 
+/* The link is the bar: full width, with a plain solid background from the start,
+   so there's never a moment when what scrolls under it shows through. Resting in
+   the page it wears the same stretch of the page's own fade (--sky, from --at
+   down, set by way-home.js), so it can't be seen. Keep it this plain: Safari
+   doesn't paint a border-image without a border, and a script or a fade that
+   has to make it solid loses to a fast flick. */
 .path.stays {
   position: sticky;
   top: 0;
   z-index: 10;
+  margin-inline: calc(50% - 50vw);
+  padding-inline: calc(50vw - 50%);
+  background-color: var(--ground);
+  background-image: var(--sky, none);
+  background-position: 0 calc(-1 * var(--at, 0px));
+  background-size: 100% 1000px;
+  background-repeat: no-repeat;
 }
 
-/* The bar behind it. It has to be solid the instant something scrolls under it,
-   however fast the flick, so no script or fade is involved: it sticks to the top
-   like the link does, and .under-bar, which starts where the page's content does,
-   clips away whatever part has nothing under it yet. way-home.js adds both. */
-:has(> .under-bar) {
-  position: relative;
+/* 100vw counts a desktop scrollbar; don't let that make the page wider. */
+html:has(.path.stays) body {
+  overflow-x: clip;
 }
 
-.under-bar {
+/* At the top of the screen: the room's ground, and a line under it. */
+.path.stays::before {
+  content: "";
   position: absolute;
-  inset: 0;            /* top is set by way-home.js */
-  z-index: 9;
-  overflow: visible clip;
+  inset: 0;
+  z-index: -1;
+  border-bottom: 1px solid var(--bar-line, var(--rule));
+  background: var(--ground);
+  opacity: 0;
   pointer-events: none;
+  transition: opacity 160ms ease;
 }
 
-/* Edge to edge: a border image can reach past the column without making the
-   page any wider. */
-.under-bar i {
-  display: block;
-  position: sticky;
-  top: 0;
-  height: var(--bar);
-  margin-top: calc(-1 * var(--bar));
-  border-image: linear-gradient(var(--ground) calc(100% - 1px), var(--bar-line, var(--rule)) 0) fill 0 / 0 / 0 100vw;
+.path.is-stuck::before {
+  opacity: 1;
 }
 
 .path a {
@@ -389,8 +397,7 @@ html:has(.path.stays) {
 }
 
 @media print {
-  .path,
-  .under-bar {
+  .path {
     display: none;
   }
 }

@@ -31,7 +31,9 @@ the page's name across from it. Copy this, and load `way-home.js` with `defer`:
 
     <nav class="path" aria-label="Breadcrumb"><a class="way-home" href="../">Home</a><span class="here" aria-hidden="true">Travel</span></nav>
 
-The look is in `house.css`. The bar takes the room's `--ground`. Anything else
+The look is in `house.css`. The bar takes the room's `--ground`. If the page fades
+from another color at the top, name that gradient `--sky` on `body`, so the bar
+matches it at rest. Anything else
 that sticks to the top goes under it, at `top: var(--bar)`.
 
 ## One house, different rooms

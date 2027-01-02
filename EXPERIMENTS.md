@@ -1241,16 +1241,21 @@ Where:
 - `shared/house.css`: `--bar`, `--way-home` and the "way home" block at the end.
   The rooms' own `.path` rules are gone; Projects keeps its name in mono, the
   Kitchen its width.
-- `shared/way-home.js` (new) adds the solid bar (`.under-bar`) and says when to
-  show the page's name. The bar is sticky and clipped to where the content
-  starts, so it's solid the moment anything scrolls under it. Don't switch it on
-  from script or fade it in: a fast flick outruns both.
+- `shared/way-home.js` (new) says where the link rests, so its background can
+  match the page there, and when to show the page's name.
   `shared/icons/tree.svg` (new).
 - The `.path` nav, the script tag and the footer link in `travel/`, `library/`,
   `music/`, `projects/` and `kitchen/index.html`, `crumbs()` in the Kitchen, and
   the nav in `private/login.html` (no bar there, it doesn't scroll).
+- `--sky` in `travel.css`, `music.css` and `projects.css`: the page's fade, named
+  so the bar can wear it too. In `library.css` the glow starts below the bar.
 - Travel: the globe sticks under the bar (`--bar` in `travel.css`; `overGlobe()`
   and `underGlobe()` in `travel.js`).
+
+The bar is the link itself with a plain solid background. Keep it that way:
+Safari doesn't paint a `border-image` on an element with no border (Chrome does),
+and anything that has to turn solid on scroll loses to a fast flick. Check
+changes here in WebKit, not only Chrome (`apt install webkit2gtk-driver`).
 
 Depends on: nothing.
 
@@ -1338,3 +1343,4 @@ To test: hand someone the phone halfway down Travel and ask them to get home.
 - 2026-12-31: H24 is on main (d772de9). The stump also keeps clear of the squirrel's mound, on both branches.
 - 2027-01-01: Max: a friend had a hard time finding the way back to the homepage. Of a clearer label, a bar that stays and a floating button, he picked the bar (X10).
 - 2027-01-01: Max likes the bar, but text showed through it on a fast scroll. It no longer waits for a script or a fade (X10).
+- 2027-01-01: Max: still transparent on his iPhone. Safari never painted the bar's background, in either version. Now a plain background on the link itself, checked in WebKit (X10).

@@ -1,27 +1,27 @@
 /*
  * way-home.js: the Home link above a section's title stays on screen.
  *
- * It's one sticky link with a solid bar behind it (house.css, "The way home").
- * Scrolling moves both without this script, so neither can fall behind a fast
- * flick. This sets them up, and shows the page's name once the link is at the
- * top. Without it the link stays where it is in the page.
+ * It's one sticky link with a solid background (house.css, "The way home"), so
+ * scrolling needs nothing from this script. It says where the link rests, so
+ * its background can match the page there, and shows the page's name once the
+ * link is at the top.
  */
 (function () {
   'use strict';
   var path = document.querySelector('.path');
   if (!path || !window.IntersectionObserver || !window.ResizeObserver) return;
 
-  // Where the content starts, just under the link. A mark that isn't sticky
-  // knows that however far the page has scrolled.
-  var mark = document.createElement('span'), under = document.createElement('div');
+  // Where the link rests in the page, however far it has been scrolled: a mark
+  // just before it, which isn't sticky.
+  var mark = document.createElement('span');
   mark.style.position = 'absolute';
   mark.setAttribute('aria-hidden', 'true');
-  under.className = 'under-bar';
-  under.setAttribute('aria-hidden', 'true');
-  under.innerHTML = '<i></i>';
-  path.after(mark, under);
+  path.before(mark);
   path.classList.add('stays');
-  new ResizeObserver(function () { under.style.top = mark.offsetTop + 'px'; }).observe(document.body);
+  new ResizeObserver(function () {
+    var at = mark.getBoundingClientRect().top + window.scrollY + parseFloat(getComputedStyle(path).marginTop);
+    path.style.setProperty('--at', at + 'px');
+  }).observe(document.body);
 
   // A line one pixel down from the top: stuck there, the link is always across it.
   new IntersectionObserver(function (seen) {
