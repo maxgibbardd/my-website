@@ -17,6 +17,7 @@
 <link rel="stylesheet" href="music.css">
 <script src="../shared/theme.js"></script>
 <script src="../shared/arrive.js"></script>
+<script src="../shared/way-home.js" defer></script>
 <!-- Vercel Web Analytics: visits and page views, no cookies. Left off the private pages. -->
 <script>window.va = window.va || function () { (window.vaq = window.vaq || []).push(arguments); };</script>
 <script defer src="/_vercel/insights/script.js"></script>
@@ -37,7 +38,7 @@
 </header>
 
 <main class="room">
-  <nav class="path" aria-label="Breadcrumb"><a href="../">tree</a><span aria-hidden="true">/</span>music</nav>
+  <nav class="path" aria-label="Breadcrumb"><a class="way-home" href="../">Home</a><span class="here" aria-hidden="true">Music</span></nav>
   <div class="top">
     <h1>Music</h1>
     <div class="skel is-year" aria-hidden="true"><i class="bone"></i></div>
@@ -101,7 +102,7 @@
   </div>
   <div class="legs" aria-hidden="true" data-late><i></i><i></i></div>
 
-  <footer class="end" data-late><span id="through"></span><a href="../">Back to the tree</a></footer>
+  <footer class="end" data-late><span id="through"></span><a href="../">Back to home</a></footer>
   <div class="mini" id="mini" hidden><button type="button" id="mini-play" aria-label="Pause"><svg viewBox="0 0 24 24" aria-hidden="true"><path id="mini-icon" d=""/></svg></button><a href="#receiver" id="mini-song"></a></div>
   <p class="sr" id="live" aria-live="polite"></p>
 </main>

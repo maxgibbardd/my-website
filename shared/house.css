@@ -263,3 +263,123 @@ body.house {
     height: 44px;
   }
 }
+
+/* The way home ------------------------------------------------------------- */
+
+/* A tree and the word Home above every section's title, always the same. Once
+   it reaches the top of the screen it stays there as a slim bar with the page's
+   name across from it (shared/way-home.js says when). One link the whole time,
+   so it never moves from where you last saw it. A room sets --ground, and
+   --bar-line if its rules are another color. */
+
+:root {
+  --bar: 48px;         /* how tall the bar is; anything else that sticks goes under it */
+  --way-home: #9cc27a; /* the tree keeps the house green in every room */
+}
+
+:root[data-theme="light"] {
+  --way-home: #4e7d2e;
+}
+
+/* Tabbing or jumping to something never leaves it behind the bar. */
+html:has(.path.stays) {
+  scroll-padding-top: calc(var(--bar) + 12px);
+}
+
+.path {
+  display: flex;
+  align-items: center;
+  height: var(--bar);
+  margin: -14px 0 6px;
+  font-family: var(--serif);
+  font-size: 17px;
+  font-variation-settings: "SOFT" 100;
+  line-height: 1;
+  color: var(--ink-mute);
+}
+
+.path.stays {
+  position: sticky;
+  top: 0;
+  z-index: 10;
+}
+
+/* The bar behind it, edge to edge. A border image can reach past the column
+   without making the page any wider. */
+.path.stays::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border-image: linear-gradient(var(--ground) calc(100% - 1px), var(--bar-line, var(--rule)) 0) fill 0 / 0 / 0 100vw;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 160ms ease;
+}
+
+.path.is-stuck::before {
+  opacity: 1;
+}
+
+.path a {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  height: 100%;
+  color: var(--ink);
+  font-weight: 500;
+  text-decoration: none;
+  transition: color 160ms ease;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.path a:hover {
+  color: var(--way-home);
+}
+
+.path a:focus-visible {
+  outline-offset: -4px;
+}
+
+.path .way-home {
+  gap: 9px;
+  margin: 0 -10px;
+  padding: 0 10px;
+}
+
+.way-home::before {
+  content: "";
+  width: 24px;
+  height: 24px;
+  background: var(--way-home);
+  -webkit-mask: url("icons/tree.svg") center / contain no-repeat;
+  mask: url("icons/tree.svg") center / contain no-repeat;
+}
+
+.path .sep {
+  margin: 0 12px;
+}
+
+/* The page's name, only while the title itself is out of sight. */
+.path .here {
+  min-width: 0;
+  margin-left: auto;
+  padding-left: 24px;
+  overflow: hidden;
+  font-style: italic;
+  line-height: 1.4;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  opacity: 0;
+  transition: opacity 160ms ease;
+}
+
+.path.is-stuck .here {
+  opacity: 1;
+}
+
+@media print {
+  .path {
+    display: none;
+  }
+}

@@ -42,24 +42,11 @@ body.pro ::selection {
   color: var(--ink);
 }
 
-.path {
-  margin: 0 0 20px;
+/* The bar names the page the way a terminal would. */
+.path .here {
+  font-family: var(--code);
   font-size: 14px;
-  color: var(--ink-mute);
-}
-
-.path a {
-  color: var(--ink-mute);
-  text-decoration: none;
-}
-
-.path a:hover {
-  color: var(--accent);
-}
-
-.path .prompt {
-  margin-left: 4px;
-  color: var(--ink-faint);
+  font-style: normal;
 }
 
 .doc h1 {
@@ -1773,8 +1760,7 @@ button.fo-select:focus-visible {
   .d-type-out { animation: none; opacity: 1; }
 }
 
-/* Breadcrumb and footer links get a comfortable tap area. */
-.path a,
+/* Footer links get a comfortable tap area. */
 .end a {
   display: inline-block;
   padding: 12px 6px;

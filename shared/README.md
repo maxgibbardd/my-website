@@ -8,7 +8,9 @@ What more than one page uses.
     theme.js    the light/dark switch in every masthead; remembers the choice
     arrive.js   lets a page show itself before its heavy scripts run (X8)
     skeleton.css  a page's shape while the rest is on the way (X9)
-    icons/      the masthead's icons, from Font Awesome Free (CC BY 4.0)
+    way-home.js keeps the Home link above a section's title on screen
+    icons/      the masthead's icons, from Font Awesome Free (CC BY 4.0), and
+                the small tree beside Home
 
 ## Light and dark
 
@@ -20,6 +22,17 @@ it carries across pages and visits. Light mode lives under
 own light look (cream for home and the Library, Terminal's Basic profile for
 Projects, the cookbook's own light colors in the Kitchen). Script-drawn things
 listen for the `themechange` event; the homepage tree uses it to recolor.
+
+## The way home
+
+Every section has the same link above its title: a small green tree and the word
+Home. Once it reaches the top of the screen it stays there as a slim bar, with
+the page's name across from it. Copy this, and load `way-home.js` with `defer`:
+
+    <nav class="path" aria-label="Breadcrumb"><a class="way-home" href="../">Home</a><span class="here" aria-hidden="true">Travel</span></nav>
+
+The look is in `house.css`. The bar takes the room's `--ground`. Anything else
+that sticks to the top goes under it, at `top: var(--bar)`.
 
 ## One house, different rooms
 

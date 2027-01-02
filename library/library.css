@@ -46,26 +46,6 @@ body.library {
   padding: 72px var(--gutter) 96px;
 }
 
-.path {
-  margin: 0 0 18px;
-  font-size: 15px;
-  font-style: italic;
-  color: var(--ink-faint);
-}
-
-.path a {
-  color: var(--ink-mute);
-  text-decoration: none;
-}
-
-.path a:hover {
-  color: var(--accent);
-}
-
-.path span {
-  margin: 0 8px;
-}
-
 .room h1 {
   margin: 0;
   font-size: clamp(40px, 6vw, 58px);
@@ -831,10 +811,9 @@ body.library {
   }
 }
 
-/* Fingers get at least 44px on the ways home too (L1). The negative margins
+/* Fingers get at least 44px on the way home at the bottom too (L1). The negative margins
    keep the words where they were. */
 @media (pointer: coarse) {
-  .path a,
   .end a {
     display: inline-block;
     margin: -12px -10px;

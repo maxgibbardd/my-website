@@ -71,26 +71,6 @@ body.travel {
   padding: 72px var(--gutter) 96px;
 }
 
-.path {
-  margin: 0 0 18px;
-  font-size: 15px;
-  font-style: italic;
-  color: var(--ink-faint);
-}
-
-.path a {
-  color: var(--ink-mute);
-  text-decoration: none;
-}
-
-.path a:hover {
-  color: var(--accent);
-}
-
-.path span {
-  margin: 0 8px;
-}
-
 .room h1 {
   margin: 0;
   font-size: clamp(40px, 6vw, 58px);
@@ -294,7 +274,7 @@ body.travel {
   .atlas {
     align-self: start;
     position: sticky;
-    top: 24px;
+    top: calc(var(--bar) + 24px);
   }
 
   .map-wrap {
@@ -319,22 +299,22 @@ body.travel {
   .atlas {
     align-self: start;
     position: sticky;
-    top: 8px;
+    top: calc(var(--bar) + 8px);
   }
 
   .map-wrap {
-    height: calc(100vh - 16px);
+    height: calc(100vh - var(--bar) - 16px);
   }
 }
 
 /* A phone or tablet held upright: the usual heading, then the globe, which
-   stays at the top of the screen while the trips scroll under its edge. One
+   stays under the bar with the way home while the trips scroll under its edge. One
    page, one scroll; a finger on the globe always turns the globe. svh keeps
    its height still while the browser's bars come and go. */
 @media (max-width: 979px) and (min-height: 540px) {
   .atlas {
     position: sticky;
-    top: 0;
+    top: var(--bar);
     z-index: 4;
     margin: 0 calc(-1 * var(--gutter));
     border-bottom: 1px solid var(--rule);
@@ -1013,10 +993,9 @@ html:has(.viewer[open]) {
   -webkit-tap-highlight-color: transparent;
 }
 
-/* Fingers get at least 44px on the ways home too (T3). The negative margins
+/* Fingers get at least 44px on the way home at the bottom too (T3). The negative margins
    keep the words where they were. */
 @media (pointer: coarse) {
-  .path a,
   .end a {
     display: inline-block;
     margin: -13px -10px;

@@ -27,26 +27,6 @@
   padding: 72px var(--gutter) 48px;
 }
 
-.signin .path {
-  margin: 0;
-  font-size: 15px;
-  font-style: italic;
-  color: var(--ink-faint);
-}
-
-.signin .path a {
-  color: var(--ink-mute);
-  text-decoration: none;
-}
-
-.signin .path a:hover {
-  color: var(--accent);
-}
-
-.signin .path span {
-  margin: 0 8px;
-}
-
 .signin .gate {
   min-height: 52vh;
   min-height: 52dvh;

@@ -1226,6 +1226,35 @@ To port: all of the above without `music/`, then run
 `node home/tools/skeleton-tree.mjs` on `main`, whose tree has its original shape
 (H1 stays here). Add `home/tools` to `.vercelignore`.
 
+### X10. Home stays on screen
+Status: trying
+
+What: a friend couldn't find the way back from a section. The link said "tree"
+(or `~` on Projects), was small and muted, and scrolled away. Now every section
+has a green tree and the word "Home" above its title. When it reaches the top of
+the screen it stays there as a 48px bar, with the page's name across from it. On
+a recipe or cook day, "Kitchen" sits beside it and goes back to the recipe list.
+The link at the bottom says "Back to home". It's one link the whole time, 48px
+tall, and the tree is the same green in every room.
+
+Where:
+- `shared/house.css`: `--bar`, `--way-home` and the "way home" block at the end.
+  The rooms' own `.path` rules are gone; Projects keeps its name in mono, the
+  Kitchen its width.
+- `shared/way-home.js` (new) says when the link has reached the top.
+  `shared/icons/tree.svg` (new).
+- The `.path` nav, the script tag and the footer link in `travel/`, `library/`,
+  `music/`, `projects/` and `kitchen/index.html`, `crumbs()` in the Kitchen, and
+  the nav in `private/login.html` (no bar there, it doesn't scroll).
+- Travel: the globe sticks under the bar (`--bar` in `travel.css`; `overGlobe()`
+  and `underGlobe()` in `travel.js`).
+
+Depends on: nothing.
+
+To port: all of the above. No part of it needs another experiment.
+
+To test: hand someone the phone halfway down Travel and ask them to get home.
+
 ## Log
 
 - 2026-12-17: Branch created. H0, H1 v1, H2 to H8; P1 to P7.
@@ -1304,3 +1333,4 @@ To port: all of the above without `music/`, then run
 - 2026-12-31: M1 to M3 are on main (f52b44f): the Music page is live, without its skeleton. Nothing on the tree links to it yet.
 - 2026-12-31: Home: a stump beside the tree leads to Music (H24). Max wants Projects to stay the center, so the middle branch isn't split.
 - 2026-12-31: H24 is on main (d772de9). The stump also keeps clear of the squirrel's mound, on both branches.
+- 2027-01-01: Max: a friend had a hard time finding the way back to the homepage. Of a clearer label, a bar that stays and a floating button, he picked the bar (X10).
