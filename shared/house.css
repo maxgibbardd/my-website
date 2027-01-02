@@ -304,21 +304,31 @@ html:has(.path.stays) {
   z-index: 10;
 }
 
-/* The bar behind it, edge to edge. A border image can reach past the column
-   without making the page any wider. */
-.path.stays::before {
-  content: "";
-  position: absolute;
-  inset: 0;
-  z-index: -1;
-  border-image: linear-gradient(var(--ground) calc(100% - 1px), var(--bar-line, var(--rule)) 0) fill 0 / 0 / 0 100vw;
-  opacity: 0;
-  pointer-events: none;
-  transition: opacity 160ms ease;
+/* The bar behind it. It has to be solid the instant something scrolls under it,
+   however fast the flick, so no script or fade is involved: it sticks to the top
+   like the link does, and .under-bar, which starts where the page's content does,
+   clips away whatever part has nothing under it yet. way-home.js adds both. */
+:has(> .under-bar) {
+  position: relative;
 }
 
-.path.is-stuck::before {
-  opacity: 1;
+.under-bar {
+  position: absolute;
+  inset: 0;            /* top is set by way-home.js */
+  z-index: 9;
+  overflow: visible clip;
+  pointer-events: none;
+}
+
+/* Edge to edge: a border image can reach past the column without making the
+   page any wider. */
+.under-bar i {
+  display: block;
+  position: sticky;
+  top: 0;
+  height: var(--bar);
+  margin-top: calc(-1 * var(--bar));
+  border-image: linear-gradient(var(--ground) calc(100% - 1px), var(--bar-line, var(--rule)) 0) fill 0 / 0 / 0 100vw;
 }
 
 .path a {
@@ -379,7 +389,8 @@ html:has(.path.stays) {
 }
 
 @media print {
-  .path {
+  .path,
+  .under-bar {
     display: none;
   }
 }

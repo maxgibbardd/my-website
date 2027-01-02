@@ -1241,7 +1241,10 @@ Where:
 - `shared/house.css`: `--bar`, `--way-home` and the "way home" block at the end.
   The rooms' own `.path` rules are gone; Projects keeps its name in mono, the
   Kitchen its width.
-- `shared/way-home.js` (new) says when the link has reached the top.
+- `shared/way-home.js` (new) adds the solid bar (`.under-bar`) and says when to
+  show the page's name. The bar is sticky and clipped to where the content
+  starts, so it's solid the moment anything scrolls under it. Don't switch it on
+  from script or fade it in: a fast flick outruns both.
   `shared/icons/tree.svg` (new).
 - The `.path` nav, the script tag and the footer link in `travel/`, `library/`,
   `music/`, `projects/` and `kitchen/index.html`, `crumbs()` in the Kitchen, and
@@ -1334,3 +1337,4 @@ To test: hand someone the phone halfway down Travel and ask them to get home.
 - 2026-12-31: Home: a stump beside the tree leads to Music (H24). Max wants Projects to stay the center, so the middle branch isn't split.
 - 2026-12-31: H24 is on main (d772de9). The stump also keeps clear of the squirrel's mound, on both branches.
 - 2027-01-01: Max: a friend had a hard time finding the way back to the homepage. Of a clearer label, a bar that stays and a floating button, he picked the bar (X10).
+- 2027-01-01: Max likes the bar, but text showed through it on a fast scroll. It no longer waits for a script or a fade (X10).
