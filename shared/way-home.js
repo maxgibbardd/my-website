@@ -24,8 +24,9 @@
   }).observe(document.body);
 
   // A line one pixel down from the top: stuck there, the link is always across it.
+  // The room at the sides is for a desktop scrollbar, which the bar reaches under.
   new IntersectionObserver(function (seen) {
     var e = seen[seen.length - 1];
     path.classList.toggle('is-stuck', e.intersectionRatio < 1 && e.boundingClientRect.top < 1);
-  }, { rootMargin: '-1px 0px 0px 0px', threshold: [0, 1] }).observe(path);
+  }, { rootMargin: '-1px 100px 0px 100px', threshold: [0, 1] }).observe(path);
 })();

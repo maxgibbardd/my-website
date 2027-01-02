@@ -1345,3 +1345,4 @@ To test: hand someone the phone halfway down Travel and ask them to get home.
 - 2027-01-01: Max likes the bar, but text showed through it on a fast scroll. It no longer waits for a script or a fade (X10).
 - 2027-01-01: Max: still transparent on his iPhone. Safari never painted the bar's background, in either version. Now a plain background on the link itself, checked in WebKit (X10).
 - 2027-01-01: Max: merge it. X10 on main (232a2a2), without the sign-in page: it had just been put back to how it was.
+- 2027-01-01: The bar's page name and line didn't show on screens with a visible scrollbar; fixed here and on main (d993fbb) (X10). Test with scrollbars on.
