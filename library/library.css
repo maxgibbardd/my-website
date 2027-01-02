@@ -3,7 +3,9 @@
    desk to open them on. */
 
 body.library {
+  /* The glow comes in below the way home, whose bar is the plain ground. */
   background:
+    linear-gradient(to bottom, var(--ground) 215px, transparent 480px),
     radial-gradient(ellipse 60% 45% at 50% 38%, var(--ground-glow), transparent 75%),
     var(--ground);
   --wood: #7a5438;
@@ -44,26 +46,6 @@ body.library {
   max-width: 1000px;
   margin: 0 auto;
   padding: 72px var(--gutter) 96px;
-}
-
-.path {
-  margin: 0 0 18px;
-  font-size: 15px;
-  font-style: italic;
-  color: var(--ink-faint);
-}
-
-.path a {
-  color: var(--ink-mute);
-  text-decoration: none;
-}
-
-.path a:hover {
-  color: var(--accent);
-}
-
-.path span {
-  margin: 0 8px;
 }
 
 .room h1 {
@@ -831,10 +813,9 @@ body.library {
   }
 }
 
-/* Fingers get at least 44px on the ways home too (L1). The negative margins
+/* Fingers get at least 44px on the way home at the bottom too (L1). The negative margins
    keep the words where they were. */
 @media (pointer: coarse) {
-  .path a,
   .end a {
     display: inline-block;
     margin: -12px -10px;

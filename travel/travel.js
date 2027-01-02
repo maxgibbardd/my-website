@@ -961,7 +961,10 @@
 
   // One thing moves the page at a time, and a finger on it always wins.
   var pane = $('pane'), scrolling = 0, waiting = 0;
-  function underGlobe() { return stage.querySelector('.atlas').offsetHeight; }
+  // The globe sticks under the bar with the way home: how far down it sits, and where it ends.
+  var atlas = stage.querySelector('.atlas');
+  function overGlobe() { return parseFloat(getComputedStyle(atlas).top) || 0; }
+  function underGlobe() { return overGlobe() + atlas.offsetHeight; }
 
   function slideTo(y, ms) {
     cancelAnimationFrame(scrolling);
@@ -999,7 +1002,7 @@
     // Picked on the globe: it could be anywhere in the list. Rather than fling
     // the list past, fade it, bring the globe up if it isn't yet, and fade back
     // in on the trip.
-    var up = window.scrollY + stage.getBoundingClientRect().top, rise = Math.max(0, up - window.scrollY);
+    var up = window.scrollY + stage.getBoundingClientRect().top - overGlobe(), rise = Math.max(0, up - window.scrollY);
     if (rise > 2) slideTo(up, 420);
     pane.classList.add('is-away');
     waiting = setTimeout(function () {

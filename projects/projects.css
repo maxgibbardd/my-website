@@ -8,9 +8,8 @@
 /* The masthead keeps the house's espresso and cream; the page then fades from
    espresso to black just below it, so you settle into Pro instead of jumping. */
 body.pro {
-  background:
-    linear-gradient(to bottom, #1b140f 0, #1b140f 120px, #000000 440px) no-repeat,
-    #000000;
+  --sky: linear-gradient(to bottom, #1b140f 0, #1b140f 120px, #000000 440px);
+  background: var(--sky) no-repeat, #000000;
 }
 
 body.pro .doc {
@@ -42,24 +41,11 @@ body.pro ::selection {
   color: var(--ink);
 }
 
-.path {
-  margin: 0 0 20px;
+/* The bar names the page the way a terminal would. */
+.path .here {
+  font-family: var(--code);
   font-size: 14px;
-  color: var(--ink-mute);
-}
-
-.path a {
-  color: var(--ink-mute);
-  text-decoration: none;
-}
-
-.path a:hover {
-  color: var(--accent);
-}
-
-.path .prompt {
-  margin-left: 4px;
-  color: var(--ink-faint);
+  font-style: normal;
 }
 
 .doc h1 {
@@ -535,9 +521,8 @@ body.is-focus::before {
    stays the house's (cream in light mode) and fades into white. ------------- */
 
 :root[data-theme="light"] body.pro {
-  background:
-    linear-gradient(to bottom, #f5efe4 0, #f5efe4 120px, #ffffff 440px) no-repeat,
-    #ffffff;
+  --sky: linear-gradient(to bottom, #f5efe4 0, #f5efe4 120px, #ffffff 440px);
+  background: var(--sky) no-repeat, #ffffff;
 }
 
 :root[data-theme="light"] body.pro .doc {
@@ -1712,8 +1697,7 @@ button.fo-select:focus-visible {
   .d-type-out { animation: none; opacity: 1; }
 }
 
-/* Breadcrumb and footer links get a comfortable tap area. */
-.path a,
+/* Footer links get a comfortable tap area. */
 .end a {
   display: inline-block;
   padding: 12px 6px;

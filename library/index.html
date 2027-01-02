@@ -16,6 +16,7 @@
 <link rel="stylesheet" href="library.css">
 <script src="../shared/theme.js"></script>
 <script src="../shared/arrive.js"></script>
+<script src="../shared/way-home.js" defer></script>
 <!-- Vercel Web Analytics: visits and page views, no cookies. Left off the private pages. -->
 <script>window.va = window.va || function () { (window.vaq = window.vaq || []).push(arguments); };</script>
 <script defer src="/_vercel/insights/script.js"></script>
@@ -37,7 +38,7 @@
 
 <main class="room">
 
-  <nav class="path" aria-label="Breadcrumb"><a href="../">tree</a><span aria-hidden="true">/</span>library</nav>
+  <nav class="path" aria-label="Breadcrumb"><a class="way-home" href="../">Home</a><span class="here" aria-hidden="true">Library</span></nav>
 
   <h1>Library</h1>
   <p class="lede">What I'm reading up top, what I've finished below. Pull a book off the shelf to open it.</p>
@@ -59,7 +60,7 @@
 
   <footer class="end" data-late>
     <span>Updated December 2026</span>
-    <a href="../">Back to the tree</a>
+    <a href="../">Back to home</a>
   </footer>
 
 </main>

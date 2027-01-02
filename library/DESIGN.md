@@ -1,7 +1,7 @@
 # Design direction: Library
 
 <!-- Written with the petal-ui skill. Read this before changing how the Library looks. It sits
-inside the house rules in shared/README.md: same masthead, name font and path back to the tree;
+inside the house rules in shared/README.md: same masthead, name font and way home;
 the room keeps its own wooden shelf, colorful spines and desk. -->
 
 ## Feeling
