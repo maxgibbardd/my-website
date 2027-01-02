@@ -1227,7 +1227,7 @@ To port: all of the above without `music/`, then run
 (H1 stays here). Add `home/tools` to `.vercelignore`.
 
 ### X10. Home stays on screen
-Status: trying
+Status: on main (232a2a2), except the sign-in page, which keeps its plain link there
 
 What: a friend couldn't find the way back from a section. The link said "tree"
 (or `~` on Projects), was small and muted, and scrolled away. Now every section
@@ -1344,3 +1344,4 @@ To test: hand someone the phone halfway down Travel and ask them to get home.
 - 2027-01-01: Max: a friend had a hard time finding the way back to the homepage. Of a clearer label, a bar that stays and a floating button, he picked the bar (X10).
 - 2027-01-01: Max likes the bar, but text showed through it on a fast scroll. It no longer waits for a script or a fade (X10).
 - 2027-01-01: Max: still transparent on his iPhone. Safari never painted the bar's background, in either version. Now a plain background on the link itself, checked in WebKit (X10).
+- 2027-01-01: Max: merge it. X10 on main (232a2a2), without the sign-in page: it had just been put back to how it was.
