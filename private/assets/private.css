@@ -1,10 +1,167 @@
 /*
- * private.css — the door and the private index. The kit is app.css; the look
- * is set out in private/DESIGN.md. Both pages are mostly one drawing, the
- * roots (assets/roots.js), with the few things you can touch laid over it.
+ * private.css — the sign-in page and the private index.
+ *
+ * The sign-in page is the last page of the public house: it wears the
+ * masthead, path, colors and light/dark switch from shared/house.css. The
+ * index and the apps behind it have their own look (private/DESIGN.md), drawn
+ * from app.css, with the roots (assets/roots.js) behind the index.
  */
 
-.door,
+/* Signing in --------------------------------------------------------------- */
+
+.gate {
+  min-height: calc(100vh - 70px);
+  min-height: calc(100dvh - 70px);
+  display: flex;
+  align-items: center;
+  padding: 48px 0 96px;
+}
+
+.gate-inner {
+  width: 100%;
+  max-width: 340px;
+  margin: 0 auto;
+}
+
+/* The sign-in page wears the public house (masthead, path, colors from
+   shared/house.css); the box itself is one quiet line and one field. */
+.signin-room {
+  max-width: 1000px;
+  margin: 0 auto;
+  padding: 72px var(--gutter) 48px;
+}
+
+.signin .path {
+  margin: 0;
+  font-size: 15px;
+  font-style: italic;
+  color: var(--ink-faint);
+}
+
+.signin .path a {
+  color: var(--ink-mute);
+  text-decoration: none;
+}
+
+.signin .path a:hover {
+  color: var(--accent);
+}
+
+.signin .path span {
+  margin: 0 8px;
+}
+
+.signin .gate {
+  min-height: 52vh;
+  min-height: 52dvh;
+  padding: 24px 0 64px;
+}
+
+.gate-label {
+  display: block;
+  margin: 0 0 14px;
+  font-size: 18px;
+  color: var(--ink-soft);
+}
+
+.gate-row {
+  display: flex;
+}
+
+.gate-row input {
+  flex: 1;
+  min-width: 0;
+  height: 48px;
+  padding: 0 14px;
+  border: 1px solid color-mix(in srgb, var(--ink) 20%, transparent);
+  border-right: 0;
+  border-radius: 6px 0 0 6px;
+  background: color-mix(in srgb, var(--ink) 4%, transparent);
+  color: var(--ink);
+  font: 500 16px var(--mono);
+  letter-spacing: 0.08em;
+}
+
+.gate-row button {
+  height: 48px;
+  padding: 0 18px;
+  border: 1px solid color-mix(in srgb, var(--ink) 20%, transparent);
+  border-radius: 0 6px 6px 0;
+  background: transparent;
+  color: var(--ink-mute);
+  font: 420 16px var(--serif);
+  font-variation-settings: "SOFT" 100;
+  cursor: pointer;
+  transition: color 140ms ease, border-color 140ms ease;
+}
+
+.gate-row button:hover {
+  color: var(--accent);
+}
+
+.gate-row button[disabled] {
+  opacity: 0.5;
+  cursor: progress;
+}
+
+.gate-row input:focus-visible,
+.gate-row button:focus-visible {
+  outline: 2px solid color-mix(in srgb, var(--accent) 60%, transparent);
+  outline-offset: 1px;
+}
+
+@media (max-width: 640px) {
+  .signin-room {
+    padding-top: 48px;
+  }
+}
+
+.gate-msg {
+  min-height: 24px;
+  margin: 16px 0 0;
+  font-size: 15px;
+  font-style: italic;
+  line-height: 1.6;
+  color: var(--ink-mute);
+}
+
+/* Shown instead of the form when the server has not been given its settings. */
+.setup {
+  margin-top: 36px;
+  padding: 24px;
+  border: 1px solid var(--rule);
+}
+
+.setup h2 {
+  margin: 0 0 12px;
+  font-size: 20px;
+  font-weight: 800;
+}
+
+.setup p {
+  margin: 0 0 14px;
+  font-size: 15px;
+  line-height: 1.6;
+  color: var(--ink-soft);
+}
+
+.setup ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font-family: var(--mono);
+  font-size: 13px;
+  line-height: 2;
+  color: var(--ink);
+}
+
+.setup li::before {
+  content: "\2717\00a0\00a0";
+  color: var(--accent);
+}
+
+/* The private index -------------------------------------------------------- */
+
 .lair {
   min-height: 100vh;
   min-height: 100dvh;
@@ -20,134 +177,6 @@
   height: 100%;
   pointer-events: none;
 }
-
-/* The door ----------------------------------------------------------------- */
-
-.door {
-  overflow: hidden;
-}
-
-.gate {
-  flex: 1;
-  display: grid;
-  place-content: center;
-  grid-template-columns: minmax(0, 380px);
-  padding: 24px var(--gutter) 22vh;
-}
-
-.gate-label {
-  display: block;
-  margin-bottom: 14px;
-  font-size: 18px;
-  font-weight: 500;
-  text-align: center;
-  color: var(--ink-soft);
-}
-
-.gate-row {
-  display: flex;
-  align-items: center;
-  padding: 6px;
-  border: 1px solid var(--rule-strong);
-  border-radius: 18px;
-  background: var(--panel);
-  transition: border-color 200ms ease, box-shadow 200ms ease;
-}
-
-.gate-row:focus-within {
-  border-color: var(--accent);
-}
-
-.gate-row input[type="password"] {
-  flex: 1;
-  min-width: 0;
-  height: 48px;
-  padding: 0 14px;
-  border: 0;
-  background: none;
-  font: 500 17px var(--mono);
-  letter-spacing: 0.1em;
-  color: var(--ink);
-}
-
-.gate-row input[type="password"]:focus-visible {
-  outline: 0;
-  box-shadow: none;
-}
-
-.gate-row button {
-  flex: none;
-  display: grid;
-  place-items: center;
-  width: 48px;
-  height: 48px;
-  border: 0;
-  border-radius: 12px;
-  background: var(--accent);
-  color: var(--on-accent);
-  transition: background 140ms ease;
-}
-
-.gate-row button:hover {
-  background: var(--accent-hover);
-}
-
-.gate-row button[disabled] {
-  opacity: 0.6;
-  cursor: progress;
-}
-
-.gate-msg {
-  min-height: 24px;
-  margin-top: 14px;
-  font-size: 15px;
-  line-height: 1.5;
-  text-align: center;
-  color: var(--bad);
-}
-
-/* Open: the box takes the light and the words step aside before the page goes. */
-.door[data-open] .gate-row {
-  border-color: var(--accent);
-  box-shadow: 0 0 0 4px var(--accent-wash);
-}
-
-.door[data-open] .gate-label {
-  opacity: 0;
-  transition: opacity 200ms ease;
-}
-
-/* Shown instead of the form when the server has not been given its settings. */
-.setup {
-  padding: 24px;
-  border: 1px solid var(--rule-strong);
-  border-radius: var(--r-panel);
-  background: var(--panel);
-}
-
-.setup h2 {
-  font-size: 18px;
-  font-weight: 600;
-}
-
-.setup p {
-  margin: 10px 0 14px;
-  font-size: 15px;
-  line-height: 1.55;
-  color: var(--ink-soft);
-}
-
-.setup ul {
-  margin: 0;
-  padding: 0;
-  list-style: none;
-  font-family: var(--mono);
-  font-size: 13px;
-  line-height: 2;
-  color: var(--warn);
-}
-
-/* The private index -------------------------------------------------------- */
 
 .rooms {
   flex: 1;

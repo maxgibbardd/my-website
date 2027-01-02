@@ -5,11 +5,10 @@
  * way: branches that fork and come out 0.67 as long each time, but growing
  * down, and turning only in 45-degree steps, so the roots read as the traces
  * on a circuit board. A few main roots run to real things on the page (the
- * password box, each app) and light travels down them.
+ * apps) and light travels down them.
  *
  *   const r = roots(canvas, () => [[{x, y}, ...], ...])   paths in canvas pixels;
  *                   one with `idle = true` goes nowhere in particular: no light runs down it
- *   r.surge(tone)   light the whole system at once: 'good' or 'bad'
  *   r.redraw()      the page has moved underneath it
  *
  * Still when the visitor prefers reduced motion, and while the tab is hidden.
@@ -22,7 +21,7 @@ const STEP = Math.SQRT1_2;
 const DIRS = [[1, 0], [STEP, STEP], [0, 1], [-STEP, STEP], [-1, 0]];
 
 const LINE = '122, 158, 160';
-const TONES = { good: '53, 224, 161', bad: '255, 111, 97' };
+const LIGHT = '53, 224, 161';
 
 /** The same roots every visit, whatever the screen. */
 function dice(seed) {
@@ -65,7 +64,6 @@ export function roots(canvas, getPaths) {
   let far = 1;
   let grown = 0;
   let pulses = [];
-  let glow = null;
   let frame = 0;
   let timer = 0;
   let turn = 0;
@@ -184,7 +182,7 @@ export function roots(canvas, getPaths) {
     }
   }
 
-  function paint(c, upto, tone, strength) {
+  function paint(c, upto) {
     c.lineCap = 'round';
     c.lineJoin = 'round';
     for (const s of segs) {
@@ -192,7 +190,7 @@ export function roots(canvas, getPaths) {
       // Fades out toward the bottom, the way roots go out of sight.
       const fade = Math.max(s.depth === 0 && !s.idle ? 1 : 0, Math.min(1, (h - s.b.y) / (h * 0.4)));
       if (fade <= 0) continue;
-      stroke(c, s, upto, 'rgba(' + (tone || LINE) + ',' + (a * fade * (strength === undefined ? 1 : strength)).toFixed(3) + ')', s.depth === 0 ? 1.5 : 1);
+      stroke(c, s, upto, 'rgba(' + LINE + ',' + (a * fade).toFixed(3) + ')', s.depth === 0 ? 1.5 : 1);
     }
   }
 
@@ -220,8 +218,8 @@ export function roots(canvas, getPaths) {
       const a = pt(from);
       const b = pt(to);
       const g = ctx.createLinearGradient(a.x, a.y, b.x, b.y);
-      g.addColorStop(0, 'rgba(' + TONES.good + ',' + Math.max(0, 1 - (head - from) / tail).toFixed(3) + ')');
-      g.addColorStop(1, 'rgba(' + TONES.good + ',' + Math.max(0, 1 - (head - to) / tail).toFixed(3) + ')');
+      g.addColorStop(0, 'rgba(' + LIGHT + ',' + Math.max(0, 1 - (head - from) / tail).toFixed(3) + ')');
+      g.addColorStop(1, 'rgba(' + LIGHT + ',' + Math.max(0, 1 - (head - to) / tail).toFixed(3) + ')');
       ctx.strokeStyle = g;
       ctx.lineWidth = 1.5;
       ctx.beginPath();
@@ -251,13 +249,6 @@ export function roots(canvas, getPaths) {
         return head < p.main.len + 90;
       });
       more = pulses.length > 0;
-    }
-    if (glow) {
-      const t = (now - glow.start) / glow.ms;
-      if (t < 1) {
-        paint(ctx, far * Math.min(1, t * 2.2), TONES[glow.tone], 2 * (1 - t * t));
-        more = true;
-      } else glow = null;
     }
     if (more) ask();
   }
@@ -291,12 +282,5 @@ export function roots(canvas, getPaths) {
     if (!document.hidden) ask();
   });
 
-  return {
-    redraw: redraw,
-    surge(tone) {
-      if (still.matches) return;
-      glow = { tone: tone, start: performance.now(), ms: tone === 'bad' ? 700 : 620 };
-      ask();
-    }
-  };
+  return { redraw: redraw };
 }
