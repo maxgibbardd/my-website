@@ -12,6 +12,7 @@ import { monthly, coverageOf, byCategory, subscriptions, categoryOf, merchantNam
 import { dollars, day, month as monthName } from '../lib/money.js';
 import { spendChart } from './charts.js';
 import { linkProblem } from './sheets.js';
+import { cancelPage } from '../lib/cancel.js';
 import { pickMonth, setSubscription, undoImport } from './store.js';
 
 let openCategory = null; // which category's transactions are showing, in the picked month
@@ -100,7 +101,7 @@ function lead(w, picked, average, wholeCount) {
         'dl',
         { class: 'lead-side' },
         h('div', null, h('dt', null, 'Monthly average'), h('dd', null, average === null ? '—' : dollars(average)), h('dd', { class: 'sub-note' }, wholeCount ? 'over ' + wholeCount + (wholeCount === 1 ? ' whole month' : ' whole months') : 'needs one whole month')),
-        h('div', null, h('dt', null, 'Subscriptions'), h('dd', null, dollars(subMonthly), h('small', null, '/mo')), h('dd', { class: 'sub-note' }, active.length + ' active'))
+        h('div', { class: active.length ? 'is-link' : null }, h('dt', null, 'Subscriptions'), h('dd', null, active.length ? h('button', { type: 'button', 'aria-label': 'Subscriptions, ' + dollars(subMonthly) + ' a month. Show what makes it up.', onclick: showSubs }, dollars(subMonthly), h('small', null, '/mo'), icon('down', 16)) : [dollars(subMonthly), h('small', null, '/mo')]), h('dd', { class: 'sub-note' }, active.length + ' active'))
       )
     ),
     box
@@ -178,6 +179,18 @@ function categoryDetail(w, month, cat, state, actions) {
 
 /* ---------------------------------------------------------- Subscriptions */
 
+/** From the figure at the top to the subscriptions it adds up: bring the list into view and light them for a moment. */
+function showSubs() {
+  const panel = document.getElementById('subs');
+  if (!panel) return;
+  const calm = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  panel.scrollIntoView({ behavior: calm ? 'auto' : 'smooth', block: 'start' });
+  panel.querySelector('h3').focus({ preventScroll: true });
+  panel.classList.add('is-lit');
+  clearTimeout(showSubs.timer);
+  showSubs.timer = setTimeout(() => panel.classList.remove('is-lit'), 1900);
+}
+
 function subsPanel(w, state, actions) {
   const shown = w.subs.filter((s) => !s.hidden && s.status !== 'lapsed');
   const lapsed = w.subs.filter((s) => !s.hidden && s.status === 'lapsed');
@@ -186,11 +199,11 @@ function subsPanel(w, state, actions) {
 
   return h(
     'section',
-    { class: 'panel' },
+    { class: 'panel', id: 'subs' },
     h(
       'div',
       { class: 'panel-head' },
-      h('h3', null, 'Subscriptions'),
+      h('h3', { tabindex: -1 }, 'Subscriptions'),
       h('p', null, w.asOf ? 'as of ' + day(w.asOf, year) : '')
     ),
     shown.length ? h('ul', { class: 'subs' }, shown.map((s) => subRow(s, year))) : h('p', { class: 'panel-empty' }, 'No subscriptions found yet. A charge at the same price on a steady cycle shows up here once it has repeated three times; a known service shows up straight away.'),
@@ -206,7 +219,7 @@ function subsPanel(w, state, actions) {
       ? h(
           'details',
           { class: 'sub-more' },
-          h('summary', null, removed.length + ' removed by you'),
+          h('summary', null, removed.length + ' hidden by you'),
           h('ul', { class: 'subs is-quiet' }, removed.map((s) => subRow(s, year)))
         )
       : null,
@@ -223,10 +236,12 @@ function subRow(s, year) {
     removed: ['is-gone', 'Last paid ' + day(s.last, year), sinceWords(s.since)]
   }[status];
 
+  // Cancelling happens on the service's own site; this is the way there.
+  const cancel = s.hidden || status === 'lapsed' ? null : cancelPage(s.name);
   let act;
   if (s.hidden) act = ['Restore', () => setSubscription(s.key, null)];
   else if (status === 'lapsed') act = ['Keep', () => setSubscription(s.key, 'keep')];
-  else act = ['Remove', () => setSubscription(s.key, 'hide', s.last)];
+  else act = ['Hide', () => setSubscription(s.key, 'hide', s.last)];
 
   return h(
     'li',
@@ -236,24 +251,29 @@ function subRow(s, year) {
       { class: 'sub-what' },
       h('b', null, s.name),
       h('small', null, [dollars(s.amount, { cents: true }) + ' ' + s.cadence, s.count > 1 ? s.count + ' charges, ' + dollars(s.total) + ' in all' : null, s.why === 'marked' ? 'marked by you' : null].filter(Boolean).join(' · ')),
-      s.returned ? h('small', { class: 'sub-warn' }, 'Charged again after you removed it') : null
+      s.returned ? h('small', { class: 'sub-warn' }, 'Charged again after you hid it') : null
     ),
     h('span', { class: 'paid ' + badge[0], title: 'Last charged ' + day(s.last) }, h('i', { 'aria-hidden': 'true' }), h('span', null, h('b', null, badge[1]), h('small', null, badge[2]))),
     h('span', { class: 'sub-n' }, dollars(s.monthly), h('small', null, '/mo')),
     h(
-      'button',
-      {
-        class: 'textbtn' + (s.hidden || status === 'lapsed' ? '' : ' is-quiet'),
-        type: 'button',
-        onclick: async function () {
-          try {
-            await act[1]();
-          } catch (err) {
-            toast(err.message, 'error');
+      'span',
+      { class: 'sub-acts' },
+      cancel ? h('a', { class: 'textbtn', href: cancel.url, target: '_blank', rel: 'noopener noreferrer', 'aria-label': (cancel.known ? 'Cancel ' : 'Search for how to cancel ') + s.name + ' (opens in a new tab)' }, cancel.known ? 'Cancel' : 'How to cancel') : null,
+      h(
+        'button',
+        {
+          class: 'textbtn' + (s.hidden || status === 'lapsed' ? '' : ' is-quiet'),
+          type: 'button',
+          onclick: async function () {
+            try {
+              await act[1]();
+            } catch (err) {
+              toast(err.message, 'error');
+            }
           }
-        }
-      },
-      act[0]
+        },
+        act[0]
+      )
     )
   );
 }

@@ -132,9 +132,11 @@ through Plaid. From that the tab draws:
   due. Its dot is green while payments arrive on time and amber once the next
   one is overdue. Nothing charged for three months (a cycle and a month for a
   yearly plan) and it drops into a "taken as cancelled" list on its own;
-  **Remove** takes one off sooner, **Keep** holds one on, and **Restore**
-  brings either back. A removed one that charges again comes back by itself,
-  marked as such.
+  **Hide** takes one off sooner, **Keep** holds one on, and **Restore**
+  brings either back. A hidden one that charges again comes back by itself,
+  marked as such. **Cancel** opens that service's own cancel or account page
+  (`private/finance/lib/cancel.js`); nothing here can cancel for you. The
+  subscriptions figure at the top goes to this list and lights what it adds up.
 
 What counts (`private/finance/lib/linked-spending.js`): on a card, purchases,
 refunds (taken off their category), fees and interest; on a checking account,

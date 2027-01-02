@@ -1287,6 +1287,67 @@ input.is-bad {
   color: var(--ink-mute);
 }
 
+/* The subscriptions figure goes to the list it adds up; its whole block takes the tap. */
+.lead-side .is-link {
+  position: relative;
+}
+
+.lead-side button {
+  display: inline-flex;
+  align-items: baseline;
+  padding: 0;
+  border: 0;
+  background: none;
+  font: inherit;
+  letter-spacing: inherit;
+  color: inherit;
+  white-space: nowrap;
+}
+
+.lead-side button::after {
+  content: "";
+  position: absolute;
+  inset: -8px -12px;
+  border-radius: var(--r-ctl);
+}
+
+.lead-side button:focus-visible {
+  outline: 0;
+}
+
+.lead-side button:focus-visible::after {
+  outline: 2px solid var(--accent);
+}
+
+.lead-side button .ico {
+  align-self: center;
+  margin-left: 8px;
+  color: var(--accent);
+  transition: transform 200ms var(--ease);
+}
+
+.lead-side .is-link:hover .ico {
+  transform: translateY(3px);
+}
+
+#subs {
+  scroll-margin-top: 76px;
+}
+
+#subs h3:focus {
+  outline: 0;
+}
+
+#subs .sub {
+  transition: background 500ms ease, box-shadow 500ms ease;
+}
+
+/* Lit: only the ones that count toward the figure, not the cancelled or hidden ones. */
+#subs.is-lit > .subs .sub {
+  background: var(--accent-wash);
+  box-shadow: -12px 0 0 var(--accent-wash), 12px 0 0 var(--accent-wash);
+}
+
 .pair {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -1422,7 +1483,7 @@ input.is-bad {
 
 .sub {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) 190px 78px 70px;
+  grid-template-columns: minmax(0, 1fr) 190px 78px auto;
   align-items: center;
   gap: 14px;
   padding: 11px 0;
@@ -1516,10 +1577,21 @@ input.is-bad {
   color: var(--ink-mute);
 }
 
-.sub .textbtn {
-  justify-self: end;
-  min-height: 30px;
-  font-size: 13px;
+.sub-acts {
+  display: flex;
+  justify-content: flex-end;
+  gap: 10px;
+}
+
+.sub-acts .textbtn {
+  min-height: 44px;
+  font-size: 14px;
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+.sub-acts .textbtn:hover {
+  text-decoration: underline;
 }
 
 .subs.is-quiet .sub-what b,
@@ -1717,10 +1789,10 @@ input.is-bad {
   }
 
   .sub {
-    grid-template-columns: minmax(0, 1fr) auto;
+    grid-template-columns: minmax(0, 1fr) auto auto;
     grid-template-areas:
-      "what n"
-      "paid act";
+      "what what n"
+      "paid act act";
     row-gap: 8px;
   }
 
@@ -1736,7 +1808,7 @@ input.is-bad {
     grid-area: n;
   }
 
-  .sub .textbtn {
+  .sub-acts {
     grid-area: act;
   }
 }

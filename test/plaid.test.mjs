@@ -300,3 +300,16 @@ test('spending: rent and loans repeat like subscriptions but are not listed as t
   ]);
   assert.deepEqual(subscriptions(txs, {}, '2026-12-20').map((s) => s.key), ['some-gym-club']);
 });
+
+test('subscriptions: every cancel link belongs to a service the page can name, and the rest get a search', async function () {
+  const { cancelPage, CANCEL_NAMES } = await import('../private/finance/lib/cancel.js');
+  const { readFileSync } = await import('node:fs');
+  const rules = readFileSync(new URL('../private/finance/lib/spending.js', import.meta.url), 'utf8');
+  for (const name of CANCEL_NAMES) {
+    assert.ok(rules.includes(", '" + name + "', "), name + ' is a name the page uses');
+    assert.ok(cancelPage(name).known && new URL(cancelPage(name).url).protocol === 'https:');
+  }
+  const other = cancelPage('Some Gym & Co');
+  assert.equal(other.known, false);
+  assert.equal(new URL(other.url).searchParams.get('q'), 'how to cancel Some Gym & Co subscription');
+});
