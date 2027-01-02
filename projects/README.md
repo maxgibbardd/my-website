@@ -14,7 +14,7 @@ a short intro, then one entry per project with a small status line above the
 title (a green dot means live or underway), two or three sentences, a
 monospace line of what it runs on, and links. The writing is in IBM Plex Sans
 so it's easy to read; monospace is only for the small labels, the stack line,
-links and the demos, in Terminal's Pro colors. Smaller things go in the plain list under "Also". To add a project, copy
+links and the demos, in Terminal's Pro colors. To add a project, copy
 an `<li class="project">` block; add `is-active` to its status for the dot.
 
 Projects with more to show get an expand button in a narrow right-hand column;
